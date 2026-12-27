@@ -15,7 +15,8 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import include, path
+from django.urls import include, path, re_path
+from django.views.generic import RedirectView
 from django_otp.admin import OTPAdminSite
 from django_otp_webauthn.views import BeginCredentialRegistrationView, CompleteCredentialRegistrationView
 from accounts.webauthn_views import MfaWebAuthnBeginView, MfaWebAuthnCompleteView
@@ -74,6 +75,15 @@ urlpatterns = [
     path("petitions/", include("petitions.urls")),
     path('robots.txt', robots_txt),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+if settings.WIKI_REDIRECT_URL:
+    # /wiki and everything under it goes to the configured wiki's front page.
+    # RedirectView %-formats its url, so escape any % in it (e.g. %20).
+    urlpatterns.append(re_path(
+        r"^wiki(?:/.*)?$",
+        RedirectView.as_view(url=settings.WIKI_REDIRECT_URL.replace('%', '%%'), permanent=True),
+        name="wiki_redirect",
+    ))
 
 if settings.DEBUG:
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
