@@ -254,6 +254,10 @@ else:
     # Production: enforce https only
     protocol = "https://"
 
+# Extra hosts images may load from (e.g. a separate media/CDN host used in quest or patch-note content),
+# comma-separated hostnames without a scheme: CSP_EXTRA_IMG_HOSTS=media.example.com,cdn.example.com
+CSP_EXTRA_IMG_HOSTS = [h.strip() for h in os.environ.get('CSP_EXTRA_IMG_HOSTS', '').split(',') if h.strip()]
+
 SECURE_CONTENT_SECURITY_POLICY = {
     'default-src': ["'self'"],
     'script-src': [
@@ -286,7 +290,7 @@ SECURE_CONTENT_SECURITY_POLICY = {
         "blob:",
         f"{protocol}*.cloudflare.com",
         f"{protocol}secure.gravatar.com",
-        f"{protocol}media.eqarchives.com",
+        *(f"{protocol}{host}" for host in CSP_EXTRA_IMG_HOSTS),
     ],
     'connect-src': [
         "'self'",
