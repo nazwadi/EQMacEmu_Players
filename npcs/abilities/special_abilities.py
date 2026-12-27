@@ -1,5 +1,17 @@
+"""
+NPC special abilities as implemented by the TAKP (EQMacEmu) server.
+
+IDs and names come from common/emu_constants.h (namespace SpecialAbility and its
+name table) in https://github.com/EQMacEmu/Server. Descriptions are based on how
+the zone server uses each ability. Default numbers are the server defaults;
+individual NPCs can override them with ability parameters.
+
+npc_types.special_abilities is stored as "id,value[,param...]^id,value...".
+A value of 0 means the ability is off.
+"""
 from dataclasses import dataclass
 from typing import Dict, Optional
+
 
 @dataclass
 class NPCSpecialAbility:
@@ -7,312 +19,314 @@ class NPCSpecialAbility:
     name: str
     description: str
 
+
 _ability_name_map: Dict[str, NPCSpecialAbility] = {}
 _ability_id_map: Dict[int, NPCSpecialAbility] = {}
+
 
 def _initialize_ability_maps():
     abilities = [
         NPCSpecialAbility(
-            0,
-            'None',
-            'No special abilities.'
-        ),
-        NPCSpecialAbility(
             1,
             'Summon',
-            'Allows you to teleport the player to the NPC, or the NPC to the player.'
+            'Once its health drops to 97%, the NPC pulls its target to itself, or with some NPCs, '
+            'teleports itself to the target. It can do this every 11 seconds (every 6 seconds above level 65). '
+            'NPCs of level 48 to 50 only summon once Shadows of Luclin is enabled.'
         ),
         NPCSpecialAbility(
             2,
             'Enrage',
-            'Allows the NPC to riposte incoming melee attacks.'
+            'At 10% health the NPC enrages for 10 seconds. While enraged it ripostes every melee attack '
+            'it can, and its own attacks cannot be riposted. NPCs of level 53 to 55 never enrage.'
         ),
         NPCSpecialAbility(
             3,
             'Rampage',
-            'Allows the NPC to attack additional players.'
+            'Each melee round has a 20% chance to also attack someone other than its current target: '
+            'the next person on its rampage list (players who have attacked it, in the order they engaged) '
+            'within range.'
         ),
         NPCSpecialAbility(
             4,
             'Area Rampage',
-            'Allows the NPC to attack additional players in an area effect.'
+            'Each melee round has a 20% chance to attack everyone on its hate list around it.'
         ),
         NPCSpecialAbility(
             5,
             'Flurry',
-            'Allows the NPC to have additional melee attacks against a player.'
+            'After its main-hand attack, has a 20% chance to flurry, adding extra attacks against its target.'
         ),
         NPCSpecialAbility(
             6,
             'Triple Attack',
-            'Allows the NPC to have three melee attacks against a player.'
+            'Not used by the TAKP server. NPC triple attack depends on class and level instead: '
+            'Warriors and Monks of level 60 and above triple attack about 13.5% of the time.'
         ),
         NPCSpecialAbility(
             7,
-            'Quad Attack',
-            'Allows the NPC to have four melee attacks against a player.'
+            'Dual Wield',
+            'The NPC attacks with its off hand even without an off-hand weapon, and can equip a second '
+            'one-handed weapon from its loot.'
         ),
         NPCSpecialAbility(
             8,
-            'Dual Wield',
-            'Allows the NPC to utilize two weapons.'
+            'Disallow Equip',
+            'The NPC never equips items from its loot, so they do not change how it looks or fights.'
         ),
         NPCSpecialAbility(
             9,
             'Bane Attack',
-            'Gives the NPC the ability to hit NPCs that require bane weapons to damage.'
+            'Its melee attacks can hurt monsters that are immune to everything except bane damage.'
         ),
         NPCSpecialAbility(
             10,
             'Magical Attack',
-            'Gives the NPC the ability to hit NPCs that require magical weapons to damage.'
+            'Its melee attacks count as magical, so they can hurt monsters that are immune to non-magical '
+            'weapons. NPCs of level 10 and above always count as magical, so this only matters below level 10.'
         ),
         NPCSpecialAbility(
             11,
             'Ranged Attack',
-            'Gives the NPC the ability to perform ranged attacks if their target is out of melee range.'
+            'The NPC attacks with ranged attacks without needing a bow. With a value of 2 or higher it also '
+            'needs ammunition.'
         ),
         NPCSpecialAbility(
             12,
-            'Unslowable',
-            'Makes the NPC immune to slow effects.'
+            'Immune to Slow',
+            'Slow spells have no effect.'
         ),
         NPCSpecialAbility(
             13,
-            'Unmezable',
-            'Makes the NPC immune to mesmerization effects.'
+            'Immune to Mesmerize',
+            'Mesmerize spells have no effect.'
         ),
         NPCSpecialAbility(
             14,
-            'Uncharmable',
-            'Makes the NPC immune to charm effects.'
+            'Immune to Charm',
+            'Charm spells have no effect.'
         ),
         NPCSpecialAbility(
             15,
-            'Unstunable',
-            'Makes the NPC immune to stun effects.'
+            'Immune to Stun',
+            'Stun spells, and the stuns from bash and kick, have no effect.'
         ),
         NPCSpecialAbility(
             16,
-            'Unsnareable',
-            'Makes the NPC immune to snare effects.'
+            'Immune to Snare',
+            'Snare and root spells have no effect.'
         ),
         NPCSpecialAbility(
             17,
-            'Unfearable',
-            'Makes the NPC immune to fear effects.'
+            'Immune to Fear',
+            'Fear spells have no effect. NPCs above level 52 are immune to fear even without this ability.'
         ),
         NPCSpecialAbility(
             18,
             'Immune to Dispell',
-            'Makes the NPC immune to dispelling spells.'
+            'Cancel Magic and other dispel spells have no effect.'
         ),
         NPCSpecialAbility(
             19,
             'Immune to Melee',
-            'Makes the NPC immune to all melee damage.'
+            'Cannot be hurt by melee or ranged weapon attacks.'
         ),
         NPCSpecialAbility(
             20,
             'Immune to Magic',
-            'Makes the NPC immune to all magic spells.'
+            'Fully resists every spell, and elemental damage on weapons does not apply.'
         ),
         NPCSpecialAbility(
             21,
             'Immune to Fleeing',
-            'Prevents the NPC from fleeing under any circumstances.'
+            'Never flees at low health.'
         ),
         NPCSpecialAbility(
             22,
-            'Immune to Non-Bane Damage',
-            'Prevents the NPC from being damaged by weapons that don\'t have the bane type matching its bodytype.'
+            'Immune to Melee except Bane',
+            'Can only be hurt in melee by weapons that do bane damage against its race or body type, '
+            'or by NPCs with Bane Attack.'
         ),
         NPCSpecialAbility(
             23,
-            'Immune to Non-Magical Damage',
-            'Prevents the NPC from being damaged by weapons that are not magical.'
+            'Immune to Non-Magical Melee',
+            'Can only be hurt in melee by magical weapons. Monks and Beastlords above level 29 can hit it '
+            'with their hands, and NPCs of level 10 and above always can.'
         ),
         NPCSpecialAbility(
             24,
-            'Will Not Aggro',
-            'Prevents a player from getting on an NPC\'s hate list.'
+            'Immune to Aggro',
+            'Never turns hostile when attacked, and never comes to help other NPCs.'
         ),
         NPCSpecialAbility(
             25,
-            'Immune to Aggro',
-            'Prevents the NPC from getting on an NPC\'s hate list.'
+            'Immune to Being Aggro',
+            'Whatever it attacks does not add it to its hate list, so its targets will not fight back against it.'
         ),
         NPCSpecialAbility(
             26,
-            'Resist Ranged Spells',
-            'Prevents the NPC from being damaged from spells cast outside of melee range ("belly caster" mob).'
+            'Immune to Ranged Spells',
+            'Spells cast from outside melee range fail completely and generate no hate, so casters must stand '
+            'next to it ("belly casting").'
         ),
         NPCSpecialAbility(
             27,
-            'See through Feign Death',
-            'Allows the NPC to see through feign death attempts.'
+            'Immune to Feign Death',
+            'Sees through Feign Death: feigning does not clear its hate, and it can still aggro players who '
+            'are feigning.'
         ),
         NPCSpecialAbility(
             28,
             'Immune to Taunt',
-            'Prevents the NPC from being taunted by players.'
+            'Taunt has no effect.'
         ),
         NPCSpecialAbility(
             29,
             'Tunnel Vision',
-            'Makes anyone not on the top of the hate list generate a different amount of hate.'
+            'Stays focused on its current target: everyone else generates only 75% of the normal hate.'
         ),
         NPCSpecialAbility(
             30,
-            'Does NOT buff/heal friends',
-            'Makes the NPC NOT buff or heal members of the same faction.'
+            'Does Not Heal or Buff Allies',
+            'Never casts heals or buffs on other NPCs.'
         ),
         NPCSpecialAbility(
             31,
-            'Unpacifiable',
-            'Makes the NPC immune to lull effects.'
+            'Immune to Pacify',
+            'Lull and pacify spells have no effect.'
         ),
         NPCSpecialAbility(
             32,
             'Leashed',
-            'Makes the NPC return to their aggro point, fully heal, and wipes their hate list if the NPC is pulled out of a particular range.'
+            'If pulled too far from its spawn point (by default, its aggro range), it returns there with full '
+            'health, its buffs removed and its hate list cleared.'
         ),
         NPCSpecialAbility(
             33,
             'Tethered',
-            'Is used to leash the mob to their aggro range.'
+            'If pulled too far from its spawn point (by default, its aggro range), it returns there but keeps '
+            'its health and its hate list.'
         ),
         NPCSpecialAbility(
             34,
-            'Destructible Object',
-            'Is used on destructing NPCs.'
+            'Permaroot Flee',
+            'Although it is permanently rooted, it can still run when fleeing or feared.'
         ),
         NPCSpecialAbility(
             35,
-            'No Harm from Players',
-            'Prevents players from being able to harm the NPC in any way.'
+            'Immune to Harm from Client',
+            'Players and their pets cannot attack it or cast harmful spells on it.'
         ),
         NPCSpecialAbility(
             36,
-            'Always Flee',
-            'Makes the NPC flee at low health even if faction allies are near.'
+            'Always Flees',
+            'Flees at low health even while other NPCs are fighting alongside it. Normally NPCs do not flee '
+            'when they have help.'
         ),
         NPCSpecialAbility(
             37,
             'Flee Percentage',
-            'Makes the NPC flee at low health even if faction allies are near, at a given percent.'
+            'Flees at a set health percentage instead of the normal threshold. This also lets NPCs with '
+            'more than 15,000 health flee.'
         ),
         NPCSpecialAbility(
             38,
-            'Allow Beneficial',
-            'Allows players to cast beneficial spells on the NPC.'
+            'Allows Beneficial Spells',
+            'Players can cast beneficial spells, such as heals and buffs, on it.'
         ),
         NPCSpecialAbility(
             39,
-            'Disable Melee',
-            'Makes the NPC unable to melee, but does allow the NPC to aggro.'
+            'Melee is Disabled',
+            'Does not melee.'
         ),
         NPCSpecialAbility(
             40,
             'Chase Distance',
-            'Establishes the minimum and maximum distances between the NPC and an aggro player.'
+            'Not used by the TAKP server.'
         ),
         NPCSpecialAbility(
             41,
-            'Allow Tank',
-            'Sets the NPC to allow other NPCs to take aggro from players.'
+            'Allowed to Tank',
+            'Enemies keep attacking it even when players are in melee range. Normally NPCs switch to a player '
+            'within melee range.'
         ),
         NPCSpecialAbility(
             42,
-            'Ignore Root Aggro',
-            'Sets the NPC to ignore the rules of root aggro--the NPC will not attack the closest player, but rather the player on top of the hate list.'
+            'Proximity Aggro',
+            'While already fighting, it keeps adding players who come within its aggro range, not just the '
+            'people already on its hate list.'
         ),
         NPCSpecialAbility(
             43,
-            'Casting Resist Diff',
-            'Makes the NPC\'s spells cast at a different resist level.'
+            'Always Call for Help',
+            'Calls nearby allies for help even when it joined the fight to assist another NPC.'
         ),
         NPCSpecialAbility(
             44,
-            'Counter Avoid Damage',
-            'Makes the NPC more likely to hit a player, decreasing their chance for avoiding melee through dodge/parry/riposte/etc.'
+            'Use Warrior Skills',
+            'Gets warrior combat skills, such as bash, kick and riposte, whatever its class.'
         ),
         NPCSpecialAbility(
             45,
-            'Proximity Aggro',
-            'Allows the NPC to engage new clients while in combat if the client is within their proximity.'
+            'Always Flee on Low Con',
+            'Flees at low health when it cons green to its attacker, even while other NPCs are fighting '
+            'alongside it.'
         ),
         NPCSpecialAbility(
             46,
-            'Immune Ranged Attacks',
-            'Makes the NPC immune to ranged attacks.'
+            'No Loitering',
+            'Goes straight back to its walking path after a fight instead of pausing where the fight ended.'
         ),
         NPCSpecialAbility(
             47,
-            'Immune Client Damage',
-            'Makes the NPC immune to damage by clients.'
+            'Block Quest Handin on Bad Faction',
+            'Refuses quest items from players whose faction is threatening or worse, and hands them back.'
         ),
         NPCSpecialAbility(
             48,
-            'Immune NPC Damage',
-            'Makes the NPC immune to damage by NPCs.'
+            'PC Deathblow to Corpse',
+            'Leaves a lootable corpse whenever a player lands the killing blow, even if players did not do '
+            'enough of the damage to earn it.'
         ),
         NPCSpecialAbility(
             49,
-            'Immune Client Aggro',
-            'Makes the NPC immune to aggro by clients.'
+            'Corpse Camper',
+            'After a fight it stays where the fight ended for a set time, or indefinitely, before going back to '
+            'its path.'
         ),
         NPCSpecialAbility(
             50,
-            'Immune NPC Aggro',
-            'Makes the NPC immune to aggro by NPCs.'
+            'Reverse Slow',
+            'Slow spells haste it instead.'
         ),
         NPCSpecialAbility(
             51,
-            'Modify Avoid Damage',
-            'Allows you to modify specific avoidances for an NPC.'
+            'Immune to Haste',
+            'Haste spells have no effect.'
         ),
         NPCSpecialAbility(
             52,
-            'Immune Fading Memories',
-            'Makes the NPC immune to memory fades.'
+            'Immune to Disarm',
+            'Cannot be disarmed.'
         ),
         NPCSpecialAbility(
             53,
-            'Immune to Open',
-            'Makes the NPC immune to /open.'
+            'Immune to Riposte',
+            'Its attacks cannot be riposted.'
         ),
-        NPCSpecialAbility(
-            54,
-            'Immune to Assassinate',
-            'Makes the NPC immune to being Assassinated.'
-        ),
-        NPCSpecialAbility(
-            55,
-            'Immune to Headshot',
-            'Makes the NPC immune to being Headshotted.'
-        ),
-        NPCSpecialAbility(
-            56,
-            'Immune to Bot Aggro',
-            'Makes the NPC immune to Bot Aggro.'
-        ),
-        NPCSpecialAbility(
-            57,
-            'Immune to Bot Damage',
-            'Makes the NPC immune to Bot Damage.'
-        )
     ]
 
     for ability in abilities:
         _ability_name_map[ability.name.lower()] = ability
         _ability_id_map[ability.id] = ability
 
+
 # Initialize when module loads
 _initialize_ability_maps()
 
+
 def get_ability_by_name(name: str) -> Optional[NPCSpecialAbility]:
     return _ability_name_map.get(name.lower())
+
 
 def get_ability_by_id(id: int) -> Optional[NPCSpecialAbility]:
     return _ability_id_map.get(id)

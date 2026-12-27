@@ -2,12 +2,14 @@ import datetime
 import logging
 
 from django import template
+from django.utils.html import format_html
 from common.constants import PLAYER_CLASSES
 from common.constants import PLAYER_DEITIES
 from common.constants import PLAYER_LANGUAGES
 from common.constants import PLAYER_RACES
 from common.constants import RACES
 from common.constants import ZONE_SHORT_TO_LONG
+from npcs.abilities import get_ability_by_id
 
 register = template.Library()
 
@@ -775,65 +777,16 @@ def faction_level(value):
         return "Max Scowls"
 
 
+# Special abilities that are defined in TAKP but never used by its zone server
+# (6 Triple Attack, 40 Chase Distance), so listing them on a page would mislead players.
+_IGNORED_BY_SERVER = {6, 40}
+
+
 @register.filter(name="npc_special_ability")
 def npc_special_ability(values):
     """Convert NPC special ability codes into HTML for human consumption"""
     if values is None:
         return ''
-
-    npc_special_abilities = {
-        0: 'None',
-        1: 'Summon',
-        2: 'Enrage',
-        3: 'Rampage',
-        4: 'Area Rampage',
-        5: 'Flurry',
-        6: 'Triple Attack',
-        7: 'Quad Attack',
-        8: 'Dual Wield',
-        9: 'Bane Attack',
-        10: 'Magical Attack',
-        11: 'Ranged Attack',
-        12: 'Unslowable',
-        13: 'Unmezable',
-        14: 'Uncharmable',
-        15: 'Unstunable',
-        16: 'Unsnareable',
-        17: 'Unfearable',
-        18: 'Immune to Dispell',
-        19: 'Immune to Melee',
-        20: 'Immune to Magic',
-        21: 'Immune to Fleeing',
-        22: 'Immune to Non-Bane Damage',
-        23: 'Immune to Non-Magical Damage',
-        24: 'Will Not Aggro',
-        25: 'Immune to Aggro',
-        26: 'Resist Ranged Spells',
-        27: 'See through Feign Death',
-        28: 'Immune to Taunt',
-        29: 'Tunnel Vision',
-        30: 'Does NOT buff/heal friends',
-        31: 'Unpacifiable',
-        32: 'Leashed',
-        33: 'Tethered',
-        34: 'Destructible Object',
-        35: 'No Harm from Players',
-        36: 'Always Flee',
-        37: 'Flee Percentage',
-        38: 'Allow Beneficial',
-        39: 'Disable Melee',
-        40: 'Chase Distance',
-        41: 'Allow Tank',
-        42: 'Ignore Root Aggro',
-        43: 'Casting Resist Diff',
-        44: 'Counter Avoid Damage',
-        45: 'Proximity Aggro',
-        46: 'Immune Ranged Attacks',
-        47: 'Immune Client Damage',
-        48: 'Immune NPC Damage',
-        49: 'Immune Client Aggro',
-        50: 'Immune NPC Aggro'
-    }
 
     result = []
     for entry in values.split('^'):
@@ -852,16 +805,19 @@ def npc_special_ability(values):
             # TAKP treats level 0 as disabled
             continue
 
-        name = npc_special_abilities.get(code)
-        if name is None:
+        if code in _IGNORED_BY_SERVER:
+            continue
+
+        ability = get_ability_by_id(code)
+        if ability is None:
             logger.warning("Unknown NPC special ability id %d in %r", code, entry)
             continue
 
-        html = (f'<button class="ability-button npc_special_ability list-group-item list-group-item-action '
-                f'd-inline-flex align-items-center gap-2" data-url="{name}" type="button">'
-                f'{name}'
-                f'</button>')
-        result.append(html)
+        result.append(format_html(
+            '<button class="ability-button npc_special_ability list-group-item list-group-item-action '
+            'd-inline-flex align-items-center gap-2" data-url="{}" type="button">{}</button>',
+            ability.name, ability.name,
+        ))
     return ''.join(result)
 
 
