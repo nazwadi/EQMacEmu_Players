@@ -815,8 +815,8 @@ def npc_special_ability(values):
 
         result.append(format_html(
             '<button class="ability-button npc_special_ability list-group-item list-group-item-action '
-            'd-inline-flex align-items-center gap-2" data-url="{}" type="button">{}</button>',
-            ability.name, ability.name,
+            'd-inline-flex align-items-center gap-2" data-ability-id="{}" type="button">{}</button>',
+            ability.id, ability.name,
         ))
     return ''.join(result)
 

@@ -824,7 +824,7 @@
             document.querySelectorAll('.npc_special_ability').forEach(function (btn) {
                 function showAbilityDetail() {
                     if (!abilityDetail) return;
-                    const key = btn.dataset.url;
+                    const key = btn.dataset.abilityId;
                     if (!key) return;
                     if (abilityCache.has(key)) {
                         abilityDetail.innerHTML = abilityCache.get(key);

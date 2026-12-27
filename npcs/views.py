@@ -21,7 +21,7 @@ from common.models.spawns import Spawn2
 from common.models.spawns import SpawnGroup
 from common.utils import calculate_item_price
 from quests.models import Quests
-from .abilities.special_abilities import get_ability_by_name
+from .abilities.special_abilities import get_ability_by_id
 from .forms import NpcSearchForm
 
 logger = logging.getLogger(__name__)
@@ -456,12 +456,9 @@ def view_npc(request, npc_id):
 
 
 @require_http_methods(["GET"])
-def npc_special_abilities_api(request, ability_name:str):
-    if not ability_name:
-        return JsonResponse({'error': 'Ability name is required'}, status=400)
-
-    ability = get_ability_by_name(ability_name)
+def npc_special_abilities_api(request, ability_id: int):
+    ability = get_ability_by_id(ability_id)
     if ability:
         return JsonResponse(asdict(ability))
 
-    return JsonResponse({'error': f'Ability "{ability_name}" not found'}, status=404)
+    return JsonResponse({'error': f'Ability {ability_id} not found'}, status=404)
