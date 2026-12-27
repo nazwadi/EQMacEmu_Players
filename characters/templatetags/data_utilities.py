@@ -835,21 +835,33 @@ def npc_special_ability(values):
         50: 'Immune NPC Aggro'
     }
 
-    result = list()
-    abilities = values.split('^')
-    for ability in abilities:
-        codes = ability.split(',')
-        try:
-            ability_code = codes[0].strip()
-            ability = npc_special_abilities[int(ability_code)]
-            html = (f'<button class="ability-button npc_special_ability list-group-item list-group-item-action d-inline-flex align-items-center gap-2" '
-                    f'data-url="{ability}" type="button">'
-                    f'{ability}'
-                    f'</button>')
-            result.append(html)
-        except (IndexError, ValueError, KeyError) as e:
-            logger.warning(f"Error processing NPC ability '{ability}': {e}")
+    result = []
+    for entry in values.split('^'):
+        codes = [c.strip() for c in entry.split(',')]
+        if len(codes) < 2:
+            # Empty column, stray '^', or malformed entry: TAKP ignores these
             continue
+
+        try:
+            code, value = int(codes[0]), int(codes[1])
+        except ValueError:
+            logger.warning("Malformed NPC special ability %r", entry)
+            continue
+
+        if value == 0:
+            # TAKP treats level 0 as disabled
+            continue
+
+        name = npc_special_abilities.get(code)
+        if name is None:
+            logger.warning("Unknown NPC special ability id %d in %r", code, entry)
+            continue
+
+        html = (f'<button class="ability-button npc_special_ability list-group-item list-group-item-action '
+                f'd-inline-flex align-items-center gap-2" data-url="{name}" type="button">'
+                f'{name}'
+                f'</button>')
+        result.append(html)
     return ''.join(result)
 
 
