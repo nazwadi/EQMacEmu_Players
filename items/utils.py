@@ -1,7 +1,11 @@
+import logging
+
 from common.constants import ITEM_STATS
 from typing import Optional, Tuple
 from common.models.items import Items
 from common.models.spells import SpellsNew
+
+logger = logging.getLogger(__name__)
 
 def get_class_bitmask(class_id):
     """
@@ -158,29 +162,20 @@ def get_item_effect(item: Items) -> Tuple[Optional[str], Optional[int], Optional
              effect_id is the corresponding effect ID or None, and focus_effect_name is the focus effect name or None.
     """
     try:
-        print(f"=== get_item_effect called for item {item.id} ===")
-
         effect_types = [
             ('click_effect', item.click_effect),
             ('worn_effect', item.worn_effect),
             ('proc_effect', item.proc_effect),
         ]
 
-        print(f"Effect values: click={item.click_effect}, worn={item.worn_effect}, proc={item.proc_effect}")
-
         for _, effect_id in effect_types:
             if not effect_id or effect_id <= 0:
                 continue
 
-            print(f"Checking effect_id: {effect_id}")
             effect = SpellsNew.objects.filter(id=effect_id).first()
-            print(f"Effect query result: {effect}")
 
             if effect:
-                print(f"Effect name: '{effect.name}'")
                 if effect.name is not None and effect.name != '':
-                    print(f"Returning: name='{effect.name}', id={effect_id}")
-
                     focus_effect_name = None
                     if item.focus_effect and item.focus_effect > 0:
                         focus_effect = SpellsNew.objects.filter(id=item.focus_effect).first()
@@ -189,23 +184,15 @@ def get_item_effect(item: Items) -> Tuple[Optional[str], Optional[int], Optional
 
                     return effect.name, effect_id, focus_effect_name
 
-        print("No valid effect found, returning None, None")
-        print("Checking focus effect...")
         focus_effect_name = None
         if item.focus_effect and item.focus_effect > 0:
-            print(f"Checking focus_effect_id: {item.focus_effect}")
             focus_effect = SpellsNew.objects.filter(id=item.focus_effect).first()
-            print(f"Focus effect query result: {focus_effect}")
             if focus_effect and focus_effect.name:
                 focus_effect_name = focus_effect.name
-                print(f"Focus effect name: '{focus_effect_name}'")
 
         # No valid effect with a non-null, non-empty name found
         return None, None, focus_effect_name
 
-    except Exception as e:
-        print(f"ERROR in get_item_effect: {e}")
-        print(f"ERROR TYPE: {type(e).__name__}")
-        import traceback
-        print(f"Traceback:\n{traceback.format_exc()}")
+    except Exception:
+        logger.exception("get_item_effect failed for item %s", item.id)
         return None, None, None

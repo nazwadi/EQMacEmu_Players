@@ -375,6 +375,7 @@ LOGGING = {
         'django': {
             'handlers': LOG_HANDLERS,
             'level': 'WARNING',
+            'propagate': False,
         },
         'django.security.DisallowedHost': {
             'handlers': ['null'],
@@ -390,6 +391,10 @@ LOGGING = {
             'level': 'ERROR',
             'propagate': False,
         },
+    },
+    'root': {
+        'handlers': LOG_HANDLERS,
+        'level': 'WARNING',
     },
 }
 

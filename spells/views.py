@@ -160,7 +160,6 @@ def list_spells(request, class_id):
     if result is not None:
         for spell in result:
             result = SpellExpansion.objects.filter(id=spell.id).first()
-            print(result)
             expansion = result.expansion if result else None
             spell_effects = prep_spell_data(spell)
             if spell.level in spells:

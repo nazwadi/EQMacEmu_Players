@@ -29,7 +29,6 @@ class NpcSearchForm(forms.Form):
         self.fields['select_expansion'].choices = [('-1', 'any')] + [
             (str(e['id']), e['exp']) for e in expansions
         ]
-        print(self.fields['select_expansion'].choices)
         self.fields['select_npc_body_type'].choices = [('-1', 'any')] + [
             (str(b['id']), b['type']) for b in npc_body_types
         ]

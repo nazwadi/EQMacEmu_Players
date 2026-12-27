@@ -5,6 +5,7 @@ These functions are generally used by the magelo view but didn't belong in that 
 """
 from enum import IntEnum
 from enum import Enum
+import logging
 import math
 from typing import Union
 
@@ -12,6 +13,8 @@ from django.core.cache import cache
 from django.core.exceptions import PermissionDenied
 
 from .models import CharacterPermissions
+
+logger = logging.getLogger(__name__)
 
 
 class CasterClass(Enum):
@@ -58,9 +61,8 @@ def get_permissions(user, character_name, gm_level, anon_level):
         # For normal users (non-GM, non-anonymous), use their stored permissions
         return base_permissions
 
-    except Exception as e:
-        # Log the error and return base permissions if something goes wrong
-        print(f"Error getting permissions for user {user}: {str(e)}")
+    except Exception:
+        logger.exception("Error getting permissions for user %s", user)
         return base_permissions
 
 
