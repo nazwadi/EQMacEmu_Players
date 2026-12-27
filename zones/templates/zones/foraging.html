@@ -18,7 +18,7 @@
                 <tbody>
                 {% for item_id, item_name, item_icon, skill_level, chance, min_expansion, max_expansion in forage %}
                     <tr>
-                        <td><img src="{% static '/images/items' %}/item_{{ item_icon }}.png"
+                        <td><img src="{% static 'images/items' %}/item_{{ item_icon }}.png"
                                  alt="{{ item_name }}">
                             <a href="/items/view/{{ item_id }}" target="_blank">{{ item_name }}</a>
                         </td>
@@ -26,13 +26,13 @@
                         <td>{{ chance }}%</td>
                         <td><img src="
                                 {% if min_expansion == -1 %}
-                                    {% static "/images/Original.gif" %}
+                                    {% static "images/Original.gif" %}
                                 {% else %}
-                                    {% static "/images/" %}{{ min_expansion|expansion_icon }}
+                                    {% static "images/" %}{{ min_expansion|expansion_icon }}
                                 {% endif %}"
                                  alt="{{ min_expansion|expansion_name|capfirst }} expansion"></td>
                         <td>{% if max_expansion == -1 %}All{% elif max_expansion == 99 %}All Remaining{% else %}
-                            <img src="{% static "/images/" %}{{ max_expansion|expansion_icon }}"
+                            <img src="{% static "images/" %}{{ max_expansion|expansion_icon }}"
                                  alt="{{ max_expansion|expansion_name|capfirst }} expansion">{% endif %}</td>
                     </tr>
                 {% endfor %}

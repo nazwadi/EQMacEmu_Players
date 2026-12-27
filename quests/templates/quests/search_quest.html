@@ -144,7 +144,7 @@
                                     {{ quest.minimum_level|default:"1" }}{% if quest.maximum_level == -1 %}+{% else %} - {{ quest.maximum_level }}{% endif %}
                                 </td>
                                 <td>
-                                    <img src="{% static '/images/' %}{{ quest.expansion_introduced|expansion_icon }}"
+                                    <img src="{% static 'images/' %}{{ quest.expansion_introduced|expansion_icon }}"
                                          loading="lazy"
                                          alt="{{ quest.expansion_introduced|exp_filter|title }}"
                                          title="{{ quest.expansion_introduced|exp_filter|title }}"

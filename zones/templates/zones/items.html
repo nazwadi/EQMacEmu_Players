@@ -16,7 +16,7 @@
                 {% for id, name, icon, dropping_npcs in items %}
                     <tr>
                         <td>
-                            <img src="{% static "/images/items/" %}item_{{ icon }}.png"
+                            <img src="{% static "images/items/" %}item_{{ icon }}.png"
                                  alt="item_{{ icon }}.png">
                             <a href="/items/view/{{ id }}">{{ name|clean_name }}</a>
                         </td>

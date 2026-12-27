@@ -33,7 +33,7 @@
                                             {% for entry in discovered_items %}
                                                 <tr>
                                                     <td style="width: 10px;">{{ entry.item_id }}</td>
-                                                    <td style="width:10px;"><img src="{% static '/images/items' %}/item_{{ entry.item_id.icon }}.png"
+                                                    <td style="width:10px;"><img src="{% static 'images/items' %}/item_{{ entry.item_id.icon }}.png"
                                                              alt="item_{{ entry.item_id.icon }}.png"></td>
                                                     <td>
                                                         <a href="/items/view/{{ entry.item_id }}"

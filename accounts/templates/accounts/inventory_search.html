@@ -340,8 +340,8 @@
                                 <tr class="item-row {% if item_group.list|length > 1 %}grouped{% if forloop.last %} group-last{% endif %}{% endif %}">
                                     <td>{{ item.itemid }}</td>
                                     <td>
-                                        <img style="background:url({% static "/images/icons/blank_slot.gif" %});"
-                                             src="{% static "/images/items/" %}item_{{ item.icon }}.png"
+                                        <img style="background:url({% static "images/icons/blank_slot.gif" %});"
+                                             src="{% static "images/items/" %}item_{{ item.icon }}.png"
                                              alt="item_{{ item.icon }}.png">
                                         <a class="tooltip-link link" data-url="{{ item.itemid }}"
                                            href="/items/view/{{ item.itemid }}">{{ item.item_name }}</a>

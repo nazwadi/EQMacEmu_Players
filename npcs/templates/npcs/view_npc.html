@@ -400,7 +400,7 @@
                                     <ul>
                                         {% if npc_spell_proc_data.proc %}
                                             <li class="px-1">
-                                                <img src="{% static "/images/icons/" %}{{ npc_spell_proc_data.custom_icon }}.gif"
+                                                <img src="{% static "images/icons/" %}{{ npc_spell_proc_data.custom_icon }}.gif"
                                                      alt="{{ npc_spell_proc_data.spell_name }}"/>
                                                 <a href="/spells/view/{{ npc_spell_proc_data.proc }}">{{ npc_spell_proc_data.spell_name }}</a>
                                             </li>
@@ -418,7 +418,7 @@
                                     <ul>
                                         {% for custom_icon, spell_name, spell_id in npc_spells_entries %}
                                             <li>
-                                                <img src="{% static "/images/icons/" %}{{ custom_icon }}.gif"
+                                                <img src="{% static "images/icons/" %}{{ custom_icon }}.gif"
                                                      alt="{{ spell_name }}"/>
                                                 <span class="px-1"><a href="/spells/view/{{ spell_id }}">{{ spell_name }}</a></span>
                                             </li>
@@ -645,17 +645,17 @@
                                 <thead class="eq-table-floating-header">
                                 <tr>
                                     <th>Item Name</th>
-                                    <th><img src="{% static "/images/icons/Platinum.png" %}" alt="Platinum"></th>
-                                    <th><img src="{% static "/images/icons/Gold.png" %}" alt="Gold"></th>
-                                    <th><img src="{% static "/images/icons/Silver.png" %}" alt="Silver"></th>
-                                    <th><img src="{% static "/images/icons/Copper.png" %}" alt="Copper"></th>
+                                    <th><img src="{% static "images/icons/Platinum.png" %}" alt="Platinum"></th>
+                                    <th><img src="{% static "images/icons/Gold.png" %}" alt="Gold"></th>
+                                    <th><img src="{% static "images/icons/Silver.png" %}" alt="Silver"></th>
+                                    <th><img src="{% static "images/icons/Copper.png" %}" alt="Copper"></th>
                                     <th>Qty</th>
                                 </tr>
                                 </thead>
                                 <tbody>
                                 {% for item in merchant_list %}
                                     <tr>
-                                        <td><img src="{% static "/images/items/" %}item_{{ item.icon }}.png"
+                                        <td><img src="{% static "images/items/" %}item_{{ item.icon }}.png"
                                                  alt="{{ item.name }}">&nbsp;<a href="/items/view/{{ item.id }}"
                                                                                     target="_blank" rel="noopener noreferrer">{{ item.name }}</a>
                                         </td>
