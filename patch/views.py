@@ -2,7 +2,7 @@ import csv
 import json
 from collections import OrderedDict
 from django.http import HttpResponse, StreamingHttpResponse
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, render
 from django.db import connection
 from django.db.models import Q
 from django.utils.html import escape
@@ -268,7 +268,7 @@ def view_patch_message(request, slug: str):
     from spells.models import SpellPatchHistory
     from zones.models import ZonePatchHistory
 
-    patch_message = PatchMessage.objects.get(slug=slug)
+    patch_message = get_object_or_404(PatchMessage, slug=slug)
     next_patch = PatchMessage.objects.filter(
         Q(patch_date=patch_message.patch_date, patch_number_this_date__gt=patch_message.patch_number_this_date) |
         Q(patch_date__gt=patch_message.patch_date)
@@ -355,7 +355,7 @@ def view_patch_message(request, slug: str):
 
 def patch_raw(request, slug: str):
     """Return the plain-text body as a downloadable .txt file."""
-    patch_message = PatchMessage.objects.get(slug=slug)
+    patch_message = get_object_or_404(PatchMessage, slug=slug)
     response = HttpResponse(
         patch_message.body_plaintext or '',
         content_type='text/plain; charset=utf-8',

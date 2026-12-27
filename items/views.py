@@ -594,7 +594,10 @@ def best_in_slot(request: HttpRequest, class_id: int = None) -> HttpResponse:
         for label, ids in _BIS_CLASS_ARCHETYPES
     ]
 
-    if class_id is None or not 0 < class_id < 16:
+    if class_id is not None and not 1 <= class_id <= 15:
+        raise Http404("Sorry, that class id doesn't exist.")
+
+    if class_id is None:
         return render(request=request,
                       template_name="items/best_in_slot.html",
                       context={
@@ -798,8 +801,11 @@ def bis_history(request: HttpRequest, class_id: int = None) -> HttpResponse:
         for label, ids in _BIS_CLASS_ARCHETYPES
     ]
 
+    if class_id is not None and not 1 <= class_id <= 15:
+        raise Http404("Sorry, that class id doesn't exist.")
+
     qs = BISRevision.objects.select_related('changed_by').order_by('-changed_at')
-    if class_id and class_id in PLAYER_CLASSES:
+    if class_id:
         qs = qs.filter(class_id=class_id)
         selected_class = PLAYER_CLASSES[class_id]
     else:

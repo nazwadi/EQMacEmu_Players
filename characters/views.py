@@ -34,6 +34,8 @@ def index_request(request):
 
 def experience(request, race_id=None):
     if race_id is not None:
+        if race_id not in PLAYER_RACIAL_EXP_MODIFIERS:
+            raise Http404("Unknown race.")
         cursor = connections['game_database'].cursor()
         cursor.execute("""SELECT level, exp_mod, aa_exp_mod FROM level_exp_mods""")
         exp_mod = cursor.fetchall()
@@ -54,7 +56,7 @@ def experience(request, race_id=None):
                 'six_rule': six_rule
             })
             prev_xp = current_xp
-        selected_race, racial_modifier = PLAYER_RACIAL_EXP_MODIFIERS.get(race_id, 0)
+        selected_race, racial_modifier = PLAYER_RACIAL_EXP_MODIFIERS[race_id]
 
         return render(request=request, template_name="characters/exp.html",
                       context={"PLAYER_RACIAL_EXP_MODIFIERS": PLAYER_RACIAL_EXP_MODIFIERS,

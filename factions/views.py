@@ -1,3 +1,4 @@
+from django.http import Http404
 from django.shortcuts import render, redirect
 from django.db import connections
 
@@ -81,6 +82,8 @@ def view_faction(request, faction_id):
         cursor = connections['game_database'].cursor()
         cursor.execute(faction_name_query, [faction_id])
         faction_info = cursor.fetchone()
+        if faction_info is None:
+            raise Http404("Faction not found.")
 
         # Kill these NPCs to raise faction
         raise_faction_query = """SELECT DISTINCT
@@ -143,12 +146,15 @@ def view_faction(request, faction_id):
         if request.user.is_authenticated:
             ls_accounts = LoginServerAccounts.objects.filter(ForumName=request.user.username)
             ls_account_ids = [ls_account.LoginServerID for ls_account in ls_accounts]
-            cursor = connections['game_database'].cursor()
-            character_query = ("SELECT DISTINCT cd.id, cd.name, cd.race, cd.class, cd.deity "
-                               "FROM account ac JOIN character_data cd ON ac.id = cd.account_id "
-                               "WHERE ac.lsaccount_id IN %s")
-            cursor.execute(character_query, [tuple(ls_account_ids)])
-            result = cursor.fetchall()
+            result = []
+            # An empty IN () is invalid SQL, so skip the query for users with no linked game accounts
+            if ls_account_ids:
+                cursor = connections['game_database'].cursor()
+                character_query = ("SELECT DISTINCT cd.id, cd.name, cd.race, cd.class, cd.deity "
+                                   "FROM account ac JOIN character_data cd ON ac.id = cd.account_id "
+                                   "WHERE ac.lsaccount_id IN %s")
+                cursor.execute(character_query, [tuple(ls_account_ids)])
+                result = cursor.fetchall()
             character_faction_list = []
             CharacterFaction = namedtuple("FactionTableRow", "id name modified_base min_cap max_cap current_value")
             for cd_id, cd_name, cd_race, cd_class, cd_deity in result:
@@ -172,4 +178,4 @@ def view_faction(request, faction_id):
                                    "raise_faction": raise_faction_groups,
                                    "lower_faction": lower_faction_groups},
                           template_name="factions/view_faction.html")
-    redirect("/factions/search")
+    return redirect("/factions/search")

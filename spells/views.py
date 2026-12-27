@@ -116,6 +116,8 @@ def list_spells(request, class_id):
     :param class_id: a class id field unique identifier
     :return: Http response
     """
+    if not 1 <= class_id <= 15:
+        raise Http404("Sorry, that class id doesn't exist.")
     clsid = class_id if class_id in [2, 3, 4, 5, 6, 8, 10, 11, 12, 13, 14, 15] else 0
     match clsid:
         case 2:

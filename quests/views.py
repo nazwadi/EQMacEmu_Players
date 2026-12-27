@@ -56,7 +56,8 @@ def view_quest(request, quest_id):
                           "quest_exists": False,
                           "quest_id": quest_id,
                       },
-                      template_name="quests/view_quest.html")
+                      template_name="quests/view_quest.html",
+                      status=404)
 
     starting_npc = NPCTypes.objects.filter(id=quest.starting_npc_id).first()
 

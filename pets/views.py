@@ -55,6 +55,7 @@ def list_pets(request, pet_class_id: int = None):
         # When pet_class_id isn't specified, don't show error. However, if it is out of range, show the error.
         if pet_class_id is not None:
             messages.error(request, f"Please specify a valid pet class id (1 -15).")
+            return render(request=request, template_name="pets/list_pets.html", context=context, status=404)
 
     return render(request=request, template_name="pets/list_pets.html", context=context)
 
@@ -69,13 +70,13 @@ def view_pet(request, pet_name: str = None):
     """
     if not pet_name:
         messages.error(request, "No pet name provided.")
-        return render(request, "404.html", {})
+        return render(request, "404.html", {}, status=404)
 
     # Get pet info
     pet = NPCTypes.objects.filter(name=pet_name).first()
     if not pet:
         messages.error(request, f"Pet '{pet_name}' not found.")
-        return render(request, "404.html", {})
+        return render(request, "404.html", {}, status=404)
 
     context = {"pet": pet}
 

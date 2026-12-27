@@ -125,8 +125,9 @@ MIDDLEWARE = [
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django_otp.middleware.OTPMiddleware',
-    'EQMacEmu_Players.middleware.StaffMFARequiredMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
+    # Must come after MessageMiddleware: it calls messages.warning()
+    'EQMacEmu_Players.middleware.StaffMFARequiredMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
