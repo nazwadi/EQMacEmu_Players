@@ -74,6 +74,8 @@ urlpatterns = [
     path("raids/", include("raid_scheduler.urls")),
     path("petitions/", include("petitions.urls")),
     path('robots.txt', robots_txt),
+    # Old AllaClone links (/allaclone/item.php?id=..., etc.): this site replaces it, so send them to the home page
+    re_path(r"^allaclone(?:/.*)?$", RedirectView.as_view(pattern_name="home", permanent=True), name="allaclone_redirect"),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
 if settings.WIKI_REDIRECT_URL:
