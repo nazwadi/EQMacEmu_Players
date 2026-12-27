@@ -1,5 +1,6 @@
-import random
 import math
+import random
+import re
 from common.models.items import Items
 from common.models.spells import SpellsNew
 from common.constants import SE
@@ -597,8 +598,9 @@ def calc_spell_effect_value(formula, base_value, max_value, level):
             result = negation * abs_base_value
         case 121:
             result = abs_base_value + (level / 3)
-        case 123:
-            result = random.randint(abs_base_value, abs(max_value))
+        case 123:  # random at cast time; descriptions use formula_123_range() instead
+            span = max_value - abs_base_value
+            result = abs_base_value + random.randint(min(1, span), max(1, span))
         case 124:
             result = abs_base_value
             if level > 50:
@@ -650,6 +652,29 @@ def calc_spell_effect_value(formula, base_value, max_value, level):
     if base_value < 0 < result:
         result *= -1
     return result
+
+
+def formula_123_range(base_value: int, max_value: int) -> tuple:
+    """
+    The smallest and largest values formula 123 can produce. It is random at cast time and ignores level:
+    TAKP computes abs(base) + random.Int(1, max - abs(base)), where Int swaps reversed bounds, then caps
+    the result at max and makes it negative when base is negative (CalcSpellEffectValue_formula in
+    Server/zone/spell_effects.cpp).
+
+    :return: (value from the lowest draw, value from the highest draw), signed like the spell effect
+    """
+    abs_base_value = abs(base_value)
+    span = max_value - abs_base_value
+    negation = -1 if max_value < base_value and max_value != 0 else 1
+    values = []
+    for draw in (min(1, span), max(1, span)):
+        value = abs_base_value + draw
+        if max_value != 0:
+            value = min(value, max_value) if negation == 1 else max(value, max_value)
+        if base_value < 0 < value:
+            value = -value
+        values.append(value)
+    return values[0], values[1]
 
 
 def determine_spell_effect_max_level(formula: int, effect_base_value: int, max_value: int, start_level: int) -> int:
@@ -773,13 +798,19 @@ def build_effect_descriptions(spell_data: object, effects: list, spell_duration:
         # Effect ID 10 (CHA) with 0 increase/decrease is an anomaly (see Yaulp: ID 205)
         if effect_id == 254 or (effect_id == 10 and effect_base_value == 0):
             continue
-        base = calc_spell_effect_value(formula, effect_base_value, effect_max_value, min_level)
-        max_value = calc_spell_effect_value(formula, effect_base_value, effect_max_value, server_max_level)
+        random_range = formula == 123
+        if random_range:
+            # Random at cast time regardless of level: describe the whole range, not one sampled value
+            base, max_value = formula_123_range(effect_base_value, effect_max_value)
+            max_level = min_level
+        else:
+            base = calc_spell_effect_value(formula, effect_base_value, effect_max_value, min_level)
+            max_value = calc_spell_effect_value(formula, effect_base_value, effect_max_value, server_max_level)
 
-        base = math.floor(base)
-        max_value = math.floor(max_value)
+            base = math.floor(base)
+            max_value = math.floor(max_value)
 
-        max_level = determine_spell_effect_max_level(formula, effect_base_value, max_value, min_level)
+            max_level = determine_spell_effect_max_level(formula, effect_base_value, max_value, min_level)
 
         description = ""
         match effect_id:
@@ -979,6 +1010,9 @@ def build_effect_descriptions(spell_data: object, effects: list, spell_duration:
                     if max_value < 0:
                         max_value = -max_value
                     description += f" by {-max_value if max_value < 0 else max_value}"
+        if random_range and description:
+            # The effect descriptions above label each end of a range with a level; level doesn't apply here
+            description = re.sub(r" \(L\d+\)", "", description) + " (random)"
         # Replacing - (negative) signs because we use terms like "Decrease" and so absolute values are needed
         spell_descriptions.append((slot_id, description.replace("-","")))
     return spell_descriptions
