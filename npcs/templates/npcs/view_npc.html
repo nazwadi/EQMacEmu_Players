@@ -715,7 +715,7 @@
                             konvaScript.src = 'https://unpkg.com/konva@9/konva.min.js';
                             konvaScript.onload = function () {
                                 const mapScript = document.createElement('script');
-                                mapScript.src = '/static/konvamap.js';
+                                mapScript.src = '{% static "konvamap.js" %}';
                                 mapScript.onload = function () {
                                     // Remove loading placeholder
                                     const placeholder = document.getElementById('map-placeholder');

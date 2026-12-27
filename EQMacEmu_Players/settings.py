@@ -343,7 +343,8 @@ STATICFILES_DIRS = [
 
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
+    # Hashed file names (main.3f9a1c2b.css) so a changed file gets a new URL and long cache lifetimes are safe
+    "staticfiles": {"BACKEND": "EQMacEmu_Players.storage.ForgivingManifestStaticFilesStorage"},
 }
 
 # Default primary key field type
