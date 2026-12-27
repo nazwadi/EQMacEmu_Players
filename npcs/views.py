@@ -5,7 +5,7 @@ from django.shortcuts import render, redirect
 from django.db import connections
 from django.db.models import Q
 from django.core.exceptions import ObjectDoesNotExist
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from django.http import HttpResponseNotAllowed
 from dataclasses import asdict
 from collections import namedtuple
@@ -184,9 +184,9 @@ def view_npc(request, npc_id):
     :return: Http response
     """
     npc_data = NPCTypes.objects.filter(id=npc_id).first()
-    npc_page_text = NpcPage.objects.filter(npc_id=npc_id).first()
     if npc_data is None:
-        return redirect("accounts:index")
+        raise Http404("This NPC does not exist")
+    npc_page_text = NpcPage.objects.filter(npc_id=npc_id).first()
     cursor = connections['game_database'].cursor()
 
     try:
