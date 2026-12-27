@@ -1,19 +1,14 @@
 import datetime
-import logging
 
 from django import template
-from django.utils.html import format_html
 from common.constants import PLAYER_CLASSES
 from common.constants import PLAYER_DEITIES
 from common.constants import PLAYER_LANGUAGES
 from common.constants import PLAYER_RACES
 from common.constants import RACES
 from common.constants import ZONE_SHORT_TO_LONG
-from npcs.abilities import get_ability_by_id
 
 register = template.Library()
-
-logger = logging.getLogger(__name__)
 
 @register.filter(name='clean_name')
 def clean_name(value):
@@ -775,50 +770,6 @@ def faction_level(value):
         return "Scowls"
     else:
         return "Max Scowls"
-
-
-# Special abilities that are defined in TAKP but never used by its zone server
-# (6 Triple Attack, 40 Chase Distance), so listing them on a page would mislead players.
-_IGNORED_BY_SERVER = {6, 40}
-
-
-@register.filter(name="npc_special_ability")
-def npc_special_ability(values):
-    """Convert NPC special ability codes into HTML for human consumption"""
-    if values is None:
-        return ''
-
-    result = []
-    for entry in values.split('^'):
-        codes = [c.strip() for c in entry.split(',')]
-        if len(codes) < 2:
-            # Empty column, stray '^', or malformed entry: TAKP ignores these
-            continue
-
-        try:
-            code, value = int(codes[0]), int(codes[1])
-        except ValueError:
-            logger.warning("Malformed NPC special ability %r", entry)
-            continue
-
-        if value == 0:
-            # TAKP treats level 0 as disabled
-            continue
-
-        if code in _IGNORED_BY_SERVER:
-            continue
-
-        ability = get_ability_by_id(code)
-        if ability is None:
-            logger.warning("Unknown NPC special ability id %d in %r", code, entry)
-            continue
-
-        result.append(format_html(
-            '<button class="ability-button npc_special_ability list-group-item list-group-item-action '
-            'd-inline-flex align-items-center gap-2" data-ability-id="{}" type="button">{}</button>',
-            ability.id, ability.name,
-        ))
-    return ''.join(result)
 
 
 @register.filter(name="multiply")
