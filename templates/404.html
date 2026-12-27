@@ -4,8 +4,9 @@
     <div class="container py-5">
         <h1>Whoops!</h1>
         <h5>Quoth the server, 404 (page not found).</h5>
-        {# Django passes "Resolver404" when no URL matched; only show messages a view raised on purpose #}
-        {% if exception and exception != "Resolver404" %}
+        {# Only show messages a view raised on purpose: Django passes "Resolver404" when no URL matched, #}
+        {# and get_object_or_404 raises "No <Model> matches the given query.", which names internal models #}
+        {% if exception and exception != "Resolver404" and "matches the given query." not in exception %}
             <p class="mt-3">{{ exception }}</p>
         {% else %}
             <p class="mt-3">Either the page you are looking for does not exist, or your lock-picking skill is too low!</p>
