@@ -42,7 +42,7 @@ from common.constants import (
     PLAYER_CLASSES,
     PLAYER_RACES,
 )
-from items.utils import build_stat_query, get_class_bitmask, get_item_effect, get_race_bitmask
+from items.utils import build_stat_query, get_class_bitmask, get_race_bitmask
 
 from django_ratelimit.decorators import ratelimit
 

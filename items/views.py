@@ -13,7 +13,7 @@ from items.models import BISEntry, BISRevision, ItemExpansion, ItemPatchHistory,
 from items.utils import get_class_bitmask
 from items.utils import get_race_bitmask
 from items.utils import build_stat_query
-from items.utils import get_item_effect
+from items.utils import get_item_effect_names
 from common.constants import PLAYER_CLASSES
 from common.constants import PLAYER_RACES
 from common.constants import EQUIPMENT_SLOTS
@@ -355,7 +355,7 @@ def view_item(request, item_id):
     if item is None:
         raise Http404(f"The Item you requested, {item_id}, does not exist.")
 
-    effect_name, effect_id, focus_effect_name = get_item_effect(item)
+    effect_names = get_item_effect_names(item)
 
     cursor = connections['game_database'].cursor()
     cursor.execute("""SELECT tradeskill_recipe.id, tradeskill_recipe.name, tradeskill_recipe.tradeskill, 
@@ -483,9 +483,8 @@ def view_item(request, item_id):
                       "item": item,
                       "obj_path": obj_path,
                       "drops_from": drops_from,
-                      "effect_name": effect_name,
-                      "focus_effect_name": focus_effect_name,
-                      "og_description": item.generate_og_description(effect_name, focus_effect_name),
+                      "effect_names": effect_names,
+                      "og_description": item.generate_og_description(effect_names),
                       "created_by_these_tradeskill_recipes": created_by_these_tradeskill_recipes,
                       "used_in_these_tradeskill_recipes": used_in_these_tradeskill_recipes,
                       "sold_by": sold_by,
@@ -506,13 +505,12 @@ def item_detail_api(request: HttpRequest, item_id: int) -> HttpResponse:
     """
     try:
         item = Items.objects.get(id=item_id)
-        effect_name, effect_id, focus_effect_name = get_item_effect(item)
+        effect_names = get_item_effect_names(item)
         response = render(
             request=request,
             template_name="items/item_stats_template.html",
             context={
-                "effect_name": effect_name,
-                "focus_effect_name": focus_effect_name,
+                "effect_names": effect_names,
                 "item": item,
             }
         )

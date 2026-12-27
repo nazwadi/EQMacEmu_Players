@@ -1,7 +1,7 @@
 import logging
 
 from common.constants import ITEM_STATS
-from typing import Optional, Tuple
+from typing import Dict, Optional
 from common.models.items import Items
 from common.models.spells import SpellsNew
 
@@ -153,30 +153,30 @@ def build_stat_query(clause: str,
 
     return partial_query, error_messages
 
-def get_item_effect(item: Items) -> Tuple[Optional[str], Optional[int], Optional[str]]:
+def get_item_effect_names(item: Items) -> Dict[str, Optional[str]]:
     """
-    Retrieve the name and ID of an item's effects, checking click, worn, proc, and focus effects.
+    Look up the spell name for each of an item's effect slots, in one query.
 
     :param item: An Items instance containing effect IDs.
-    :return: A tuple of (effect_name, effect_id, focus_effect_name), where effect_name is the primary spell name or None,
-             effect_id is the corresponding effect ID or None, and focus_effect_name is the focus effect name or None.
+    :return: A dict with the keys 'click', 'worn', 'proc' and 'focus'. Each value is that slot's spell name,
+             or None when the slot is unset (0 or -1) or its spell is missing or has no name.
     """
-    def spell_name(spell_id):
-        if not spell_id or spell_id <= 0:
-            return None
-        return SpellsNew.objects.filter(id=spell_id).values_list('name', flat=True).first() or None
+    slots = {
+        'click': item.click_effect,
+        'worn': item.worn_effect,
+        'proc': item.proc_effect,
+        'focus': item.focus_effect,
+    }
+    spell_ids = {spell_id for spell_id in slots.values() if spell_id and spell_id > 0}
 
-    try:
-        effect_name, effect_id = None, None
-        # The first of click, worn, proc that points to a spell with a name wins
-        for candidate in (item.click_effect, item.worn_effect, item.proc_effect):
-            name = spell_name(candidate)
-            if name:
-                effect_name, effect_id = name, candidate
-                break
+    names = {}
+    if spell_ids:
+        try:
+            names = dict(SpellsNew.objects.filter(id__in=spell_ids).values_list('id', 'name'))
+        except Exception:
+            logger.exception("get_item_effect_names failed for item %s", item.id)
 
-        return effect_name, effect_id, spell_name(item.focus_effect)
-
-    except Exception:
-        logger.exception("get_item_effect failed for item %s", item.id)
-        return None, None, None
+    return {
+        slot: (names.get(spell_id) or None) if spell_id and spell_id > 0 else None
+        for slot, spell_id in slots.items()
+    }

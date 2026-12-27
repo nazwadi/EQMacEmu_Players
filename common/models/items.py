@@ -229,8 +229,14 @@ class Items(models.Model):
             return f"+{value}"
         return str(value)
 
-    def generate_og_description(self, effect_name=None, focus_effect_name=None):
-        """Generate Open Graph description for Discord/social media"""
+    def generate_og_description(self, effect_names=None):
+        """
+        Generate Open Graph description for Discord/social media
+
+        :param effect_names: dict from items.utils.get_item_effect_names() with 'click', 'worn', 'proc'
+                             and 'focus' spell names (None for an empty slot)
+        """
+        effect_names = effect_names or {}
         lines = []
 
         # Item flags row
@@ -319,8 +325,8 @@ class Items(models.Model):
 
         # Focus effects (these need separate effect name lookup)
         if self.focus_effect and self.focus_effect > 0:
-            if focus_effect_name:
-                focus_mods.append(f"Focus: {focus_effect_name}")
+            if effect_names.get('focus'):
+                focus_mods.append(f"Focus: {effect_names['focus']}")
             else:
                 focus_mods.append(f"Focus Effect: {self.focus_effect}")
 
@@ -328,12 +334,13 @@ class Items(models.Model):
             lines.extend(focus_mods)
 
         # Effects (if stackable == 3 means spell effect)
-        if self.stackable == 3 and effect_name:
+        # Each line uses its own slot's spell name, and is skipped when that slot has none
+        if self.stackable == 3:
             effects = []
 
             # Click effects
-            if self.click_type in [1, 3, 4, 5]:
-                effect_parts = [f"Effect: {effect_name}"]
+            if self.click_type in [1, 3, 4, 5] and effect_names.get('click'):
+                effect_parts = [f"Effect: {effect_names['click']}"]
                 if self.click_type == 1:
                     effect_parts.append("(Any Slot,")
                 elif self.click_type == 4:
@@ -344,16 +351,16 @@ class Items(models.Model):
                 effects.append(" ".join(effect_parts))
 
             # Worn effects
-            if self.worn_type == 2:
-                worn_effect = f"Effect: {effect_name} (Worn)"
+            if self.worn_type == 2 and effect_names.get('worn'):
+                worn_effect = f"Effect: {effect_names['worn']} (Worn)"
                 if self.worn_effect == 998 and self.worn_level:
                     worn_effect += f" ({self.worn_level + 1}%)"
                 effects.append(worn_effect)
 
             # Proc effects
-            if self.proc_type == 0 and self.proc_effect > 0:
+            if self.proc_type == 0 and effect_names.get('proc'):
                 cast_time = "Instant" if self.cast_time == 0 else f"{self.cast_time / 1000:.1f} sec"
-                effects.append(f"Effect: {effect_name} (Combat, Casting Time: {cast_time}) at Level {self.proc_level}")
+                effects.append(f"Effect: {effect_names['proc']} (Combat, Casting Time: {cast_time}) at Level {self.proc_level}")
 
             if effects:
                 lines.extend(effects)
