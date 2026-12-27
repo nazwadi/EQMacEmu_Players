@@ -16,21 +16,6 @@
 {% block extra_css %}
     <link rel="stylesheet" href="{% static 'css/eq-ui.css' %}">
     <style>
-        .tippy-box[data-theme~="item"] {
-            position: relative;
-            pointer-events: none;
-            padding: 0;
-            border-radius: 4px;
-            background: transparent;
-        }
-
-        .tippy-box img {
-            max-width: 200px;
-            height: auto;
-            display: block;
-            border-radius: 4px;
-        }
-
         .ability-button {
             cursor: help;
         }
@@ -705,11 +690,6 @@
     </div>
 {% endblock %}
 {% block extra_js %}
-    {# Popper required for Tippy #}
-    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"
-            integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r"
-            crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/tippy.js@6/dist/tippy-bundle.umd.min.js"></script>
     <script>
         mapBaseName = JSON.parse('"{{ zone.short_name }}"');
         const creatureSpawnPoints = [
@@ -781,42 +761,6 @@
                     }
                 });
             }
-
-            // Shared Tippy factory
-            const contentCache = new Map();
-            function initTippy(selector, theme, fetchUrl, extraOptions) {
-                tippy(selector, Object.assign({
-                    content: 'Loading...',
-                    allowHTML: true,
-                    interactive: true,
-                    placement: 'auto',
-                    theme: theme,
-                    touch: 'hold',
-                    maxWidth: '90vw',
-                    appendTo: () => document.body,
-                    zIndex: 99999,
-                    popperOptions: {
-                        strategy: 'fixed',
-                        modifiers: [
-                            {name: 'preventOverflow', options: {boundary: document.body, padding: 8}},
-                            {name: 'flip', options: {padding: 8, fallbackPlacements: ['bottom', 'top', 'left', 'right']}}
-                        ]
-                    },
-                    onShow(instance) {
-                        instance.setContent('Loading...');
-                        const key = instance.reference.dataset.url;
-                        if (!key) { instance.setContent('Error: No URL provided'); return; }
-                        if (contentCache.has(key)) { instance.setContent(contentCache.get(key)); return; }
-                        fetchUrl(key)
-                            .then(content => { contentCache.set(key, content); instance.setContent(content); })
-                            .catch(err => instance.setContent(`Failed to load: ${err.message}`));
-                    }
-                }, extraOptions || {}));
-            }
-
-            initTippy('.tooltip-link', 'item', key =>
-                fetch(`/items/api/${encodeURIComponent(key)}`).then(r => r.text())
-            );
 
             // Ability detail panel — inline hover, no floating tooltip
             const abilityDetail = document.getElementById('ability-detail');

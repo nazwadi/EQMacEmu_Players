@@ -437,9 +437,21 @@ span.script {
     }
 }
 
-/* Improve tooltip positioning */
+/* Item tooltips (static/js/item-tooltips.js): the stats card draws its own frame, so the box is bare */
 .tippy-box[data-theme~="item"] {
+    position: relative;
+    pointer-events: none;
+    padding: 0;
+    border-radius: 4px;
+    background: transparent;
     max-width: min(400px, 90vw) !important;
+}
+
+.tippy-box[data-theme~="item"] img {
+    max-width: 200px;
+    height: auto;
+    display: block;
+    border-radius: 4px;
 }
 
 /* Mobile tooltip improvements */

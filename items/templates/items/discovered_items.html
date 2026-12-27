@@ -11,21 +11,6 @@
             display: inline-block;
         }
 
-        .tippy-box {
-            position: relative;
-            pointer-events: none;
-            padding: 0;
-            border-radius: 4px;
-            background: transparent;
-        }
-
-        .tippy-box img {
-            max-width: 200px;
-            height: auto;
-            display: block;
-            border-radius: 4px;
-        }
-
         .hover-link:hover + .tooltip, .tooltip:hover {
             display: block;
         }
@@ -133,8 +118,6 @@
 {% endblock %}
 {% block extra_js %}
     <script src="https://cdn.datatables.net/v/bs5/dt-2.0.2/datatables.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/tippy.js@6/dist/tippy-bundle.umd.min.js"></script>
 {% endblock %}
 {% block inline_js %}
     <script>
@@ -146,25 +129,6 @@
         $("#recent-discoveries-table").DataTable({
             order: [[3, 'desc']],
             pageLength: 50
-        });
-    });
-    document.addEventListener('DOMContentLoaded', function () {
-        tippy('.tooltip-link', {
-            content: 'Loading...',
-            allowHTML: true,
-            interactive: true,
-            placement: 'right',
-            onShow(instance) {
-                const url = instance.reference.dataset.url;
-                fetch(`/items/api/${encodeURIComponent(url)}`)
-                    .then(response => response.text())
-                    .then(content => {
-                        instance.setContent(content);
-                    })
-                    .catch(error => {
-                        instance.setContent(`Failed to load data: ${error}`);
-                    });
-            }
         });
     });
     </script>
