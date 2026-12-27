@@ -9,7 +9,7 @@ from common.models.spells import SpellsNew
 from common.models.items import Items
 from spells.models import SpellExpansion, SpellPatchHistory
 from spells.utils import calc_buff_duration
-from spells.utils import prep_spell_data
+from spells.utils import linked_names, prep_spell_data
 from django.db.models import Q
 
 
@@ -167,9 +167,11 @@ def list_spells(request, class_id):
             SpellExpansion.objects.filter(id__in=[spell.id for spell in class_spells])
             .values_list('id', 'expansion')
         )
+        # One query each for the items and spells that effect descriptions link to, instead of one per effect
+        names = linked_names(class_spells)
         for spell in class_spells:
             expansion = expansions.get(spell.id)
-            spell_effects = prep_spell_data(spell)
+            spell_effects = prep_spell_data(spell, names)
             if spell.level in spells:
                 spells[spell.level].append({"spell": spell, "spell_effects": spell_effects, "expansion": expansion})
             else:
@@ -241,23 +243,21 @@ def view_spell(request, spell_id):
 
         sp_effects = prep_spell_data(spell_data)
 
-        items_with_effect = Items.objects.filter(Q(click_effect=spell_data.id) |
-                                                 Q(worn_effect=spell_data.id) |
-                                                 Q(proc_effect=spell_data.id))
+        # The items table has ~100 columns and no index on the effect columns, so these queries scan it:
+        # fetch only the columns the template shows (about 4x faster than whole rows).
+        items_with_effect = (Items.objects.filter(Q(click_effect=spell_data.id) |
+                                                  Q(worn_effect=spell_data.id) |
+                                                  Q(proc_effect=spell_data.id))
+                             .only('id', 'Name', 'icon', 'click_effect', 'worn_effect', 'proc_effect'))
 
-        try:
-            scrolls = Items.objects.filter(scroll_effect=spell_data.id, scroll_type=7)
-        except ObjectDoesNotExist:
-            scrolls = None
-        components = list()
-        if spell_data.components1 >= 0:
-            components.append((Items.objects.filter(id=spell_data.components1).first(), spell_data.component_counts1))
-        if spell_data.components2 >= 0:
-            components.append((Items.objects.filter(id=spell_data.components2).first(), spell_data.component_counts2))
-        if spell_data.components3 >= 0:
-            components.append((Items.objects.filter(id=spell_data.components3).first(), spell_data.component_counts3))
-        if spell_data.components4 >= 0:
-            components.append((Items.objects.filter(id=spell_data.components4).first(), spell_data.component_counts4))
+        scrolls = Items.objects.filter(scroll_effect=spell_data.id, scroll_type=7).only('id', 'Name')
+
+        # Reagents: up to four (item id, count) slots, looked up in one query
+        reagent_slots = [(getattr(spell_data, f'components{n}'), getattr(spell_data, f'component_counts{n}'))
+                         for n in range(1, 5)]
+        reagent_slots = [(item_id, count) for item_id, count in reagent_slots if item_id >= 0]
+        reagents = Items.objects.only('id', 'Name').in_bulk([item_id for item_id, _ in reagent_slots])
+        components = [(reagents.get(item_id), count) for item_id, count in reagent_slots]
         result = SpellExpansion.objects.filter(id=spell_id).first()
         expansion = result.expansion if result else None
 

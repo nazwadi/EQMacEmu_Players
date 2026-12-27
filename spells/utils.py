@@ -678,7 +678,49 @@ def determine_spell_effect_max_level(formula: int, effect_base_value: int, max_v
     return temp_max_level
 
 
-def prep_spell_data(spell_data: SpellsNew):
+# Effects whose description links to another item or spell, by the slot value that holds its id
+_ITEM_LINK_EFFECTS = {32}               # Summon Item: base is the item id
+_SPELL_LINK_EFFECTS = {85, 289, 323}    # Add Proc / Improved Spell Effect / Defensive Proc: base is the spell id
+_LIMIT_SPELL_EFFECT = 139               # Limit: Spell: abs(base) is the spell id (negative means excluded)
+# TAKP gender illusions (base -1): the gender comes from the spell id (zone/mob.cpp ApplyIllusion)
+_GENDER_ILLUSIONS = {1731: 'Female', 1732: 'Male'}
+
+
+def linked_names(spells) -> dict:
+    """
+    Look up the names of every item and spell that the given spells' effects link to, in at most two queries.
+
+    :param spells: SpellsNew instances
+    :return: {'items': {item_id: name}, 'spells': {spell_id: name}}, for prep_spell_data(..., names=...)
+    """
+    item_ids, spell_ids = set(), set()
+    for spell in spells:
+        for slot_id in range(1, 13):
+            effect_id = getattr(spell, f'effectid{slot_id}')
+            base = getattr(spell, f'effect_base_value{slot_id}')
+            if effect_id in _ITEM_LINK_EFFECTS:
+                item_ids.add(base)
+            elif effect_id in _SPELL_LINK_EFFECTS:
+                spell_ids.add(base)
+            elif effect_id == _LIMIT_SPELL_EFFECT:
+                spell_ids.add(abs(base))
+    return {
+        'items': dict(Items.objects.filter(id__in=item_ids).values_list('id', 'Name')) if item_ids else {},
+        'spells': dict(SpellsNew.objects.filter(id__in=spell_ids).values_list('id', 'name')) if spell_ids else {},
+    }
+
+
+def prep_spell_data(spell_data: SpellsNew, names: dict = None):
+    """
+    Build the effect descriptions for one spell.
+
+    :param spell_data: the spell
+    :param names: linked_names() output covering this spell; looked up here when not given. Pass it when
+                  describing many spells so the lookups happen once instead of once per spell.
+    """
+    if names is None:
+        names = linked_names([spell_data])
+
     # Calculate the minimum level for this spell for spell effect description and spell_min_duration purposes
     min_level = 65 # Server max level
     for i in range(1, 16):
@@ -699,10 +741,11 @@ def prep_spell_data(spell_data: SpellsNew):
                  getattr(spell_data, f'max{slot_id}'))
             )
 
-    sp_effects = build_effect_descriptions(spell_data, sp_effects, spell_max_duration, min_level)
+    sp_effects = build_effect_descriptions(spell_data, sp_effects, spell_max_duration, min_level, names)
     return sp_effects
 
-def build_effect_descriptions(spell_data: object, effects: list, spell_duration: int, min_level: int) -> list:
+def build_effect_descriptions(spell_data: object, effects: list, spell_duration: int, min_level: int,
+                              names: dict = None) -> list:
     """
     Convert a list of raw spell effect tuple values into human-readable spell description
 
@@ -710,8 +753,19 @@ def build_effect_descriptions(spell_data: object, effects: list, spell_duration:
     :param effects:
     :param spell_duration:
     :param min_level: the minimum level that any class can scribe this spell
+    :param names: linked_names() output with the names of linked items and spells
     :return: a list of spell effect descriptions for each of 12 slots as necessary
     """
+    if names is None:
+        names = linked_names([spell_data])
+    item_names, spell_names = names['items'], names['spells']
+
+    def spell_link(spell_id):
+        name = spell_names.get(spell_id)
+        if name is None:
+            return f"unknown spell {spell_id}"  # no such spell: don't link to a 404
+        return f"<a class='link' href=/spells/view/{spell_id}>{name}</a>"
+
     server_max_level = 65
     spell_descriptions = list()
     for slot_id, effect_id, formula, effect_base_value, effect_max_value in effects:
@@ -799,9 +853,9 @@ def build_effect_descriptions(spell_data: object, effects: list, spell_duration:
                 description += f" ({effect_base_value}/{effect_max_value})"
             case 32:  # Summon Item
                 description = f"{spell_effects[effect_id]}"
-                item = Items.objects.filter(id=effect_base_value).first()
-                if item:
-                    description += f" : <a class='link' href=/items/view/{effect_base_value}>{item.Name}</a>"
+                if effect_base_value in item_names:
+                    description += (f" : <a class='link' href=/items/view/{effect_base_value}>"
+                                    f"{item_names[effect_base_value]}</a>")
             case 33 | 68 | 71 | 108 | 113 | 152:
                 description = f"{spell_effects[effect_id]}"
                 description += (f" <a class='link' href='/pets/view/{getattr(spell_data, 'teleport_zone')}'>"
@@ -813,7 +867,11 @@ def build_effect_descriptions(spell_data: object, effects: list, spell_duration:
                 description = f"{spell_effects[effect_id]} ({effect_base_value})"  # TODO: Fix output here
             case 58:
                 description = f"{spell_effects[effect_id]}:"
-                description += f"  {RACES[effect_base_value]}"
+                if effect_base_value == -1:
+                    # Gender illusion: keeps the target's race (1730 switches to the opposite gender)
+                    description += f"  {_GENDER_ILLUSIONS.get(spell_data.id, 'Opposite gender')} (same race)"
+                else:
+                    description += f"  {RACES.get(effect_base_value, f'race {effect_base_value}')}"
             case 59:  # Damage Shields
                 description = f"{spell_effects[effect_id]}"
                 if base != max_value:
@@ -838,8 +896,7 @@ def build_effect_descriptions(spell_data: object, effects: list, spell_duration:
                     description += " : same zone"
             case 85 | 289 | 323:
                 description = f"{spell_effects[effect_id]}"
-                spell = SpellsNew.objects.filter(id=effect_base_value).first()
-                description += f"  <a class='link' href=/spells/view/{effect_base_value}>{spell.name}</a>"
+                description += f"  {spell_link(effect_base_value)}"
             case 89:
                 description = f"{'Decrease' if max_value < 0 else 'Increase'} {spell_effects[effect_id]}"
                 base -= 100
@@ -872,8 +929,7 @@ def build_effect_descriptions(spell_data: object, effects: list, spell_duration:
             case 139:  # Limit: Spell
                 description = f"{spell_effects[effect_id]}"
                 v = " excluded" if effect_base_value < 0 else ""
-                spell = SpellsNew.objects.filter(id=abs(effect_base_value)).first()
-                description += f" (<a class='link' href=/spells/view/{abs(effect_base_value)}>{spell.name}</a>{v})"
+                description += f" ({spell_link(abs(effect_base_value))}{v})"
             case 140:
                 description = f"{spell_effects[effect_id]}"
                 base *= 6
