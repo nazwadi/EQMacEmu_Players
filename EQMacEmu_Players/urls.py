@@ -77,10 +77,11 @@ urlpatterns = [
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
 if settings.WIKI_REDIRECT_URL:
-    # /wiki and everything under it goes to the configured wiki's front page.
+    # /wiki/... (MediaWiki article URLs) and /w/... (MediaWiki script, API and image URLs)
+    # go to the configured wiki's front page.
     # RedirectView %-formats its url, so escape any % in it (e.g. %20).
     urlpatterns.append(re_path(
-        r"^wiki(?:/.*)?$",
+        r"^(?:wiki|w)(?:/.*)?$",
         RedirectView.as_view(url=settings.WIKI_REDIRECT_URL.replace('%', '%%'), permanent=True),
         name="wiki_redirect",
     ))

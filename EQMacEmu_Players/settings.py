@@ -60,7 +60,7 @@ DEBUG = os.environ.get('DEBUG', 'FALSE') == 'TRUE'
 ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', 'localhost').split(',')
 CSRF_TRUSTED_ORIGINS = [o for o in os.environ.get('CSRF_TRUSTED_ORIGINS', '').split(',') if o]
 
-# Where to send old /wiki/... links (e.g. after moving a wiki to its own site). Empty disables the redirect.
+# Where to send old /wiki/... and /w/... links (e.g. after moving a wiki to its own site). Empty disables the redirect.
 WIKI_REDIRECT_URL = os.environ.get('WIKI_REDIRECT_URL', '').strip()
 
 INSTALLED_APPS = [
