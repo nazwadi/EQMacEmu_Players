@@ -519,10 +519,11 @@ def item_detail_api(request: HttpRequest, item_id: int) -> HttpResponse:
         return response
 
     except Items.DoesNotExist:
-        logger.error(f"ERROR: Item {item_id} does not exist")
+        # Routine (bots and stale links); django.request already logs the 404 at WARNING
+        logger.info("item_detail_api: item %s does not exist", item_id)
         return HttpResponse(f"Item {item_id} not found", status=404)
-    except Exception as e:
-        logger.error(f"ERROR in item_detail_api for item {item_id}: {e}", exc_info=True)
+    except Exception:
+        logger.exception("item_detail_api failed for item %s", item_id)
         return HttpResponse("Internal server error", status=500)
 
 

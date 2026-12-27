@@ -161,37 +161,21 @@ def get_item_effect(item: Items) -> Tuple[Optional[str], Optional[int], Optional
     :return: A tuple of (effect_name, effect_id, focus_effect_name), where effect_name is the primary spell name or None,
              effect_id is the corresponding effect ID or None, and focus_effect_name is the focus effect name or None.
     """
+    def spell_name(spell_id):
+        if not spell_id or spell_id <= 0:
+            return None
+        return SpellsNew.objects.filter(id=spell_id).values_list('name', flat=True).first() or None
+
     try:
-        effect_types = [
-            ('click_effect', item.click_effect),
-            ('worn_effect', item.worn_effect),
-            ('proc_effect', item.proc_effect),
-        ]
+        effect_name, effect_id = None, None
+        # The first of click, worn, proc that points to a spell with a name wins
+        for candidate in (item.click_effect, item.worn_effect, item.proc_effect):
+            name = spell_name(candidate)
+            if name:
+                effect_name, effect_id = name, candidate
+                break
 
-        for _, effect_id in effect_types:
-            if not effect_id or effect_id <= 0:
-                continue
-
-            effect = SpellsNew.objects.filter(id=effect_id).first()
-
-            if effect:
-                if effect.name is not None and effect.name != '':
-                    focus_effect_name = None
-                    if item.focus_effect and item.focus_effect > 0:
-                        focus_effect = SpellsNew.objects.filter(id=item.focus_effect).first()
-                        if focus_effect and focus_effect.name:
-                            focus_effect_name = focus_effect.name
-
-                    return effect.name, effect_id, focus_effect_name
-
-        focus_effect_name = None
-        if item.focus_effect and item.focus_effect > 0:
-            focus_effect = SpellsNew.objects.filter(id=item.focus_effect).first()
-            if focus_effect and focus_effect.name:
-                focus_effect_name = focus_effect.name
-
-        # No valid effect with a non-null, non-empty name found
-        return None, None, focus_effect_name
+        return effect_name, effect_id, spell_name(item.focus_effect)
 
     except Exception:
         logger.exception("get_item_effect failed for item %s", item.id)

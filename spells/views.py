@@ -160,9 +160,15 @@ def list_spells(request, class_id):
             result = None
     spells = dict()
     if result is not None:
-        for spell in result:
-            result = SpellExpansion.objects.filter(id=spell.id).first()
-            expansion = result.expansion if result else None
+        class_spells = list(result)
+        # One query for every spell's expansion instead of one per spell.
+        # SpellExpansion lives in a different database from SpellsNew, so this can't be a join.
+        expansions = dict(
+            SpellExpansion.objects.filter(id__in=[spell.id for spell in class_spells])
+            .values_list('id', 'expansion')
+        )
+        for spell in class_spells:
+            expansion = expansions.get(spell.id)
             spell_effects = prep_spell_data(spell)
             if spell.level in spells:
                 spells[spell.level].append({"spell": spell, "spell_effects": spell_effects, "expansion": expansion})

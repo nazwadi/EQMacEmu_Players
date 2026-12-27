@@ -379,16 +379,21 @@
                                     </div>
                                 </td>
                             </tr>
+                            {# Check the filter's output, not the raw column: a value can be non-empty yet render nothing (e.g. only hidden or disabled abilities) #}
+                            {% with special_abilities_html=npc_data.special_abilities|npc_special_ability %}
+                            {% if special_abilities_html %}
                             <tr>
                                 <td>
                                     <span class="stat-label">Special Abilities:</span>
                                     <div class="list-group ability-grid d-grid gap-2"
                                          style="grid-template-columns: repeat(auto-fill, minmax(150px, 1fr))">
-                                        {{ npc_data.special_abilities|npc_special_ability|safe }}
+                                        {{ special_abilities_html|safe }}
                                     </div>
                                     <div id="ability-detail" class="ability-detail"><span class="text-muted fst-italic small">Hover an ability to see its description.</span></div>
                                 </td>
                             </tr>
+                            {% endif %}
+                            {% endwith %}
                             <tr><th class="msb_sub"> Spells</th></tr>
                             <tr>
                                 <td><span class="stat-label">Attack Proc:</span>
