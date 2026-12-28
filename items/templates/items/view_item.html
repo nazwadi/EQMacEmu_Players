@@ -4,17 +4,13 @@
 {% load tradeskill_filters %}
 {% load static static_paths %}
 {% load humanize %}
+{% block meta_description %}EQA Item Information for {{ item.get_clean_name }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_title %}{{ item.get_clean_name }}{% endblock %}
+{% block og_description %}{{ og_description }}{% endblock %}
+{% block og_image %}{{ request.scheme }}://{{ request.get_host }}{{ item.icon|static_format:'images/items/item_%s.png' }}{% endblock %}
 {% block extra_meta %}
-    {% if item.Name %}
-        <meta content="EQ Archives" property="og:site_name">
-        <meta content="article" property="og:type">
-        <meta content="{{ item.get_clean_name }}" property="og:title">
-        <meta content="{{ og_description }}" property="og:description">
-        <meta name="description" content="EQA Item Information for {{ item.get_clean_name }}">
-        <meta content="{{ request.scheme }}://{{ request.get_host }}{{ item.icon|static_format:'images/items/item_%s.png' }}" property="og:image">
-        <meta property="og:url" content="https://{{ request.get_host }}/items/view/{{ item.id }}">
-        <link rel="canonical" href="https://{{ request.get_host }}/items/view/{{ item.id }}">
-    {% endif %}
+    <link rel="canonical" href="https://{{ request.get_host }}/items/view/{{ item.id }}">
 {% endblock %}
 {% block title %} {{ item.get_clean_name }} - EQ Archives{% endblock %}
 {% block content %}
