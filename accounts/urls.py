@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.urls import path, reverse_lazy
 from django.contrib.auth import views as auth_views
 
@@ -45,6 +46,8 @@ urlpatterns = [
              email_template_name='accounts/password_reset_email.html',
              subject_template_name='accounts/password_reset_subject.txt',
              success_url=reverse_lazy('accounts:password_reset_done'),
+             # Emails render without context processors, so they get the site's name here.
+             extra_email_context={'SITE_NAME': settings.SITE_NAME},
 
          ),
          name='password_reset'),

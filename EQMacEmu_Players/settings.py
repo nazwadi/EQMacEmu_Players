@@ -448,7 +448,7 @@ MEDIA_URL = '/media/'
 # WebAuthn / Passkeys (django-otp-webauthn)
 _parsed_site = urlparse(SITE_URL)
 OTP_WEBAUTHN_RP_ID = _parsed_site.hostname          # e.g. 'example.com' or 'localhost'
-OTP_WEBAUTHN_RP_NAME = 'EQ Archives'
+OTP_WEBAUTHN_RP_NAME = SITE_NAME  # the name passkey prompts show; passkeys are bound to RP_ID, not this
 OTP_WEBAUTHN_ALLOWED_ORIGINS = [f"{_parsed_site.scheme}://{_parsed_site.netloc}"]
 OTP_WEBAUTHN_ALLOW_PASSWORDLESS_LOGIN = True         # Passkeys can replace password entirely
 

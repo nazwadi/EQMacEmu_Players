@@ -20,6 +20,7 @@ def _log_web_login(user, ip_address, keep=20):
 from django.utils import timezone
 from collections import namedtuple
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
@@ -283,7 +284,7 @@ def register_request(request):
             user = form.save()
             login(request, user)
             logger.info('REGISTER user=%s ip=%s', user.username, get_client_ip(request))
-            messages.success(request, "Registration successful! Welcome to EQArchives.")
+            messages.success(request, f"Registration successful! Welcome to {settings.SITE_NAME}.")
             return redirect("accounts:index")
         messages.error(request, "Registration unsuccessful. Please check the information and try again.")
     form = NewUserForm

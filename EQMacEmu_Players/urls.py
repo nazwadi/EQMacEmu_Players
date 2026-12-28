@@ -91,3 +91,5 @@ if settings.WIKI_REDIRECT_URL:
 if settings.DEBUG:
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
     urlpatterns += staticfiles_urlpatterns()
+
+handler500 = 'EQMacEmu_Players.views.server_error'

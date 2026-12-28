@@ -5,7 +5,7 @@
 {% load tradeskill_filters %}
 {% load static static_paths %}
 {% load humanize %}
-{% block meta_description %}EQA Item Information for {{ item.get_clean_name }}{% endblock %}
+{% block meta_description %}{{ SITE_NAME }} item information for {{ item.get_clean_name }}{% endblock %}
 {% block og_type %}article{% endblock %}
 {% block og_title %}{{ item.get_clean_name }}{% endblock %}
 {% block og_description %}{{ og_description }}{% endblock %}
@@ -13,7 +13,7 @@
 {% block extra_meta %}
     <link rel="canonical" href="https://{{ request.get_host }}/items/view/{{ item.id }}">
 {% endblock %}
-{% block title %} {{ item.get_clean_name }} - EQ Archives{% endblock %}
+{% block title %} {{ item.get_clean_name }} - {{ SITE_NAME }}{% endblock %}
 {% block content %}
     <div class="container py-4">
         <div class="row">

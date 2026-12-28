@@ -1,6 +1,6 @@
 {% extends 'accounts/base.html' %}
 
-{% block title %}Login History - EQ Archives{% endblock %}
+{% block title %}Login History - {{ SITE_NAME }}{% endblock %}
 
 {% block content %}
 <div class="container py-5">
@@ -10,7 +10,7 @@
             <div class="d-flex align-items-center justify-content-between mb-4">
                 <div>
                     <h1 class="mb-1">Login History</h1>
-                    <p class="text-muted mb-0">Your last 20 sign-ins to EQ Archives.</p>
+                    <p class="text-muted mb-0">Your last 20 sign-ins to {{ SITE_NAME }}.</p>
                 </div>
                 <a href="{% url 'accounts:list_accounts' %}" class="btn btn-outline-secondary btn-sm">Back</a>
             </div>

@@ -1,7 +1,7 @@
 {% extends 'recipes/base.html' %}
 {% load tradeskill_filters %}
 {% load static static_paths %}
-{% block title %}{% if tradeskill_recipe.name  %}{{ tradeskill_recipe.name }} - EQ Archives{% else %}View Recipe{% endif %}{% endblock %}
+{% block title %}{% if tradeskill_recipe.name  %}{{ tradeskill_recipe.name }} - {{ SITE_NAME }}{% else %}View Recipe{% endif %}{% endblock %}
 {% block content %}
     <div class="flex-shrink-0">
         <div class="container py-4">

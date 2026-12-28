@@ -1,7 +1,7 @@
 {% extends 'accounts/base.html' %}
 {% load static humanize %}
 
-{% block title %}EQ Archives - an EverQuest archive{% endblock %}
+{% block title %}{{ SITE_NAME }} - an EverQuest archive{% endblock %}
 {% block meta_description %}An archive of EverQuest: patch notes from {{ first_patch_year }} to {{ last_patch_year }}, and items, NPCs, spells, zones, recipes and factions from classic EverQuest through Planes of Power.{% endblock %}
 {% block og_description %}An archive of EverQuest: patch notes from {{ first_patch_year }} to {{ last_patch_year }}, and items, NPCs, spells, zones, recipes and factions from classic EverQuest through Planes of Power.{% endblock %}
 
@@ -12,7 +12,7 @@
 {% block content %}
     <div class="home">
         <section class="home-hero">
-            <h1 class="home-title">EQ Archives</h1>
+            <h1 class="home-title">{{ SITE_NAME }}</h1>
             <p class="home-tagline">Preserving the history and data of EverQuest.</p>
 
             <form class="home-search" role="search" action="#" onsubmit="return false;">

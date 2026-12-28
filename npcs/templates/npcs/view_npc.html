@@ -6,11 +6,11 @@
 {% load humanize %}
 {% load expansion_filters %}
 {% load markdown_extras %}
-{% block meta_description %}{{ npc_data.name|clean_name }} — NPC information on EQ Archives including drops, faction, and stats.{% endblock %}
+{% block meta_description %}{{ npc_data.name|clean_name }} — NPC information on {{ SITE_NAME }} including drops, faction, and stats.{% endblock %}
 {% block og_type %}article{% endblock %}
-{% block og_title %}{{ npc_data.name|clean_name }} - EQ Archives{% endblock %}
-{% block og_description %}{{ npc_data.name|clean_name }} — NPC information on EQ Archives including drops, faction, and stats.{% endblock %}
-{% block title %}{{ npc_data.name|clean_name }} - EQ Archives{% endblock %}
+{% block og_title %}{{ npc_data.name|clean_name }} - {{ SITE_NAME }}{% endblock %}
+{% block og_description %}{{ npc_data.name|clean_name }} — NPC information on {{ SITE_NAME }} including drops, faction, and stats.{% endblock %}
+{% block title %}{{ npc_data.name|clean_name }} - {{ SITE_NAME }}{% endblock %}
 {% block extra_css %}
     <link rel="stylesheet" href="{% static 'css/eq-ui.css' %}">
     <style>

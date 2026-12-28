@@ -3,11 +3,11 @@
 {% load patch_dates %}
 {% load zone_filters %}
 {% load humanize %}
-{% block meta_description %}{{ zone_data.long_name }} — zone information on EQ Archives including NPCs, items, and quests.{% endblock %}
+{% block meta_description %}{{ zone_data.long_name }} — zone information on {{ SITE_NAME }} including NPCs, items, and quests.{% endblock %}
 {% block og_type %}article{% endblock %}
-{% block og_title %}{{ zone_data.long_name }} - EQ Archives{% endblock %}
-{% block og_description %}{{ zone_data.long_name }} — zone information on EQ Archives including NPCs, items, and quests.{% endblock %}
-{% block title %}{{ zone_data.long_name }} - EQ Archives {% endblock %}
+{% block og_title %}{{ zone_data.long_name }} - {{ SITE_NAME }}{% endblock %}
+{% block og_description %}{{ zone_data.long_name }} — zone information on {{ SITE_NAME }} including NPCs, items, and quests.{% endblock %}
+{% block title %}{{ zone_data.long_name }} - {{ SITE_NAME }} {% endblock %}
 {% block content %}
     <div class="container-fluid">
         <div class="py-5">

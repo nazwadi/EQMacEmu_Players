@@ -16,6 +16,11 @@ def navigation_context(request):
     }
 
 def site_context(request):
-    """The site's name (settings.SITE_NAME) for every template."""
+    """
+    The site's name (settings.SITE_NAME) for every template, as SITE_NAME.
+
+    Not site_name: Django's login and logout views (the admin login among them) set site_name to the
+    request's host.
+    """
     from django.conf import settings
-    return {'site_name': settings.SITE_NAME}
+    return {'SITE_NAME': settings.SITE_NAME}
