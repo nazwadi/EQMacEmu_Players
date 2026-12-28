@@ -72,3 +72,18 @@ class OldImportTimesTests(SimpleTestCase):
     def test_rows_already_as_written_are_left_alone(self):
         self.assertFalse(times.stored_late(at(2002, 2, 17, 0, 0), 'February 17, 2002  3:00 am\n- Increased'))
         self.assertFalse(times.stored_late(at(1999, 3, 16, 22, 51, 44), 'March 16, 1999\r\n------\r\nWelcome'))
+
+
+split = importlib.import_module('patch.migrations.0016_split_january_18_2006_and_number_august_9_2000')
+
+
+class SplitJanuary18Tests(SimpleTestCase):
+    """Migration 0016: the January 18, 2006 row also held the day's follow-up message."""
+
+    def test_cuts_at_the_follow_up_box(self):
+        text = (f'- People can no longer make others sit. \n\n\n{END}\n\n{RULE}\n'
+                'Follow-Up to the Tradeskill Vendor Error (January 18, 2006):\n' + RULE + '\n\nThis morning we had an error')
+        self.assertEqual(split.without_follow_up(text), '- People can no longer make others sit.')
+
+    def test_leaves_other_text_alone(self):
+        self.assertEqual(split.without_follow_up('No follow-up here.'), 'No follow-up here.')
