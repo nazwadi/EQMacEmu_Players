@@ -1,4 +1,4 @@
-"""Migrations 0022, 0024, 0027 and 0028 (sources, other dates, known missing messages) and the source rule the importer shares."""
+"""Migrations 0022, 0024 and 0027 to 0029 (sources, other dates, known missing messages) and the source rule the importer shares."""
 import datetime
 import hashlib
 import importlib
@@ -12,6 +12,7 @@ migration = importlib.import_module('patch.migrations.0022_record_sources_and_ot
 correction = importlib.import_module('patch.migrations.0024_correct_sources_and_list_all_missing_messages')
 eqtrade = importlib.import_module('patch.migrations.0027_eqtrade_and_wiki_sources')
 redate = importlib.import_module('patch.migrations.0028_redate_smedley_update_and_note_april_1999_dates')
+source_list = importlib.import_module('patch.migrations.0029_move_sources_into_a_list')
 
 
 class SourceNameTests(SimpleTestCase):
@@ -192,3 +193,13 @@ class SmedleyRedateTests(SimpleTestCase):
     def test_notes_explain_the_disagreement(self):
         for date in ('April 27', 'April 28', 'April 29'):
             self.assertIn(date, redate.NOTES)
+
+
+class SourceListTests(SimpleTestCase):
+    """0029 must copy each source into the list before the old fields go."""
+
+    def test_sources_are_copied_before_the_old_fields_are_removed(self):
+        from django.db import migrations
+        kinds = [type(op) for op in source_list.Migration.operations]
+        self.assertEqual(kinds, [migrations.CreateModel, migrations.RunPython] + [migrations.RemoveField] * 3)
+        self.assertIsNotNone(source_list.Migration.operations[1].reverse_code)

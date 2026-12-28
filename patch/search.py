@@ -135,7 +135,7 @@ def search_patches(search_query='', start_date='', end_date='', tag='', sort='da
     The patch notes page and its filtered exports both use this, so a download always holds what the page
     listed. Rows come newest first, or best match first when sort is 'relevance' and a word was indexed.
     """
-    from .models import PatchMessage
+    from .models import PatchMessage, PatchSource
 
     query = parse_query(search_query)
     start, end = _parse_day(start_date), _parse_day(end_date)
@@ -159,10 +159,13 @@ def search_patches(search_query='', start_date='', end_date='', tag='', sort='da
             f' ON t.id = pt.{tags._meta.get_field("patchtag").column} WHERE t.slug = %s)'
         )
         params.append(tag)
+    sources = PatchSource._meta.db_table
     if source_filter(source) == NO_SOURCE:
-        where_sql += " AND source_name = ''"
+        where_sql += f' AND NOT EXISTS (SELECT 1 FROM {sources} s WHERE s.patch_message_id = {PatchMessage._meta.db_table}.id)'
     elif source_filter(source) == TRANSLATED:
-        where_sql += " AND translated_from <> ''"
+        # The credited source, the first in the list, is a translation.
+        where_sql += (f" AND (SELECT s.translated_from FROM {sources} s WHERE s.patch_message_id ="
+                      f" {PatchMessage._meta.db_table}.id ORDER BY s.position, s.id LIMIT 1) <> ''")
     if sort == 'relevance' and query.fulltext_query:
         order_by = 'relevance DESC, patch_date DESC, patch_number_this_date ASC'
     else:

@@ -16,7 +16,8 @@ from django.db.models import Count, Max, Min
 from django.contrib import messages
 from django.db.models.functions import TruncMonth
 
-from .models import DATE_BASIS_CHOICES, KnownMissingMessage, PatchMessage, PatchSlugRedirect, PatchTag, EXPANSION_CHOICES
+from .models import (DATE_BASIS_CHOICES, KnownMissingMessage, PatchMessage, PatchSlugRedirect, PatchSource, PatchTag,
+                     EXPANSION_CHOICES, credited_source_field)
 from .models import Comment
 from datetime import datetime, timedelta, timezone as dt_timezone
 from .forms import CommentForm
@@ -112,8 +113,14 @@ def coverage(request):
             for a, b in zip(days, days[1:]) if (b - a).days > GAP_DAYS]
 
     total = len(days)
-    sources = list(PatchMessage.objects.exclude(source_name='').values('source_name')
-                   .annotate(n=Count('id')).order_by('-n', 'source_name'))
+    # Each source, with how many messages credit it and how many more it has a copy of.
+    credited = Counter(PatchMessage.objects.annotate(credited=credited_source_field('name'))
+                       .exclude(credited__isnull=True).values_list('credited', flat=True))
+    copies = Counter(name for name, _ in set(PatchSource.objects.filter(position__gt=0)
+                                             .values_list('name', 'patch_message_id')))
+    sources = sorted(({'source_name': name, 'n': credited.get(name, 0), 'copies': copies.get(name, 0)}
+                      for name in set(credited) | set(copies)),
+                     key=lambda row: (-row['n'], -row['copies'], row['source_name']))
     basis = dict(PatchMessage.objects.values_list('date_basis').annotate(n=Count('id')))
     return render(request, 'patch/coverage.html', {
         'grid': grid,
@@ -125,9 +132,11 @@ def coverage(request):
         'first_day': days[0] if days else None,
         'last_day': days[-1] if days else None,
         'sources': sources,
-        'unsourced': total - sum(row['n'] for row in sources),
+        'unsourced': total - sum(credited.values()),
         'basis': [{'key': key, 'label': label, 'count': basis.get(key, 0)} for key, label in DATE_BASIS_CHOICES],
-        'translated': PatchMessage.objects.exclude(translated_from='').count(),
+        'translated': (PatchMessage.objects.annotate(credited_language=credited_source_field('translated_from'))
+                       .exclude(credited_language__isnull=True).exclude(credited_language='').count()),
+        'with_copies': PatchMessage.objects.filter(sources__position__gt=0).distinct().count(),
         'with_other_dates': PatchMessage.objects.filter(date_claims__isnull=False).distinct().count(),
         'with_versions': PatchMessage.objects.filter(variant_of__isnull=False).count(),
     })
@@ -200,9 +209,10 @@ def index(request):
         if tag_filter:
             patches_qs = patches_qs.filter(tags__slug=tag_filter)
         if active_source == NO_SOURCE:
-            patches_qs = patches_qs.filter(source_name='')
+            patches_qs = patches_qs.filter(sources__isnull=True)
         elif active_source == TRANSLATED:
-            patches_qs = patches_qs.exclude(translated_from='')
+            patches_qs = (patches_qs.annotate(credited_language=credited_source_field('translated_from'))
+                          .exclude(credited_language__isnull=True).exclude(credited_language=''))
 
         patches_by_year = patches_qs.values('patch_year', 'title', 'slug', 'patch_date', 'body_plaintext')
 
@@ -271,7 +281,7 @@ def view_patch_message(request, slug: str):
     from spells.models import SpellPatchHistory
     from zones.models import ZonePatchHistory
 
-    patch_message = PatchMessage.objects.filter(slug=slug).first()
+    patch_message = PatchMessage.objects.filter(slug=slug).prefetch_related('sources', 'date_claims').first()
     if patch_message is None:
         return moved_patch(slug, 'patch:view')
     next_patch = PatchMessage.objects.filter(
@@ -385,7 +395,7 @@ def exported_messages(request):
     that way.
     """
     get = request.GET
-    patches = PatchMessage.objects.select_related('variant_of').prefetch_related('tags', 'date_claims')
+    patches = PatchMessage.objects.select_related('variant_of').prefetch_related('tags', 'date_claims', 'sources')
     if not any(get.get(p, '').strip() for p in FILTER_PARAMS if p != 'sort'):
         return patches.order_by('patch_date', 'patch_number_this_date'), 'everquest-patches'
     found = search_patches(get.get('q', ''), get.get('start_date', ''), get.get('end_date', ''),
@@ -435,9 +445,11 @@ def export_json(request):
                 'body_plaintext': pm.body_plaintext or '',
                 'body_markdown': pm.body_markdown or '',
                 'source_notes': pm.source_notes or '',
-                'source_name': pm.source_name,
-                'source_url': pm.source_url,
+                'source_name': pm.credited_source.name if pm.credited_source else '',
+                'source_url': pm.credited_source.url if pm.credited_source else '',
                 'translated_from': pm.translated_from,
+                'other_sources': [{'name': s.name, 'url': s.url, 'translated_from': s.translated_from,
+                                   'posted': s.posted, 'note': s.note} for s in pm.other_sources],
                 'date_basis': pm.date_basis,
                 'other_dates': [{'date': c.claimed_date.isoformat(), 'source_name': c.source_name,
                                  'source_url': c.source_url, 'note': c.note} for c in pm.date_claims.all()],
@@ -470,7 +482,8 @@ def export_csv(request):
         yield writer.writerow([
             'title', 'header', 'slug', 'patch_date', 'patch_year',
             'patch_type', 'expansion', 'tags', 'body_plaintext', 'source_notes',
-            'source_name', 'source_url', 'translated_from', 'date_basis', 'other_dates', 'variant_of', 'url',
+            'source_name', 'source_url', 'translated_from', 'other_sources', 'date_basis', 'other_dates',
+            'variant_of', 'url',
         ])
         for pm in patches:
             yield writer.writerow([
@@ -484,9 +497,10 @@ def export_csv(request):
                 '|'.join(t.slug for t in pm.tags.all()),
                 pm.body_plaintext or '',
                 pm.source_notes or '',
-                pm.source_name,
-                pm.source_url,
+                pm.credited_source.name if pm.credited_source else '',
+                pm.credited_source.url if pm.credited_source else '',
                 pm.translated_from,
+                '|'.join(f'{s.name} {s.url}'.strip() for s in pm.other_sources),
                 pm.date_basis,
                 '|'.join(f'{c.claimed_date.isoformat()} {c.source_name}' for c in pm.date_claims.all()),
                 pm.variant_of.slug if pm.variant_of else '',

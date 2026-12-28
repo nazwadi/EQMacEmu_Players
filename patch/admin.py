@@ -1,6 +1,7 @@
 from django.contrib import admin
 
-from .models import Comment, KnownMissingMessage, PatchDateClaim, PatchMessage, PatchSlugRedirect, PatchTag
+from .models import (Comment, KnownMissingMessage, PatchDateClaim, PatchMessage, PatchSlugRedirect, PatchSource,
+                     PatchTag, credited_source_field)
 from .utils import next_date_slug, patch_day
 from quests.models import QuestPatchHistory
 from npcs.models import NPCPatchHistory
@@ -68,14 +69,43 @@ class PatchDateClaimInline(admin.TabularInline):
     fields = ('claimed_date', 'source_name', 'source_url', 'note')
 
 
+class PatchSourceInline(admin.TabularInline):
+    model = PatchSource
+    extra = 0
+    fields = ('position', 'name', 'url', 'translated_from', 'posted', 'note')
+    verbose_name = 'source'
+    verbose_name_plural = 'Sources (the first is credited: put the earliest copy found first)'
+
+
+class CreditedSourceFilter(admin.SimpleListFilter):
+    """Filter by the source credited, or show only messages with no source yet."""
+    title = 'source'
+    parameter_name = 'credited_source'
+    NONE = '__none__'
+
+    def lookups(self, request, model_admin):
+        names = (PatchMessage.objects.annotate(credited=credited_source_field('name'))
+                 .exclude(credited__isnull=True).values_list('credited', flat=True).distinct().order_by('credited'))
+        return [(self.NONE, 'No source yet')] + [(name, name) for name in names]
+
+    def queryset(self, request, queryset):
+        value = self.value()
+        if not value:
+            return queryset
+        queryset = queryset.annotate(credited=credited_source_field('name'))
+        if value == self.NONE:
+            return queryset.filter(credited__isnull=True)
+        return queryset.filter(credited=value)
+
+
 class PatchMessageAdmin(admin.ModelAdmin):
     list_display = ("title", "patch_date", "patch_type", "expansion", "markdown_edited", "short_description")
-    list_filter = ("patch_type", "expansion", "markdown_edited", "date_basis", "source_name", "patch_year", "tags")
+    list_filter = ("patch_type", "expansion", "markdown_edited", "date_basis", CreditedSourceFilter, "patch_year", "tags")
     search_fields = ["title", "slug", "body_plaintext"]
     raw_id_fields = ("variant_of",)
     readonly_fields = ("markdown_edited",)
     filter_horizontal = ("tags",)
-    inlines = [PatchDateClaimInline, PatchSlugRedirectInline, QuestPatchHistoryInline, NPCPatchHistoryInline, ItemPatchHistoryInline, SpellPatchHistoryInline, ZonePatchHistoryInline]
+    inlines = [PatchSourceInline, PatchDateClaimInline, PatchSlugRedirectInline, QuestPatchHistoryInline, NPCPatchHistoryInline, ItemPatchHistoryInline, SpellPatchHistoryInline, ZonePatchHistoryInline]
 
     def get_form(self, request, obj=None, **kwargs):
         form = super().get_form(request, obj, **kwargs)

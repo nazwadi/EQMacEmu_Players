@@ -1,5 +1,7 @@
 from django.conf import settings
 from django.db import models
+from django.db.models import OuterRef, Subquery
+from django.utils.functional import cached_property
 from django.urls import reverse
 from mdeditor.fields import MDTextField
 from django.template.defaultfilters import truncatewords
@@ -67,13 +69,6 @@ class PatchMessage(models.Model):
     markdown_edited = models.BooleanField(default=False)
     tags = models.ManyToManyField('PatchTag', blank=True, related_name='patches')
     source_notes = models.TextField(blank=True, null=True)
-    source_name = models.CharField(max_length=100, blank=True, default='',
-                                   help_text='Where this text was found, such as Allakhazam or the Daybreak Games '
-                                             'forums. Leave empty if it isn\'t known.')
-    source_url = models.URLField(max_length=500, blank=True, default='', help_text='The page or file it was found on')
-    translated_from = models.CharField(max_length=50, blank=True, default='',
-                                       help_text='The language this text was translated from, such as Japanese. '
-                                                 'Leave empty if it is the original English.')
     variant_of = models.ForeignKey('self', null=True, blank=True, on_delete=models.SET_NULL, related_name='variants',
                                    help_text='Another version of the same message: shorter, longer or reworded')
     date_basis = models.CharField(max_length=10, choices=DATE_BASIS_CHOICES, default='unknown',
@@ -99,6 +94,21 @@ class PatchMessage(models.Model):
             return body
         rule, nl = '-' * 30, '\r\n' if '\r\n' in body else '\n'  # the text's own line endings
         return f'{rule}{nl}{self.header}{nl}{rule}{nl}{nl}{body}'
+
+    @cached_property
+    def credited_source(self):
+        """The source credited: the first in the list, which is the earliest copy found, or None."""
+        return next(iter(self.sources.all()), None)
+
+    @cached_property
+    def other_sources(self):
+        """The other copies of the text that are known, after the credited source."""
+        return list(self.sources.all())[1:]
+
+    @property
+    def translated_from(self):
+        """The language the site's text was translated from, as its credited source gives it; '' for English."""
+        return self.credited_source.translated_from if self.credited_source else ''
 
     def other_versions(self):
         """The other versions of this message: the one it is a version of, and the versions of either."""
@@ -134,6 +144,41 @@ class PatchTag(models.Model):
 
     def __str__(self):
         return self.name
+
+class PatchSource(models.Model):
+    """
+    A place the message's text was found. The first, by position, is the source credited: the earliest copy
+    found. The others are later or undated copies, kept so every place the text is known from is listed.
+    """
+    patch_message = models.ForeignKey(PatchMessage, on_delete=models.CASCADE, related_name='sources')
+    position = models.PositiveSmallIntegerField(
+        default=0, help_text='Its place in the list. The first is credited as the source, so put the earliest '
+                             'copy found first.')
+    name = models.CharField(max_length=100, help_text='Where the text was found, such as Allakhazam or the '
+                                                      'Daybreak Games forums')
+    url = models.URLField(max_length=500, blank=True, default='', help_text='The page or file it was found on')
+    translated_from = models.CharField(max_length=50, blank=True, default='',
+                                       help_text='The language this copy is in, if it is a translation, such as '
+                                                 'Japanese. Leave empty for the original English.')
+    posted = models.CharField(max_length=100, blank=True, default='',
+                              help_text='When this copy was posted, as it gives it, such as '
+                                        '"April 28, 1999 at 22:37 CST"')
+    note = models.CharField(max_length=255, blank=True, default='',
+                            help_text='Anything else about this copy, such as that it has only part of the text')
+
+    class Meta:
+        ordering = ['position', 'id']
+        indexes = [models.Index(fields=['patch_message', 'position'])]
+
+    def __str__(self):
+        return self.name
+
+
+def credited_source_field(field: str):
+    """A subquery for one field of each message's credited source, for annotating a PatchMessage queryset."""
+    return Subquery(PatchSource.objects.filter(patch_message=OuterRef('pk'))
+                    .order_by('position', 'id').values(field)[:1])
+
 
 class PatchDateClaim(models.Model):
     """A date another archive gives for a message, when it differs from the site's."""

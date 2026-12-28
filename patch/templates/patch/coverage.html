@@ -148,22 +148,25 @@
                 pages and Dolalin's eq-archives collection, or from the link stored with the message. Where
                 eq-archives or the patcheq repository the archive was imported from names where a message came from,
                 that original is named. eq-archives gathers messages from other archives, such as Allakhazam, fan sites
-                and the Project 1999 wiki, so it is named as the source only where no earlier one has been found. "No source yet" means the site has the
+                and the Project 1999 wiki, so it is named as the source only where no earlier one has been found. Other copies of a message's text
+                that are known are listed on its page after the source, with when each was posted where that is
+                known. "No source yet" means the site has the
                 message's text, but where it was first published hasn't been identified; it doesn't say anything else
                 about it.
             </p>
             <table class="data-table">
                 <caption class="visually-hidden">Messages by source</caption>
-                <thead><tr><th scope="col">Source</th><th scope="col" class="num">Messages</th></tr></thead>
+                <thead><tr><th scope="col">Source</th><th scope="col" class="num">Credited as the source</th><th scope="col" class="num">Other copies</th></tr></thead>
                 <tbody>
                     {% for row in sources %}
-                        <tr><td>{{ row.source_name }}</td><td class="num">{{ row.n }}</td></tr>
+                        <tr><td>{{ row.source_name }}</td><td class="num">{{ row.n }}</td><td class="num">{{ row.copies }}</td></tr>
                     {% endfor %}
-                    <tr><td><a href="{% url 'patch:index' %}?source=none">No source yet</a></td><td class="num">{{ unsourced }}</td></tr>
+                    <tr><td><a href="{% url 'patch:index' %}?source=none">No source yet</a></td><td class="num">{{ unsourced }}</td><td></td></tr>
                 </tbody>
             </table>
             <ul class="small mt-3">
                 <li><a href="{% url 'patch:index' %}?source=translated">{{ translated }} message{{ translated|pluralize }}</a> translated from another language.</li>
+                <li>{{ with_copies }} message{{ with_copies|pluralize }} with other known copies besides the source.</li>
                 <li>{{ with_versions }} message{{ with_versions|pluralize }} linked as another version of a message.</li>
             </ul>
 

@@ -334,6 +334,8 @@
         .provenance p { font-size: 0.85rem; }  /* main.css sets every p to 16px */
         .card .provenance a, .card .other-dates a { color: #d4b866 !important; text-decoration: underline; }
         .other-dates { color: var(--text-secondary); }
+        .other-sources { font-size: 0.85rem; padding-left: 1.25rem; }
+        .card .provenance .other-sources a { color: #d4b866 !important; }
         .other-dates-label { font-weight: 600; }
         .badge-translated  { background: rgba(150,110,30,0.35); color: #eb6; border: 1px solid rgba(150,110,30,0.6); }
         .badge-unsourced   { background: transparent; color: var(--text-secondary); border: 1px dashed var(--text-secondary); }
@@ -433,7 +435,7 @@
                                 {% elif patch_message.patch_type == 'news' %}
                                     <span class="badge-patch-type badge-news">News</span>
                                 {% endif %}
-                                {% if not patch_message.source_name %}
+                                {% if not patch_message.credited_source %}
                                     <a href="{% url 'patch:index' %}?source=none" class="badge-patch-type badge-unsourced" title="Where this text was first published hasn't been identified">No source yet</a>
                                 {% endif %}
                                 {% if patch_message.translated_from %}
@@ -532,14 +534,24 @@
                         <section class="provenance" aria-labelledby="provenance-heading">
                             <h2 class="h6 mb-1" id="provenance-heading">Source</h2>
                             <p class="mb-1">
-                                {% if patch_message.source_name %}
+                                {% with source=patch_message.credited_source %}
+                                {% if source %}
                                     Source:
-                                    {% if patch_message.source_url %}<a href="{{ patch_message.source_url }}" rel="nofollow noopener" target="_blank">{{ patch_message.source_name }}</a>{% else %}{{ patch_message.source_name }}{% endif %}{% if patch_message.translated_from %}, translated from {{ patch_message.translated_from }}{% endif %}.
+                                    {% if source.url %}<a href="{{ source.url }}" rel="nofollow noopener" target="_blank">{{ source.name }}</a>{% else %}{{ source.name }}{% endif %}{% if source.translated_from %}, translated from {{ source.translated_from }}{% endif %}{% if source.posted %}, posted {{ source.posted }}{% endif %}.{% if source.note %} {{ source.note }}{% endif %}
                                 {% else %}
                                     No source yet: the site has this text, but where it was first published hasn't been
                                     identified. <a href="{% url 'patch:index' %}?source=none">Messages with no source yet</a>
                                 {% endif %}
+                                {% endwith %}
                             </p>
+                            {% if patch_message.other_sources %}
+                                <p class="mb-0">Also found in:</p>
+                                <ul class="other-sources mb-1">
+                                    {% for copy in patch_message.other_sources %}
+                                        <li>{% if copy.url %}<a href="{{ copy.url }}" rel="nofollow noopener" target="_blank">{{ copy.name }}</a>{% else %}{{ copy.name }}{% endif %}{% if copy.translated_from %}, in {{ copy.translated_from }}{% endif %}{% if copy.posted %}, posted {{ copy.posted }}{% endif %}{% if copy.note %}. {{ copy.note }}{% endif %}</li>
+                                    {% endfor %}
+                                </ul>
+                            {% endif %}
                             {% with versions=patch_message.other_versions %}
                                 {% if versions %}
                                     <p class="mb-1">Other versions of this message:
@@ -547,7 +559,7 @@
                                     </p>
                                 {% endif %}
                             {% endwith %}
-                            {% if patch_message.source_notes and patch_message.source_notes != patch_message.source_url %}
+                            {% if patch_message.source_notes and patch_message.source_notes != patch_message.credited_source.url %}
                                 <p class="mb-0">Notes:
                                     {% if patch_message.source_notes|slice:":4" == "http" %}
                                         <a href="{{ patch_message.source_notes }}" rel="nofollow noopener" target="_blank">{{ patch_message.source_notes }}</a>
