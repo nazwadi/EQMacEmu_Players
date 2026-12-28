@@ -1,4 +1,4 @@
-"""Migrations 0022, 0024 and 0027 (sources, other dates, known missing messages) and the source rule the importer shares."""
+"""Migrations 0022, 0024, 0027 and 0028 (sources, other dates, known missing messages) and the source rule the importer shares."""
 import datetime
 import hashlib
 import importlib
@@ -11,6 +11,7 @@ from patch.utils import URL_SOURCES, source_name_for
 migration = importlib.import_module('patch.migrations.0022_record_sources_and_other_dates')
 correction = importlib.import_module('patch.migrations.0024_correct_sources_and_list_all_missing_messages')
 eqtrade = importlib.import_module('patch.migrations.0027_eqtrade_and_wiki_sources')
+redate = importlib.import_module('patch.migrations.0028_redate_smedley_update_and_note_april_1999_dates')
 
 
 class SourceNameTests(SimpleTestCase):
@@ -159,3 +160,35 @@ class EqtradeSourceTests(SimpleTestCase):
             self.assertIn(key, listed)
             self.assertNotEqual(before[:2], after[:2])
             self.assertRegex(after[1], r'^https?://')
+
+
+class SmedleyRedateTests(SimpleTestCase):
+    """0028 must pick up exactly what 0027 left, and follow the site's address and title rules."""
+
+    def test_starts_from_0027(self):
+        fp, before, after = eqtrade.SOURCES[redate.BEFORE[0]]
+        self.assertEqual(redate.SMEDLEY_FP, fp)
+        self.assertEqual(redate.NOTES_BY_0027, after[2])
+        claim = eqtrade.DATE_CLAIMS[redate.BEFORE[0]]
+        self.assertEqual(redate.EQTRADE_CLAIM_BY_0027, claim)
+        self.assertEqual(redate.CITIZENS[1], eqtrade.SOURCES[redate.CITIZENS[0]][0])
+
+    def test_address_and_title(self):
+        from patch.utils import date_slug, title_from_header
+        for slug, title, when, number in (redate.BEFORE, redate.AFTER):
+            self.assertEqual(slug, date_slug(when.date(), number))
+        self.assertEqual(redate.AFTER[1], title_from_header('April 27, 1999', redate.AFTER[2].date()) + ' (2)')
+
+    def test_dates_given_elsewhere_differ_from_the_new_date(self):
+        new_day = redate.AFTER[2].date()
+        claims = [redate.PATCHEQ_CLAIM_BEFORE, *redate.NEW_CLAIMS]
+        for day, source, url, note in claims:
+            self.assertNotEqual(day, new_day, source)
+        self.assertNotEqual(redate.CITIZENS_CLAIM[0], datetime.date.fromisoformat(redate.CITIZENS[0][:10]))
+        for day, source, url, note in claims + [redate.CITIZENS_CLAIM]:
+            self.assertLessEqual(len(note), 255)
+        self.assertLessEqual(len(redate.PATCHEQ_CLAIM_NOTE), 255)
+
+    def test_notes_explain_the_disagreement(self):
+        for date in ('April 27', 'April 28', 'April 29'):
+            self.assertIn(date, redate.NOTES)
