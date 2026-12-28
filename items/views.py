@@ -382,7 +382,7 @@ def view_item(request, item_id):
                       WHERE tradeskill_recipe.id=tradeskill_recipe_entries.recipe_id
                         AND tradeskill_recipe_entries.item_id=%s
                         AND tradeskill_recipe_entries.componentcount > 0
-                      ORDER BY tradeskill_recipe.tradeskill""", [item_id])
+                      ORDER BY tradeskill_recipe.tradeskill, tradeskill_recipe.name, tradeskill_recipe.id""", [item_id])
     used_in_these_tradeskill_recipes_result = cursor.fetchall()
     used_in_these_tradeskill_recipes = dict()
     TradeskillRecipeUsedInTuple = namedtuple('TradeskillRecipeUsedInTuple',

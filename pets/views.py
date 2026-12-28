@@ -36,7 +36,7 @@ def list_pets(request, pet_class_id: int = None):
             f"INNER JOIN pets p ON p.type = sn.teleport_zone "
             f"INNER JOIN npc_types nt ON nt.NAME = sn.teleport_zone "
             f"WHERE sn.{class_field} > %s AND sn.{class_field} < %s "
-            f"ORDER BY sn.{class_field}"
+            f"ORDER BY sn.{class_field}, sn.NAME, sn.id"
         )
 
         with connections['game_database'].cursor() as cursor:
