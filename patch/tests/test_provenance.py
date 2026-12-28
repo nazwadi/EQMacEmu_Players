@@ -1,4 +1,4 @@
-"""Migrations 0022 and 0024 (sources, other dates, known missing messages) and the source rule the importer shares."""
+"""Migrations 0022, 0024 and 0027 (sources, other dates, known missing messages) and the source rule the importer shares."""
 import datetime
 import hashlib
 import importlib
@@ -10,6 +10,7 @@ from patch.utils import URL_SOURCES, source_name_for
 
 migration = importlib.import_module('patch.migrations.0022_record_sources_and_other_dates')
 correction = importlib.import_module('patch.migrations.0024_correct_sources_and_list_all_missing_messages')
+eqtrade = importlib.import_module('patch.migrations.0027_eqtrade_and_wiki_sources')
 
 
 class SourceNameTests(SimpleTestCase):
@@ -115,3 +116,46 @@ class CorrectionTests(SimpleTestCase):
             self.assertRegex(url, r'^https?://')
             self.assertIn(language, ('', 'Japanese', 'Chinese'))
         self.assertEqual(undated, 2)
+
+
+class EqtradeSourceTests(SimpleTestCase):
+    """0027 must recognise messages by the same fingerprints as 0022 and 0024, and change only what it names."""
+
+    def test_same_fingerprint_rule(self):
+        self.assertEqual(eqtrade.fingerprint('Hello, World!'), migration.fingerprint('Hello, World!'))
+
+    def test_fingerprints_agree_with_earlier_migrations(self):
+        seen = {slug: fp for slug, (fp, *_) in migration.SOURCES.items()}
+        seen.update({slug: fp for slug, (fp, *_) in correction.SOURCES.items()})
+        for slug, (fp, before, after) in eqtrade.SOURCES.items():
+            if slug in seen:
+                self.assertEqual(seen[slug], fp, slug)
+
+    def test_sources_change_and_are_well_formed(self):
+        for slug, (fp, before, after) in eqtrade.SOURCES.items():
+            datetime.date.fromisoformat(slug[:10])
+            self.assertRegex(fp, r'^[0-9a-f]{12}$')
+            self.assertNotEqual(before[:2], after[:2], slug)
+            self.assertTrue(after[0], slug)
+            self.assertRegex(after[1], r'^https?://')
+            if after[0] == eqtrade.EQTRADE:
+                self.assertRegex(after[1], r'^http://web\.archive\.org/web/\d{14}/http://www\.eqtrade\.com/cgi/news\.pl\?id=\d+$')
+
+    def test_notes_are_new_or_cleared(self):
+        for slug, (fp, before, after) in eqtrade.SOURCES.items():
+            self.assertIn(before[2], ('', eqtrade.OLD_IMPORT, eqtrade.REDATED_NOTE), slug)
+            self.assertNotIn(eqtrade.OLD_IMPORT, after[2], slug)
+
+    def test_date_claims(self):
+        for slug, (day, name, url, note) in eqtrade.DATE_CLAIMS.items():
+            self.assertNotEqual(day, datetime.date.fromisoformat(slug[:10]), slug)
+            self.assertIn(slug, eqtrade.SOURCES)
+            self.assertTrue(name and note)
+            self.assertLessEqual(len(note), 255)
+
+    def test_known_missing(self):
+        listed = {(datetime.date.fromisoformat(d), x) for d, x, *_ in correction.KNOWN_MISSING if d}
+        for key, (before, after) in eqtrade.KNOWN_MISSING.items():
+            self.assertIn(key, listed)
+            self.assertNotEqual(before[:2], after[:2])
+            self.assertRegex(after[1], r'^https?://')
