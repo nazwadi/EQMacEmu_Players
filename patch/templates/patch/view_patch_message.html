@@ -361,6 +361,10 @@
                                   class="text-muted small d-block mb-2">
                                 {{ patch_message.patch_date|as_written|date:"F d, Y" }}
                             </time>
+                            <p class="text-muted small mb-2">
+                                Dated as the message gives it, in US Pacific time. Other archives sometimes
+                                give the day before, when an evening announcement was posted.
+                            </p>
                             <div class="d-flex gap-2 justify-content-center flex-wrap">
                                 {% if patch_message.patch_type == 'hotfix' %}
                                     <span class="badge-patch-type badge-hotfix">Hotfix</span>
