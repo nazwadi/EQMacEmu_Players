@@ -255,8 +255,3 @@ def calculate_item_price(item_price: int) -> str:
     html += str(copper)+'&nbsp;<img src="'+static('images/icons/Copper.png')+'" alt="Copper.png">'
 
     return html
-
-
-@register.filter(name='multiply')
-def multiply(x, y):
-    return x * y

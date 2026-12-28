@@ -19,52 +19,9 @@ def clean_name(value):
     return value
 
 
-@register.filter(name="can_bind_filter")
-def can_bind(value):
-    match value:
-        case 0:
-            return "No"
-        case 1:
-            return "Self"
-        case 2:
-            return "Others"
-        case 3:
-            return "Area"
-        case _:
-            return "Unknown"
-
-
-@register.filter(name="zone_type_filter")
-def zone_type_filter(value):
-    match value:
-        case 0:
-            return "Unknown"
-        case 1:
-            return "Regular"
-        case 2:
-            return "Instanced"
-        case 3:
-            return "Hybrid"
-        case 4:
-            return "Instanced"
-        case 5:
-            return "Hybrid"
-        case 6:
-            return "Raid"
-        case 7:
-            return "City"
-        case _:
-            return "Unknown"
-
-
 @register.filter(name='yes_no')
 def yes_no(value):
     return "yes" if value == 1 else "no"
-
-
-@register.filter(name='django_range')
-def django_range(value=5):
-    return range(1,value)
 
 
 @register.filter(name='gender')
@@ -697,18 +654,8 @@ def datetime_delta(value):
 
 
 @register.filter(name="datetime_from_timestamp")
-def datetime_delta(value):
+def datetime_from_timestamp(value):
     return datetime.datetime.fromtimestamp(value)
-
-
-@register.filter(name='guild_rank')
-def guild_rank_filter(value):
-    guild_ranks = {
-        0: "Member",
-        1: "Officer",
-        2: "Leader",
-    }
-    return guild_ranks[value] if value in guild_ranks else "Unknown"
 
 
 @register.filter(name="faction_level")
@@ -744,13 +691,6 @@ def faction_level(value):
 @register.filter(name="multiply")
 def multiply(value, arg):
     return value * arg
-
-@register.filter(name="divide")
-def divide(value, arg):
-    try:
-        return float(value) / float(arg) if float(arg) != 0 else ''
-    except (ValueError, TypeError):
-        return ''
 
 @register.filter(name="split")
 def split(value, arg):
