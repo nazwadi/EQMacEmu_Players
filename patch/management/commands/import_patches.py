@@ -23,6 +23,7 @@ from pathlib import Path
 
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from django.utils import timezone as django_timezone
 from django.utils.text import slugify
 
 from patch.models import PatchMessage
@@ -261,11 +262,28 @@ def archive_files(source: Path) -> list[Path]:
 # re-dated some messages and retitled others since they were first imported.
 MATCH_WINDOW_DAYS = 31  # only compare messages dated within a month of each other
 NEAR_MATCH_CHARS = 200  # a message whose opening this long appears in another is a revision of it
+# Messages from an earlier import start with their header line ("1/05/99 12:30pm", "April 6, 1999  News
+# Bit from John Smedley"), which the archive keeps out of the body. Up to this many letters and digits
+# in front of the text still count as the same message.
+HEADER_CHARS = 60
+MIN_HEADED_MATCH_CHARS = 40  # shorter texts must match exactly, so a short message can't match any ending
+# Patches a week apart can open with the same announcement, so a revision must also share most of its
+# text: this share of the shorter text's pieces must appear in the longer.
+REVISION_OVERLAP = 0.5
+OVERLAP_PIECE_CHARS = 30
 
 
 def text_key(text: str) -> str:
     """Text reduced to letters and digits, so punctuation, encoding damage and line wrapping don't matter."""
     return re.sub(r'[^a-z0-9]+', '', (text or '').lower())
+
+
+def overlap(a: str, b: str) -> float:
+    """The share of the shorter text's 30-character pieces that appear in the longer text."""
+    short, long = sorted((a, b), key=len)
+    size = OVERLAP_PIECE_CHARS
+    pieces = [short[i:i + size] for i in range(0, len(short) - size + 1, size)]
+    return sum(piece in long for piece in pieces) / len(pieces) if pieces else 0.0
 
 
 @dataclass
@@ -278,18 +296,35 @@ class KnownMessage:
 
 def find_match(key: str, patch_date: datetime, known: list[KnownMessage]) -> tuple[str | None, KnownMessage | None]:
     """
-    ('same', message) when a known message has this text, ('revised', message) when one is an earlier
-    or later version of it (one's opening appears in the other), else (None, None).
+    ('same', message) when a known message has this text, perhaps after its header line;
+    ('revised', message) when one is an earlier or later version of it (they open alike and share most
+    of their text); else (None, None).
     """
     nearby = [k for k in known if abs((k.patch_date.date() - patch_date.date()).days) <= MATCH_WINDOW_DAYS]
     for k in nearby:
         if k.key == key:
             return 'same', k
+    if len(key) >= MIN_HEADED_MATCH_CHARS:
+        for k in nearby:
+            if k.key.endswith(key) and len(k.key) - len(key) <= HEADER_CHARS:
+                return 'same', k
     if len(key) >= NEAR_MATCH_CHARS:
         for k in nearby:
-            if len(k.key) >= NEAR_MATCH_CHARS and (k.key[:NEAR_MATCH_CHARS] in key or key[:NEAR_MATCH_CHARS] in k.key):
+            if (len(k.key) >= NEAR_MATCH_CHARS
+                    and (k.key[:NEAR_MATCH_CHARS] in key or key[:NEAR_MATCH_CHARS] in k.key)
+                    and overlap(key, k.key) >= REVISION_OVERLAP):
                 return 'revised', k
     return None, None
+
+
+def same_day(site_date: datetime, archive_date: datetime) -> bool:
+    """
+    Whether a message on the site is dated the same day as in the archive. This import stores the
+    archive's date and time as written, but an earlier import read them as the site's local time and
+    stored them converted to UTC, which moves an evening message to the next day.
+    """
+    day = archive_date.date()
+    return site_date.date() == day or django_timezone.localtime(site_date).date() == day
 
 
 def unique_value(value: str, taken: set[str], suffix: str) -> str:
@@ -364,7 +399,7 @@ class Command(BaseCommand):
             if kind == 'same':
                 if match.added_now:
                     duplicates.append(f'{label} repeats {match.title!r}')
-                elif match.patch_date.date() == message.patch_date.date():
+                elif same_day(match.patch_date, message.patch_date):
                     unchanged += 1
                 else:
                     redated.append(f'{label} is on the site as {match.title!r}')

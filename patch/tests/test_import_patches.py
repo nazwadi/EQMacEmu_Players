@@ -3,10 +3,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from django.template import Context, Template
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, override_settings
 
 from patch.management.commands.import_patches import (
-    KnownMessage, decode_line, find_match, get_expansion, parse_file, parse_header, text_key,
+    KnownMessage, decode_line, find_match, get_expansion, parse_file, parse_header, same_day, text_key,
 )
 
 RULE = b'------------------------------'
@@ -85,11 +85,30 @@ class MatchingTests(SimpleTestCase):
                                  utc(1999, 9, 28), [site])
         self.assertEqual((kind, match), ('same', site))
 
+    def test_same_text_after_a_header_line(self):
+        # An earlier import kept each message's header line at the start of its body.
+        site = self.known('1/05/99 12:30pm\r\n ----------------\r\n ' + self.opening, 1999, 1, 5)
+        self.assertEqual(find_match(text_key(self.opening), utc(1999, 1, 5), [site]), ('same', site))
+
+    def test_more_than_a_header_line_in_front_is_not_the_same(self):
+        site = self.known('An earlier message on the same day, far too long to be only a header line. ' * 2 + self.opening, 2001, 1, 1)
+        self.assertEqual(find_match(text_key(self.opening), utc(2001, 1, 1), [site])[0], 'revised')
+
+    def test_short_text_must_match_exactly_even_after_a_header(self):
+        site = self.known('January 1, 2001  Servers are down.', 2001, 1, 1)
+        self.assertEqual(find_match(text_key('Servers are down.'), utc(2001, 1, 1), [site]), (None, None))
+
     def test_revised_text(self):
         site = self.known(self.opening + 'Short version.', 1999, 4, 29)
         kind, _ = find_match(text_key('Hello All, I waited until tonight. ' + self.opening + 'Longer version.'),
                              utc(1999, 4, 27), [site])
         self.assertEqual(kind, 'revised')
+
+    def test_shared_opening_alone_is_not_a_revision(self):
+        # Weekly patches can open with the same running announcement.
+        site = self.known(self.opening + 'Fixed the bank. ' * 40, 2007, 3, 29)
+        self.assertEqual(find_match(text_key(self.opening + 'New spells for every class. ' * 40), utc(2007, 4, 5), [site]),
+                         (None, None))
 
     def test_only_compares_messages_within_a_month(self):
         site = self.known(self.opening, 2001, 1, 1)
@@ -98,6 +117,22 @@ class MatchingTests(SimpleTestCase):
     def test_short_messages_must_match_exactly(self):
         site = self.known('Servers are down.', 2001, 1, 1)
         self.assertEqual(find_match(text_key('Servers are down. Back soon.'), utc(2001, 1, 1), [site]), (None, None))
+
+
+class SameDayTests(SimpleTestCase):
+    """The archive's dates against dates on the site, which an earlier import stored converted to UTC."""
+
+    def test_same_utc_day(self):
+        self.assertTrue(same_day(utc(1999, 4, 12, 19), utc(1999, 4, 12, 19)))
+
+    @override_settings(TIME_ZONE='America/New_York')
+    def test_evening_message_stored_as_next_utc_day(self):
+        # 7:00pm read as Eastern time is midnight UTC the next day.
+        self.assertTrue(same_day(utc(1999, 4, 13), utc(1999, 4, 12, 19)))
+
+    @override_settings(TIME_ZONE='America/New_York')
+    def test_different_day(self):
+        self.assertFalse(same_day(utc(1999, 4, 29, 12), utc(1999, 4, 27, 12)))
 
 
 class SourceNotesTests(SimpleTestCase):
