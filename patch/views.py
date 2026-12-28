@@ -8,6 +8,7 @@ from django.db import connection
 from django.db.models import Q
 from django.utils.html import escape
 from django.utils.text import slugify
+from urllib.parse import urlencode
 from django.utils.safestring import mark_safe
 import re
 from itertools import groupby
@@ -20,7 +21,7 @@ from .models import Comment
 from datetime import datetime, timedelta, timezone as dt_timezone
 from .forms import CommentForm
 from .citation import citations
-from .search import search_patches
+from .search import NO_SOURCE, search_patches, source_filter
 from .tagging import PATCH_TAGS, tag_keywords
 from .utils import patch_day
 
@@ -165,14 +166,16 @@ def index(request):
     start_date = request.GET.get('start_date', '')
     end_date = request.GET.get('end_date', '')
     tag_filter = request.GET.get('tag', '')
+    active_source = source_filter(request.GET.get('source', ''))
     sort = 'relevance' if request.GET.get('sort') == 'relevance' else 'date'
     patch_messages = []
 
     all_tags = PatchTag.objects.order_by('name')
     active_tag = tag_filter if tag_filter else ''
+    filter_query = urlencode({k: v for k, v in (('tag', active_tag), ('source', active_source)) if v})
 
     if search_query or start_date or end_date:
-        found = search_patches(search_query, start_date, end_date, tag_filter, sort)
+        found = search_patches(search_query, start_date, end_date, tag_filter, sort, active_source)
         start_date, end_date = found.start_date, found.end_date
         patch_messages = process_search_results(found.rows, found.query) if found.query else found.rows
         return render(request, 'patch/index.html', {
@@ -184,6 +187,8 @@ def index(request):
             'sort': sort,
             'all_tags': all_tags,
             'active_tag': active_tag,
+            'active_source': active_source,
+            'filter_query': filter_query,
             'date_range': date_range(),
         })
     else:
@@ -194,6 +199,8 @@ def index(request):
         )
         if tag_filter:
             patches_qs = patches_qs.filter(tags__slug=tag_filter)
+        if active_source == NO_SOURCE:
+            patches_qs = patches_qs.filter(source_name='')
 
         patches_by_year = patches_qs.values('patch_year', 'title', 'slug', 'patch_date', 'body_plaintext')
 
@@ -240,6 +247,8 @@ def index(request):
             'sort': sort,
             'all_tags': all_tags,
             'active_tag': active_tag,
+            'active_source': active_source,
+            'filter_query': filter_query,
             'date_range': date_range(),
         })
 
@@ -362,7 +371,7 @@ def patch_raw(request, slug: str):
     return response
 
 
-FILTER_PARAMS = ('q', 'start_date', 'end_date', 'tag', 'sort')
+FILTER_PARAMS = ('q', 'start_date', 'end_date', 'tag', 'source', 'sort')
 
 
 def exported_messages(request):
@@ -378,7 +387,7 @@ def exported_messages(request):
     if not any(get.get(p, '').strip() for p in FILTER_PARAMS if p != 'sort'):
         return patches.order_by('patch_date', 'patch_number_this_date'), 'everquest-patches'
     found = search_patches(get.get('q', ''), get.get('start_date', ''), get.get('end_date', ''),
-                           get.get('tag', ''), get.get('sort', 'date'))
+                           get.get('tag', ''), get.get('sort', 'date'), source_filter(get.get('source', '')))
     ids = [row['id'] for row in found.rows]
     if get.get('sort') == 'relevance' and found.query.fulltext_query:
         by_id = patches.in_bulk(ids)
@@ -386,7 +395,8 @@ def exported_messages(request):
     else:
         messages_ = list(patches.filter(id__in=ids).order_by('patch_date', 'patch_number_this_date'))
     name = '-'.join(part for part in ('everquest-patches', slugify(get.get('q', ''))[:40],
-                                      slugify(get.get('tag', ''))) if part)
+                                      slugify(get.get('tag', '')),
+                                      'no-source' if source_filter(get.get('source', '')) else '') if part)
     return messages_, name
 
 

@@ -2,7 +2,7 @@ import re
 
 from django.test import SimpleTestCase
 
-from patch.search import parse_query, words_pattern
+from patch.search import NO_SOURCE, parse_query, source_filter, words_pattern
 from patch.views import excerpt, highlight_text
 
 
@@ -75,3 +75,11 @@ class ExportFilenameTests(SimpleTestCase):
                          'everquest-patches-feign-death-1999-2004.csv')
         self.assertEqual(export_filename('everquest-patches', msgs[:1], 'json'), 'everquest-patches-2004.json')
         self.assertEqual(export_filename('everquest-patches-x', [], 'csv'), 'everquest-patches-x.csv')
+
+
+class SourceFilterTests(SimpleTestCase):
+    def test_only_none_filters(self):
+        self.assertEqual(source_filter('none'), NO_SOURCE)
+        self.assertEqual(source_filter(' none '), NO_SOURCE)
+        for value in ('', None, 'None', 'allakhazam', '1'):
+            self.assertEqual(source_filter(value), '', value)

@@ -118,9 +118,17 @@ def _parse_day(value: str) -> datetime | None:
         return None
 
 
-def search_patches(search_query='', start_date='', end_date='', tag='', sort='date') -> SearchResult:
+NO_SOURCE = 'none'  # the source filter's value for messages with no source yet
+
+
+def source_filter(value: str) -> str:
+    """The source filter an address asks for: NO_SOURCE, or '' for any source."""
+    return NO_SOURCE if (value or '').strip() == NO_SOURCE else ''
+
+
+def search_patches(search_query='', start_date='', end_date='', tag='', sort='date', source='') -> SearchResult:
     """
-    Patch messages matching a search, a date range and a tag, as rows of their main columns.
+    Patch messages matching a search, a date range, a tag and a source filter, as rows of their main columns.
 
     The patch notes page and its filtered exports both use this, so a download always holds what the page
     listed. Rows come newest first, or best match first when sort is 'relevance' and a word was indexed.
@@ -149,6 +157,8 @@ def search_patches(search_query='', start_date='', end_date='', tag='', sort='da
             f' ON t.id = pt.{tags._meta.get_field("patchtag").column} WHERE t.slug = %s)'
         )
         params.append(tag)
+    if source_filter(source) == NO_SOURCE:
+        where_sql += " AND source_name = ''"
     if sort == 'relevance' and query.fulltext_query:
         order_by = 'relevance DESC, patch_date DESC, patch_number_this_date ASC'
     else:

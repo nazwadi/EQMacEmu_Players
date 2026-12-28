@@ -336,6 +336,7 @@
         .other-dates { color: var(--text-secondary); }
         .other-dates-label { font-weight: 600; }
         .badge-translated  { background: rgba(150,110,30,0.35); color: #eb6; border: 1px solid rgba(150,110,30,0.6); }
+        .badge-unsourced   { background: transparent; color: var(--text-secondary); border: 1px dashed var(--text-secondary); }
 
         /* Ensure proper styling for Bootstrap icons */
         .bi {
@@ -431,6 +432,9 @@
                                     <span class="badge-patch-type badge-press">Press Release</span>
                                 {% elif patch_message.patch_type == 'news' %}
                                     <span class="badge-patch-type badge-news">News</span>
+                                {% endif %}
+                                {% if not patch_message.source_name %}
+                                    <a href="{% url 'patch:index' %}?source=none" class="badge-patch-type badge-unsourced" title="Where this text was first published hasn't been identified">No source yet</a>
                                 {% endif %}
                                 {% if patch_message.translated_from %}
                                     <span class="badge-patch-type badge-translated">Translated from {{ patch_message.translated_from }}</span>
@@ -532,7 +536,8 @@
                                     Source:
                                     {% if patch_message.source_url %}<a href="{{ patch_message.source_url }}" rel="nofollow noopener" target="_blank">{{ patch_message.source_name }}</a>{% else %}{{ patch_message.source_name }}{% endif %}{% if patch_message.translated_from %}, translated from {{ patch_message.translated_from }}{% endif %}.
                                 {% else %}
-                                    Not recorded.
+                                    No source yet: the site has this text, but where it was first published hasn't been
+                                    identified. <a href="{% url 'patch:index' %}?source=none">Messages with no source yet</a>
                                 {% endif %}
                             </p>
                             {% with versions=patch_message.other_versions %}

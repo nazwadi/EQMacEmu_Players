@@ -644,10 +644,10 @@
                         </div>
                     </div>
                     <div class="d-flex gap-2 align-items-center flex-wrap">
-                        <a href="{% url 'patch:export_json' %}{% if active_tag %}?tag={{ active_tag|urlencode }}{% endif %}" class="btn btn-outline-secondary btn-sm" title="{% if active_tag %}Download the messages with this topic as JSON{% else %}Download full archive as JSON{% endif %}">
+                        <a href="{% url 'patch:export_json' %}{% if filter_query %}?{{ filter_query }}{% endif %}" class="btn btn-outline-secondary btn-sm" title="{% if filter_query %}Download the messages listed as JSON{% else %}Download full archive as JSON{% endif %}">
                             <i class="bi bi-download"></i> JSON
                         </a>
-                        <a href="{% url 'patch:export_csv' %}{% if active_tag %}?tag={{ active_tag|urlencode }}{% endif %}" class="btn btn-outline-secondary btn-sm" title="{% if active_tag %}Download the messages with this topic as CSV{% else %}Download full archive as CSV{% endif %}">
+                        <a href="{% url 'patch:export_csv' %}{% if filter_query %}?{{ filter_query }}{% endif %}" class="btn btn-outline-secondary btn-sm" title="{% if filter_query %}Download the messages listed as CSV{% else %}Download full archive as CSV{% endif %}">
                             <i class="bi bi-download"></i> CSV
                         </a>
                         <a href="{% url 'patch:feed' %}" class="btn btn-outline-secondary btn-sm" title="RSS feed">
@@ -675,11 +675,18 @@
 
                 <div class="tag-filter-strip mb-3" id="tag-filter-strip" role="group" aria-labelledby="tag-filter-label">
                     <span class="tag-filter-label" id="tag-filter-label">Topics (automatic)</span>
-                    <a href="{% url 'patch:index' %}" class="tag-filter-btn {% if not active_tag %}active{% endif %}">All</a>
+                    <a href="{% url 'patch:index' %}{% if active_source %}?source={{ active_source }}{% endif %}" class="tag-filter-btn {% if not active_tag %}active{% endif %}">All</a>
                     {% for tag in all_tags %}
-                        <a href="?tag={{ tag.slug }}" class="tag-filter-btn {% if active_tag == tag.slug %}active{% endif %}">{{ tag.name }}</a>
+                        <a href="?tag={{ tag.slug }}{% if active_source %}&amp;source={{ active_source }}{% endif %}" class="tag-filter-btn {% if active_tag == tag.slug %}active{% endif %}">{{ tag.name }}</a>
                     {% endfor %}
                     <a href="{% url 'patch:topics' %}" class="tag-filter-how">How topics are assigned</a>
+                </div>
+
+                <div class="tag-filter-strip mb-3" role="group" aria-labelledby="source-filter-label">
+                    <span class="tag-filter-label" id="source-filter-label">Source</span>
+                    <a href="{% url 'patch:index' %}{% if active_tag %}?tag={{ active_tag|urlencode }}{% endif %}" class="tag-filter-btn {% if not active_source %}active{% endif %}">Any</a>
+                    <a href="?source=none{% if active_tag %}&amp;tag={{ active_tag|urlencode }}{% endif %}" class="tag-filter-btn {% if active_source %}active{% endif %}">No source yet</a>
+                    <a href="{% url 'patch:coverage' %}#sources" class="tag-filter-how">About sources</a>
                 </div>
 
                 <!-- Sticky Year Navigation -->
