@@ -173,6 +173,15 @@
             border: none !important;
         }
 
+        .cite-box summary { cursor: pointer; color: var(--link-color) !important; font-size: 0.875rem; width: fit-content; }
+        .cite-box summary:hover, .cite-box summary:focus-visible { color: var(--text-primary) !important; text-decoration: underline; }
+        .cite-box .cite-label { color: var(--text-secondary) !important; }
+        .cite-text {
+            white-space: pre-wrap; overflow-wrap: anywhere; user-select: all;
+            background-color: var(--bg-tertiary) !important; color: var(--text-primary) !important;
+            border: 1px solid var(--border-color); border-radius: 4px;
+        }
+        .cite-box .cite-note { color: var(--text-secondary) !important; }
         .accordion-button:not(.collapsed) {
             background-color: var(--bg-content) !important;
             color: var(--accent-color) !important;
@@ -384,6 +393,25 @@
                                     <span class="badge-tag">{{ tag.name }}</span>
                                 {% endfor %}
                             </div>
+                            <details class="cite-box text-start mt-3">
+                                <summary>Cite this message</summary>
+                                <div class="mt-2">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="small fw-semibold cite-label" id="cite-chicago-label">Chicago</span>
+                                        <button type="button" class="btn btn-outline-secondary btn-sm cite-copy"
+                                                data-copy-target="cite-chicago" aria-describedby="cite-chicago-label">Copy</button>
+                                    </div>
+                                    <p class="cite-text small p-2 mt-1 mb-3" id="cite-chicago">{{ citation.chicago }}</p>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="small fw-semibold cite-label" id="cite-bibtex-label">BibTeX</span>
+                                        <button type="button" class="btn btn-outline-secondary btn-sm cite-copy"
+                                                data-copy-target="cite-bibtex" aria-describedby="cite-bibtex-label">Copy</button>
+                                    </div>
+                                    <pre class="cite-text small p-2 mt-1 mb-1" id="cite-bibtex">{{ citation.bibtex }}</pre>
+                                    <p class="cite-note small mb-0">The access date is today's; change it to the day you read the page.</p>
+                                    <p class="visually-hidden" role="status" id="cite-status"></p>
+                                </div>
+                            </details>
                         </header>
 
                         <!-- Content Tabs -->
@@ -583,6 +611,21 @@
         {% if next_patch %}
         if (e.key === 'ArrowRight') { window.location.href = "{% url 'patch:view' slug=next_patch.slug %}"; }
         {% endif %}
+    });
+
+    // Copy a citation to the clipboard
+    document.querySelectorAll('.cite-copy').forEach(function(button) {
+        button.addEventListener('click', function() {
+            const text = document.getElementById(button.dataset.copyTarget).textContent;
+            const status = document.getElementById('cite-status');
+            navigator.clipboard.writeText(text).then(function() {
+                button.textContent = 'Copied';
+                status.textContent = 'Citation copied';
+                setTimeout(function() { button.textContent = 'Copy'; }, 2000);
+            }, function() {
+                status.textContent = 'Copying failed; select the citation and copy it instead';
+            });
+        });
     });
 
     // Scroll the active sidebar item into view on page load

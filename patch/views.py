@@ -19,6 +19,7 @@ from .models import PatchMessage, PatchSlugRedirect, PatchTag, EXPANSION_CHOICES
 from .models import Comment
 from datetime import datetime, timedelta, timezone as dt_timezone
 from .forms import CommentForm
+from .citation import citations
 from .search import search_patches
 
 EXPANSION_ORDER = [exp for exp, _ in EXPANSION_CHOICES]
@@ -277,6 +278,7 @@ def view_patch_message(request, slug: str):
                       "item_history": item_history,
                       "spell_history": spell_history,
                       "zone_history": zone_history,
+                      "citation": citations(patch_message),
                   },
                   template_name="patch/view_patch_message.html")
 

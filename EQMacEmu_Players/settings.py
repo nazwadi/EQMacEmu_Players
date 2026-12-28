@@ -44,6 +44,8 @@ DJANGO_DEFAULT_FROM_EMAIL = os.environ.get("DJANGO_DEFAULT_FROM_EMAIL")
 PETITION_DISCORD_WEBHOOK_URL = os.environ.get("PETITION_DISCORD_WEBHOOK_URL", "")
 RAID_SCHEDULER_DISCORD_WEBHOOK_URL = os.environ.get("RAID_SCHEDULER_DISCORD_WEBHOOK_URL", "")
 SITE_URL = os.environ.get("SITE_URL", "http://localhost:8000")
+# The site's name, as citations of its pages give it
+SITE_NAME = os.environ.get("SITE_NAME", "EQ Archives")
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
