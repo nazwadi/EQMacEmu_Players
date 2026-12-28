@@ -288,7 +288,7 @@
                 font-size: 0.9rem;
             }
 
-            /* On mobile the sidebar comes first (order-1), keep it compact */
+            /* On narrow screens the month list comes after the message; keep it compact */
             #patchMessageAccordion {
                 max-height: 40vh !important;
             }
@@ -354,7 +354,7 @@
     <div class="container-fluid py-4">
         <div class="row justify-content-center">
             <!-- Main Content Column -->
-            <div class="col-xl-8 col-lg-9 col-md-12 mb-4 order-2 order-lg-1">
+            <div class="col-xl-8 col-lg-9 col-md-12 mb-4 order-1">
                 <div class="card shadow-sm">
                     <!-- Navigation Bar -->
                     <div class="card-header bg-transparent border-0 py-3">
@@ -595,7 +595,7 @@
             {% endif %}
 
             <!-- Sidebar -->
-            <div class="col-xl-3 col-lg-3 col-md-12 order-1 order-lg-2 mb-4">
+            <div class="col-xl-3 col-lg-3 col-md-12 order-2 mb-4">
                 <div class="sticky-top" style="top: 1rem;">
                     <h5 class="mb-3">Patches in {{ patch_message.patch_year }}</h5>
                     <div class="accordion accordion-flush shadow-sm" id="patchMessageAccordion"
@@ -662,11 +662,16 @@
         });
     });
 
-    // Scroll the active sidebar item into view on page load
+    // Scroll the month list (not the page) so the current message shows in it. scrollIntoView would also
+    // scroll the page, which on narrow screens, where the list comes after the message, skips the message.
     document.addEventListener('DOMContentLoaded', function() {
-        const activeItem = document.querySelector('.list-group-item.active');
+        const list = document.getElementById('patchMessageAccordion');
+        const activeItem = list && list.querySelector('.list-group-item.active');
         if (activeItem) {
-            activeItem.scrollIntoView({ block: 'nearest' });
+            const itemTop = activeItem.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop;
+            if (itemTop < list.scrollTop || itemTop + activeItem.offsetHeight > list.scrollTop + list.clientHeight) {
+                list.scrollTop = itemTop - (list.clientHeight - activeItem.offsetHeight) / 2;
+            }
         }
     });
     </script>
