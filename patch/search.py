@@ -119,11 +119,13 @@ def _parse_day(value: str) -> datetime | None:
 
 
 NO_SOURCE = 'none'  # the source filter's value for messages with no source yet
+TRANSLATED = 'translated'  # and for messages whose text is a translation
 
 
 def source_filter(value: str) -> str:
-    """The source filter an address asks for: NO_SOURCE, or '' for any source."""
-    return NO_SOURCE if (value or '').strip() == NO_SOURCE else ''
+    """The source filter an address asks for: NO_SOURCE, TRANSLATED, or '' for any source."""
+    value = (value or '').strip()
+    return value if value in (NO_SOURCE, TRANSLATED) else ''
 
 
 def search_patches(search_query='', start_date='', end_date='', tag='', sort='date', source='') -> SearchResult:
@@ -159,6 +161,8 @@ def search_patches(search_query='', start_date='', end_date='', tag='', sort='da
         params.append(tag)
     if source_filter(source) == NO_SOURCE:
         where_sql += " AND source_name = ''"
+    elif source_filter(source) == TRANSLATED:
+        where_sql += " AND translated_from <> ''"
     if sort == 'relevance' and query.fulltext_query:
         order_by = 'relevance DESC, patch_date DESC, patch_number_this_date ASC'
     else:

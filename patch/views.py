@@ -21,7 +21,7 @@ from .models import Comment
 from datetime import datetime, timedelta, timezone as dt_timezone
 from .forms import CommentForm
 from .citation import citations
-from .search import NO_SOURCE, search_patches, source_filter
+from .search import NO_SOURCE, TRANSLATED, search_patches, source_filter
 from .tagging import PATCH_TAGS, tag_keywords
 from .utils import patch_day
 
@@ -201,6 +201,8 @@ def index(request):
             patches_qs = patches_qs.filter(tags__slug=tag_filter)
         if active_source == NO_SOURCE:
             patches_qs = patches_qs.filter(source_name='')
+        elif active_source == TRANSLATED:
+            patches_qs = patches_qs.exclude(translated_from='')
 
         patches_by_year = patches_qs.values('patch_year', 'title', 'slug', 'patch_date', 'body_plaintext')
 
@@ -396,7 +398,7 @@ def exported_messages(request):
         messages_ = list(patches.filter(id__in=ids).order_by('patch_date', 'patch_number_this_date'))
     name = '-'.join(part for part in ('everquest-patches', slugify(get.get('q', ''))[:40],
                                       slugify(get.get('tag', '')),
-                                      'no-source' if source_filter(get.get('source', '')) else '') if part)
+                                      {NO_SOURCE: 'no-source', TRANSLATED: 'translated'}.get(source_filter(get.get('source', '')), '')) if part)
     return messages_, name
 
 

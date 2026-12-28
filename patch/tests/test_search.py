@@ -2,7 +2,7 @@ import re
 
 from django.test import SimpleTestCase
 
-from patch.search import NO_SOURCE, parse_query, source_filter, words_pattern
+from patch.search import NO_SOURCE, TRANSLATED, parse_query, source_filter, words_pattern
 from patch.views import excerpt, highlight_text
 
 
@@ -78,8 +78,9 @@ class ExportFilenameTests(SimpleTestCase):
 
 
 class SourceFilterTests(SimpleTestCase):
-    def test_only_none_filters(self):
+    def test_only_known_values_filter(self):
         self.assertEqual(source_filter('none'), NO_SOURCE)
         self.assertEqual(source_filter(' none '), NO_SOURCE)
-        for value in ('', None, 'None', 'allakhazam', '1'):
+        self.assertEqual(source_filter('translated'), TRANSLATED)
+        for value in ('', None, 'None', 'Translated', 'allakhazam', '1'):
             self.assertEqual(source_filter(value), '', value)

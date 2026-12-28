@@ -163,7 +163,7 @@
                 </tbody>
             </table>
             <ul class="small mt-3">
-                <li>{{ translated }} message{{ translated|pluralize }} translated from another language.</li>
+                <li><a href="{% url 'patch:index' %}?source=translated">{{ translated }} message{{ translated|pluralize }}</a> translated from another language.</li>
                 <li>{{ with_versions }} message{{ with_versions|pluralize }} linked as another version of a message.</li>
             </ul>
 
