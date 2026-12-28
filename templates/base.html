@@ -6,11 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token }}">
     <!-- Default meta description and OG tags: pages override the meta_description and og_* blocks, not extra_meta -->
-    <meta name="description" content="{% block meta_description %}{{ SITE_NAME }} — a community database and account portal for the EverQuest Mac emulator server.{% endblock %}">
+    <meta name="description" content="{% block meta_description %}{{ SITE_NAME }} — a community database and historical archive for EverQuest information.{% endblock %}">
     <meta property="og:site_name" content="{{ SITE_NAME }}">
     <meta property="og:type" content="{% block og_type %}website{% endblock %}">
     <meta property="og:title" content="{% block og_title %}{{ SITE_NAME }}{% endblock %}">
-    <meta property="og:description" content="{% block og_description %}{{ SITE_NAME }} — a community database and account portal for the EverQuest Mac emulator server.{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}{{ SITE_NAME }} — a community database and historical archive for EverQuest information.{% endblock %}">
     <meta property="og:image" content="{% block og_image %}{{ request.scheme }}://{{ request.get_host }}{% load static %}{% static 'images/eqalogo.png' %}{% endblock %}">
     <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
     <!-- App-specific meta tags -->
