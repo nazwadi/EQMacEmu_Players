@@ -41,8 +41,8 @@
                             <td>
                                 {{ quest.minimum_level|default:1 }}{% if quest.maximum_level == -1 %}+{% else %} – {{ quest.maximum_level }}{% endif %}
                             </td>
-                            <td class="expansion-tag {{ quest.expansion_introduced|exp_filter }}">
-                                <span>{{ quest.expansion_introduced|exp_filter|title }}</span>
+                            <td class="expansion-tag {{ quest.expansion_introduced|expansion_name }}">
+                                <span>{{ quest.expansion_introduced|expansion_name|title }}</span>
                             </td>
                             <td>{{ quest.is_repeatable|yesno:"Yes,No" }}</td>
                             {% if request.user.is_staff %}

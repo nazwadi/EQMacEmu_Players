@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib import admin
 from django.db import models
-from common.templatetags.expansion_filters import exp_filter
+from common.templatetags.expansion_filters import expansion_name
 from django.urls import reverse
 from django.utils.html import format_html
 
@@ -307,7 +307,7 @@ class QuestsAdmin(admin.ModelAdmin):
     get_starting_npc_name.short_description = "Quest Giver"
 
     def get_expansion_introduced(self, obj):
-        return exp_filter(obj.expansion_introduced)
+        return expansion_name(obj.expansion_introduced)
 
     get_expansion_introduced.short_description = "Expansion Introduced"
 

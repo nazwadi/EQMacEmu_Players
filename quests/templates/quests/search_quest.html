@@ -147,11 +147,11 @@
                                     {% with icon=quest.expansion_introduced|expansion_icon_url %}{% if icon %}
                                     <img src="{{ icon }}"
                                          loading="lazy"
-                                         alt="{{ quest.expansion_introduced|exp_filter|title }}"
-                                         title="{{ quest.expansion_introduced|exp_filter|title }}"
+                                         alt="{{ quest.expansion_introduced|expansion_name|title }}"
+                                         title="{{ quest.expansion_introduced|expansion_name|title }}"
                                          style="height: 20px;">
                                     {% endif %}{% endwith %}
-                                    {{ quest.expansion_introduced|exp_filter|default:"Unknown"|title }}
+                                    {{ quest.expansion_introduced|expansion_name|default:"Unknown"|title }}
                                 </td>
                                 <td>
                                     {{ quest.get_difficulty_rating_display }}

@@ -1,7 +1,6 @@
 import datetime
 
 from django import template
-from django.templatetags.static import static
 from common.constants import PLAYER_CLASSES
 from common.constants import PLAYER_DEITIES
 from common.constants import PLAYER_LANGUAGES
@@ -710,42 +709,6 @@ def guild_rank_filter(value):
         2: "Leader",
     }
     return guild_ranks[value] if value in guild_ranks else "Unknown"
-
-
-_EXPANSION_ICONS = {
-    0: "Original.gif",
-    1: "Kunarkicon.gif",
-    2: "Veliousicon.gif",
-    3: "Luclinicon.gif",
-    4: "Powericon.gif",
-    5: "Ykeshaicon.gif",
-    6: "Ldonicon.gif",
-}
-
-
-@register.filter(name="expansion_icon_url")
-def expansion_icon_url(value):
-    """
-    Static URL of an expansion's icon, or "" when it has none: unknown or missing (None), and the special
-    values -1 (any/default), -2 (script spawn) and 99 (all remaining/default). Callers show text instead.
-    """
-    icon = _EXPANSION_ICONS.get(value)
-    return static(f"images/{icon}") if icon else ""
-
-@register.filter(name="expansion_name")
-def expansion_name(value):
-    expansion_icons = {
-        -2: "script", # This is set custom in the view
-        -1: "default",
-        0: "vanilla",
-        1: "kunark",
-        2: "velious",
-        3: "luclin",
-        4: "planes",
-        5: "ykesha",
-        6: "ldon"
-    }
-    return expansion_icons[value] if value in expansion_icons else None
 
 
 @register.filter(name="faction_level")

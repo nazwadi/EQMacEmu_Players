@@ -331,9 +331,9 @@
                                     {% if expansion == None %}
                                         <span class="text-muted">No information</span>
                                     {% else %}
-                                        <span class="expansion-tag {{ expansion|exp_filter }}"
+                                        <span class="expansion-tag {{ expansion|expansion_name }}"
                                               data-expansion-id="{{ expansion }}">
-                                            <span>{{ expansion|exp_filter|title }}</span>
+                                            <span>{{ expansion|expansion_name|title }}</span>
                                         </span>
                                     {% endif %}
                                 </td>
@@ -487,9 +487,9 @@
                                             ({{ sp.y|floatformat:1 }}, {{ sp.x|floatformat:1 }}, {{ sp.z|floatformat:1 }})
                                         </td>
                                         <td>{{ sp.respawntime|datetime_delta }}<br/>({{ sp.variance|datetime_delta }})</td>
-                                        <td class="expansion-tag {{ sp.min_expansion|exp_filter }}"
+                                        <td class="expansion-tag {{ sp.min_expansion|expansion_name }}"
                                             data-expansion-id="{{ sp.min_expansion }}">
-                                            <span>{{ sp.min_expansion|exp_filter|title }}</span>
+                                            <span>{{ sp.min_expansion|expansion_name|title }}</span>
                                         </td>
                                     </tr>
                                 {% endfor %}
@@ -573,9 +573,9 @@
                                                    href="/items/view/{{ ld_entry.item_id.id }}">{{ ld_entry.item_id.Name }}</a>
                                             </td>
                                             <td>{{ ld_entry.chance }}%</td>
-                                            <td class="expansion-tag {{ ld_entry.min_expansion|exp_filter }}"
+                                            <td class="expansion-tag {{ ld_entry.min_expansion|expansion_name }}"
                                                 data-expansion-id="{{ ld_entry.min_expansion }}">
-                                                <span>{{ ld_entry.min_expansion|exp_filter|title }}</span>
+                                                <span>{{ ld_entry.min_expansion|expansion_name|title }}</span>
                                             </td>
                                         </tr>
                                     {% endfor %}

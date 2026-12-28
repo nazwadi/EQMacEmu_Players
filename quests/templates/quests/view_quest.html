@@ -65,10 +65,10 @@
                             {% with icon=quest.expansion_introduced|expansion_icon_url %}{% if icon %}
                             <img src="{{ icon }}"
                                  loading="lazy"
-                                 alt="{{ quest.expansion_introduced|exp_filter|title }}"
-                                 aria-label="Expansion icon for {{ quest.expansion_introduced|exp_filter|title }}"/>
+                                 alt="{{ quest.expansion_introduced|expansion_name|title }}"
+                                 aria-label="Expansion icon for {{ quest.expansion_introduced|expansion_name|title }}"/>
                             {% endif %}{% endwith %}
-                            {{ quest.expansion_introduced|exp_filter|default:"Unknown"|title }}
+                            {{ quest.expansion_introduced|expansion_name|default:"Unknown"|title }}
                         </div>
                     </div>
 
