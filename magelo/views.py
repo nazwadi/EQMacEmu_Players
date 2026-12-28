@@ -6,7 +6,7 @@ from django.core.exceptions import PermissionDenied
 from django.http import Http404, HttpRequest, HttpResponse, JsonResponse
 from django.contrib import messages
 from django.shortcuts import redirect, render
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_http_methods, require_safe
 from django.templatetags.static import static
 
 from characters.utils import get_character_keyring
@@ -42,7 +42,7 @@ from .utils import (
 from .validators import PermissionValidator
 
 
-@require_http_methods(["GET", "POST"])
+@require_http_methods(["GET", "HEAD", "POST"])
 def search(request: HttpRequest) -> HttpResponse:
     """
     Handle EverQuest character profile searches by name.
@@ -75,7 +75,7 @@ def search(request: HttpRequest) -> HttpResponse:
     return render(request=request, template_name="magelo/search.html", context=context)
 
 
-@require_http_methods(["GET"])
+@require_safe
 def character_profile(request: HttpRequest, character_name: str) -> HttpResponse:
     """
      Display comprehensive EverQuest character profile with stats, inventory, and equipment.
@@ -386,7 +386,7 @@ def character_profile(request: HttpRequest, character_name: str) -> HttpResponse
     return render(request=request, template_name='magelo/character_profile.html', context=context)
 
 
-@require_http_methods(["GET"])
+@require_safe
 def character_keys(request: HttpRequest, character_name: str) -> HttpResponse:
     """
     Display all in-game keys acquired by an EverQuest character.
@@ -424,7 +424,7 @@ def character_keys(request: HttpRequest, character_name: str) -> HttpResponse:
     return render(request=request, template_name='magelo/character_keys.html', context=context)
 
 
-@require_http_methods(["GET"])
+@require_safe
 def character_aas(request: HttpRequest, character_name: str) -> HttpResponse:
     """
     Display the character's Alternate Advancement information
@@ -601,7 +601,7 @@ def update_permission(request):
             'error': f'{str(e)} An error occurred processing your request'
         }, status=500)
 
-@require_http_methods(["GET"])
+@require_safe
 def magelo_aa_description_api(request: HttpRequest, aa_name: str):
     """
 
@@ -622,7 +622,7 @@ def magelo_aa_description_api(request: HttpRequest, aa_name: str):
 # Wishlist views
 # ---------------------------------------------------------------------------
 
-@require_http_methods(["GET"])
+@require_safe
 def wishlist_view(request: HttpRequest, character_name: str) -> HttpResponse:
     """
     Display the gear wishlist for a character.
@@ -664,7 +664,7 @@ def wishlist_view(request: HttpRequest, character_name: str) -> HttpResponse:
 
 
 @login_required
-@require_http_methods(["GET", "POST"])
+@require_http_methods(["GET", "HEAD", "POST"])
 def wishlist_add(request: HttpRequest) -> HttpResponse:
     """
     Add an item to a character's wishlist.
@@ -696,7 +696,7 @@ def wishlist_add(request: HttpRequest) -> HttpResponse:
             'name', 'class_name', 'level'
         ).order_by('name')
 
-    if request.method == "GET":
+    if request.method in ("GET", "HEAD"):
         item_id = request.GET.get('item_id', '')
         item_name = request.GET.get('item_name', '')
         if not item_id or not item_name:
@@ -807,7 +807,7 @@ POP_FLAG_GROUPS = [
 ]
 
 
-@require_http_methods(["GET"])
+@require_safe
 def character_flags(request: HttpRequest, character_name: str) -> HttpResponse:
     """
     Display Planes of Power progression flags for a character.

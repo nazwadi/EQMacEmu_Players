@@ -45,6 +45,7 @@ from common.constants import (
 from items.utils import build_stat_query, get_class_bitmask, get_race_bitmask
 
 from django_ratelimit.decorators import ratelimit
+from django.views.decorators.http import require_safe
 
 from .forms import NewLSAccountForm, NewUserForm, UpdateLSAccountForm
 from .models import Account, LoginServerAccounts, WebLoginHistory, WorldServerRegistration
@@ -53,14 +54,15 @@ from .utils import get_client_ip, sha1_password
 
 
 def index_request(request):
-    if request.method == "GET" or request.method == "POST":
+    if request.method in ("GET", "HEAD", "POST"):
         if request.user.is_authenticated:
             return render(request=request, template_name="accounts/index.html")
     return render(request=request, template_name="accounts/index.html")
 
 
+@require_safe
 def server_list(request):
-    if request.method == "GET":
+    if request.method in ("GET", "HEAD"):
         servers = WorldServerRegistration.objects.all()
         cursor = connections['game_database'].cursor()
         cursor.execute("SELECT count(*) FROM account WHERE `active` = '1' AND `mule` = '0';")

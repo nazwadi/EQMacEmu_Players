@@ -5,7 +5,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import connections, transaction
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_http_methods, require_safe
 from django.views.decorators.csrf import csrf_exempt
 from django.http import Http404
 
@@ -29,6 +29,7 @@ from collections import namedtuple
 
 logger = logging.getLogger(__name__)
 
+@require_http_methods(["GET", "HEAD", "POST"])
 def search(request):
     """
     Search for an item by name at url https://url.tld/items/search
@@ -36,7 +37,7 @@ def search(request):
     :param request: Http request
     :return: Http response
     """
-    if request.method == "GET":
+    if request.method in ("GET", "HEAD"):
         return render(request=request,
                       context={
                           "IS_SEARCH": True,
@@ -293,6 +294,7 @@ def search(request):
                           "level_range": range(100)})
 
 
+@require_http_methods(["GET", "HEAD", "POST"])
 def discovered_items(request):
     """
     Defines view for https://url.tld/items/discovered
@@ -300,7 +302,7 @@ def discovered_items(request):
     :param request: Http request
     :return: Http response
     """
-    if request.method == "GET":
+    if request.method in ("GET", "HEAD"):
         recent_discoveries = DiscoveredItems.objects.all().order_by('-discovered_date')[:100]
         return render(request=request,
                       template_name="items/discovered_items.html",
@@ -495,7 +497,7 @@ def view_item(request, item_id):
                       "item_patch_history": item_patch_history,
                   })
 
-@require_http_methods(["GET"])
+@require_safe
 def item_detail_api(request: HttpRequest, item_id: int) -> HttpResponse:
     """
     Useful for grabbing item stats when users hover their mouse over an item link
@@ -634,7 +636,7 @@ def best_in_slot(request: HttpRequest, class_id: int = None) -> HttpResponse:
                   })
 
 
-@require_http_methods(["GET"])
+@require_safe
 def item_name_search(request):
     q = request.GET.get('q', '').strip()
     if len(q) < 2:
@@ -652,7 +654,7 @@ def _try_resolve_item_id(item_name):
 
 
 @login_required
-@require_http_methods(["GET"])
+@require_safe
 def bis_slot_entries(request: HttpRequest, class_id: int, expansion: str, slot: str) -> JsonResponse:
     """Return the current entries for a slot as JSON (used to populate the editor fresh)."""
     if class_id not in PLAYER_CLASSES or class_id == 0:

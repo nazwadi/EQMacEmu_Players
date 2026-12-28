@@ -3,7 +3,7 @@ from django.http import Http404
 from django.shortcuts import render
 from django.core.exceptions import ObjectDoesNotExist
 from django.db.models import F
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_http_methods, require_safe
 
 from common.models.spells import SpellsNew
 from common.models.items import Items
@@ -13,7 +13,7 @@ from spells.utils import linked_names, prep_spell_data
 from django.db.models import Q
 
 
-@require_http_methods(["GET"])
+@require_safe
 def index(request):
     """
     Defines view for https://url.tld/spells/
@@ -29,7 +29,7 @@ def index(request):
                   )
 
 
-@require_http_methods(["GET", "POST"])
+@require_http_methods(["GET", "HEAD", "POST"])
 def search(request):
     """
     Search for a spell by name at https://url.tld/spells/search
@@ -54,7 +54,7 @@ def search(request):
         14: "Enchanter",
         15: "Beastlord",
     }
-    if request.method == "GET":
+    if request.method in ("GET", "HEAD"):
         return render(request=request,
                       template_name="spells/search_spells.html",
                       context={"classes": classes},
@@ -107,7 +107,7 @@ def search(request):
                       )
 
 
-@require_http_methods(["GET"])
+@require_safe
 def list_spells(request, class_id):
     """
     Defines view for https://url.tld/spells/list/<int:pk>
@@ -183,7 +183,7 @@ def list_spells(request, class_id):
                   )
 
 
-@require_http_methods(["GET"])
+@require_safe
 def buy_spells(request, class_id):
     """
     Defines view for https://url.tld/spells/buy/<int:pk>
@@ -221,7 +221,7 @@ def buy_spells(request, class_id):
                   )
 
 
-@require_http_methods(["GET"])
+@require_safe
 def view_spell(request, spell_id):
     """
     Defines view for https://url.tld/spells/view/<int:pk>

@@ -500,7 +500,7 @@ def edit_event(request, pk):
 
 def conflict_check(request):
     """AJAX GET → JSON {hard: [...], soft: [...]}."""
-    if request.method != 'GET':
+    if request.method not in ('GET', 'HEAD'):
         return JsonResponse({'error': 'GET only'}, status=405)
 
     target_ids = request.GET.getlist('targets')

@@ -1,6 +1,7 @@
 from django.http import Http404
 from django.shortcuts import render, redirect
 from django.db import connections
+from django.views.decorators.http import require_http_methods
 
 from collections import namedtuple
 from factions.utils import get_specific_faction_information
@@ -17,6 +18,7 @@ def index_request(request):
     return redirect("/factions/search")
 
 
+@require_http_methods(["GET", "HEAD", "POST"])
 def search(request):
     """
     Search for a faction by name
@@ -24,7 +26,7 @@ def search(request):
     :param request: Http request
     :return: Http response
     """
-    if request.method == "GET":
+    if request.method in ("GET", "HEAD"):
         return render(request=request,
                       template_name="factions/search_faction.html")
     if request.method == "POST":
@@ -67,7 +69,7 @@ def view_faction(request, faction_id):
     :param faction_id: a factions id field unique identifier
     :return: Http response
     """
-    if request.method == "GET":
+    if request.method in ("GET", "HEAD"):
         faction_name_query = """SELECT
                                     faction_list.id,
                                     faction_list.NAME,

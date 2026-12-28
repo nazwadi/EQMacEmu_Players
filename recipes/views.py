@@ -2,22 +2,25 @@ from django.shortcuts import render, redirect
 from django.db import connections
 from django.contrib import messages
 from django.core.exceptions import ObjectDoesNotExist
+from django.views.decorators.http import require_safe, require_http_methods
 
 from common.models.tradeskill import TradeskillRecipe
 from common.models.tradeskill import TradeskillRecipeEntries
 
 
+@require_safe
 def index(request):
     """
     Placeholder
     :param request:
     :return:
     """
-    if request.method == "GET":
+    if request.method in ("GET", "HEAD"):
         return render(request=request,
                       template_name="recipes/search_recipe.html")
 
 
+@require_http_methods(["GET", "HEAD", "POST"])
 def search(request):
     """
     Search for a recipe by name
@@ -40,7 +43,7 @@ def search(request):
         61: "Tailoring",
         75: "Quest Combine",
     }
-    if request.method == "GET":
+    if request.method in ("GET", "HEAD"):
         return render(request=request,
                       template_name="recipes/search_recipe.html",
                       context={

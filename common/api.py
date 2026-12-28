@@ -1,7 +1,7 @@
 from django.db.models import Q
 from django.http import JsonResponse
 from django.templatetags.static import static
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_safe
 from common.models.items import Items
 from common.models.npcs import NPCTypes
 from common.models.spells import SpellsNew
@@ -11,7 +11,7 @@ from common.models.tradeskill import TradeskillRecipe
 from common.templatetags.tradeskill_filters import tradeskill_filter
 from npcs.templatetags import npc_filters
 
-@require_http_methods(["GET"])
+@require_safe
 def api_search(request):
     query = request.GET.get('q', '').strip()
 

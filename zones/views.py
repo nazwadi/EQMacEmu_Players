@@ -1,5 +1,6 @@
 from django.shortcuts import render, redirect
 from django.db import connections
+from django.views.decorators.http import require_safe
 from collections import namedtuple
 
 from zones.models import ZonePage, ZonePatchHistory
@@ -8,6 +9,7 @@ from common.models.spawns import SpawnEntry
 from quests.models import Quests
 
 
+@require_safe
 def index(request):
     """
     Displays the /zones/ page
@@ -15,7 +17,7 @@ def index(request):
     :param request: Http request
     :return: Http response
     """
-    if request.method == "GET":
+    if request.method in ("GET", "HEAD"):
 
         zone_data = Zone.objects.all()
 

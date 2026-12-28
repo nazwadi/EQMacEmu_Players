@@ -14,7 +14,7 @@ from character_transfer.utils import valid_character_ownership
 
 @login_required
 def index(request):
-    if request.method == "GET":
+    if request.method in ("GET", "HEAD"):
         if request.user.is_authenticated:
             forum_name = request.user.username
             ls_accounts = LoginServerAccounts.objects.filter(ForumName=forum_name)

@@ -9,7 +9,7 @@ from django.http import Http404, JsonResponse
 from django.http import HttpResponseNotAllowed
 from dataclasses import asdict
 from collections import namedtuple
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_safe
 
 from npcs.models import NpcPage, NPCPatchHistory
 from common.models.loot import LootTable, LootDropEntries
@@ -60,7 +60,7 @@ def search(request):
     with open(filename, 'r') as json_file:
         expansions = json.load(json_file)
 
-    if request.method == "GET":
+    if request.method in ("GET", "HEAD"):
         form = NpcSearchForm(
             expansions=expansions['expansions'],
             npc_body_types=npc_body_types['npc_body_types'],
@@ -455,7 +455,7 @@ def view_npc(request, npc_id):
 
 
 
-@require_http_methods(["GET"])
+@require_safe
 def npc_special_abilities_api(request, ability_id: int):
     ability = get_ability_by_id(ability_id)
     if ability:

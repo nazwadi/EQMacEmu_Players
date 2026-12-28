@@ -28,7 +28,7 @@ from characters.utils import rule_of_six
 
 
 def index_request(request):
-    if request.method == "GET":
+    if request.method in ("GET", "HEAD"):
         return render(request=request, template_name="characters/index.html")
     return redirect("accounts:login")
 
@@ -77,7 +77,7 @@ def list_characters(request, game_account_name):
     :param game_account_name:
     :return:
     """
-    if request.method == "GET":
+    if request.method in ("GET", "HEAD"):
 
         forum_name = request.user.username
         game_account = Account.objects.filter(name__iexact=game_account_name).first()
@@ -110,7 +110,7 @@ def view_character(request, character_name):
     :param character_name:
     :return:
     """
-    if request.method == "GET":
+    if request.method in ("GET", "HEAD"):
 
         character = Characters.objects.filter(name=character_name).first()
         if character is None:
