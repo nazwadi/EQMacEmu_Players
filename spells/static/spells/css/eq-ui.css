@@ -78,7 +78,12 @@ input[type=checkbox].eq-checkbox:checked + label {
 }
 
 [class*="eq-window"] {
-    font-size: 13px;
+    font-size: 1rem;
+}
+
+/* main.css sets every <ul> to 14px; let lists in windows match the window text */
+[class*="eq-window"] ul {
+    font-size: inherit;
 }
 
 [class*="eq-window"] pre {
@@ -918,6 +923,15 @@ h5.eq-header {
 h6.eq-header {
     font-size: 200%;
 }
+
+/* Window text used to be 13px and these headings are a percentage of it: keep them at
+   the size they had (13px x the percentage) now that window text is 1rem. */
+[class*="eq-window"] h1.eq-header { font-size: 2.84375rem; }
+[class*="eq-window"] h2.eq-header { font-size: 2.4375rem; }
+[class*="eq-window"] h3.eq-header { font-size: 2.234375rem; }
+[class*="eq-window"] h4.eq-header { font-size: 2.03125rem; }
+[class*="eq-window"] h5.eq-header { font-size: 1.828125rem; }
+[class*="eq-window"] h6.eq-header { font-size: 1.625rem; }
 
 .eq-button-fancy {
     text-shadow: 0px 0px 3px #000, 0px 0px 0px #000, 1px 2px 5px #000, 4px 4px 5px #000;
