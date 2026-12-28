@@ -24,3 +24,24 @@ class RepairImportedTextTests(SimpleTestCase):
     def test_leaves_clean_text_alone(self):
         text = 'Patch Messages from July 2007 to December 2007 are archived.\n\nA rule:\n' + END + '\nMore.'
         self.assertEqual(repair.repaired(text), text)
+
+
+strip = importlib.import_module('patch.migrations.0009_strip_old_import_tails')
+RULE = '------------------------------'
+
+
+class StripOldImportTailsTests(SimpleTestCase):
+    """Migration 0009: half-year boundaries left at the end of messages by the import that filled the live site."""
+
+    def test_end_rule_and_next_header_rule(self):
+        self.assertEqual(strip.stripped('- The EverQuest Team\r\n\r\n' + END + '\r\n\r\n' + RULE), '- The EverQuest Team')
+
+    def test_file_marker_and_heading(self):
+        tail = (f'\n\n{END}\n\n\n{RULE}\n\n{RULE}\n\n{END}\n\n--- FROM FILE: patches-2006-2.txt ---\n\n'
+                f'Patch Messages from July 2006 to December 2006\n\n\n{END}\n\n{RULE}')
+        self.assertEqual(strip.stripped('address spell interrupts at a later date.' + tail),
+                         'address spell interrupts at a later date.')
+
+    def test_leaves_rules_inside_the_text_alone(self):
+        text = f'*** Highlights ***\n{RULE}\n- Fixed a bug.\n{END}\nMore.'
+        self.assertEqual(strip.stripped(text), text)
