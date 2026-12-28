@@ -1,6 +1,7 @@
 from django.contrib import admin
 
 from .models import PatchMessage, Comment, PatchSlugRedirect, PatchTag
+from .utils import next_date_slug, patch_day
 from quests.models import QuestPatchHistory
 from npcs.models import NPCPatchHistory
 from items.models import ItemPatchHistory
@@ -65,15 +66,28 @@ class PatchMessageAdmin(admin.ModelAdmin):
     list_display = ("title", "patch_date", "patch_type", "expansion", "markdown_edited", "short_description")
     list_filter = ("patch_type", "expansion", "markdown_edited", "patch_year", "tags")
     search_fields = ["title", "body_plaintext"]
-    prepopulated_fields = {"slug": ("title", "patch_number_this_date")}
     readonly_fields = ("markdown_edited",)
     filter_horizontal = ("tags",)
     inlines = [PatchSlugRedirectInline, QuestPatchHistoryInline, NPCPatchHistoryInline, ItemPatchHistoryInline, SpellPatchHistoryInline, ZonePatchHistoryInline]
 
+    def get_form(self, request, obj=None, **kwargs):
+        form = super().get_form(request, obj, **kwargs)
+        slug = form.base_fields['slug']
+        slug.required = False
+        slug.help_text = ('The address: the day and the message\'s number that day, as 1999-04-29-2. Leave it '
+                          'empty on a new message to get the day\'s next number. If you change it, the old '
+                          'address becomes a redirect here.')
+        return form
+
     def save_model(self, request, obj, form, change):
         if 'body_markdown' in form.changed_data:
             obj.markdown_edited = True
+        if not obj.slug:
+            obj.slug, obj.patch_number_this_date = next_date_slug(patch_day(obj.patch_date))
+        old_slug = form.initial.get('slug') if change else None
         super().save_model(request, obj, form, change)
+        if old_slug and old_slug != obj.slug:
+            PatchSlugRedirect.objects.get_or_create(old_slug=old_slug, defaults={'patch_message': obj})
 
 
 class CommentAdmin(admin.ModelAdmin):

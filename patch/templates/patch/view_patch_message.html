@@ -493,7 +493,7 @@
                                         <i class="bi bi-download"></i> Download .txt
                                     </a>
                                 </div>
-                                <pre class="patch-plaintext p-3 bg-light rounded">{{ patch_message.body_plaintext }}</pre>
+                                <pre class="patch-plaintext p-3 bg-light rounded">{{ patch_message.text_as_written }}</pre>
                                 {% if patch_message.source_notes %}
                                     <p class="source-notes">Source:
                                         {% if patch_message.source_notes|slice:":4" == "http" %}

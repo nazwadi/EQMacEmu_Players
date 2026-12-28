@@ -60,7 +60,9 @@ class ArchiveFileTests(SimpleTestCase):
 
     def test_headers_with_a_year_keep_their_wording(self):
         self.assertEqual(parse_header('Hotfix for November 20, 2010', None), ('Hotfix for November 20, 2010', utc(2010, 11, 20)))
-        self.assertEqual(parse_header('April 28th, 1999', 2005), ('April 28th, 1999', utc(1999, 4, 28)))
+        # The title writes the date one way; ArchiveMessage.header keeps the line as written
+        self.assertEqual(parse_header('April 28th, 1999', 2005), ('April 28, 1999', utc(1999, 4, 28)))
+        self.assertEqual(parse_header('Hotfix Notes: May 03, 2019', None)[0], 'Hotfix Notes: May 3, 2019')
         self.assertEqual(parse_header('December 8, 1999  12:30 am', None)[1], utc(1999, 12, 8, 0, 30))
         self.assertEqual(parse_header('Patch notes', 1999), ('Patch notes', None))
 

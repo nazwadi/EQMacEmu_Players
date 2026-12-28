@@ -47,6 +47,9 @@ EXPANSION_CHOICES = [
 
 class PatchMessage(models.Model):
     title = models.CharField(max_length=255, unique=True)
+    header = models.CharField(max_length=255, blank=True, default='',
+                              help_text="The message's header line as written, which may give a different "
+                                        "date or format than the title")
     body_markdown = MDTextField()
     body_plaintext = models.TextField(blank=True, null=True)
     patch_date = models.DateTimeField(null=False)
@@ -68,6 +71,15 @@ class PatchMessage(models.Model):
     @property
     def short_description(self):
         return truncatewords(self.body_plaintext, 20)
+
+    @property
+    def text_as_written(self):
+        """The message as the archive writes it: its header line between dashed rules, then its text."""
+        body = self.body_plaintext or ''
+        if not self.header:
+            return body
+        rule, nl = '-' * 30, '\r\n' if '\r\n' in body else '\n'  # the text's own line endings
+        return f'{rule}{nl}{self.header}{nl}{rule}{nl}{nl}{body}'
 
     def __str__(self):
         return self.title

@@ -296,12 +296,12 @@ def view_patch_message(request, slug: str):
 
 
 def patch_raw(request, slug: str):
-    """Return the plain-text body as a downloadable .txt file."""
+    """The message as written (header box and text) as a downloadable .txt file."""
     patch_message = PatchMessage.objects.filter(slug=slug).first()
     if patch_message is None:
         return moved_patch(slug, 'patch:raw')
     response = HttpResponse(
-        patch_message.body_plaintext or '',
+        patch_message.text_as_written,
         content_type='text/plain; charset=utf-8',
     )
     response['Content-Disposition'] = f'attachment; filename="{slug}.txt"'
@@ -359,6 +359,7 @@ def export_json(request):
         for i, pm in enumerate(patches):
             record = {
                 'title': pm.title,
+                'header': pm.header,
                 'slug': pm.slug,
                 'patch_date': pm.patch_date.isoformat() if pm.patch_date else None,
                 'patch_year': pm.patch_year,
@@ -394,12 +395,13 @@ def export_csv(request):
 
     def rows():
         yield writer.writerow([
-            'title', 'slug', 'patch_date', 'patch_year',
+            'title', 'header', 'slug', 'patch_date', 'patch_year',
             'patch_type', 'expansion', 'tags', 'body_plaintext', 'source_notes', 'url',
         ])
         for pm in patches:
             yield writer.writerow([
                 pm.title,
+                pm.header,
                 pm.slug,
                 pm.patch_date.isoformat() if pm.patch_date else '',
                 pm.patch_year,

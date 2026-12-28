@@ -25,10 +25,10 @@ from pathlib import Path
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone as django_timezone
-from django.utils.text import slugify
 
-from patch.models import PatchMessage
+from patch.models import PatchMessage, PatchSlugRedirect
 from patch.tagging import autotag
+from patch.utils import date_slug, title_from_header
 
 # ---------------------------------------------------------------------------
 # Patch type classification
@@ -189,8 +189,9 @@ def parse_header(header: str, file_year: int | None) -> tuple[str, datetime | No
     """
     The title and date of a message from its header line.
 
-    Some 1999–2000 headers leave out the year ("April 14th, Noon"); it comes from the file name, and
-    goes into the title too, so the title still says when the message is from.
+    Some 1999–2000 headers leave out the year ("April 14th, Noon"); it comes from the file name. The title
+    writes the date as "Month D, YYYY" (patch.utils.title_from_header), so it still says when the message
+    is from; the header line itself is kept as written.
 
     Header times are as written, which in the archive is Pacific time. They are stored as UTC for now,
     matching the messages imported before.
@@ -213,11 +214,7 @@ def parse_header(header: str, file_year: int | None) -> tuple[str, datetime | No
     except ValueError:
         return header, None
 
-    title = header
-    if not m['year']:
-        rest = header[m.end('daypart'):].lstrip(' ,')
-        title = f"{header[:m.start()]}{calendar.month_name[month]} {int(m['day'])}, {year}" + (f'  {rest}' if rest else '')
-    return title, patch_date
+    return title_from_header(header, patch_date.date()), patch_date
 
 
 @dataclass
@@ -329,12 +326,12 @@ def same_day(site_date: datetime, archive_date: datetime) -> bool:
     return site_date.date() == day or django_timezone.localtime(site_date).date() == day
 
 
-def unique_value(value: str, taken: set[str], suffix: str) -> str:
-    """value, or value with suffix.format(n) for the first n from 2 that isn't taken yet."""
-    candidate, n = value, 2
-    while candidate in taken:
-        candidate, n = value + suffix.format(n), n + 1
-    taken.add(candidate)
+def unique_title(title: str, taken: set[str]) -> str:
+    """title, or title with " (n)" for the first n from 2 that isn't taken yet (taken holds lowercase titles)."""
+    candidate, n = title, 2
+    while candidate.lower() in taken:
+        candidate, n = f'{title} ({n})', n + 1
+    taken.add(candidate.lower())
     return candidate
 
 
@@ -382,8 +379,9 @@ class Command(BaseCommand):
 
         existing = list(PatchMessage.objects.only('title', 'slug', 'patch_date', 'patch_number_this_date', 'body_plaintext'))
         known = [KnownMessage(p.title, p.patch_date, text_key(p.body_plaintext)) for p in existing]
-        titles = {p.title for p in existing}
-        slugs = {p.slug for p in existing}
+        titles = {p.title.lower() for p in existing}
+        # An address once used stays with its message (as a redirect), so it is never given out again
+        slugs = {p.slug for p in existing} | set(PatchSlugRedirect.objects.values_list('old_slug', flat=True))
         last_number = {}  # the last patch_number_this_date used on each day
         for p in existing:
             day = p.patch_date.astimezone(timezone.utc).date()
@@ -411,15 +409,22 @@ class Command(BaseCommand):
                 continue
 
             day = message.patch_date.date()
-            last_number[day] = last_number.get(day, 0) + 1
-            title = unique_value(message.title, titles, ' ({})')
+            # The next number that day whose address is free: numbers are never reused, so a message found
+            # later for a day gets the next one even if it came earlier in the day
+            number = last_number.get(day, 0) + 1
+            while date_slug(day, number) in slugs:
+                number += 1
+            last_number[day] = number
+            slugs.add(date_slug(day, number))
+            title = unique_title(message.title, titles)
             added = PatchMessage.objects.create(
                 title=title,
-                slug=unique_value(slugify(title)[:240], slugs, '-{}'),
+                header=message.header,
+                slug=date_slug(day, number),
                 body_markdown=message.body,
                 body_plaintext=message.body,
                 patch_date=message.patch_date,
-                patch_number_this_date=last_number[day],
+                patch_number_this_date=number,
                 patch_year=message.patch_date.year,
                 patch_type=classify_patch_type(title),
                 expansion=get_expansion(message.patch_date),
