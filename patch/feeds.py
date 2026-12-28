@@ -6,7 +6,7 @@ from .models import PatchMessage
 
 class LatestPatchesFeed(Feed):
     title = "EverQuest Patch Archive"
-    description = "EverQuest live server patch messages, 1999–2010"
+    description = "EverQuest live server patch messages"
 
     def link(self):
         return reverse('patch:index')

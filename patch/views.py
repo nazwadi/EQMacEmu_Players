@@ -10,7 +10,7 @@ from django.utils.html import escape
 from django.utils.safestring import mark_safe
 import re
 from itertools import groupby
-from django.db.models import Count
+from django.db.models import Count, Max, Min
 from django.contrib import messages
 from django.db.models.functions import TruncMonth
 
@@ -379,6 +379,14 @@ def patch_raw(request, slug: str):
     return response
 
 
+def export_filename(extension: str) -> str:
+    """everquest-patches-<first year>-<last year>.<extension>, from the messages on the site."""
+    years = PatchMessage.objects.aggregate(first=Min('patch_year'), last=Max('patch_year'))
+    if years['first'] is None:
+        return f'everquest-patches.{extension}'
+    return f"everquest-patches-{years['first']}-{years['last']}.{extension}"
+
+
 def export_json(request):
     """Stream the full archive as a JSON array."""
     patches = (
@@ -401,6 +409,7 @@ def export_json(request):
                 'body_plaintext': pm.body_plaintext or '',
                 'body_markdown': pm.body_markdown or '',
                 'source_notes': pm.source_notes or '',
+                'url': request.build_absolute_uri(pm.get_absolute_url()),
             }
             if i > 0:
                 yield ',\n'
@@ -408,7 +417,7 @@ def export_json(request):
         yield '\n]'
 
     response = StreamingHttpResponse(rows(), content_type='application/json; charset=utf-8')
-    response['Content-Disposition'] = 'attachment; filename="everquest-patches-1999-2010.json"'
+    response['Content-Disposition'] = f'attachment; filename="{export_filename("json")}"'
     return response
 
 
@@ -425,7 +434,7 @@ def export_csv(request):
     def rows():
         yield writer.writerow([
             'title', 'slug', 'patch_date', 'patch_year',
-            'patch_type', 'expansion', 'tags', 'body_plaintext',
+            'patch_type', 'expansion', 'tags', 'body_plaintext', 'source_notes', 'url',
         ])
         qs = (
             PatchMessage.objects
@@ -442,11 +451,13 @@ def export_csv(request):
                 pm.expansion or '',
                 '|'.join(t.slug for t in pm.tags.all()),
                 pm.body_plaintext or '',
+                pm.source_notes or '',
+                request.build_absolute_uri(pm.get_absolute_url()),
             ])
 
     response = StreamingHttpResponse(
         (row for row in rows()),
         content_type='text/csv; charset=utf-8',
     )
-    response['Content-Disposition'] = 'attachment; filename="everquest-patches-1999-2010.csv"'
+    response['Content-Disposition'] = f'attachment; filename="{export_filename("csv")}"'
     return response
