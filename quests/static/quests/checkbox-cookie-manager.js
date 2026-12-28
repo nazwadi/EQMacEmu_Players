@@ -29,35 +29,34 @@ document.addEventListener('DOMContentLoaded', function () {
         let lastTaskList = null;
 
         content.querySelectorAll('ul').forEach(list => {
-            const checkboxItems = list.querySelectorAll('li input[type="checkbox"]');
+            // Only this list's own items; a nested list is handled on its own turn
+            const checkboxItems = Array.from(list.querySelectorAll('li input[type="checkbox"]'))
+                .filter(checkbox => checkbox.closest('ul') === list);
             if (checkboxItems.length === 0) return;
 
             list.classList.add('task-list');
             lastTaskList = list;
 
             checkboxItems.forEach(checkbox => {
-                const li = checkbox.closest('li');
                 const uid = `task-cb-${safeId}-${globalIndex++}`;
                 checkbox.id = uid;
 
-                // Wrap text node in a <span> so the :checked + span rule works
-                const textNode = Array.from(li.childNodes).find(
-                    n => n.nodeType === Node.TEXT_NODE && n.textContent.trim() !== ''
-                );
-                let span;
-                if (textNode) {
-                    span = document.createElement('span');
-                    span.textContent = textNode.textContent;
-                    textNode.replaceWith(span);
+                // markdown2 may put the checkbox directly in the <li> or inside a <p> in it, so work
+                // from the checkbox's own parent. Move the item's text and inline markup (bold, links)
+                // into a <span> so the :checked + span rule works; stop at a nested list.
+                const parent = checkbox.parentNode;
+                const span = document.createElement('span');
+                while (checkbox.nextSibling && !/^(UL|OL|P|DIV)$/.test(checkbox.nextSibling.nodeName)) {
+                    span.appendChild(checkbox.nextSibling);
                 }
 
                 // Wrap checkbox + span in a <label> for full-row hit target + a11y
                 const label = document.createElement('label');
                 label.htmlFor = uid;
                 label.className = 'task-label';
-                li.insertBefore(label, checkbox);
+                parent.insertBefore(label, checkbox);
                 label.appendChild(checkbox);
-                if (span) label.appendChild(span);
+                label.appendChild(span);
             });
         });
 
