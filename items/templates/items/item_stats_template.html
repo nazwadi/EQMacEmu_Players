@@ -73,7 +73,7 @@
             {% endif %}{% endif %}
             {% if item.worn_type == 2 and effect_names.worn %}
                 Effect:&nbsp;<a style="text-decoration: none; color:#00ba00;"
-                                href="https://lucy.alkabor.com/spell_{{ item.worn_effect }}.html"
+                                href="/spells/view/{{ item.worn_effect }}"
                                 target="_blank">{{ effect_names.worn }}</a>&nbsp;
                 {% if item.worn_type == 2 %}(Worn){% endif %}
                 {% if item.worn_effect == 998 and item.worn_level %}&nbsp;({{ item.worn_level|add:1 }}%){% endif %}
@@ -81,7 +81,7 @@
             {% endif %}
             {% if item.proc_type == 0 and effect_names.proc %}
                 Effect:&nbsp;<a style="text-decoration:none;color:#00ba00;"
-                                href="https://lucy.alkabor.com/spell_{{ item.proc_effect }}.html"
+                                href="/spells/view/{{ item.proc_effect }}"
                                 target="_blank">{{ effect_names.proc }}</a>&nbsp;(Combat, Casting Time:
                 {% if item.cast_time == 0 %}
                     Instant{% else %}{{ item.cast_time|ms_to_seconds }} sec{% endif %}) at Level
