@@ -77,9 +77,7 @@
                                                         &nbsp;{{ effect.1|safe }}<br/>
                                                     {% endfor %}
                                                 </td>
-                                                <td><img
-                                                        src="/static/images/{{ row.expansion|expansion_icon }}"
-                                                        alt="{{ row.expansion|expansion_name|capfirst }} expansion"/>
+                                                <td>{% with icon=row.expansion|expansion_icon_url %}{% if icon %}<img src="{{ icon }}" alt="{{ row.expansion|expansion_name|capfirst }} expansion"/>{% else %}Unknown{% endif %}{% endwith %}
                                                 </td>
                                             </tr>
                                         {% endfor %}

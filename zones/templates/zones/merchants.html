@@ -24,8 +24,7 @@
                         <td>{{ class|npc_class }}</td>
                         <td>{{ gender|gender }}</td>
                         <td>({{ y }}, {{ x }}, {{ z }})</td>
-                        <td><img src="{% static "images/" %}{{ min_expansion|expansion_icon }}"
-                                 alt="{{ min_expansion|expansion_name|capfirst }} expansion"></td>
+                        <td>{% if min_expansion == -1 %}<img src="{% static "images/Original.gif" %}" alt="{{ min_expansion|expansion_name|capfirst }} expansion">{% elif min_expansion|expansion_icon_url %}<img src="{{ min_expansion|expansion_icon_url }}" alt="{{ min_expansion|expansion_name|capfirst }} expansion">{% else %}Unknown{% endif %}</td>
                     </tr>
                 {% endfor %}
                 </tbody>

@@ -28,11 +28,8 @@
                             {% endfor %}
                         </td>
                         <td>{{ point.respawntime|datetime_delta }} ({{ point.variance|datetime_delta }})</td>
-                        <td><img src="{% if point.min_expansion == -1 %}{% static "images/Original.gif" %}{% else %}{% static "images/" %}{{ point.min_expansion|expansion_icon }}{% endif %}"
-                                 alt="{{ point.min_expansion|expansion_name|capfirst }} expansion"></td>
-                        <td>{% if point.max_expansion == -1 %}All{% elif point.max_expansion == 99 %}All Remaining{% else %}
-                            <img src="{% static "images/" %}{{ point.max_expansion|expansion_icon }}"
-                                 alt="{{ point.max_expansion|expansion_name|capfirst }} expansion">{% endif %}</td>
+                        <td>{% if point.min_expansion == -1 %}<img src="{% static "images/Original.gif" %}" alt="{{ point.min_expansion|expansion_name|capfirst }} expansion">{% elif point.min_expansion|expansion_icon_url %}<img src="{{ point.min_expansion|expansion_icon_url }}" alt="{{ point.min_expansion|expansion_name|capfirst }} expansion">{% else %}Unknown{% endif %}</td>
+                        <td>{% if point.max_expansion == -1 %}All{% elif point.max_expansion == 99 %}All Remaining{% elif point.max_expansion|expansion_icon_url %}<img src="{{ point.max_expansion|expansion_icon_url }}" alt="{{ point.max_expansion|expansion_name|capfirst }} expansion">{% else %}Unknown{% endif %}</td>
                     </tr>
                 {% endfor %}
                 </tbody>

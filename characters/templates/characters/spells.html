@@ -148,9 +148,7 @@
                                                                 </div>
                                                             {% endfor %}
                                                         </td>
-                                                        <td><img
-                                                                src="/static/images/{{ spell.expansion|expansion_icon }}"
-                                                                alt="{{ spell.expansion }}"/></td>
+                                                        <td>{% with icon=spell.expansion|expansion_icon_url %}{% if icon %}<img src="{{ icon }}" alt="{{ spell.expansion }}"/>{% else %}Unknown{% endif %}{% endwith %}</td>
                                                     </tr>
                                                 {% endfor %}
                                             {% endfor %}

@@ -144,12 +144,14 @@
                                     {{ quest.minimum_level|default:"1" }}{% if quest.maximum_level == -1 %}+{% else %} - {{ quest.maximum_level }}{% endif %}
                                 </td>
                                 <td>
-                                    <img src="{% static 'images/' %}{{ quest.expansion_introduced|expansion_icon }}"
+                                    {% with icon=quest.expansion_introduced|expansion_icon_url %}{% if icon %}
+                                    <img src="{{ icon }}"
                                          loading="lazy"
                                          alt="{{ quest.expansion_introduced|exp_filter|title }}"
                                          title="{{ quest.expansion_introduced|exp_filter|title }}"
                                          style="height: 20px;">
-                                    {{ quest.expansion_introduced|exp_filter|title }}
+                                    {% endif %}{% endwith %}
+                                    {{ quest.expansion_introduced|exp_filter|default:"Unknown"|title }}
                                 </td>
                                 <td>
                                     {{ quest.get_difficulty_rating_display }}

@@ -62,11 +62,13 @@
                             {% if quest.minimum_level %}{{ quest.minimum_level }}{% else %}1{% endif %}
                             {% if quest.maximum_level == -1 %}+{% else %} - {{ quest.maximum_level }}{% endif %} |
                             <strong>Expansion:</strong>
-                            <img src="{% static 'images/' %}{{ quest.expansion_introduced|expansion_icon }}"
+                            {% with icon=quest.expansion_introduced|expansion_icon_url %}{% if icon %}
+                            <img src="{{ icon }}"
                                  loading="lazy"
                                  alt="{{ quest.expansion_introduced|exp_filter|title }}"
                                  aria-label="Expansion icon for {{ quest.expansion_introduced|exp_filter|title }}"/>
-                            {{ quest.expansion_introduced|exp_filter|title }}
+                            {% endif %}{% endwith %}
+                            {{ quest.expansion_introduced|exp_filter|default:"Unknown"|title }}
                         </div>
                     </div>
 
