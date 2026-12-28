@@ -1,0 +1,56 @@
+"""
+Topic tags found from a patch message's words.
+
+Migration 0006 tagged the messages on the site when tags were introduced, with its own frozen copy of
+these patterns. The importer tags the messages it adds, and the tag_patches command tags any message
+left without tags. Tags are only ever added, so tags an admin removed by hand on a tagged message stay
+removed.
+"""
+import re
+
+PATCH_TAGS = [
+    ('bugfix',        'Bug Fixes'),
+    ('content',       'New Content'),
+    ('class_changes', 'Class Changes'),
+    ('spells',        'Spells'),
+    ('items',         'Items'),
+    ('zones',         'Zones'),
+    ('tradeskills',   'Tradeskills'),
+    ('pvp',           'PvP'),
+    ('ui',            'UI'),
+    ('server',        'Server Infrastructure'),
+]
+
+TAG_PATTERNS = {
+    'bugfix':        re.compile(r'\b(bug|fixed?|corrected?|crash)\b', re.IGNORECASE),
+    'content':       re.compile(r'\b(new zone|new spell|new item|new quest|new npc|new area)\b', re.IGNORECASE),
+    'class_changes': re.compile(r'\b(warrior|monk|paladin|shadow knight|druid|cleric|shaman|bard|rogue|wizard|magician|enchanter|necromancer|ranger|beastlord|berserker)\b', re.IGNORECASE),
+    'spells':        re.compile(r'\b(spell|resist|mana)\b', re.IGNORECASE),
+    'items':         re.compile(r'\b(item|loot|weapon|armor|container)\b', re.IGNORECASE),
+    'zones':         re.compile(r'\b(zone|dungeon|instance)\b', re.IGNORECASE),
+    'tradeskills':   re.compile(r'\b(tradeskill|smithing|tailoring|pottery|brewing|fletching|baking|jewelry|research)\b', re.IGNORECASE),
+    'pvp':           re.compile(r'\b(pvp|player vs player)\b', re.IGNORECASE),
+    'ui':            re.compile(r'\b(interface|ui|hotkey|chat command)\b', re.IGNORECASE),
+    'server':        re.compile(r'\b(server|downtime|maintenance|restart)\b', re.IGNORECASE),
+}
+
+
+def tag_slugs_for(text: str) -> list[str]:
+    """The slugs of the tags whose words appear in text."""
+    return [slug for slug, pattern in TAG_PATTERNS.items() if pattern.search(text or '')]
+
+
+def autotag(messages) -> int:
+    """Add the matching tags to each message; returns how many tag links were added."""
+    from patch.models import PatchTag
+
+    tags = {}
+    for slug, name in PATCH_TAGS:
+        tags[slug], _ = PatchTag.objects.get_or_create(slug=slug, defaults={'name': name})
+    added = 0
+    for message in messages:
+        slugs = tag_slugs_for(message.body_plaintext)
+        if slugs:
+            message.tags.add(*(tags[slug] for slug in slugs))
+            added += len(slugs)
+    return added

@@ -13,6 +13,7 @@ Usage:
 An import only adds messages. A message already on the site is left alone, even when the archive has
 since given it a different date or text: those are listed for review in the admin instead, because
 overwriting them would lose admin edits and the tags and patch history attached to them.
+Added messages are tagged from their words, as patch/tagging.py describes.
 """
 import calendar
 import codecs
@@ -27,6 +28,7 @@ from django.utils import timezone as django_timezone
 from django.utils.text import slugify
 
 from patch.models import PatchMessage
+from patch.tagging import autotag
 
 # ---------------------------------------------------------------------------
 # Patch type classification
@@ -411,7 +413,7 @@ class Command(BaseCommand):
             day = message.patch_date.date()
             last_number[day] = last_number.get(day, 0) + 1
             title = unique_value(message.title, titles, ' ({})')
-            PatchMessage.objects.create(
+            added = PatchMessage.objects.create(
                 title=title,
                 slug=unique_value(slugify(title)[:240], slugs, '-{}'),
                 body_markdown=message.body,
@@ -423,6 +425,7 @@ class Command(BaseCommand):
                 expansion=get_expansion(message.patch_date),
                 source_notes=message.source_url or f'EverQuest live patch archive, {message.file}',
             )
+            autotag([added])
             known.append(KnownMessage(title, message.patch_date, key, added_now=True))
             created.append(f'{day}  {title!r}  ({message.file})')
 
