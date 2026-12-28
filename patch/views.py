@@ -16,7 +16,7 @@ from django.db.models.functions import TruncMonth
 
 from .models import PatchMessage, PatchSlugRedirect, PatchTag, EXPANSION_CHOICES
 from .models import Comment
-from datetime import datetime, timezone as dt_timezone
+from datetime import datetime, timedelta, timezone as dt_timezone
 from .forms import CommentForm
 
 EXPANSION_ORDER = [exp for exp, _ in EXPANSION_CHOICES]
@@ -150,8 +150,9 @@ def index(request):
         if end_date:
             try:
                 end_date = datetime.strptime(end_date, '%Y-%m-%d')
-                date_filter += " AND patch_date <= %s"
-                date_params.append(end_date)
+                # The end date includes the whole day: a message dated that evening counts.
+                date_filter += " AND patch_date < %s"
+                date_params.append(end_date + timedelta(days=1))
             except ValueError:
                 end_date = ''
 
