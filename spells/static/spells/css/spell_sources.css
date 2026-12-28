@@ -1,0 +1,10 @@
+/* Spell source badges on spell search. search.css restyles every .badge with !important,
+   so these use the extra class for higher specificity. */
+.badge.spell-source { border: none !important; color: #fff !important; font-weight: 600; }
+.badge.spell-source-scroll { background-color: #2e7d4f !important; }
+.badge.spell-source-aa { background-color: #3b5bb5 !important; }
+.badge.spell-source-discipline { background-color: #6a4fb3 !important; }
+.badge.spell-source-ability { background-color: #b8941f !important; color: #000 !important; }
+.badge.spell-source-item { background-color: #5a5a5a !important; }
+.badge.spell-source-triggered { background-color: #1f7a80 !important; }
+.badge.spell-source-npc { background-color: #a33a3a !important; }

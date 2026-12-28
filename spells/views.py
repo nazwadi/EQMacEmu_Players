@@ -8,6 +8,7 @@ from django.views.decorators.http import require_http_methods, require_safe
 from common.models.spells import SpellsNew
 from common.models.items import Items
 from spells.models import SpellExpansion, SpellPatchHistory
+from spells.sources import SOURCES, spell_sources
 from spells.utils import calc_buff_duration
 from spells.utils import linked_names, prep_spell_data
 from django.db.models import Q
@@ -67,6 +68,10 @@ def search(request):
         if class_id is not None:
             # classesN is the level the class gets the spell at; 255 means it can't use it
             spell_results = spell_results.filter(**{f"classes{class_id}__lt": 255})
+        spell_results = list(spell_results)
+        sources = spell_sources(spell.id for spell in spell_results)
+        for spell in spell_results:
+            spell.sources = [SOURCES[key] for key in sources[spell.id]]
 
         return render(request=request,
                       template_name="spells/search_spells.html",

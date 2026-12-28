@@ -1,7 +1,8 @@
 {% extends 'spells/base.html' %}
-{% load static_paths %}
+{% load static static_paths %}
 {% block extra_css %}
     <link href="https://cdn.datatables.net/v/bs5/dt-2.0.2/datatables.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'spells/css/spell_sources.css' %}">
 {% endblock %}
 {% block extra_meta %}
     <meta name="description" content="Search the EQ Archives spell database — find spells by name, class, level, or effect.">
@@ -49,6 +50,7 @@
                             <tr>
                                 <th class="text-start col-1">ID</th>
                                 <th class="text-start">Spell Name</th>
+                                <th class="text-start">Source</th>
                                 <th class="text-start">Classes(Level)</th>
                             </tr>
                             </thead>
@@ -60,6 +62,11 @@
                                         <img src="{{ spell_result.custom_icon|static_format:'images/icons/%s.gif' }}"
                                              alt="{{ spell_result.name }}">&nbsp;
                                         <a href="/spells/view/{{ spell_result.id }}">{{ spell_result.name }}</a>
+                                    </td>
+                                    <td>
+                                        {% for label, tooltip, badge_class in spell_result.sources %}
+                                            <span class="badge spell-source {{ badge_class }} me-1" title="{{ tooltip }}">{{ label }}</span>
+                                        {% endfor %}
                                     </td>
                                     <td>
                                         {% if spell_result.classes1 != 255 %} WAR({{ spell_result.classes1 }}) {% endif %}
@@ -95,7 +102,7 @@
     <script>
         $(document).ready(function () {
             $("#search-results-table").DataTable({
-                order: [[3, 'desc']]
+                order: [[1, 'asc']]
             });
         });
     </script>
