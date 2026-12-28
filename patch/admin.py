@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import PatchMessage, Comment, PatchTag
+from .models import PatchMessage, Comment, PatchSlugRedirect, PatchTag
 from quests.models import QuestPatchHistory
 from npcs.models import NPCPatchHistory
 from items.models import ItemPatchHistory
@@ -54,6 +54,13 @@ class ZonePatchHistoryInline(admin.TabularInline):
     verbose_name_plural = "Zones"
 
 
+class PatchSlugRedirectInline(admin.TabularInline):
+    model = PatchSlugRedirect
+    extra = 0
+    verbose_name = "earlier address"
+    verbose_name_plural = "Earlier addresses (redirect here)"
+
+
 class PatchMessageAdmin(admin.ModelAdmin):
     list_display = ("title", "patch_date", "patch_type", "expansion", "markdown_edited", "short_description")
     list_filter = ("patch_type", "expansion", "markdown_edited", "patch_year", "tags")
@@ -61,7 +68,7 @@ class PatchMessageAdmin(admin.ModelAdmin):
     prepopulated_fields = {"slug": ("title", "patch_number_this_date")}
     readonly_fields = ("markdown_edited",)
     filter_horizontal = ("tags",)
-    inlines = [QuestPatchHistoryInline, NPCPatchHistoryInline, ItemPatchHistoryInline, SpellPatchHistoryInline, ZonePatchHistoryInline]
+    inlines = [PatchSlugRedirectInline, QuestPatchHistoryInline, NPCPatchHistoryInline, ItemPatchHistoryInline, SpellPatchHistoryInline, ZonePatchHistoryInline]
 
     def save_model(self, request, obj, form, change):
         if 'body_markdown' in form.changed_data:

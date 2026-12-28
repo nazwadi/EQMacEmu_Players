@@ -97,3 +97,11 @@ class PatchTag(models.Model):
 
     def __str__(self):
         return self.name
+
+class PatchSlugRedirect(models.Model):
+    """An earlier address of a patch message, kept so links and citations to it still work."""
+    old_slug = models.SlugField(max_length=255, unique=True)
+    patch_message = models.ForeignKey(PatchMessage, on_delete=models.CASCADE, related_name='old_slugs')
+
+    def __str__(self):
+        return f'{self.old_slug} → {self.patch_message.slug}'

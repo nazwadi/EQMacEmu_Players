@@ -2,7 +2,8 @@ import csv
 import json
 from collections import OrderedDict
 from django.http import HttpResponse, StreamingHttpResponse
-from django.shortcuts import get_object_or_404, render
+from django.http import Http404
+from django.shortcuts import redirect, render
 from django.db import connection
 from django.db.models import Q
 from django.utils.html import escape
@@ -13,7 +14,7 @@ from django.db.models import Count
 from django.contrib import messages
 from django.db.models.functions import TruncMonth
 
-from .models import PatchMessage, PatchTag, EXPANSION_CHOICES
+from .models import PatchMessage, PatchSlugRedirect, PatchTag, EXPANSION_CHOICES
 from .models import Comment
 from datetime import datetime, timezone as dt_timezone
 from .forms import CommentForm
@@ -103,6 +104,14 @@ def process_search_results(results, search_query):
         processed_results.append(processed_result)
 
     return processed_results
+
+
+def moved_patch(slug: str, view_name: str):
+    """A permanent redirect to the patch message that used to have this slug; 404 if none did."""
+    earlier = PatchSlugRedirect.objects.select_related('patch_message').filter(old_slug=slug).first()
+    if earlier is None:
+        raise Http404('No patch message has this address.')
+    return redirect(view_name, slug=earlier.patch_message.slug, permanent=True)
 
 
 # Create your views here.
@@ -268,7 +277,9 @@ def view_patch_message(request, slug: str):
     from spells.models import SpellPatchHistory
     from zones.models import ZonePatchHistory
 
-    patch_message = get_object_or_404(PatchMessage, slug=slug)
+    patch_message = PatchMessage.objects.filter(slug=slug).first()
+    if patch_message is None:
+        return moved_patch(slug, 'patch:view')
     next_patch = PatchMessage.objects.filter(
         Q(patch_date=patch_message.patch_date, patch_number_this_date__gt=patch_message.patch_number_this_date) |
         Q(patch_date__gt=patch_message.patch_date)
@@ -356,7 +367,9 @@ def view_patch_message(request, slug: str):
 
 def patch_raw(request, slug: str):
     """Return the plain-text body as a downloadable .txt file."""
-    patch_message = get_object_or_404(PatchMessage, slug=slug)
+    patch_message = PatchMessage.objects.filter(slug=slug).first()
+    if patch_message is None:
+        return moved_patch(slug, 'patch:raw')
     response = HttpResponse(
         patch_message.body_plaintext or '',
         content_type='text/plain; charset=utf-8',
