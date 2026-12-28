@@ -1,4 +1,8 @@
+import re
+
+from django.db import connections
 from django.db.models import Q
+from django.urls import reverse
 from django.http import JsonResponse
 from django.templatetags.static import static
 from django.views.decorators.http import require_safe
@@ -10,6 +14,35 @@ from common.models.faction import FactionList
 from common.models.tradeskill import TradeskillRecipe
 from common.templatetags.tradeskill_filters import tradeskill_filter
 from npcs.templatetags import npc_filters
+from patch.models import PatchMessage
+from patch.utils import patch_day, plain_text
+
+def _patch_excerpt(text: str, query: str, width: int = 140) -> str:
+    """About `width` characters of a patch message around the first word of the query it contains."""
+    text = plain_text(text)
+    words = re.findall(r"\w{3,}", query)
+    match = re.search("|".join(re.escape(word) for word in words), text, re.IGNORECASE) if words else None
+    if not match:
+        return text[:width].rsplit(" ", 1)[0] + "…" if len(text) > width else text
+    start = max(0, match.start() - width // 3)
+    if start:
+        start = text.find(" ", start) + 1 or start  # begin on a word boundary
+    end = min(len(text), start + width)
+    if end < len(text):
+        end = text.rfind(" ", start, end) if text.rfind(" ", start, end) > start else end
+    return ("…" if start else "") + text[start:end] + ("…" if end < len(text) else "")
+
+
+def _patch_result(patch: PatchMessage, query: str) -> dict:
+    day = patch_day(patch.patch_date)
+    return {
+        'id': patch.id,
+        'name': patch.title,
+        'url': reverse('patch:view', kwargs={'slug': patch.slug}),
+        'date': f"{day:%b} {day.day}, {day.year}",
+        'excerpt': _patch_excerpt(patch.body_plaintext, query),
+    }
+
 
 @require_safe
 def api_search(request):
@@ -26,7 +59,8 @@ def api_search(request):
         'spells': [],
         'zones': [],
         'factions': [],
-        'recipes': []
+        'recipes': [],
+        'patches': [],
     }
 
     # Items search
@@ -97,5 +131,17 @@ def api_search(request):
         'url': f'/recipes/view/{recipe.id}',
         'tradeskill': tradeskill_filter(recipe.tradeskill)
     } for recipe in recipes]
+
+    # Patch notes search, using the same full-text index as the patch notes page, best matches first
+    with connections['default'].cursor() as cursor:
+        cursor.execute(
+            """SELECT id FROM patch_patchmessage
+               WHERE MATCH(title, body_plaintext, body_markdown) AGAINST(%s IN NATURAL LANGUAGE MODE)
+               ORDER BY MATCH(title, body_plaintext, body_markdown) AGAINST(%s IN NATURAL LANGUAGE MODE) DESC
+               LIMIT 8""",
+            [query, query])
+        patch_ids = [row[0] for row in cursor.fetchall()]
+    patches = PatchMessage.objects.only('title', 'slug', 'patch_date', 'body_plaintext').in_bulk(patch_ids)
+    results['patches'] = [_patch_result(patches[i], query) for i in patch_ids if i in patches]
 
     return JsonResponse({'results': results})

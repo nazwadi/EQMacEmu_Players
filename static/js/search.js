@@ -16,7 +16,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Placeholder suggestions
     const placeholderSuggestions = [
-        "Search items, spells, NPCs, zones...",
+        "Search items, spells, NPCs, zones, patch notes...",
         "Try searching for 'banded mail'",
         "Try searching for 'claws of veeshan'",
         "Try searching for 'lady vox'",
@@ -27,6 +27,11 @@ document.addEventListener('DOMContentLoaded', function () {
         "Try searching for 'temple of veeshan'",
         "Try searching for 'vex thal'"
     ];
+
+    // Headings for categories whose API key doesn't capitalize into the right label
+    const CATEGORY_LABELS = {
+        patches: 'Patch Notes',
+    };
 
     let currentPlaceholderIndex = 0;
     let placeholderInterval;
@@ -654,7 +659,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         Object.entries(results).forEach(([category, items]) => {
             if (items.length > 0) {
-                const categoryName = category.charAt(0).toUpperCase() + category.slice(1);
+                const categoryName = CATEGORY_LABELS[category] || category.charAt(0).toUpperCase() + category.slice(1);
                 html += `
                     <div class="mb-4">
                         <h6 class="text-muted text-uppercase fw-bold mb-2" id="${category}-heading">${categoryName} (${items.length})</h6>
@@ -745,6 +750,14 @@ document.addEventListener('DOMContentLoaded', function () {
         `;
             }
 
+            if (results.patches && results.patches.length > 0) {
+                html += `
+            <a href="/patch/?q=${encodeURIComponent(currentQuery)}" class="btn btn-outline-secondary btn-sm" target="_blank">
+                More Patch Notes (${results.patches.length}+)
+            </a>
+        `;
+            }
+
             // Add other categories as needed...
 
             html += `
@@ -757,6 +770,11 @@ document.addEventListener('DOMContentLoaded', function () {
         addResultClickHandlers();
 
         announceToScreenReader(`Found ${totalResults} results across ${Object.keys(results).filter(cat => results[cat].length > 0).length} categories`);
+    }
+
+    // Results go into innerHTML, so text from the database (names, patch excerpts) must not be read as markup
+    function escapeHtml(text) {
+        return String(text).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     }
 
     function createResultItem(item, category, index) {
@@ -785,6 +803,9 @@ document.addEventListener('DOMContentLoaded', function () {
             case 'recipes':
                 extraInfo = item.tradeskill ? `<small class="text-muted">${item.tradeskill}</small>` : '';
                 break;
+            case 'patches':
+                extraInfo = `<small class="text-muted">${escapeHtml(item.excerpt || item.date || '')}</small>`;
+                break;
         }
 
         return `
@@ -794,7 +815,7 @@ document.addEventListener('DOMContentLoaded', function () {
                aria-describedby="${category}-${index}-desc">
                <div class="d-flex align-items-center">
                 <div>
-                    <div class="fw-medium">${iconHtml} ${item.name}</div>
+                    <div class="fw-medium">${iconHtml} ${escapeHtml(item.name)}</div>
                     <div id="${category}-${index}-desc">${extraInfo}</div>
                 </div>
                 </div>
