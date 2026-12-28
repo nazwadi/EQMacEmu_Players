@@ -50,14 +50,14 @@ from django.views.decorators.http import require_safe
 from .forms import NewLSAccountForm, NewUserForm, UpdateLSAccountForm
 from .models import Account, LoginServerAccounts, WebLoginHistory, WorldServerRegistration
 from common.models.characters import Characters
+from common.home import homepage_context
 from .utils import get_client_ip, sha1_password
 
 
 def index_request(request):
-    if request.method in ("GET", "HEAD", "POST"):
-        if request.user.is_authenticated:
-            return render(request=request, template_name="accounts/index.html")
-    return render(request=request, template_name="accounts/index.html")
+    """The site homepage: archive search, collections and patch history."""
+    return render(request=request, template_name="accounts/index.html",
+                  context=homepage_context(timezone.localdate()))
 
 
 @require_safe

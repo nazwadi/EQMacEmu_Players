@@ -1,559 +1,148 @@
 {% extends 'accounts/base.html' %}
+{% load static humanize %}
 
-{% block title %}Accounts - EQ Archives{% endblock %}
+{% block title %}EQ Archives - an EverQuest archive{% endblock %}
+{% block meta_description %}An archive of EverQuest: patch notes from {{ first_patch_year }} to {{ last_patch_year }}, and items, NPCs, spells, zones, recipes and factions from classic EverQuest through Planes of Power.{% endblock %}
+{% block og_description %}An archive of EverQuest: patch notes from {{ first_patch_year }} to {{ last_patch_year }}, and items, NPCs, spells, zones, recipes and factions from classic EverQuest through Planes of Power.{% endblock %}
 
-{% load render_table from django_tables2 %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+{% endblock %}
 
 {% block content %}
-    <style>
+    <div class="home">
+        <section class="home-hero">
+            <h1 class="home-title">EQ Archives</h1>
+            <p class="home-tagline">Preserving the history and data of EverQuest.</p>
 
-body {
-    background-color: #0b0b10 !important;
-    background-image: repeating-linear-gradient(45deg,
-        transparent,
-        transparent 2px,
-        rgba(255,255,255,0.02) 2px,
-        rgba(255,255,255,0.02) 4px
-    ) !important;
-}
+            <form class="home-search" role="search" action="#" onsubmit="return false;">
+                <label for="home-search-input" class="visually-hidden">Search the archive</label>
+                <i class="fas fa-search home-search-icon" aria-hidden="true"></i>
+                <input id="home-search-input" class="home-search-input" type="search" autocomplete="off"
+                       placeholder="Search items, spells, NPCs, zones, patch notes…"
+                       aria-haspopup="dialog" aria-controls="searchModal">
+                <kbd class="home-search-key" title="Press / anywhere to search">/</kbd>
+            </form>
 
-/* Hero Section - EQ-UI Colors */
-.hero-section {
-    background: linear-gradient(135deg, #1a1a20 0%, #2a2a35 100%) !important;
-    border-bottom: 3px solid #555555 !important;
-    padding: 80px 0;
-    position: relative;
-}
+            <p class="home-try">
+                <span class="home-try-label">Try:</span>
+                {% for example in search_examples %}
+                    <button type="button" class="home-try-chip" data-search="{{ example }}">{{ example }}</button>
+                {% endfor %}
+            </p>
 
-.hero-title {
-    color: #ffffff !important;
-    font-size: 3.5rem;
-    font-weight: bold;
-    margin-bottom: 1rem;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
-}
+            <p class="home-coverage">
+                <i class="fas fa-info-circle" aria-hidden="true"></i>
+                Game data currently covers classic EverQuest through <strong>Planes of Power</strong>, seeded from
+                The Al'Kabor Project (TAKP) database. Later expansions are planned.
+                Patch notes run from {{ first_patch_year }} to {{ last_patch_year }}.
+            </p>
+        </section>
 
-.hero-subtitle {
-    color: #cccccc !important;
-    font-size: 1.4rem;
-    margin-bottom: 2rem;
-}
-
-.eq-logo-accent {
-    color: #8aa3ff !important;
-    font-weight: bold;
-}
-
-.lead {
-    color: #cccccc !important;
-}
-
-/* Feature Cards - EQ-UI Colors */
-.feature-card {
-    background: #1a1a20 !important;
-    border: 1px solid #555555 !important;
-    color: #ffffff !important;
-    border-radius: 10px;
-    padding: 2rem;
-    height: 100%;
-    transition: all 0.3s ease;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-}
-.feature-card:hover {
-    transform: translateY(-8px);
-    box-shadow: 0 8px 25px rgba(138, 163, 255, 0.15) !important;
-}
-
-.feature-icon {
-    font-size: 3rem;
-    color: #8aa3ff !important;
-    margin-bottom: 1rem;
-}
-
-.feature-title {
-    color: #8aa3ff !important;
-    font-size: 1.4rem;
-    font-weight: bold;
-    margin-bottom: 1rem;
-}
-
-.feature-text {
-    color: #cccccc !important;
-}
-
-/* Expansion Tags */
-.expansion-showcase {
-    padding: 60px 0;
-    border-bottom: 1px solid #becfe2;
-}
-.expansion-tag {
-    display: inline-block;
-    margin: 0.5rem;
-    transition: all 0.3s ease;
-    cursor: pointer;
-}
-.expansion-tag:hover {
-    transform: scale(1.05);
-}
-
-/* Section Backgrounds - EQ-UI Colors */
-.py-5[style*="background: var(--bg-primary)"],
-.expansion-showcase,
-.community-section
-{
-    background: #0b0b10 !important;
-    border-color: #555555 !important;
-}
-
-.section-header {
-    color: #8aa3ff !important;
-}
-
-.section-subtitle {
-    color: #cccccc !important;
-}
-
-/* Sections */
-.discord-card {
-    background: #1a1a20 !important;
-    border-color: #555555 !important;
-}
-/* Step Cards - EQ-UI Colors */
-.step-card {
-    background: #1a1a20 !important;
-    border: 1px solid #555555 !important;
-    color: #ffffff !important;
-    padding: 2rem;
-    border-radius: 10px;
-}
-
-.step-title {
-    color: #8aa3ff !important;
-}
-
-/* Buttons - EQ-UI Colors */
-.btn-primary {
-    background-color: var(--accent-color) !important;
-    border-color: var(--accent-color) !important;
-    color: var(--bg-dark) !important;
-    font-weight: bold;
-}
-.btn-primary:hover {
-    background-color: var(--hover-color) !important;
-    border-color: var(--hover-color) !important;
-    color: var(--text-primary) !important;
-}
-
-.btn-outline-primary
-{
-    border-color: #555555 !important;
-    color: #ffffff !important;
-    background: transparent !important;
-}
-.btn-outline-primary
-{
-    border-color: var(--border-color) !important;
-    color: var(--text-primary) !important;
-    background: transparent !important;
-}
-
-.btn-outline-primary:hover {
-    background-color: var(--accent-color) !important;
-    color: var(--bg-dark) !important;
-}
-
-
-.discord-btn {
-    background: #8aa3ff !important;
-    color: #000000 !important;
-}
-
-.discord-btn:hover {
-    background: #b8c5ff !important;
-}
-
-/* Pre blocks and code */
-pre {
-    {#background-color: var(--bg-tertiary) !important;#}
-    {#color: var(--text-primary) !important;#}
-    {#border-color: var(--border-color) !important;#}
-}
-pre {
-    background-color: #2a2a35 !important;
-    color: #ffffff !important;
-    border-color: #555555 !important;
-}
-
-/* List items in community section */
-.list-unstyled li {
-    color: #cccccc !important;
-}
-
-/* Container overrides to match EQ-UI theme */
-.container {
-    background-color: transparent !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-}
-
-/* Override any Bootstrap .bg-light classes */
-.bg-light,
-.section-bg-light {
-    background-color: #0b0b10 !important;
-}
-
-/* Make sure the .bg-light div in the code section uses dark colors */
-.bg-light.p-3.rounded {
-    background-color: #2a2a35 !important;
-    color: #ffffff !important;
-    border: 1px solid #555555 !important;
-}
-
-/* Override any remaining Bootstrap background utilities */
-.py-5:not(.hero-section) {
-    background-color: #0b0b10 !important;
-}
-
-/* Ensure all text in containers is readable */
-.container h2,
-.container h3,
-.container h4,
-.container h5,
-.container p,
-.container span,
-.container strong {
-    color: inherit !important;
-}
-
-.fas.fa-check-circle.text-primary-custom {
-    color: #8aa3ff !important;
-}
-
-/* Text utilities */
-.text-muted-custom,
-.text-muted {
-    color: #cccccc !important;
-}
-
-.text-primary-custom {
-    color: #8aa3ff !important;
-}
-
-.ykesha span, h2 .ykesha {
-    background: #4A6741;
-    color: #C4D4A8;
-}
-.ldon span, h2 .ldon {
-    background: #8B4513;
-    color: #F4A460;
-}
-.gates span, h2 .gates {
-    background: #483D8B;
-    color: #E6E6FA;
-}
-.omens span, h2 .omens {
-    background: #8B0000;
-    color: #FFB6C1;
-}
-.dragons span, h2 .dragons {
-    background: #2F4F4F;
-    color: #98FB98;
-}
-</style>
-    <section class="hero-section">
-        <div class="container">
-            <div class="py-5 row justify-content-center text-center">
-                <div class="col-lg-10">
-                    <h1 class="hero-title">
-                        The <span class="eq-logo-accent">EQA</span> Project
-                    </h1>
-                    <p class="hero-subtitle">The Premier EverQuest Emulated Progression Server Experience</p>
-                    <p class="lead mb-4 text-muted-custom">Join a dedicated community of EverQuest veterans in Norrath's
-                        most authentic and
-                        feature-rich emulation server. Experience classic EverQuest the way it was meant to be
-                        played.</p>
-                    <div class="d-flex flex-column flex-md-row gap-3 justify-content-center">
-                        <a href="/accounts/register" class="btn btn-primary">
-                            <i class="fas fa-play-circle me-2"></i>Join EQA Free
-                        </a>
-                        <a href="https://discord.gg/9e5N8VAu7n">
-                            <button class="btn btn-outline-primary">
-                                <i class="fab fa-discord me-2"></i>Join Discord
-                            </button>
-                        </a>
-                    </div>
-                </div>
+        <section class="home-section" aria-labelledby="home-collections-heading">
+            <h2 id="home-collections-heading" class="home-heading">Collections</h2>
+            <div class="home-collections">
+                {% for collection in collections %}
+                    <a class="home-collection" href="{{ collection.url }}">
+                        <span class="home-collection-top">
+                            <i class="fas {{ collection.icon }} home-collection-icon" aria-hidden="true"></i>
+                            <span class="home-collection-name">{{ collection.name }}</span>
+                        </span>
+                        <span class="home-collection-count">{{ collection.count|intcomma }}</span>
+                        <span class="home-collection-blurb">{{ collection.blurb }}</span>
+                    </a>
+                {% endfor %}
             </div>
-        </div>
-    </section>
-    <!-- Features Section -->
-    <section class="py-5 hero-section">
-        <div class="container">
-            <div class="row text-center mb-5">
-                <div class="col-12">
-                    <h2 class="section-header">What Makes EQA Different?</h2>
-                    <p class="section-subtitle">Experience EverQuest with modern conveniences and classic gameplay</p>
-                </div>
-            </div>
-            <div class="row g-4">
-                <div class="col-lg-4 col-md-6">
-                    <div class="feature-card">
-                        <div class="feature-icon">
-                            <i class="fas fa-exchange-alt"></i>
-                        </div>
-                        <h4 class="feature-title">Free Trade Rules</h4>
-                        <p class="feature-text">Firiona Vie-style free trade means almost all items are tradeable! Build
-                            your character the way you want with unprecedented flexibility.</p>
-                    </div>
-                </div>
-                <div class="col-lg-4 col-md-6">
-                    <div class="feature-card">
-                        <div class="feature-icon">
-                            <i class="fas fa-gem"></i>
-                        </div>
-                        <h4 class="feature-title">Legacy Items Preserved</h4>
-                        <p class="feature-text">Legacy item drops remain in game permanently at adjusted rarity. Your
-                            favorite items never get nerfed or removed!</p>
-                    </div>
-                </div>
-                <div class="col-lg-4 col-md-6">
-                    <div class="feature-card">
-                        <div class="feature-icon">
-                            <i class="fas fa-wrench"></i>
-                        </div>
-                        <h4 class="feature-title">Raids Tuned for Smaller Teams</h4>
-                        <p class="feature-text">Raid targets are tuned for smaller teams. We schedule open raids
-                            throughout each week in Discord.</p>
-                    </div>
-                </div>
-                <div class="col-lg-4 col-md-6">
-                    <div class="feature-card">
-                        <div class="feature-icon">
-                            <i class="fas fa-database"></i>
-                        </div>
-                        <h4 class="feature-title">Advanced Web Tools</h4>
-                        <p class="feature-text">Comprehensive character viewer, global inventory search, self-service
-                            transfers, and detailed database queries - all at your fingertips!</p>
-                    </div>
-                </div>
-                <div class="col-lg-4 col-md-6">
-                    <div class="feature-card">
-                        <div class="feature-icon">
-                            <i class="fas fa-puzzle-piece"></i>
-                        </div>
-                        <h4 class="feature-title">Optional Client Mods</h4>
-                        <p class="feature-text">EQA allows use of Zeal - a QoL tool for the legacy 2002-era client used
-                            by TAKP EQEmu players.</p>
-                    </div>
-                </div>
-                <div class="col-lg-4 col-md-6">
-                    <div class="feature-card">
-                        <div class="feature-icon">
-                            <i class="fas fa-sync-alt"></i>
-                        </div>
-                        <h4 class="feature-title">Character Transfers</h4>
-                        <p class="feature-text">New players can transfer up to three characters from other servers.</p>
-                    </div>
-                </div>
-                <div class="col-lg-4 col-md-6">
-                    <div class="feature-card">
-                        <div class="feature-icon">
-                            <i class="fas fa-users"></i>
-                        </div>
-                        <h4 class="feature-title">Group Experience Bonus</h4>
-                        <p class="feature-text">Experience bonuses for 4th, 5th, and 6th group members encourage social
-                            gameplay and group formation.</p>
-                    </div>
-                </div>
-                <div class="col-lg-4 col-md-6">
-                    <div class="feature-card">
-                        <div class="feature-icon">
-                            <i class="fas fa-key"></i>
-                        </div>
-                        <h4 class="feature-title">Keyrings Enabled</h4>
-                        <p class="feature-text">Keyrings are available from launch with custom settings. No more
-                            juggling keys - even Plane of Sky keys go straight to your keyring!</p>
-                    </div>
-                </div>
-                <div class="col-lg-4 col-md-6">
-                    <div class="feature-card">
-                        <div class="feature-icon">
-                            <i class="fas fa-globe"></i>
-                        </div>
-                        <h4 class="feature-title">Server-Wide Channels</h4>
-                        <p class="feature-text">/ooc and /auction work across all zones, keeping the community connected
-                            no matter where your adventures take you.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-    <!-- Expansion Showcase -->
-    <section class="expansion-showcase hero-section">
-        <div class="container text-center">
-            <h2 class="section-header">Progression from Classic to Modern Era Expansions</h2>
-            <p class="section-subtitle">Experience the evolution of EverQuest as we progress through each expansion</p>
-            <div class="expansion-tags mb-4">
-                <div class="expansion-tag kunark"><span>Kunark</span></div>
-                <div class="expansion-tag velious"><span>Velious</span></div>
-                <div class="expansion-tag luclin"><span>Luclin</span></div>
-                <div class="expansion-tag planes"><span>Planes</span></div>
-                <div class="expansion-tag ykesha"><span>Ykesha</span></div>
-                <div class="expansion-tag ldon"><span>LDON</span></div>
-                <div class="expansion-tag gates"><span>Gates</span></div>
-                <div class="expansion-tag omens"><span>Omens</span></div>
-                <div class="expansion-tag dragons"><span>Dragons</span></div>
-            </div>
-            <p class="text-muted-custom">New expansions unlock approximately 6 months after all raid targets are
-                defeated</p>
-        </div>
-    </section>
-    <!-- Community Section -->
-    <section class="community-section hero-section">
-        <div class="container">
-            <div class="row align-items-center">
-                <div class="col-lg-6">
-                    <h2 class="section-header">Join Our Thriving Community</h2>
-                    <p class="section-subtitle mb-4">EQA is more than just a server - it's a community where both EQ
-                        newcomers
-                        and EQ veterans can thrive.</p>
-                    <ul class="list-unstyled">
-                        <li class="mb-3 d-flex align-items-center">
-                            <i class="fas fa-check-circle text-primary-custom me-3"></i>
-                            <span class="text-muted-custom">Server announcements and updates</span>
+        </section>
+
+        <div class="home-columns">
+            <section class="home-section home-history" aria-labelledby="home-history-heading">
+                <h2 id="home-history-heading" class="home-heading">
+                    {% if history_in_window %}This week in EverQuest history{% else %}Around this time in EverQuest history{% endif %}
+                </h2>
+                <ol class="home-history-list">
+                    {% for patch in history %}
+                        <li class="home-history-item">
+                            <div class="home-history-date">
+                                <span class="home-history-year">{{ patch.day.year }}</span>
+                                <span class="home-history-day">{{ patch.day|date:"M j" }}</span>
+                            </div>
+                            <div class="home-history-body">
+                                <a class="home-history-title" href="{{ patch.url }}">{{ patch.title }}</a>
+                                <span class="home-history-type">{{ patch.patch_type }}</span>
+                                {% if patch.summary %}<p class="home-history-summary">{{ patch.summary }}</p>{% endif %}
+                            </div>
                         </li>
-                        <li class="mb-3 d-flex align-items-center">
-                            <i class="fas fa-check-circle text-primary-custom me-3"></i>
-                            <span class="text-muted-custom">Strategy discussions and guides</span>
-                        </li>
-                        <li class="mb-3 d-flex align-items-center">
-                            <i class="fas fa-check-circle text-primary-custom me-3"></i>
-                            <span class="text-muted-custom">Item auctions and trading</span>
-                        </li>
-                        <li class="mb-3 d-flex align-items-center">
-                            <i class="fas fa-check-circle text-primary-custom me-3"></i>
-                            <span class="text-muted-custom">Voice chat during server raids</span>
-                        </li>
-                        <li class="mb-3 d-flex align-items-center">
-                            <i class="fas fa-check-circle text-primary-custom me-3"></i>
-                            <span class="text-muted-custom">Bug reports and feedback</span>
-                        </li>
-                    </ul>
-                </div>
-                <div class="col-lg-6">
-                    <div class="discord-card">
-                        <i class="fab fa-discord text-primary"
-                           style="font-size: 4rem; margin-bottom: 1rem; color: #7289da !important;"></i>
-                        <h4 class="text-primary-custom mb-3">Connect on Discord</h4>
-                        <p class="text-muted-custom mb-4">Join our active Discord community with hundreds of players
-                            online daily</p>
-                        <button class="btn discord-btn">
-                            <i class="fab fa-discord me-2"></i>Join Discord Server
-                        </button>
+                    {% endfor %}
+                </ol>
+                <a class="home-more" href="{% url 'patch:index' %}">Browse all patch notes <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+            </section>
+
+            <section class="home-section home-years" aria-labelledby="home-years-heading">
+                <h2 id="home-years-heading" class="home-heading">Patch notes by year</h2>
+                <p class="home-years-hint">Select a year to read its patches.</p>
+                <div class="home-chart">
+                    <div class="home-chart-axis" aria-hidden="true">
+                        {% for tick in patch_years.ticks %}<span style="top: {{ tick.top }}%">{{ tick.value }}</span>{% endfor %}
                     </div>
+                    <ol class="home-chart-columns">
+                        {% for year in patch_years.years %}
+                            <li class="home-chart-column">
+                                <a href="{% url 'patch:index' %}#year-{{ year.patch_year }}"
+                                   aria-label="{{ year.patch_year }}: {{ year.count }} patch note{{ year.count|pluralize }}"
+                                   data-tip="{{ year.patch_year }}: {{ year.count }} patch note{{ year.count|pluralize }}">
+                                    <span class="home-chart-plot">
+                                        <span class="home-chart-bar" style="height: {{ year.percent }}%">
+                                            {% if year.is_busiest %}<span class="home-chart-cap">{{ year.count }}</span>{% endif %}
+                                        </span>
+                                    </span>
+                                    <span class="home-chart-year">
+                                        <span class="home-chart-year-full">{{ year.patch_year }}</span>
+                                        <span class="home-chart-year-short" aria-hidden="true">&rsquo;{{ year.patch_year|stringformat:"d"|slice:"2:" }}</span>
+                                    </span>
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ol>
                 </div>
-            </div>
+            </section>
         </div>
-    </section>
-    <!-- Getting Started Section -->
-    <section class="py-5 section-bg-light">
-        <div class="container">
-            <div class="row text-center mb-5">
-                <div class="col-12">
-                    <h2 class="section-header">Ready to Begin Your Journey?</h2>
-                    <p class="section-subtitle">Get started in just three simple steps</p>
-                </div>
-            </div>
-            <div class="row g-4">
-                <div class="col-lg-4">
-                    <div class="step-card">
-                        <h3 class="step-title h5">1. Download Client</h3>
-                        <p class="text-muted-custom mb-3">Get the client for Windows, Linux, or 32-bit macOS</p>
-                        <a href="https://www.dropbox.com/s/bppy4ebt7vl7hwk/TAKP%20PC%20V2.1c.zip?dl=0"
-                           class="btn btn-primary btn-sm">
-                            <i class="bi bi-download me-2"></i>Download Windows Client
-                        </a>
-                        <a href="https://wiki.takp.info/index.php/Getting_Started"
-                           class="btn btn-outline-primary btn-sm">
-                            <i class="bi bi-download me-2"></i>Read the Install Guide
-                        </a>
-                    </div>
-                </div>
-                <div class="col-lg-4">
-                    <div class="step-card">
-                        <h3 class="step-title h5">2. Configure Connection</h3>
-                        <p class="text-muted-custom mb-3">Update your eqhost.txt file with our server details</p>
-                        <div class="bg-light p-3 rounded">
-                            <strong>Edit your eqhost.txt file:</strong>
-                            <pre class="mt-2 mb-0 small"><code>[Registration Servers]
-{
-"loginserver.eqarchives.com:6999"
-}
-[Login Servers]
-{
-"loginserver.eqarchives.com:6000"
-}</code></pre>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-4">
-                    <div class="step-card">
-                        <h3 class="step-title h5">3. Create Accounts</h3>
-                        <p class="text-muted-custom mb-3">Register for web account, then create your game account</p>
-                        <a href="/accounts/register" class="btn btn-primary btn-sm">
-                            <i class="bi bi-person-plus me-2"></i>Register Now
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+    </div>
+{% endblock %}
+
+{% block inline_js %}
     <script>
-        // Add some subtle interactive effects
+        // The homepage search box is a doorway to the site-wide search modal (static/js/search.js)
         document.addEventListener('DOMContentLoaded', function () {
-            // Smooth scrolling for anchor links
-            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-                anchor.addEventListener('click', function (e) {
+            const input = document.getElementById('home-search-input');
+            if (!input || typeof window.openSiteSearch !== 'function') {
+                return;
+            }
+            input.addEventListener('click', function () {
+                window.openSiteSearch(input.value);
+            });
+            input.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') {
                     e.preventDefault();
-                    const target = document.querySelector(this.getAttribute('href'));
-                    if (target) {
-                        target.scrollIntoView({
-                            behavior: 'smooth'
-                        });
-                    }
-                });
-            });
-
-            // Add hover effects to stats
-            const statNumbers = document.querySelectorAll('.stat-number');
-            statNumbers.forEach(stat => {
-                stat.addEventListener('mouseenter', function () {
-                    this.style.transform = 'scale(1.05)';
-                    this.style.transition = 'transform 0.3s ease';
-                });
-
-                stat.addEventListener('mouseleave', function () {
-                    this.style.transform = 'scale(1)';
-                });
-            });
-
-            // Add click handlers for CTA buttons (connect to your actual pages)
-            document.querySelectorAll('.cta-button').forEach(button => {
-                button.addEventListener('click', function () {
-                    // Replace with actual registration URL
-                    // window.location.href = '/accounts/register';
-                    console.log('Redirect to registration page');
-                });
-            });
-
-            // Discord button handler
-            document.querySelectorAll('.discord-btn, .btn-outline-primary-custom').forEach(button => {
-                if (button.textContent.includes('Discord')) {
-                    button.addEventListener('click', function () {
-                        // Replace with actual Discord URL
-                        window.open('https://discord.gg/9e5N8VAu7n', '_blank');
-                    });
+                    window.openSiteSearch(input.value);
+                } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                    // Carry the first typed character over to the modal, which takes over from here
+                    e.preventDefault();
+                    window.openSiteSearch(input.value + e.key);
                 }
+            });
+            // Phones send "Unidentified" keydowns, so also catch text that lands in the box
+            input.addEventListener('input', function () {
+                if (input.value) {
+                    const text = input.value;
+                    input.value = '';
+                    window.openSiteSearch(text);
+                }
+            });
+            document.querySelectorAll('.home-try-chip').forEach(function (chip) {
+                chip.addEventListener('click', function () {
+                    window.openSiteSearch(chip.dataset.search);
+                });
             });
         });
     </script>

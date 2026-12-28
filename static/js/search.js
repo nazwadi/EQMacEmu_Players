@@ -836,4 +836,31 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Make clearSearchHistory available globally for onclick
     window.clearSearchHistory = clearSearchHistory;
+
+    // Open the search modal with some text already typed, e.g. from the homepage search box.
+    // Runs the search straight away once there are enough characters, like typing in the modal would.
+    window.openSiteSearch = function (query = '') {
+        // Give focus back to whatever opened the search (the homepage box, an example) once it closes
+        const opener = document.activeElement;
+        searchModalElement.addEventListener('hidden.bs.modal', function () {
+            if (opener && opener !== document.body && document.contains(opener)) {
+                opener.focus();
+            }
+        }, {once: true});
+        searchInput.value = query;
+        searchModalElement.addEventListener('shown.bs.modal', function () {
+            const text = searchInput.value.trim();
+            if (!text) {
+                return;
+            }
+            // The modal's own shown handler selects the input's text; put the caret at the end so typing continues it
+            searchInput.setSelectionRange(searchInput.value.length, searchInput.value.length);
+            clearSearchBtn.classList.remove('d-none');
+            stopPlaceholderRotation();
+            if (text.length >= 3) {
+                performSearch(text);
+            }
+        }, {once: true});
+        searchModal.show();
+    };
 });

@@ -1,0 +1,502 @@
+/* Archive homepage (accounts/templates/accounts/index.html). Colors come from the theme variables in main.css. */
+
+.home {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding-bottom: 2rem;
+}
+
+/* Hero: title, search box, examples and coverage note */
+.home-hero {
+    text-align: center;
+    padding: 3.5rem 1rem 2.5rem;
+}
+
+.home-title {
+    font-family: menuetto, Georgia, serif;
+    font-size: clamp(2.5rem, 6vw, 4rem);
+    color: var(--accent-color);
+    letter-spacing: 1px;
+    margin-bottom: 0.25rem;
+}
+
+.home-tagline {
+    color: var(--text-secondary);
+    font-size: 1.15rem;
+    margin-bottom: 2rem;
+}
+
+.home-search {
+    position: relative;
+    max-width: 680px;
+    margin: 0 auto;
+}
+
+.home-search-icon {
+    position: absolute;
+    left: 1.25rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+.home-search-input {
+    width: 100%;
+    padding: 0.95rem 3.25rem;
+    font-size: 1.15rem;
+    color: var(--text-primary);
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.home-search-input::placeholder {
+    color: var(--text-muted);
+}
+
+.home-search-input:hover,
+.home-search-input:focus {
+    outline: none;
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 3px rgba(252, 199, 33, 0.2), 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+
+/* Hide the browser's own clear button on type="search"; the modal has one */
+.home-search-input::-webkit-search-cancel-button {
+    display: none;
+}
+
+.home-search-key {
+    position: absolute;
+    right: 1.25rem;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 0.1rem 0.5rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    background: var(--bg-secondary);
+    border: 1px solid var(--accent-brown-light);
+    border-radius: 4px;
+}
+
+.home-try {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 1.25rem 0 0;
+}
+
+.home-try-label {
+    color: var(--text-muted);
+}
+
+.home-try-chip {
+    padding: 0.2rem 0.75rem;
+    font-size: 0.9rem;
+    color: var(--link-color);
+    background: transparent;
+    border: 1px solid var(--accent-brown-light);
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.home-try-chip:hover,
+.home-try-chip:focus-visible {
+    color: var(--text-primary);
+    border-color: var(--accent-color);
+}
+
+.home-coverage {
+    max-width: 680px;
+    margin: 1.75rem auto 0;
+    padding: 0.75rem 1rem;
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    background: var(--bg-secondary);
+    border-left: 3px solid var(--accent-color);
+    border-radius: 4px;
+    text-align: left;
+}
+
+.home-coverage .fa-info-circle {
+    color: var(--accent-color);
+    margin-right: 0.35rem;
+}
+
+/* Section headings share the footer's serif-with-accent-bar look */
+.home-section {
+    margin-top: 2.5rem;
+}
+
+.home-heading {
+    font-family: menuetto, Georgia, serif;
+    font-size: 1.5rem;
+    color: var(--accent-color);
+    padding-left: 0.75rem;
+    border-left: 3px solid var(--accent-color);
+    margin-bottom: 1.25rem;
+}
+
+/* Collections: a grid of tiles, each a single link */
+.home-collections {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.home-collection {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 1.1rem 1.2rem;
+    color: var(--text-primary);
+    text-decoration: none;
+    background: var(--bg-secondary);
+    border: 1px solid var(--accent-brown-light);
+    border-radius: 8px;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.home-collection:hover,
+.home-collection:focus-visible {
+    color: var(--text-primary);
+    background: var(--bg-tertiary);
+    border-color: var(--accent-color);
+}
+
+.home-collection-top {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.home-collection-icon {
+    width: 1.25rem;
+    text-align: center;
+    color: var(--accent-color);
+}
+
+.home-collection-name {
+    font-weight: 600;
+    font-size: 1.05rem;
+}
+
+.home-collection-count {
+    font-size: 1.6rem;
+    font-weight: 600;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+.home-collection-blurb {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+/* This week in history + patch notes by year */
+.home-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 2rem;
+}
+
+.home-history-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.home-history-item {
+    display: flex;
+    gap: 1rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--accent-brown-light);
+}
+
+.home-history-item:first-child {
+    padding-top: 0;
+}
+
+.home-history-date {
+    flex: 0 0 4.25rem;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.home-history-year {
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: var(--accent-color);
+    font-variant-numeric: tabular-nums;
+}
+
+.home-history-day {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.home-history-body {
+    min-width: 0;
+}
+
+.home-history-title {
+    font-weight: 600;
+    color: var(--link-color);
+    text-decoration: none;
+}
+
+.home-history-title:hover {
+    text-decoration: underline;
+}
+
+.home-history-type {
+    margin-left: 0.4rem;
+    padding: 0.05rem 0.45rem;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    border: 1px solid var(--accent-brown-light);
+    border-radius: 4px;
+    white-space: nowrap;
+}
+
+.home-history-summary {
+    margin: 0.3rem 0 0;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+.home-more {
+    display: inline-block;
+    margin-top: 1rem;
+    color: var(--link-color);
+    text-decoration: none;
+}
+
+.home-more:hover {
+    text-decoration: underline;
+}
+
+/* Column chart: one series, so no legend; the heading names it. Values sit in each column's tooltip. */
+.home-years-hint {
+    margin: -0.75rem 0 1rem;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+.home-chart {
+    --chart-height: 180px;
+    --bar-color: var(--hover-color);
+    display: flex;
+    gap: 0.5rem;
+    padding: 1rem 1rem 0.5rem 0.5rem;
+    background: var(--bg-secondary);
+    border: 1px solid var(--accent-brown-light);
+    border-radius: 8px;
+}
+
+.home-chart-axis {
+    position: relative;
+    height: var(--chart-height);
+    min-width: 1.5rem;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Each tick's middle sits on its gridline */
+.home-chart-axis span {
+    position: absolute;
+    right: 0;
+    transform: translateY(-50%);
+    line-height: 1;
+}
+
+.home-chart-columns {
+    flex: 1;
+    display: flex;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    /* Hairline gridlines at the top, middle and baseline of the plot */
+    background:
+        linear-gradient(var(--accent-brown-light), var(--accent-brown-light)) 0 0 / 100% 1px no-repeat,
+        linear-gradient(var(--accent-brown-light), var(--accent-brown-light)) 0 calc(var(--chart-height) / 2) / 100% 1px no-repeat,
+        linear-gradient(var(--text-muted), var(--text-muted)) 0 calc(var(--chart-height) - 1px) / 100% 1px no-repeat;
+}
+
+.home-chart-column {
+    flex: 1;
+    min-width: 0;
+}
+
+/* The whole column is the link and the hover target, not just the bar */
+.home-chart-column a {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-decoration: none;
+    border-radius: 4px;
+}
+
+.home-chart-plot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 100%;
+    height: var(--chart-height);
+}
+
+.home-chart-bar {
+    position: relative;
+    width: min(70%, 24px);
+    min-height: 2px;
+    background: var(--bar-color);
+    border-radius: 4px 4px 0 0;
+    transition: background-color 0.15s ease;
+}
+
+.home-chart-cap {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    padding-bottom: 2px;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+.home-chart-year {
+    height: 1.6rem;
+    line-height: 1.6rem;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.home-chart-column a:hover .home-chart-bar,
+.home-chart-column a:focus-visible .home-chart-bar {
+    background: var(--accent-color);
+}
+
+.home-chart-column a:hover .home-chart-year,
+.home-chart-column a:focus-visible .home-chart-year {
+    color: var(--text-primary);
+}
+
+.home-chart-column a:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
+/* Hidden tooltips use display: none, not opacity, so they can't widen the page while hidden */
+.home-chart-column a::after {
+    content: attr(data-tip);
+    display: none;
+    position: absolute;
+    bottom: calc(100% - 0.25rem);
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0.25rem 0.5rem;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    color: var(--text-primary);
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.home-chart-column a:hover::after,
+.home-chart-column a:focus-visible::after {
+    display: block;
+}
+
+/* Keep the end columns' tooltips inside the chart */
+.home-chart-column:nth-child(-n+2) a::after {
+    left: 0;
+    transform: none;
+}
+
+.home-chart-column:nth-last-child(-n+2) a::after {
+    left: auto;
+    right: 0;
+    transform: none;
+}
+
+.home-chart-year-short {
+    display: none;
+}
+
+/* When the tiles leave a gap in the last row, widen the first tile (Patch Notes) to fill it */
+.home-collection:first-child:nth-last-child(4n+3) {
+    grid-column: span 2;
+}
+
+.home-collection:first-child:nth-last-child(4n+2) {
+    grid-column: span 3;
+}
+
+.home-collection:first-child:nth-last-child(4n+1) {
+    grid-column: span 4;
+}
+
+@media (max-width: 991.98px) {
+    .home-collections {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .home-collection:first-child:nth-last-child(n) {
+        grid-column: auto;
+    }
+
+    .home-collection:first-child:nth-last-child(2n+1) {
+        grid-column: span 2;
+    }
+
+    .home-columns {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .home-hero {
+        padding-top: 2rem;
+    }
+
+    .home-search-input {
+        font-size: 1rem;
+        padding-left: 2.75rem;
+        padding-right: 1rem;
+    }
+
+    .home-search-icon {
+        left: 1rem;
+    }
+
+    .home-search-key {
+        display: none;
+    }
+
+    .home-collection-count {
+        font-size: 1.35rem;
+    }
+
+    /* Two-digit years once the columns get narrow */
+    .home-chart-year-full {
+        display: none;
+    }
+
+    .home-chart-year-short {
+        display: inline;
+    }
+}
