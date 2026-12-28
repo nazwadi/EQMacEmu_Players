@@ -1,0 +1,178 @@
+{% extends 'patch/base.html' %}
+{% block title %}Coverage and sources - Patch Notes - {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}How much of EverQuest's patch history the archive holds: messages per month, long gaps, messages known to be missing, and where the text came from.{% endblock %}
+{% block content %}
+<style>
+    .coverage-page { max-width: 1100px; }
+    .coverage-page .card {
+        background: var(--bg-secondary) !important;
+        border: 2px solid var(--border-color) !important;
+        color: var(--text-primary);
+    }
+    .coverage-page h1, .coverage-page h2 { color: var(--accent-color); }
+    .coverage-page h2 { font-size: 1.05rem; margin-top: 2rem; }
+    .coverage-page p, .coverage-page li { color: var(--text-secondary); }
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table th, .data-table td {
+        padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--border-color); vertical-align: top;
+        color: var(--text-primary); font-size: 0.9rem;
+    }
+    .data-table th { color: var(--text-secondary); font-weight: 600; font-size: 0.8rem; }
+    .data-table .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+    /* Messages per month: one hue, darker to brighter gold as the count rises; every cell shows its number */
+    .month-grid-wrap { overflow-x: auto; }
+    .month-grid { border-collapse: separate; border-spacing: 2px; min-width: 640px; width: 100%; }
+    .month-grid th { color: var(--text-secondary); font-weight: 600; font-size: 0.75rem; text-align: center; padding: 0.2rem; }
+    .month-grid th[scope="row"] { text-align: right; padding-right: 0.5rem; font-variant-numeric: tabular-nums; }
+    .month-grid td { padding: 0; text-align: center; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+    .month-grid td a, .month-grid td span {
+        display: block; padding: 0.3rem 0; border-radius: 4px; text-decoration: none; min-width: 2.2rem;
+    }
+    .month-grid td a:hover, .month-grid td a:focus-visible { outline: 2px solid var(--text-primary); outline-offset: -2px; }
+    .month-grid td.total { color: var(--text-secondary); padding-left: 0.5rem; text-align: right; }
+    /* Specific enough to beat main.css's ".card a { color: ... !important }" */
+    .lvl-0 { background: transparent; border: 1px solid #333; }
+    .lvl-1, .month-grid td a.lvl-1, .month-grid td a.lvl-1:hover { background: #4a3f1a; color: #ffffff !important; }
+    .lvl-2, .month-grid td a.lvl-2, .month-grid td a.lvl-2:hover { background: #7a6420; color: #ffffff !important; }
+    .lvl-3, .month-grid td a.lvl-3, .month-grid td a.lvl-3:hover { background: #b8911f; color: #111111 !important; }
+    .lvl-4, .month-grid td a.lvl-4, .month-grid td a.lvl-4:hover { background: #fcc721; color: #111111 !important; }
+    .month-grid td a:hover { text-decoration: underline; }
+    .grid-key { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; font-size: 0.8rem; color: var(--text-secondary); }
+    .grid-key .swatch { display: inline-block; width: 1.4rem; height: 0.9rem; border-radius: 3px; vertical-align: middle; margin-right: 0.25rem; }
+</style>
+<div class="container py-4 coverage-page">
+    <div class="card">
+        <div class="card-body">
+            <p class="small mb-2"><a href="{% url 'patch:index' %}">&larr; Patch notes</a></p>
+            <h1 class="h4 mb-3">Coverage and sources</h1>
+            <p>
+                The archive holds {{ total }} messages. Some periods are thin because fewer messages survive, not
+                because nothing changed. This page shows where the archive is thin, which messages are known to be
+                missing, and where the text came from.
+            </p>
+
+            <h2 id="per-month">Messages per month</h2>
+            <p class="small">Each number links to that month's messages. A blank cell is a month with none.<span class="d-md-none"> Scroll the table sideways to see every month.</span></p>
+            <div class="grid-key mb-2" aria-hidden="true">
+                <span><span class="swatch lvl-0"></span>None</span>
+                <span><span class="swatch lvl-1"></span>Fewest</span>
+                <span><span class="swatch lvl-2"></span></span>
+                <span><span class="swatch lvl-3"></span></span>
+                <span><span class="swatch lvl-4"></span>Most</span>
+            </div>
+            <div class="month-grid-wrap">
+                <table class="month-grid">
+                    <caption class="visually-hidden">Patch messages per month, by year</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Year</th>
+                            {% for name in month_names %}<th scope="col">{{ name }}</th>{% endfor %}
+                            <th scope="col" class="total">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% spaceless %}
+                        {% for row in grid %}
+                            <tr>
+                                <th scope="row">{{ row.year }}</th>
+                                {% for m in row.months %}
+                                    <td>
+                                        {% if m.count %}
+                                            <a class="lvl-{{ m.level }}" href="{% url 'patch:index' %}?start_date={{ m.start|date:'Y-m-d' }}&amp;end_date={{ m.end|date:'Y-m-d' }}"
+                                               title="{{ m.name }} {{ row.year }}: {{ m.count }} message{{ m.count|pluralize }}">{{ m.count }}</a>
+                                        {% else %}
+                                            <span class="lvl-0"><span class="visually-hidden">none</span></span>
+                                        {% endif %}
+                                    </td>
+                                {% endfor %}
+                                <td class="total">{{ row.total }}</td>
+                            </tr>
+                        {% endfor %}
+                        {% endspaceless %}
+                    </tbody>
+                </table>
+            </div>
+
+            <h2 id="gaps">Gaps longer than five weeks</h2>
+            {% if gaps %}
+                <p class="small">Stretches of more than {{ gap_days }} days with no message. Some are quiet periods; others are messages that haven't been found.</p>
+                <table class="data-table">
+                    <caption class="visually-hidden">Gaps between messages longer than {{ gap_days }} days</caption>
+                    <thead><tr><th scope="col">Last message before</th><th scope="col">Next message</th><th scope="col" class="num">Days between</th></tr></thead>
+                    <tbody>
+                        {% for gap in gaps %}
+                            <tr>
+                                <td><a href="{% url 'patch:index' %}?start_date={{ gap.after|date:'Y-m-d' }}&amp;end_date={{ gap.after|date:'Y-m-d' }}">{{ gap.after|date:"F j, Y" }}</a></td>
+                                <td><a href="{% url 'patch:index' %}?start_date={{ gap.before|date:'Y-m-d' }}&amp;end_date={{ gap.before|date:'Y-m-d' }}">{{ gap.before|date:"F j, Y" }}</a></td>
+                                <td class="num">{{ gap.days }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p class="small">None: no two messages are more than {{ gap_days }} days apart.</p>
+            {% endif %}
+
+            <h2 id="missing">Known missing messages</h2>
+            {% if missing %}
+                <p class="small">Messages found in other archives that aren't in this one yet.</p>
+                <table class="data-table">
+                    <caption class="visually-hidden">Messages known from other archives but not yet in this one</caption>
+                    <thead><tr><th scope="col">Date</th><th scope="col">Message</th><th scope="col">Found on</th></tr></thead>
+                    <tbody>
+                        {% for item in missing %}
+                            <tr>
+                                <td style="white-space: nowrap;">{{ item.date|date:"F j, Y" }}</td>
+                                <td>{{ item.description }}{% if item.translated_from %} <span class="small">(translated from {{ item.translated_from }})</span>{% endif %}{% if item.note %}<div class="small text-secondary">{{ item.note }}</div>{% endif %}</td>
+                                <td>{% if item.source_url %}<a href="{{ item.source_url }}" rel="nofollow noopener" target="_blank">{{ item.source_name }}</a>{% else %}{{ item.source_name }}{% endif %}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p class="small">None known.</p>
+            {% endif %}
+
+            <h2 id="sources">Where the text came from</h2>
+            <p class="small">
+                The source is the archive a message's text was found in, matched by comparing the text itself.
+                Where that archive says it copied a message from somewhere else, the original is named. A message
+                with no recorded source may still be genuine: its text just hasn't been matched to an archive.
+            </p>
+            <table class="data-table">
+                <caption class="visually-hidden">Messages by source</caption>
+                <thead><tr><th scope="col">Source</th><th scope="col" class="num">Messages</th></tr></thead>
+                <tbody>
+                    {% for row in sources %}
+                        <tr><td>{{ row.source_name }}</td><td class="num">{{ row.n }}</td></tr>
+                    {% endfor %}
+                    <tr><td>Not recorded yet</td><td class="num">{{ unsourced }}</td></tr>
+                </tbody>
+            </table>
+            <ul class="small mt-3">
+                <li>{{ translated }} message{{ translated|pluralize }} translated from another language.</li>
+                <li>{{ with_versions }} message{{ with_versions|pluralize }} linked as another version of a message.</li>
+            </ul>
+
+            <h2 id="dates">How the dates were decided</h2>
+            <p class="small">
+                A message is dated as it gives itself, in US Pacific time. An evening announcement of a patch "tonight
+                at midnight" may be dated the day it was posted in one archive and the day it went live in another,
+                and an archive in Japan may give the next day. Where another archive gives a different date, the
+                message's page lists it.
+            </p>
+            <table class="data-table">
+                <caption class="visually-hidden">Messages by what their date is</caption>
+                <thead><tr><th scope="col">The date is</th><th scope="col" class="num">Messages</th></tr></thead>
+                <tbody>
+                    {% for row in basis %}
+                        <tr><td>{{ row.label }}</td><td class="num">{{ row.count }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <p class="small mt-2">{{ with_other_dates }} message{{ with_other_dates|pluralize }} {{ with_other_dates|pluralize:"has,have" }} a different date in another archive.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

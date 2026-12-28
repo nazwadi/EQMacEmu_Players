@@ -15,13 +15,14 @@ from django.db.models import Count, Max, Min
 from django.contrib import messages
 from django.db.models.functions import TruncMonth
 
-from .models import PatchMessage, PatchSlugRedirect, PatchTag, EXPANSION_CHOICES
+from .models import DATE_BASIS_CHOICES, KnownMissingMessage, PatchMessage, PatchSlugRedirect, PatchTag, EXPANSION_CHOICES
 from .models import Comment
 from datetime import datetime, timedelta, timezone as dt_timezone
 from .forms import CommentForm
 from .citation import citations
 from .search import search_patches
 from .tagging import PATCH_TAGS, tag_keywords
+from .utils import patch_day
 
 EXPANSION_ORDER = [exp for exp, _ in EXPANSION_CHOICES]
 
@@ -75,6 +76,54 @@ def topics(request):
         'topics': [{'slug': slug, 'name': name, 'keywords': keywords.get(slug, []), 'count': counts.get(slug, 0)}
                    for slug, name in PATCH_TAGS],
         'total': PatchMessage.objects.count(),
+    })
+
+
+GAP_DAYS = 35  # a gap longer than five weeks between messages is listed on the coverage page
+
+
+def coverage(request):
+    """The coverage page: messages per month, long gaps, messages known to be missing, and the sources."""
+    import calendar
+    from collections import Counter
+    from datetime import date
+
+    days = sorted(patch_day(d) for d in PatchMessage.objects.values_list('patch_date', flat=True))
+    counts = Counter((d.year, d.month) for d in days)
+    peak = max(counts.values(), default=0)
+
+    def level(n):
+        """0 for none, then 1-4 by quarters of the busiest month, so the shading has a few clear steps."""
+        return 0 if not n else min(4, 1 + (4 * (n - 1)) // peak)
+
+    grid = []
+    for year in range(days[0].year, days[-1].year + 1) if days else []:
+        months = []
+        for month in range(1, 13):
+            n = counts.get((year, month), 0)
+            months.append({'month': month, 'name': calendar.month_name[month], 'count': n, 'level': level(n),
+                           'start': date(year, month, 1),
+                           'end': date(year, month, calendar.monthrange(year, month)[1])})
+        grid.append({'year': year, 'months': months, 'total': sum(m['count'] for m in months)})
+    gaps = [{'after': a, 'before': b, 'days': (b - a).days} for a, b in zip(days, days[1:]) if (b - a).days > GAP_DAYS]
+
+    total = len(days)
+    sources = list(PatchMessage.objects.exclude(source_name='').values('source_name')
+                   .annotate(n=Count('id')).order_by('-n', 'source_name'))
+    basis = dict(PatchMessage.objects.values_list('date_basis').annotate(n=Count('id')))
+    return render(request, 'patch/coverage.html', {
+        'grid': grid,
+        'month_names': [calendar.month_abbr[m] for m in range(1, 13)],
+        'gaps': gaps,
+        'gap_days': GAP_DAYS,
+        'missing': KnownMissingMessage.objects.all(),
+        'total': total,
+        'sources': sources,
+        'unsourced': total - sum(row['n'] for row in sources),
+        'basis': [{'key': key, 'label': label, 'count': basis.get(key, 0)} for key, label in DATE_BASIS_CHOICES],
+        'translated': PatchMessage.objects.exclude(translated_from='').count(),
+        'with_other_dates': PatchMessage.objects.filter(date_claims__isnull=False).distinct().count(),
+        'with_versions': PatchMessage.objects.filter(variant_of__isnull=False).count(),
     })
 
 
