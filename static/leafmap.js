@@ -26,6 +26,16 @@ document.addEventListener('DOMContentLoaded', function () {
     // fileNames: URLs of the zone's map files that exist, from the page (see the zone_map_urls filter)
     function loadMap(fileNames) {
         Promise.all(fileNames.map(fileName => loadFile(fileName))).then(() => {
+            // A few zones have no map files: there is no height range for the slider, so say so instead
+            if (!Number.isFinite(zMin) || !Number.isFinite(zMax)) {
+                document.getElementById('z-filter-container').textContent = 'No map data for this zone'
+                return
+            }
+            // noUiSlider needs min < max; widen a perfectly flat map's range slightly
+            if (zMin === zMax) {
+                zMin -= 1
+                zMax += 1
+            }
             initializeSliders()
             updateMapBasedOnZRange()
         })
