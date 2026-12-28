@@ -13,7 +13,13 @@ def yes_no(value):
 
 @register.filter(name='from_timestamp')
 def from_timestamp(value):
-    return datetime.datetime.fromtimestamp(value)
+    """
+    Turn a Unix timestamp into a datetime.
+
+    TAKP stores these as unsigned ints that default to 0 when never set (character_data.last_login,
+    discovered_items.discovered_date, account.time_creation), so 0 renders blank instead of as 1970.
+    """
+    return datetime.datetime.fromtimestamp(value) if value else ""
 
 
 @register.filter(name='time_played')
@@ -28,7 +34,7 @@ def datetime_delta(value):
 
 @register.filter(name="datetime_from_timestamp")
 def datetime_from_timestamp(value):
-    return datetime.datetime.fromtimestamp(value)
+    return from_timestamp(value)
 
 
 @register.filter(name="multiply")
