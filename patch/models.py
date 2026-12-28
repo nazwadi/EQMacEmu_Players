@@ -46,7 +46,7 @@ EXPANSION_CHOICES = [
 ]
 
 DATE_BASIS_CHOICES = [
-    ('unknown', 'Not yet checked'),
+    ('unknown', 'Not known'),
     ('live', 'The day the change went live'),
     ('posted', 'The day the message was posted'),
 ]
@@ -154,7 +154,7 @@ class PatchDateClaim(models.Model):
 
 class KnownMissingMessage(models.Model):
     """A message known from another archive that isn't on the site yet. Delete it once it is added."""
-    date = models.DateField()
+    date = models.DateField(null=True, blank=True, help_text='Leave empty if the message is undated')
     description = models.CharField(max_length=255, help_text='What it is, such as "Emergency patch"')
     source_name = models.CharField(max_length=100)
     source_url = models.URLField(max_length=500, blank=True, default='')

@@ -21,7 +21,7 @@
     .data-table .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
     /* Messages per month: one hue, darker to brighter gold as the count rises; every cell shows its number */
-    .month-grid-wrap { overflow-x: auto; }
+    .month-grid-wrap, .table-scroll { overflow-x: auto; }
     .month-grid { border-collapse: separate; border-spacing: 2px; min-width: 640px; width: 100%; }
     .month-grid th { color: var(--text-secondary); font-weight: 600; font-size: 0.75rem; text-align: center; padding: 0.2rem; }
     .month-grid th[scope="row"] { text-align: right; padding-right: 0.5rem; font-variant-numeric: tabular-nums; }
@@ -47,9 +47,9 @@
             <p class="small mb-2"><a href="{% url 'patch:index' %}">&larr; Patch notes</a></p>
             <h1 class="h4 mb-3">Coverage and sources</h1>
             <p>
-                The archive holds {{ total }} messages. Some periods are thin because fewer messages survive, not
-                because nothing changed. This page shows where the archive is thin, which messages are known to be
-                missing, and where the text came from.
+                The archive holds {{ total }} messages{% if first_day %}, from {{ first_day|date:"F j, Y" }} to
+                {{ last_day|date:"F j, Y" }}{% endif %}. This page shows how many there are each month, the longer gaps
+                between them, messages found in another archive that aren't in this one, and where the text came from.
             </p>
 
             <h2 id="per-month">Messages per month</h2>
@@ -96,49 +96,59 @@
 
             <h2 id="gaps">Gaps longer than five weeks</h2>
             {% if gaps %}
-                <p class="small">Stretches of more than {{ gap_days }} days with no message. Some are quiet periods; others are messages that haven't been found.</p>
-                <table class="data-table">
+                <p class="small">
+                    Stretches of more than {{ gap_days }} days with no message in this archive. A gap alone doesn't show
+                    whether no messages were posted then or whether they haven't been found.
+                </p>
+                <div class="table-scroll"><table class="data-table">
                     <caption class="visually-hidden">Gaps between messages longer than {{ gap_days }} days</caption>
-                    <thead><tr><th scope="col">Last message before</th><th scope="col">Next message</th><th scope="col" class="num">Days between</th></tr></thead>
+                    <thead><tr><th scope="col">Last message before</th><th scope="col">Next message</th><th scope="col" class="num">Days</th><th scope="col" class="num">Known missing</th></tr></thead>
                     <tbody>
                         {% for gap in gaps %}
                             <tr>
                                 <td><a href="{% url 'patch:index' %}?start_date={{ gap.after|date:'Y-m-d' }}&amp;end_date={{ gap.after|date:'Y-m-d' }}">{{ gap.after|date:"F j, Y" }}</a></td>
                                 <td><a href="{% url 'patch:index' %}?start_date={{ gap.before|date:'Y-m-d' }}&amp;end_date={{ gap.before|date:'Y-m-d' }}">{{ gap.before|date:"F j, Y" }}</a></td>
                                 <td class="num">{{ gap.days }}</td>
+                                <td class="num">{% if gap.missing %}<a href="#missing">{{ gap.missing }}</a>{% else %}0{% endif %}</td>
                             </tr>
                         {% endfor %}
                     </tbody>
-                </table>
+                </table></div>
             {% else %}
                 <p class="small">None: no two messages are more than {{ gap_days }} days apart.</p>
             {% endif %}
 
             <h2 id="missing">Known missing messages</h2>
             {% if missing %}
-                <p class="small">Messages found in other archives that aren't in this one yet.</p>
-                <table class="data-table">
-                    <caption class="visually-hidden">Messages known from other archives but not yet in this one</caption>
-                    <thead><tr><th scope="col">Date</th><th scope="col">Message</th><th scope="col">Found on</th></tr></thead>
+                <p class="small">
+                    Messages in Dolalin's eq-archives collection that aren't in this one, found by comparing their text
+                    with every message here. Every message on Allakhazam's patch history pages is in this archive. No
+                    other archive has been compared, so there may be others.
+                </p>
+                <div class="table-scroll"><table class="data-table">
+                    <caption class="visually-hidden">Messages in Dolalin's eq-archives that aren't in this archive</caption>
+                    <thead><tr><th scope="col">Date</th><th scope="col">Message</th><th scope="col">Source</th></tr></thead>
                     <tbody>
                         {% for item in missing %}
                             <tr>
-                                <td style="white-space: nowrap;">{{ item.date|date:"F j, Y" }}</td>
+                                <td style="white-space: nowrap;">{% if item.date %}{{ item.date|date:"F j, Y" }}{% else %}Undated{% endif %}</td>
                                 <td>{{ item.description }}{% if item.translated_from %} <span class="small">(translated from {{ item.translated_from }})</span>{% endif %}{% if item.note %}<div class="small text-secondary">{{ item.note }}</div>{% endif %}</td>
                                 <td>{% if item.source_url %}<a href="{{ item.source_url }}" rel="nofollow noopener" target="_blank">{{ item.source_name }}</a>{% else %}{{ item.source_name }}{% endif %}</td>
                             </tr>
                         {% endfor %}
                     </tbody>
-                </table>
+                </table></div>
             {% else %}
                 <p class="small">None known.</p>
             {% endif %}
 
             <h2 id="sources">Where the text came from</h2>
             <p class="small">
-                The source is the archive a message's text was found in, matched by comparing the text itself.
-                Where that archive says it copied a message from somewhere else, the original is named. A message
-                with no recorded source may still be genuine: its text just hasn't been matched to an archive.
+                A message's source is where its text was found: by comparing the text with Allakhazam's patch history
+                pages and Dolalin's eq-archives collection, or from the link stored with the message. Where
+                eq-archives or the patcheq repository the archive was imported from names where a message came from,
+                that original is named. "Not recorded" means no source has been recorded for that message; it doesn't
+                say anything else about it.
             </p>
             <table class="data-table">
                 <caption class="visually-hidden">Messages by source</caption>
@@ -147,7 +157,7 @@
                     {% for row in sources %}
                         <tr><td>{{ row.source_name }}</td><td class="num">{{ row.n }}</td></tr>
                     {% endfor %}
-                    <tr><td>Not recorded yet</td><td class="num">{{ unsourced }}</td></tr>
+                    <tr><td>Not recorded</td><td class="num">{{ unsourced }}</td></tr>
                 </tbody>
             </table>
             <ul class="small mt-3">
@@ -157,10 +167,10 @@
 
             <h2 id="dates">How the dates were decided</h2>
             <p class="small">
-                A message is dated as it gives itself, in US Pacific time. An evening announcement of a patch "tonight
-                at midnight" may be dated the day it was posted in one archive and the day it went live in another,
-                and an archive in Japan may give the next day. Where another archive gives a different date, the
-                message's page lists it.
+                Archives don't always agree on a message's date. Where another archive gives a different date, the
+                message's page lists it with what each source says. A date is marked as the day the change went live
+                or the day the message was posted only where an archive says so, or where the message says when the
+                change happens and its own header or another archive gives the day it was posted.
             </p>
             <table class="data-table">
                 <caption class="visually-hidden">Messages by what their date is</caption>

@@ -403,12 +403,12 @@
                             </time>
                             <p class="text-muted small mb-2">
                                 {% if patch_message.date_basis == 'live' %}
-                                    Dated the day the change went live, in US Pacific time.
+                                    Dated the day the change went live.
                                 {% elif patch_message.date_basis == 'posted' %}
-                                    Dated the day the message was posted, in US Pacific time.
+                                    Dated the day the message was posted.
                                 {% else %}
-                                    Dated as the message gives it, in US Pacific time. Whether that's the day it was
-                                    posted or the day the change went live hasn't been checked.
+                                    Whether this is the day the message was posted or the day the change went live
+                                    isn't known.
                                 {% endif %}
                             </p>
                             {% with claims=patch_message.date_claims.all %}
@@ -529,10 +529,10 @@
                             <h2 class="h6 mb-1" id="provenance-heading">Source</h2>
                             <p class="mb-1">
                                 {% if patch_message.source_name %}
-                                    Found on
+                                    Source:
                                     {% if patch_message.source_url %}<a href="{{ patch_message.source_url }}" rel="nofollow noopener" target="_blank">{{ patch_message.source_name }}</a>{% else %}{{ patch_message.source_name }}{% endif %}{% if patch_message.translated_from %}, translated from {{ patch_message.translated_from }}{% endif %}.
                                 {% else %}
-                                    Not recorded yet.
+                                    Not recorded.
                                 {% endif %}
                             </p>
                             {% with versions=patch_message.other_versions %}

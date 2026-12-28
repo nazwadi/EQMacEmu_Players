@@ -105,7 +105,10 @@ def coverage(request):
                            'start': date(year, month, 1),
                            'end': date(year, month, calendar.monthrange(year, month)[1])})
         grid.append({'year': year, 'months': months, 'total': sum(m['count'] for m in months)})
-    gaps = [{'after': a, 'before': b, 'days': (b - a).days} for a, b in zip(days, days[1:]) if (b - a).days > GAP_DAYS]
+    missing = list(KnownMissingMessage.objects.all())
+    gaps = [{'after': a, 'before': b, 'days': (b - a).days,
+             'missing': sum(1 for m in missing if m.date and a < m.date < b)}
+            for a, b in zip(days, days[1:]) if (b - a).days > GAP_DAYS]
 
     total = len(days)
     sources = list(PatchMessage.objects.exclude(source_name='').values('source_name')
@@ -116,8 +119,10 @@ def coverage(request):
         'month_names': [calendar.month_abbr[m] for m in range(1, 13)],
         'gaps': gaps,
         'gap_days': GAP_DAYS,
-        'missing': KnownMissingMessage.objects.all(),
+        'missing': missing,
         'total': total,
+        'first_day': days[0] if days else None,
+        'last_day': days[-1] if days else None,
         'sources': sources,
         'unsourced': total - sum(row['n'] for row in sources),
         'basis': [{'key': key, 'label': label, 'count': basis.get(key, 0)} for key, label in DATE_BASIS_CHOICES],
