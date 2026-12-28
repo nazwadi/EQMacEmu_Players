@@ -100,6 +100,17 @@
         border-radius: 4px !important;
     }
 
+    /* Search results: downloads grouped in their own box, kept apart from clearing the search */
+    .results-actions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .results-download {
+        display: flex; align-items: center; gap: 0.5rem;
+        padding: 0.3rem 0.3rem 0.3rem 0.75rem;
+        border: 1px solid var(--border-color); border-radius: 6px; background-color: var(--bg-tertiary);
+    }
+    .results-download-label { font-size: 0.8rem; color: var(--text-secondary); }
+    .results-divider { width: 1px; align-self: stretch; background-color: var(--border-color); }
+    .results-clear { color: var(--link-color) !important; background: transparent; border: 0; padding-left: 0; padding-right: 0; }
+    .results-clear:hover, .results-clear:focus-visible { color: var(--text-primary) !important; text-decoration: underline; }
     .btn-outline-secondary:hover {
         background-color: var(--border-color) !important;
         border-color: var(--border-color) !important;
@@ -520,7 +531,19 @@
                             {% endif %}
                         </div>
                     </div>
-                    <a href="{% url 'patch:index' %}" class="btn btn-outline-secondary btn-sm">Clear</a>
+                    <div class="results-actions">
+                        {% if patch_messages %}
+                            <div class="results-download" role="group" aria-labelledby="results-download-label">
+                                <span class="results-download-label" id="results-download-label">Download these results</span>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{% url 'patch:export_csv' %}?{{ request.GET.urlencode }}" class="btn btn-outline-secondary" title="Download these results as CSV">CSV</a>
+                                    <a href="{% url 'patch:export_json' %}?{{ request.GET.urlencode }}" class="btn btn-outline-secondary" title="Download these results as JSON">JSON</a>
+                                </div>
+                            </div>
+                            <span class="results-divider" aria-hidden="true"></span>
+                        {% endif %}
+                        <a href="{% url 'patch:index' %}" class="btn btn-sm results-clear">&times; Clear search</a>
+                    </div>
                 </div>
 
                 <div class="view-controls">
@@ -617,10 +640,10 @@
                         </div>
                     </div>
                     <div class="d-flex gap-2 align-items-center flex-wrap">
-                        <a href="{% url 'patch:export_json' %}" class="btn btn-outline-secondary btn-sm" title="Download full archive as JSON">
+                        <a href="{% url 'patch:export_json' %}{% if active_tag %}?tag={{ active_tag|urlencode }}{% endif %}" class="btn btn-outline-secondary btn-sm" title="{% if active_tag %}Download the messages with this topic as JSON{% else %}Download full archive as JSON{% endif %}">
                             <i class="bi bi-download"></i> JSON
                         </a>
-                        <a href="{% url 'patch:export_csv' %}" class="btn btn-outline-secondary btn-sm" title="Download full archive as CSV">
+                        <a href="{% url 'patch:export_csv' %}{% if active_tag %}?tag={{ active_tag|urlencode }}{% endif %}" class="btn btn-outline-secondary btn-sm" title="{% if active_tag %}Download the messages with this topic as CSV{% else %}Download full archive as CSV{% endif %}">
                             <i class="bi bi-download"></i> CSV
                         </a>
                         <a href="{% url 'patch:feed' %}" class="btn btn-outline-secondary btn-sm" title="RSS feed">

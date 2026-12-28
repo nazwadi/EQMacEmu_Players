@@ -15,8 +15,10 @@ exclusions, so every condition means exactly what it says.
 """
 import re
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta
 
 from django.conf import settings
+from django.db import connection
 
 # InnoDB's defaults, which the full-text index on patch_patchmessage uses (innodb_ft_min_token_size and
 # INFORMATION_SCHEMA.INNODB_FT_DEFAULT_STOPWORD). A server configured differently can set
@@ -99,3 +101,71 @@ def parse_query(text: str) -> ParsedQuery:
         # A quoted phrase, or a word with punctuation in it ("Veeshan's"), is matched as a phrase.
         (query.excluded if m.group('sign') == '-' else query.required).append(words)
     return query
+
+
+@dataclass
+class SearchResult:
+    query: ParsedQuery
+    rows: list[dict]
+    start_date: datetime | None  # the parsed From and To dates; None when missing or not a date
+    end_date: datetime | None
+
+
+def _parse_day(value: str) -> datetime | None:
+    try:
+        return datetime.strptime(value, '%Y-%m-%d')
+    except (TypeError, ValueError):
+        return None
+
+
+def search_patches(search_query='', start_date='', end_date='', tag='', sort='date') -> SearchResult:
+    """
+    Patch messages matching a search, a date range and a tag, as rows of their main columns.
+
+    The patch notes page and its filtered exports both use this, so a download always holds what the page
+    listed. Rows come newest first, or best match first when sort is 'relevance' and a word was indexed.
+    """
+    from .models import PatchMessage
+
+    query = parse_query(search_query)
+    start, end = _parse_day(start_date), _parse_day(end_date)
+    if search_query.strip() and not query:
+        return SearchResult(query, [], start, end)  # only punctuation was typed: nothing to search for
+
+    where_sql, params = query.sql()
+    relevance_sql, relevance_params = query.relevance_sql()
+    if start:
+        where_sql += ' AND patch_date >= %s'
+        params.append(start)
+    if end:
+        # The end date includes the whole day: a message dated that evening counts.
+        where_sql += ' AND patch_date < %s'
+        params.append(end + timedelta(days=1))
+    if tag:
+        tags = PatchMessage.tags.through
+        where_sql += (
+            f' AND id IN (SELECT pt.{tags._meta.get_field("patchmessage").column}'
+            f' FROM {tags._meta.db_table} pt JOIN {PatchMessage.tags.field.related_model._meta.db_table} t'
+            f' ON t.id = pt.{tags._meta.get_field("patchtag").column} WHERE t.slug = %s)'
+        )
+        params.append(tag)
+    if sort == 'relevance' and query.fulltext_query:
+        order_by = 'relevance DESC, patch_date DESC, patch_number_this_date ASC'
+    else:
+        order_by = 'patch_year DESC, patch_date DESC, patch_number_this_date ASC'
+
+    with connection.cursor() as cursor:
+        cursor.execute(
+            f"""
+            SELECT id, title, body_plaintext, patch_date, patch_year,
+                   patch_number_this_date, slug, patch_type, expansion,
+                   {relevance_sql} AS relevance
+            FROM {PatchMessage._meta.db_table}
+            WHERE 1=1{where_sql}
+            ORDER BY {order_by}
+            """,
+            relevance_params + params,
+        )
+        columns = [col[0] for col in cursor.description]
+        rows = [dict(zip(columns, row)) for row in cursor.fetchall()]
+    return SearchResult(query, rows, start, end)

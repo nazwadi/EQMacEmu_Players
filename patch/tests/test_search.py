@@ -64,3 +64,14 @@ class HighlightTests(SimpleTestCase):
     def test_excerpt_around_first_match(self):
         text = 'x ' * 200 + 'Feign Death ' + 'y ' * 200
         self.assertIn('Feign Death', excerpt(text, re.compile('feign', re.IGNORECASE)))
+
+
+class ExportFilenameTests(SimpleTestCase):
+    def test_years_of_the_exported_messages(self):
+        from types import SimpleNamespace
+        from patch.views import export_filename
+        msgs = [SimpleNamespace(patch_year=y) for y in (2004, 1999, 2001)]
+        self.assertEqual(export_filename('everquest-patches-feign-death', msgs, 'csv'),
+                         'everquest-patches-feign-death-1999-2004.csv')
+        self.assertEqual(export_filename('everquest-patches', msgs[:1], 'json'), 'everquest-patches-2004.json')
+        self.assertEqual(export_filename('everquest-patches-x', [], 'csv'), 'everquest-patches-x.csv')

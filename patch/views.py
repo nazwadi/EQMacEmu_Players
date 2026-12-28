@@ -7,6 +7,7 @@ from django.shortcuts import redirect, render
 from django.db import connection
 from django.db.models import Q
 from django.utils.html import escape
+from django.utils.text import slugify
 from django.utils.safestring import mark_safe
 import re
 from itertools import groupby
@@ -18,7 +19,7 @@ from .models import PatchMessage, PatchSlugRedirect, PatchTag, EXPANSION_CHOICES
 from .models import Comment
 from datetime import datetime, timedelta, timezone as dt_timezone
 from .forms import CommentForm
-from .search import parse_query
+from .search import search_patches
 
 EXPANSION_ORDER = [exp for exp, _ in EXPANSION_CHOICES]
 
@@ -104,66 +105,9 @@ def index(request):
     active_tag = tag_filter if tag_filter else ''
 
     if search_query or start_date or end_date:
-        # Handle search case
-        date_filter = ""
-        date_params = []
-
-        # Process start date
-        if start_date:
-            try:
-                start_date = datetime.strptime(start_date, '%Y-%m-%d')
-                date_filter += " AND patch_date >= %s"
-                date_params.append(start_date)
-            except ValueError:
-                start_date = ''
-
-        if end_date:
-            try:
-                end_date = datetime.strptime(end_date, '%Y-%m-%d')
-                # The end date includes the whole day: a message dated that evening counts.
-                date_filter += " AND patch_date < %s"
-                date_params.append(end_date + timedelta(days=1))
-            except ValueError:
-                end_date = ''
-
-        query = parse_query(search_query)
-        search_sql, search_params = query.sql()
-        relevance_sql, relevance_params = query.relevance_sql()
-        if sort == 'relevance' and query.fulltext_query:
-            order_by = 'relevance DESC, patch_date DESC, patch_number_this_date ASC'
-        else:
-            order_by = 'patch_year DESC, patch_date DESC, patch_number_this_date ASC'
-
-        with connection.cursor() as cursor:
-            cursor.execute(
-                f"""
-                SELECT id, title, body_plaintext, patch_date, patch_year,
-                       patch_number_this_date, slug, patch_type, expansion,
-                       {relevance_sql} AS relevance
-                FROM patch_patchmessage
-                WHERE 1=1{search_sql}{date_filter}
-                ORDER BY {order_by}
-                """,
-                relevance_params + search_params + date_params,
-            )
-
-            columns = [col[0] for col in cursor.description]
-            results = [dict(zip(columns, row)) for row in cursor.fetchall()]
-            if search_query.strip() and not query:
-                results = []  # only punctuation was typed: nothing to search for
-
-            # Apply tag filter in Python if set (raw SQL path)
-            if tag_filter:
-                tagged_ids = set(
-                    PatchMessage.objects.filter(tags__slug=tag_filter).values_list('id', flat=True)
-                )
-                results = [r for r in results if r['id'] in tagged_ids]
-
-            # Process and highlight search results if there's a search query
-            if query:
-                patch_messages = process_search_results(results, query)
-            else:
-                patch_messages = results
+        found = search_patches(search_query, start_date, end_date, tag_filter, sort)
+        start_date, end_date = found.start_date, found.end_date
+        patch_messages = process_search_results(found.rows, found.query) if found.query else found.rows
         return render(request, 'patch/index.html', {
             'patch_messages': patch_messages,
             'search_query': search_query,
@@ -350,21 +294,51 @@ def patch_raw(request, slug: str):
     return response
 
 
-def export_filename(extension: str) -> str:
-    """everquest-patches-<first year>-<last year>.<extension>, from the messages on the site."""
-    years = PatchMessage.objects.aggregate(first=Min('patch_year'), last=Max('patch_year'))
-    if years['first'] is None:
-        return f'everquest-patches.{extension}'
-    return f"everquest-patches-{years['first']}-{years['last']}.{extension}"
+FILTER_PARAMS = ('q', 'start_date', 'end_date', 'tag', 'sort')
+
+
+def exported_messages(request):
+    """
+    The patch messages an export holds, with the start of its file name.
+
+    With no search, dates or tag in the address, that is the whole archive, oldest first. Otherwise it is
+    what the patch notes page lists for the same address: oldest first, or best match first when sorted
+    that way.
+    """
+    get = request.GET
+    patches = PatchMessage.objects.prefetch_related('tags')
+    if not any(get.get(p, '').strip() for p in FILTER_PARAMS if p != 'sort'):
+        return patches.order_by('patch_date', 'patch_number_this_date'), 'everquest-patches'
+    found = search_patches(get.get('q', ''), get.get('start_date', ''), get.get('end_date', ''),
+                           get.get('tag', ''), get.get('sort', 'date'))
+    ids = [row['id'] for row in found.rows]
+    if get.get('sort') == 'relevance' and found.query.fulltext_query:
+        by_id = patches.in_bulk(ids)
+        messages_ = [by_id[i] for i in ids if i in by_id]
+    else:
+        messages_ = list(patches.filter(id__in=ids).order_by('patch_date', 'patch_number_this_date'))
+    name = '-'.join(part for part in ('everquest-patches', slugify(get.get('q', ''))[:40],
+                                      slugify(get.get('tag', ''))) if part)
+    return messages_, name
+
+
+def export_filename(name: str, patches, extension: str) -> str:
+    """<name>-<first year>-<last year>.<extension>, from the years of the messages exported."""
+    if isinstance(patches, list):
+        years = [pm.patch_year for pm in patches if pm.patch_year]
+        span = {'first': min(years, default=None), 'last': max(years, default=None)}
+    else:
+        span = patches.aggregate(first=Min('patch_year'), last=Max('patch_year'))
+    if span['first'] is None:
+        return f'{name}.{extension}'
+    if span['first'] == span['last']:
+        return f"{name}-{span['first']}.{extension}"
+    return f"{name}-{span['first']}-{span['last']}.{extension}"
 
 
 def export_json(request):
-    """Stream the full archive as a JSON array."""
-    patches = (
-        PatchMessage.objects
-        .order_by('patch_date', 'patch_number_this_date')
-        .prefetch_related('tags')
-    )
+    """Stream the archive, or the messages a search found, as a JSON array."""
+    patches, name = exported_messages(request)
 
     def rows():
         yield '[\n'
@@ -388,7 +362,8 @@ def export_json(request):
         yield '\n]'
 
     response = StreamingHttpResponse(rows(), content_type='application/json; charset=utf-8')
-    response['Content-Disposition'] = f'attachment; filename="{export_filename("json")}"'
+    filename = export_filename(name, patches, 'json')
+    response['Content-Disposition'] = f'attachment; filename="{filename}"'
     return response
 
 
@@ -399,20 +374,16 @@ class _Echo:
 
 
 def export_csv(request):
-    """Stream the full archive as a CSV file."""
+    """Stream the archive, or the messages a search found, as a CSV file."""
     writer = csv.writer(_Echo())
+    patches, name = exported_messages(request)
 
     def rows():
         yield writer.writerow([
             'title', 'slug', 'patch_date', 'patch_year',
             'patch_type', 'expansion', 'tags', 'body_plaintext', 'source_notes', 'url',
         ])
-        qs = (
-            PatchMessage.objects
-            .order_by('patch_date', 'patch_number_this_date')
-            .prefetch_related('tags')
-        )
-        for pm in qs:
+        for pm in patches:
             yield writer.writerow([
                 pm.title,
                 pm.slug,
@@ -430,5 +401,6 @@ def export_csv(request):
         (row for row in rows()),
         content_type='text/csv; charset=utf-8',
     )
-    response['Content-Disposition'] = f'attachment; filename="{export_filename("csv")}"'
+    filename = export_filename(name, patches, 'csv')
+    response['Content-Disposition'] = f'attachment; filename="{filename}"'
     return response
