@@ -45,3 +45,30 @@ class StripOldImportTailsTests(SimpleTestCase):
     def test_leaves_rules_inside_the_text_alone(self):
         text = f'*** Highlights ***\n{RULE}\n- Fixed a bug.\n{END}\nMore.'
         self.assertEqual(strip.stripped(text), text)
+
+
+times = importlib.import_module('patch.migrations.0011_old_import_times_as_written')
+
+
+def at(*args):
+    from datetime import datetime, timezone
+    return datetime(*args, tzinfo=timezone.utc)
+
+
+class OldImportTimesTests(SimpleTestCase):
+    """Migration 0011: the first import stored each time as written plus five hours."""
+
+    def test_reads_the_header_time(self):
+        self.assertEqual(times.header_time('1/05/99 8:45pm\r\n ----------------\r\n Sound effects'), (20, 45))
+        self.assertEqual(times.header_time('------\r\nApril 14th, Noon\r\n------\r\n1) Fixed.'), (12, 0))
+        self.assertIsNone(times.header_time('March 16, 1999\r\n------\r\nWelcome to EverQuest!'))
+
+    def test_evening_message_stored_on_the_next_day(self):
+        self.assertTrue(times.stored_late(at(1999, 4, 13, 0, 0), '------\r\nApril 12th, 7:00pm\r\n------\r\nWe will'))
+
+    def test_date_only_header_stored_at_five(self):
+        self.assertTrue(times.stored_late(at(1998, 12, 11, 5, 0), 'Several key changes:'))
+
+    def test_rows_already_as_written_are_left_alone(self):
+        self.assertFalse(times.stored_late(at(2002, 2, 17, 0, 0), 'February 17, 2002  3:00 am\n- Increased'))
+        self.assertFalse(times.stored_late(at(1999, 3, 16, 22, 51, 44), 'March 16, 1999\r\n------\r\nWelcome'))
