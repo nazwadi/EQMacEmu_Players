@@ -329,13 +329,3 @@
         {% endif %}
     </div>
 {% endblock %}
-{% block inline_js %}
-    <script>
-        $(document).ready(function () {
-            $("#search-results-table").DataTable({
-                order: [[3, 'desc']],
-                pageLength: 50
-            });
-        });
-    </script>
-{% endblock %}
