@@ -319,6 +319,7 @@
 
 .home-chart-columns {
     flex: 1;
+    min-width: 0;
     display: flex;
     list-style: none;
     padding: 0;
@@ -373,7 +374,9 @@
     font-variant-numeric: tabular-nums;
 }
 
+/* A label can be wider than its column; it overhangs its neighbours, which are unlabelled once there are many years */
 .home-chart-year {
+    white-space: nowrap;
     height: 1.6rem;
     line-height: 1.6rem;
     font-size: 0.75rem;

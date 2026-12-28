@@ -26,6 +26,9 @@ HISTORY_MIN_ENTRIES = 3
 # ...and at most this many, nearest to today's date first
 HISTORY_MAX_ENTRIES = 6
 
+# The patch notes chart labels every year up to this many years, and only every fifth year (2000, 2005, ...) beyond
+CHART_LABEL_EVERY_YEAR_UP_TO = 12
+
 
 def collections(patch_years: dict) -> list:
     """
@@ -141,6 +144,7 @@ def patch_notes_by_year() -> dict:
     for year in years:
         year["percent"] = round(year["count"] * 100 / axis_max) if axis_max else 0
         year["is_busiest"] = year["count"] == busiest
+        year["labelled"] = len(years) <= CHART_LABEL_EVERY_YEAR_UP_TO or year["patch_year"] % 5 == 0
     # Each tick's distance from the top of the plot, as a percentage, so the label can sit on its gridline
     ticks = [{"value": axis_max, "top": 0}, {"value": axis_max // 2, "top": 50}, {"value": 0, "top": 100}] if axis_max else []
     return {"years": years, "ticks": ticks}

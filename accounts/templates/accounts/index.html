@@ -97,8 +97,10 @@
                                         </span>
                                     </span>
                                     <span class="home-chart-year">
-                                        <span class="home-chart-year-full">{{ year.patch_year }}</span>
-                                        <span class="home-chart-year-short" aria-hidden="true">&rsquo;{{ year.patch_year|stringformat:"d"|slice:"2:" }}</span>
+                                        {% if year.labelled %}
+                                            <span class="home-chart-year-full">{{ year.patch_year }}</span>
+                                            <span class="home-chart-year-short" aria-hidden="true">&rsquo;{{ year.patch_year|stringformat:"d"|slice:"2:" }}</span>
+                                        {% endif %}
                                     </span>
                                 </a>
                             </li>
