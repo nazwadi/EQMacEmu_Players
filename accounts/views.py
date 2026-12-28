@@ -836,7 +836,10 @@ def inventory_search(request):
                 Item = namedtuple('Item', ['itemid', 'icon', 'item_name', 'slot_id', 'charges', 'max_charges', 'stackable', 'stack_size',
                                            'char_name'])
                 items = [Item(*row) for row in character_inventory_results]
-                context["search_results"] = sorted(items)
+                # The template regroups by item_name, which only merges adjacent rows, so sort by name first.
+                # Several TAKP items share a name across different ids (e.g. A Broom 16544 and 27172).
+                context["search_results"] = sorted(
+                    items, key=lambda x: (x.item_name.lower(), x.item_name, x.itemid, x.char_name, x.slot_id))
 
             return render(request=request,
                           template_name="accounts/inventory_search.html",
