@@ -87,3 +87,19 @@ class SplitJanuary18Tests(SimpleTestCase):
 
     def test_leaves_other_text_alone(self):
         self.assertEqual(split.without_follow_up('No follow-up here.'), 'No follow-up here.')
+
+
+punctuation = importlib.import_module('patch.migrations.0017_repair_misdecoded_punctuation')
+
+
+class MisdecodedPunctuationTests(SimpleTestCase):
+    """Migration 0017: punctuation an earlier encoding repair turned into the wrong characters."""
+
+    def test_repairs(self):
+        self.assertEqual(punctuation.repaired('Veeshanĺĺs Peak'), 'Veeshan’’s Peak')
+        self.assertEqual(punctuation.repaired('set to ľ10'), 'set to –10')
+        self.assertEqual(punctuation.repaired('The â€˜;â€™ chat command'), 'The ‘;’ chat command')
+        self.assertEqual(punctuation.repaired('If you don㦙 choose'), 'If you don’t choose')
+
+    def test_leaves_clean_text_alone(self):
+        self.assertEqual(punctuation.repaired('Don’t – “quoted”'), 'Don’t – “quoted”')
