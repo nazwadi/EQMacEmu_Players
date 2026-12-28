@@ -32,6 +32,17 @@ EXPANSION_CHOICES = [
     ('sod',       'Seeds of Destruction'),
     ('underfoot', 'Underfoot'),
     ('hot',       'House of Thule'),
+    ('voa',       'Veil of Alaris'),
+    ('rof',       'Rain of Fear'),
+    ('cotf',      'Call of the Forsaken'),
+    ('tds',       'The Darkened Sea'),
+    ('tbm',       'The Broken Mirror'),
+    ('eok',       'Empires of Kunark'),
+    ('ros',       'Ring of Scale'),
+    ('tbl',       'The Burning Lands'),
+    ('tov',       'Torment of Velious'),
+    ('cov',       'Claws of Veeshan'),
+    ('tol',       'Terror of Luclin'),
 ]
 
 class PatchMessage(models.Model):

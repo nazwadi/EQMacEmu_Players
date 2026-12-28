@@ -429,7 +429,13 @@
                                 </div>
                                 <pre class="patch-plaintext p-3 bg-light rounded">{{ patch_message.body_plaintext }}</pre>
                                 {% if patch_message.source_notes %}
-                                    <p class="source-notes">Source: {{ patch_message.source_notes }}</p>
+                                    <p class="source-notes">Source:
+                                        {% if patch_message.source_notes|slice:":4" == "http" %}
+                                            <a href="{{ patch_message.source_notes }}" rel="nofollow noopener" target="_blank">{{ patch_message.source_notes }}</a>
+                                        {% else %}
+                                            {{ patch_message.source_notes }}
+                                        {% endif %}
+                                    </p>
                                 {% endif %}
                             </div>
                         </div>

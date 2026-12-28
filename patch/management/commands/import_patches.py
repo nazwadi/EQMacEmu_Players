@@ -1,20 +1,28 @@
 """
 Management command: import_patches
 
-Parses patches_1999-2010_combined.txt and loads patch messages into the
-PatchMessage table.
+Loads EverQuest patch messages from the patcheq text archive, which keeps one file per half year
+(patches-1999.txt, patches-2000-1.txt, patches-2000-2.txt, ...), into PatchMessage.
 
 Usage:
-    python manage.py import_patches
-    python manage.py import_patches --file /path/to/file.txt
-    python manage.py import_patches --dry-run
-    python manage.py import_patches --clear
+    python manage.py import_patches /path/to/patcheq                     # every patches-YYYY[-N].txt in the folder
+    python manage.py import_patches /path/to/patcheq/patches-2000-1.txt  # one file
+    python manage.py import_patches /path/to/patcheq --dry-run           # run the import, then roll it back
+    python manage.py import_patches /path/to/patcheq --clear             # delete every patch message first
+
+An import only adds messages. A message already on the site is left alone, even when the archive has
+since given it a different date or text: those are listed for review in the admin instead, because
+overwriting them would lose admin edits and the tags and patch history attached to them.
 """
+import calendar
+import codecs
 import re
+from dataclasses import dataclass
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
+from django.db import transaction
 from django.utils.text import slugify
 
 from patch.models import PatchMessage
@@ -42,150 +50,255 @@ def classify_patch_type(title: str) -> str:
 # Expansion assignment
 # ---------------------------------------------------------------------------
 
+# Each expansion's release date, in order: a patch belongs to the latest expansion released on or before its date
+EXPANSION_RELEASES = [
+    (date(1999, 3, 16), 'classic'),
+    (date(2000, 4, 24), 'kunark'),
+    (date(2000, 12, 5), 'velious'),
+    (date(2001, 12, 4), 'luclin'),
+    (date(2002, 10, 22), 'pop'),
+    (date(2003, 2, 10), 'ykesha'),
+    (date(2003, 9, 9), 'ldon'),
+    (date(2004, 2, 10), 'gates'),
+    (date(2004, 9, 14), 'omens'),
+    (date(2005, 2, 15), 'dragons'),
+    (date(2005, 9, 13), 'dod'),
+    (date(2006, 2, 21), 'por'),
+    (date(2006, 9, 19), 'tss'),
+    (date(2007, 2, 13), 'tbs'),
+    (date(2007, 11, 13), 'sof'),
+    (date(2008, 10, 21), 'sod'),
+    (date(2009, 12, 15), 'underfoot'),
+    (date(2010, 10, 12), 'hot'),
+    (date(2011, 11, 15), 'voa'),
+    (date(2012, 11, 28), 'rof'),
+    (date(2013, 10, 8), 'cotf'),
+    (date(2014, 10, 28), 'tds'),
+    (date(2015, 11, 18), 'tbm'),
+    (date(2016, 11, 16), 'eok'),
+    (date(2017, 12, 12), 'ros'),
+    (date(2018, 12, 11), 'tbl'),
+    (date(2019, 12, 18), 'tov'),
+    (date(2020, 12, 15), 'cov'),
+    (date(2021, 12, 7), 'tol'),
+]
+
+
 def get_expansion(patch_date: datetime | None) -> str | None:
     if not patch_date:
         return None
-    d = patch_date.date()
-    if d < date(2000, 4, 24):  return 'classic'
-    if d < date(2000, 12, 5):  return 'kunark'
-    if d < date(2001, 12, 4):  return 'velious'
-    if d < date(2002, 10, 22): return 'luclin'
-    if d < date(2003, 2, 10):  return 'pop'
-    if d < date(2003, 9, 9):   return 'ykesha'
-    if d < date(2004, 2, 10):  return 'ldon'
-    if d < date(2004, 9, 14):  return 'gates'
-    if d < date(2005, 2, 15):  return 'omens'
-    if d < date(2005, 9, 13):  return 'dragons'
-    if d < date(2006, 2, 21):  return 'dod'
-    if d < date(2006, 9, 19):  return 'por'
-    if d < date(2007, 2, 13):  return 'tss'
-    if d < date(2007, 11, 13): return 'tbs'
-    if d < date(2008, 10, 21): return 'sof'
-    if d < date(2009, 12, 15): return 'sod'
-    if d < date(2010, 10, 12): return 'underfoot'
-    return 'hot'
+    current = 'classic'  # patch messages from before launch (the beta) count as classic
+    for released, expansion in EXPANSION_RELEASES:
+        if patch_date.date() < released:
+            break
+        current = expansion
+    return current
+
 
 # ---------------------------------------------------------------------------
-# Date parsing
+# Reading the archive files
 # ---------------------------------------------------------------------------
 
-MONTH_MAP = {
-    'january': 1, 'february': 2, 'march': 3, 'april': 4,
-    'may': 5, 'june': 6, 'july': 7, 'august': 8,
-    'september': 9, 'october': 10, 'november': 11, 'december': 12,
-    'dcember': 12,  # typo present in source file
-}
+# patches-1999.txt, patches-2000-1.txt, ... The combined and beta files don't match and are skipped.
+ARCHIVE_FILE_RE = re.compile(r'^patches-(\d{4})(?:-(\d))?\.txt$')
 
-_MONTH_PAT = '|'.join(sorted(MONTH_MAP, key=len, reverse=True))
+# A message is a header line between two dashed rules, ended by a dotted rule (or the next header)
+_RULE_RE = re.compile(r'^-{10,}\s*$')
+_END_RE = re.compile(r'^\s*\.{10,}\s*$')
+_SOURCE_RE = re.compile(r'^Source:\s*(\S+)\s*$', re.IGNORECASE)
+
+
+def decode_line(raw: bytes) -> str:
+    """
+    One line of an archive file as text.
+
+    The files were pasted together from several sites, so encodings are mixed even within one file:
+    mostly UTF-8 or Windows-1252. Decoding a whole file one way garbles the rest (Windows-1252 curly
+    quotes read as Latin-1 become invisible control characters), so each line is decoded on its own.
+    """
+    try:
+        return raw.decode('utf-8')
+    except UnicodeDecodeError:
+        pass
+    try:
+        return raw.decode('cp1252')
+    except UnicodeDecodeError:  # one of the five bytes Windows-1252 leaves undefined
+        return raw.decode('latin-1')
+
+
+def read_lines(path: Path) -> list[str]:
+    raw = path.read_bytes()
+    if raw.startswith(codecs.BOM_UTF8):
+        raw = raw[len(codecs.BOM_UTF8):]
+    return [decode_line(line.rstrip(b'\r')) for line in raw.split(b'\n')]
+
+
+def split_blocks(lines: list[str]) -> list[tuple[str, str]]:
+    """
+    The (header, body) of each message in an archive file.
+
+    The header box is a dashed rule, the header line, and a dashed rule. From 2016 the box also holds the
+    message's "Source:" line, which goes to the front of the body, where earlier files put it.
+    """
+    def header_end(i):
+        """The index of the closing rule when a header box starts at line i, else None."""
+        if not (_RULE_RE.match(lines[i]) and i + 2 < len(lines) and lines[i + 1].strip()):
+            return None
+        if _RULE_RE.match(lines[i + 2]):
+            return i + 2
+        if _SOURCE_RE.match(lines[i + 2].strip()) and i + 3 < len(lines) and _RULE_RE.match(lines[i + 3]):
+            return i + 3
+        return None
+
+    blocks = []
+    i = 0
+    while i < len(lines):
+        end = header_end(i)
+        if end is None:
+            i += 1
+            continue
+        header, body = lines[i + 1].strip(), lines[i + 2:end]
+        i = end + 1
+        while i < len(lines) and not _END_RE.match(lines[i]) and header_end(i) is None:
+            body.append(lines[i])
+            i += 1
+        blocks.append((header, '\n'.join(body).strip()))
+    return blocks
+
+
+# ---------------------------------------------------------------------------
+# Header dates
+# ---------------------------------------------------------------------------
+
+MONTHS = {name.lower(): number for number, name in enumerate(calendar.month_name) if name}
+MONTHS['dcember'] = 12  # typo present in the archive
+
+_MONTH_PAT = '|'.join(sorted(MONTHS, key=len, reverse=True))
 _DATE_RE = re.compile(
-    rf'({_MONTH_PAT})'           # month name (case-insensitive)
-    r'\s+(\d{1,2}),?\s+'         # day
-    r'(\d{4})'                   # year
-    r'(?:\s+(\d{1,2}):(\d{2})\s*(am|pm))?',  # optional time
+    rf'\b(?P<month>{_MONTH_PAT})\s+(?P<daypart>(?P<day>\d{{1,2}})(?:st|nd|rd|th)?)\b'
+    r'(?:,?\s+(?P<year>\d{4}))?'
+    r'(?:,?\s+(?:(?P<hour>\d{1,2}):(?P<minute>\d{2})\s*(?P<ampm>[ap])\.?m\.?|(?P<word>noon|midnight)))?',
     re.IGNORECASE,
 )
 
 
-def parse_date(header: str) -> datetime | None:
-    """Return a UTC-aware datetime parsed from the patch header line, or None."""
+def parse_header(header: str, file_year: int | None) -> tuple[str, datetime | None]:
+    """
+    The title and date of a message from its header line.
+
+    Some 1999–2000 headers leave out the year ("April 14th, Noon"); it comes from the file name, and
+    goes into the title too, so the title still says when the message is from.
+
+    Header times are as written, which in the archive is Pacific time. They are stored as UTC for now,
+    matching the messages imported before.
+    """
     m = _DATE_RE.search(header)
     if not m:
-        return None
-    month_str = m.group(1).lower()
-    day = int(m.group(2))
-    year = int(m.group(3))
-    month = MONTH_MAP.get(month_str)
-    if month is None:
-        return None
-
-    hour, minute = 0, 0
-    if m.group(4):
-        hour = int(m.group(4))
-        minute = int(m.group(5))
-        ampm = m.group(6).lower()
-        if ampm == 'pm' and hour != 12:
-            hour += 12
-        elif ampm == 'am' and hour == 12:
-            hour = 0
-
+        return header, None
+    year = int(m['year']) if m['year'] else file_year
+    if year is None:
+        return header, None
+    month = MONTHS[m['month'].lower()]
+    if m['word']:
+        hour, minute = (12, 0) if m['word'].lower() == 'noon' else (0, 0)
+    elif m['hour']:
+        hour, minute = int(m['hour']) % 12 + (12 if m['ampm'].lower() == 'p' else 0), int(m['minute'])
+    else:
+        hour, minute = 0, 0
     try:
-        return datetime(year, month, day, hour, minute, tzinfo=timezone.utc)
+        patch_date = datetime(year, month, int(m['day']), hour, minute, tzinfo=timezone.utc)
     except ValueError:
-        return None
+        return header, None
+
+    title = header
+    if not m['year']:
+        rest = header[m.end('daypart'):].lstrip(' ,')
+        title = f"{header[:m.start()]}{calendar.month_name[month]} {int(m['day'])}, {year}" + (f'  {rest}' if rest else '')
+    return title, patch_date
+
+
+@dataclass
+class ArchiveMessage:
+    file: str
+    header: str
+    title: str
+    patch_date: datetime | None
+    body: str
+    source_url: str | None
+
+
+def parse_file(path: Path) -> list[ArchiveMessage]:
+    """Every message in one archive file, in file order."""
+    m = ARCHIVE_FILE_RE.match(path.name)
+    file_year = int(m.group(1)) if m else None
+    messages = []
+    for header, body in split_blocks(read_lines(path)):
+        source_url = None
+        first_line, _, rest = body.partition('\n')
+        if source := _SOURCE_RE.match(first_line.strip()):
+            source_url, body = source.group(1), rest.strip()
+        title, patch_date = parse_header(header, file_year)
+        messages.append(ArchiveMessage(path.name, header, title, patch_date, body, source_url))
+    return messages
+
+
+def archive_files(source: Path) -> list[Path]:
+    """The archive's half-year files in date order, or the one file given."""
+    if source.is_file():
+        return [source]
+    files = []
+    for path in source.iterdir():
+        if m := ARCHIVE_FILE_RE.match(path.name):
+            files.append(((int(m.group(1)), int(m.group(2) or 0)), path))
+    return [path for _, path in sorted(files)]
 
 
 # ---------------------------------------------------------------------------
-# File parsing
+# Matching against messages already imported
 # ---------------------------------------------------------------------------
 
-_BLOCK_RE = re.compile(
-    r'-{30}\n([^\n]+)\n-{30}\n(.*?)(?=\n\.+\n|\Z)',
-    re.DOTALL,
-)
-
-DEFAULT_FILE = Path(__file__).resolve().parents[3] / 'patches_1999-2010_combined.txt'
+# Messages already on the site are recognised by their text, not their title or date: the archive has
+# re-dated some messages and retitled others since they were first imported.
+MATCH_WINDOW_DAYS = 31  # only compare messages dated within a month of each other
+NEAR_MATCH_CHARS = 200  # a message whose opening this long appears in another is a revision of it
 
 
-def parse_file(path: Path) -> list[dict]:
-    """Return a list of patch dicts parsed from the combined text file."""
-    content = path.read_text(encoding='latin-1')
-    blocks = _BLOCK_RE.findall(content)
+def text_key(text: str) -> str:
+    """Text reduced to letters and digits, so punctuation, encoding damage and line wrapping don't matter."""
+    return re.sub(r'[^a-z0-9]+', '', (text or '').lower())
 
-    # Track per-date counts to populate patch_number_this_date
-    date_counts: dict[str, int] = {}
-    # Track slugs to make them unique
-    slug_counts: dict[str, int] = {}
-    # Track titles to make them unique
-    title_counts: dict[str, int] = {}
 
-    patches = []
-    for header, body in blocks:
-        header = header.strip()
-        body = body.strip()
+@dataclass
+class KnownMessage:
+    title: str
+    patch_date: datetime
+    key: str
+    added_now: bool = False  # added by this import, so a match is a duplicate within the archive
 
-        patch_date = parse_date(header)
-        if patch_date is None:
-            # Can't parse a date — store with a sentinel date and note
-            patch_year = 0
-        else:
-            patch_year = patch_date.year
 
-        # Unique title: append (2), (3) … for duplicates
-        title = header
-        if title in title_counts:
-            title_counts[title] += 1
-            title = f'{header} ({title_counts[header]})'
-        else:
-            title_counts[title] = 1
+def find_match(key: str, patch_date: datetime, known: list[KnownMessage]) -> tuple[str | None, KnownMessage | None]:
+    """
+    ('same', message) when a known message has this text, ('revised', message) when one is an earlier
+    or later version of it (one's opening appears in the other), else (None, None).
+    """
+    nearby = [k for k in known if abs((k.patch_date.date() - patch_date.date()).days) <= MATCH_WINDOW_DAYS]
+    for k in nearby:
+        if k.key == key:
+            return 'same', k
+    if len(key) >= NEAR_MATCH_CHARS:
+        for k in nearby:
+            if len(k.key) >= NEAR_MATCH_CHARS and (k.key[:NEAR_MATCH_CHARS] in key or key[:NEAR_MATCH_CHARS] in k.key):
+                return 'revised', k
+    return None, None
 
-        # patch_number_this_date: how many patches have we seen on this date?
-        date_key = patch_date.date().isoformat() if patch_date else header
-        date_counts[date_key] = date_counts.get(date_key, 0) + 1
-        patch_number = date_counts[date_key]
 
-        # Unique slug
-        base_slug = slugify(title)[:240]
-        if base_slug in slug_counts:
-            slug_counts[base_slug] += 1
-            slug = f'{base_slug}-{slug_counts[base_slug]}'
-        else:
-            slug_counts[base_slug] = 1
-            slug = base_slug
-
-        patches.append({
-            'title': title,
-            'body_markdown': body,
-            'body_plaintext': body,
-            'patch_date': patch_date,
-            'patch_number_this_date': patch_number,
-            'patch_year': patch_year,
-            'patch_type': classify_patch_type(title),
-            'expansion': get_expansion(patch_date),
-            'source_notes': 'Combined EverQuest live server patch archive, 1999\u20132010',
-            'slug': slug,
-        })
-
-    return patches
+def unique_value(value: str, taken: set[str], suffix: str) -> str:
+    """value, or value with suffix.format(n) for the first n from 2 that isn't taken yet."""
+    candidate, n = value, 2
+    while candidate in taken:
+        candidate, n = value + suffix.format(n), n + 1
+    taken.add(candidate)
+    return candidate
 
 
 # ---------------------------------------------------------------------------
@@ -193,76 +306,105 @@ def parse_file(path: Path) -> list[dict]:
 # ---------------------------------------------------------------------------
 
 class Command(BaseCommand):
-    help = 'Import EverQuest patch messages from the combined text file into PatchMessage'
+    help = 'Import EverQuest patch messages from the patcheq text archive into PatchMessage'
 
     def add_arguments(self, parser):
-        parser.add_argument(
-            '--file',
-            default=str(DEFAULT_FILE),
-            help='Path to the combined patch text file (default: patches_1999-2010_combined.txt in project root)',
-        )
+        parser.add_argument('source', help='The patcheq folder (every patches-YYYY[-N].txt in it), or one file')
         parser.add_argument(
             '--dry-run',
             action='store_true',
-            help='Print what would be imported without writing to the database',
+            help='Run the whole import against the database, report it, then roll it back',
         )
         parser.add_argument(
             '--clear',
             action='store_true',
-            help='Delete all existing PatchMessage rows before importing',
+            help='Delete every existing patch message first, with its comments, tags and patch history links',
         )
 
     def handle(self, *args, **options):
-        path = Path(options['file'])
-        dry_run = options['dry_run']
-        clear = options['clear']
+        source = Path(options['source'])
+        if not source.exists():
+            raise CommandError(f'Not found: {source}')
+        files = archive_files(source)
+        if not files:
+            raise CommandError(f'No patches-YYYY[-N].txt files in {source}')
 
-        if not path.exists():
-            self.stderr.write(self.style.ERROR(f'File not found: {path}'))
-            return
+        messages = [message for path in files for message in parse_file(path)]
+        self.stdout.write(f'Read {len(messages)} messages from {len(files)} file(s).')
 
-        self.stdout.write(f'Parsing {path} …')
-        patches = parse_file(path)
-        self.stdout.write(f'Found {len(patches)} patch entries.')
+        with transaction.atomic():
+            self.import_messages(messages, options['clear'])
+            if options['dry_run']:
+                transaction.set_rollback(True)
+                self.stdout.write(self.style.WARNING('Dry run: rolled back, nothing was saved.'))
 
-        if clear and not dry_run:
+    def import_messages(self, messages: list[ArchiveMessage], clear: bool):
+        if clear:
             deleted, _ = PatchMessage.objects.all().delete()
-            self.stdout.write(self.style.WARNING(f'Deleted {deleted} existing PatchMessage rows.'))
+            self.stdout.write(self.style.WARNING(f'Deleted {deleted} rows (patch messages and what was attached to them).'))
 
-        created = skipped = unparsed = 0
+        existing = list(PatchMessage.objects.only('title', 'slug', 'patch_date', 'patch_number_this_date', 'body_plaintext'))
+        known = [KnownMessage(p.title, p.patch_date, text_key(p.body_plaintext)) for p in existing]
+        titles = {p.title for p in existing}
+        slugs = {p.slug for p in existing}
+        last_number = {}  # the last patch_number_this_date used on each day
+        for p in existing:
+            day = p.patch_date.astimezone(timezone.utc).date()
+            last_number[day] = max(last_number.get(day, 0), p.patch_number_this_date)
 
-        for p in patches:
-            if p['patch_date'] is None:
-                unparsed += 1
-                self.stdout.write(self.style.WARNING(f'  Could not parse date from: {p["title"]!r}'))
-
-            if dry_run:
-                date_str = p['patch_date'].strftime('%Y-%m-%d %H:%M') if p['patch_date'] else 'UNKNOWN'
-                self.stdout.write(
-                    f'  [dry-run] {date_str} #{p["patch_number_this_date"]}  {p["title"]!r}  slug={p["slug"]!r}'
-                )
+        created, unchanged, redated, revised, duplicates, unparsed = [], 0, [], [], [], []
+        for message in messages:
+            label = f'{message.file}: {message.header!r}'
+            if message.patch_date is None:
+                unparsed.append(label)
                 continue
 
-            _, was_created = PatchMessage.objects.get_or_create(
-                slug=p['slug'],
-                defaults={
-                    'title': p['title'],
-                    'body_markdown': p['body_markdown'],
-                    'body_plaintext': p['body_plaintext'],
-                    'patch_date': p['patch_date'],
-                    'patch_number_this_date': p['patch_number_this_date'],
-                    'patch_year': p['patch_year'],
-                    'patch_type': p['patch_type'],
-                    'expansion': p['expansion'],
-                    'source_notes': p['source_notes'],
-                },
-            )
-            if was_created:
-                created += 1
-            else:
-                skipped += 1
+            key = text_key(message.body)
+            kind, match = find_match(key, message.patch_date, known)
+            if kind == 'same':
+                if match.added_now:
+                    duplicates.append(f'{label} repeats {match.title!r}')
+                elif match.patch_date.date() == message.patch_date.date():
+                    unchanged += 1
+                else:
+                    redated.append(f'{label} is on the site as {match.title!r}')
+                continue
+            if kind == 'revised':
+                revised.append(f'{label} is a different version of {match.title!r}')
+                continue
 
-        if not dry_run:
-            self.stdout.write(self.style.SUCCESS(
-                f'Done. {created} created, {skipped} already existed, {unparsed} with unparseable dates.'
-            ))
+            day = message.patch_date.date()
+            last_number[day] = last_number.get(day, 0) + 1
+            title = unique_value(message.title, titles, ' ({})')
+            PatchMessage.objects.create(
+                title=title,
+                slug=unique_value(slugify(title)[:240], slugs, '-{}'),
+                body_markdown=message.body,
+                body_plaintext=message.body,
+                patch_date=message.patch_date,
+                patch_number_this_date=last_number[day],
+                patch_year=message.patch_date.year,
+                patch_type=classify_patch_type(title),
+                expansion=get_expansion(message.patch_date),
+                source_notes=message.source_url or f'EverQuest live patch archive, {message.file}',
+            )
+            known.append(KnownMessage(title, message.patch_date, key, added_now=True))
+            created.append(f'{day}  {title!r}  ({message.file})')
+
+        self.report('Added', created)
+        self.report('Same text as a message on the site, but dated differently (not added; check which date is right)', redated)
+        self.report('A different version of a message on the site (not added; compare them in the admin)', revised)
+        self.report('Repeats a message added earlier in this import (not added)', duplicates)
+        self.report('No date in the header (not added)', unparsed)
+        self.stdout.write(self.style.SUCCESS(
+            f'{len(created)} added, {unchanged} already on the site, {len(redated)} dated differently, '
+            f'{len(revised)} revised, {len(duplicates)} repeated, {len(unparsed)} without a date.'
+        ))
+
+    def report(self, heading: str, lines: list[str]):
+        if not lines:
+            return
+        self.stdout.write(f'\n{heading}: {len(lines)}')
+        for line in lines:
+            self.stdout.write(f'  {line}')
+        self.stdout.write('')
