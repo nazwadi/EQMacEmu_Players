@@ -2,7 +2,8 @@
 Topic tags found from a patch message's words.
 
 Migration 0006 tagged the messages on the site when tags were introduced, with its own frozen copy of
-these patterns. The importer tags the messages it adds, and the tag_patches command tags any message
+these patterns. Migration 0018 added Bug Fixes where the corrected rule (fix, correct) matches and the
+first one (fixed?, corrected?, which missed "fix" and "correct") did not. The importer tags the messages it adds, and the tag_patches command tags any message
 left without tags. Tags are only ever added, so tags an admin removed by hand on a tagged message stay
 removed.
 """
@@ -22,7 +23,7 @@ PATCH_TAGS = [
 ]
 
 TAG_PATTERNS = {
-    'bugfix':        re.compile(r'\b(bug|fixed?|corrected?|crash)\b', re.IGNORECASE),
+    'bugfix':        re.compile(r'\b(bug|fix|fixed|correct|corrected|crash)\b', re.IGNORECASE),
     'content':       re.compile(r'\b(new zone|new spell|new item|new quest|new npc|new area)\b', re.IGNORECASE),
     'class_changes': re.compile(r'\b(warrior|monk|paladin|shadow knight|druid|cleric|shaman|bard|rogue|wizard|magician|enchanter|necromancer|ranger|beastlord|berserker)\b', re.IGNORECASE),
     'spells':        re.compile(r'\b(spell|resist|mana)\b', re.IGNORECASE),
