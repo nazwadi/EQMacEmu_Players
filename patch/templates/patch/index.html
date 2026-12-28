@@ -441,6 +441,10 @@
         align-items: center;
     }
 
+    .tag-filter-label { font-size: 0.8rem; color: var(--text-secondary); margin-right: 0.25rem; }
+    .tag-filter-how { font-size: 0.8rem; color: var(--link-color) !important; margin-left: 0.5rem; }
+    .tag-filter-how:hover, .tag-filter-how:focus-visible { color: var(--text-primary) !important; }
+
     .tag-filter-btn {
         display: inline-block;
         padding: 0.3rem 0.7rem;
@@ -666,11 +670,13 @@
                     </div>
                 </div>
 
-                <div class="tag-filter-strip mb-3" id="tag-filter-strip">
+                <div class="tag-filter-strip mb-3" id="tag-filter-strip" role="group" aria-labelledby="tag-filter-label">
+                    <span class="tag-filter-label" id="tag-filter-label">Topics (automatic)</span>
                     <a href="{% url 'patch:index' %}" class="tag-filter-btn {% if not active_tag %}active{% endif %}">All</a>
                     {% for tag in all_tags %}
                         <a href="?tag={{ tag.slug }}" class="tag-filter-btn {% if active_tag == tag.slug %}active{% endif %}">{{ tag.name }}</a>
                     {% endfor %}
+                    <a href="{% url 'patch:topics' %}" class="tag-filter-how">How topics are assigned</a>
                 </div>
 
                 <!-- Sticky Year Navigation -->

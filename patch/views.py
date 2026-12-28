@@ -21,6 +21,7 @@ from datetime import datetime, timedelta, timezone as dt_timezone
 from .forms import CommentForm
 from .citation import citations
 from .search import search_patches
+from .tagging import PATCH_TAGS, tag_keywords
 
 EXPANSION_ORDER = [exp for exp, _ in EXPANSION_CHOICES]
 
@@ -64,6 +65,17 @@ def process_search_results(results, query):
             row['content_preview'] = highlight_text(excerpt(result['body_plaintext'], highlighter), highlighter)
         processed.append(row)
     return processed
+
+
+def topics(request):
+    """The topics page: how topic tags are assigned, and the words each looks for."""
+    keywords = tag_keywords()
+    counts = dict(PatchTag.objects.annotate(n=Count('patches')).values_list('slug', 'n'))
+    return render(request, 'patch/topics.html', {
+        'topics': [{'slug': slug, 'name': name, 'keywords': keywords.get(slug, []), 'count': counts.get(slug, 0)}
+                   for slug, name in PATCH_TAGS],
+        'total': PatchMessage.objects.count(),
+    })
 
 
 def moved_patch(slug: str, view_name: str):

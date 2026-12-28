@@ -54,3 +54,23 @@ def autotag(messages) -> int:
             message.tags.add(*(tags[slug] for slug in slugs))
             added += len(slugs)
     return added
+
+
+def tag_keywords() -> dict[str, list[str]]:
+    """
+    The words each tag looks for, read from TAG_PATTERNS so the topics page always shows the rules in use.
+
+    Each pattern is a list of alternatives between word boundaries; an alternative ending in "?" makes its
+    last letter optional ("fixed?" is "fixe" or "fixed").
+    """
+    keywords = {}
+    for slug, pattern in TAG_PATTERNS.items():
+        inner = pattern.pattern.removeprefix(r'\b(').removesuffix(r')\b')
+        words = []
+        for alternative in inner.split('|'):
+            if alternative.endswith('?'):
+                words += [alternative[:-2], alternative[:-1]]
+            else:
+                words.append(alternative)
+        keywords[slug] = words
+    return keywords

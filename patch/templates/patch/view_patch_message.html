@@ -307,6 +307,11 @@
         .badge-news        { background: rgba(60,140,90,0.35);  color: #8c8; border: 1px solid rgba(60,140,90,0.6); }
 
         /* Tag badges */
+        .topics-label { font-size: 0.75rem; color: var(--text-secondary); }
+        .topics-how { font-size: 0.75rem; color: var(--link-color) !important; }
+        .topics-how:hover, .topics-how:focus-visible { color: var(--text-primary) !important; }
+        a.badge-tag { text-decoration: none; }
+        a.badge-tag:hover, a.badge-tag:focus-visible { border-color: #8ab; }
         .badge-tag { background: rgba(40,80,120,0.3); color: #8ab; border: 1px solid rgba(40,80,120,0.6); font-size: 0.7rem; font-weight: 600; padding: 0.25em 0.55em; border-radius: 4px; vertical-align: middle; }
 
         /* Expansion badges */
@@ -404,10 +409,18 @@
                                     </span>
                                     {% endwith %}
                                 {% endif %}
-                                {% for tag in patch_message.tags.all %}
-                                    <span class="badge-tag">{{ tag.name }}</span>
-                                {% endfor %}
                             </div>
+                            {% with topics=patch_message.tags.all %}
+                                {% if topics %}
+                                    <div class="d-flex gap-2 justify-content-center align-items-center flex-wrap mt-2">
+                                        <span class="topics-label">Topics (automatic):</span>
+                                        {% for tag in topics %}
+                                            <a class="badge-tag" href="{% url 'patch:index' %}?tag={{ tag.slug|urlencode }}">{{ tag.name }}</a>
+                                        {% endfor %}
+                                        <a class="topics-how" href="{% url 'patch:topics' %}">How topics are assigned</a>
+                                    </div>
+                                {% endif %}
+                            {% endwith %}
                             <details class="cite-box text-start mt-3">
                                 <summary>Cite this message</summary>
                                 <div class="mt-2">

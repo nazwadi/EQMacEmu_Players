@@ -28,3 +28,17 @@ class MatchesMigrationTests(SimpleTestCase):
     def test_same_patterns(self):
         self.assertEqual({slug: p.pattern for slug, p in TAG_PATTERNS.items()},
                          {slug: p.pattern for slug, p in migration.TAG_PATTERNS.items()})
+
+
+class TagKeywordsTests(SimpleTestCase):
+    def test_every_shown_keyword_is_matched_by_its_rule(self):
+        from patch.tagging import tag_keywords
+        keywords = tag_keywords()
+        self.assertEqual(set(keywords), set(TAG_PATTERNS))
+        for slug, words in keywords.items():
+            for word in words:
+                self.assertIn(slug, tag_slugs_for(f'A message about {word} today.'), (slug, word))
+
+    def test_optional_last_letter(self):
+        from patch.tagging import tag_keywords
+        self.assertEqual(tag_keywords()['bugfix'], ['bug', 'fixe', 'fixed', 'correcte', 'corrected', 'crash'])

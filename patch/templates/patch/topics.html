@@ -1,0 +1,66 @@
+{% extends 'patch/base.html' %}
+{% block title %}How topics are assigned - Patch Notes - {{ site_name }}{% endblock %}
+{% block meta_description %}How the patch notes' topic tags are assigned automatically, and the words each topic looks for.{% endblock %}
+{% block content %}
+<style>
+    .topics-page { max-width: 900px; }
+    .topics-page .card {
+        background: var(--bg-secondary) !important;
+        border: 2px solid var(--border-color) !important;
+        color: var(--text-primary);
+    }
+    .topics-page h1 { color: var(--accent-color); }
+    .topics-page p, .topics-page li { color: var(--text-secondary); }
+    .topics-table { width: 100%; border-collapse: collapse; }
+    .topics-table th, .topics-table td {
+        padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border-color); vertical-align: top;
+        color: var(--text-primary);
+    }
+    .topics-table th { color: var(--text-secondary); font-weight: 600; font-size: 0.85rem; }
+    .topics-table td.count { text-align: right; white-space: nowrap; }
+    .keyword {
+        display: inline-block; margin: 0 0.25rem 0.25rem 0; padding: 0.1rem 0.45rem;
+        background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 4px;
+        font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; font-size: 0.8rem;
+        color: var(--text-primary);
+    }
+</style>
+<div class="container py-4 topics-page">
+    <div class="card">
+        <div class="card-body">
+            <p class="small mb-2"><a href="{% url 'patch:index' %}">&larr; Patch notes</a></p>
+            <h1 class="h4 mb-3">How topics are assigned</h1>
+            <p>
+                Topics are assigned automatically, not by a person reading each message. A message gets a topic
+                when its text contains one of that topic's words below, as a whole word in any letter case.
+                Only the message's text is checked, not its title.
+            </p>
+            <ul>
+                <li>A word match isn't the same as the message being about that topic: a message that mentions
+                    "mana" once is tagged Spells.</li>
+                <li>Messages without these words aren't tagged, even when they are about the topic.</li>
+                <li>Topics are only ever added. If the words below change, messages tagged earlier keep their
+                    topics, and an admin may have removed a wrong topic by hand.</li>
+            </ul>
+            <p>Treat a topic as a starting point for finding messages, and check the messages themselves.</p>
+
+            <table class="topics-table mt-3">
+                <caption class="visually-hidden">Topics, the words each looks for, and how many messages have it</caption>
+                <thead>
+                    <tr><th scope="col">Topic</th><th scope="col">Words it looks for</th><th scope="col" class="count">Messages</th></tr>
+                </thead>
+                <tbody>
+                    {% for topic in topics %}
+                        <tr>
+                            <th scope="row"><a href="{% url 'patch:index' %}?tag={{ topic.slug|urlencode }}">{{ topic.name }}</a></th>
+                            <td>{% for word in topic.keywords %}<span class="keyword">{{ word }}</span>{% endfor %}</td>
+                            <td class="count">{{ topic.count }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <p class="small mt-3 mb-0">{{ total }} messages in all; a message can have several topics.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
