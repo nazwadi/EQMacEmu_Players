@@ -1,5 +1,5 @@
 {% extends 'items/base.html' %}
-{% load static %}
+{% load static static_paths %}
 {% load markdown_extras %}
 {% block title %}Best in Slot - EQ Archives{% endblock %}
 
@@ -264,7 +264,7 @@
                     <a href="/items/bis/{{ cid }}"
                        class="btn eq-button-fancy d-flex flex-column align-items-center rounded-0"
                        style="width: 88px; height: 88px;">
-                        <img src="/static/images/class_icons/{{ cid }}.gif"
+                        <img src="{{ cid|static_format:'images/class_icons/%s.gif' }}"
                              alt="{{ cname }}"
                              style="max-height: 48px; max-width: 48px; object-fit: contain; margin-top: 4px;">
                         <span style="font-size: 10px; line-height: 1.2; margin-top: 3px; text-align: center;">{{ cname }}</span>
@@ -302,7 +302,7 @@
                        data-bs-toggle="tooltip"
                        data-bs-placement="bottom"
                        title="{{ cname }}{% if cid == 15 %} (Luclin){% endif %}">
-                        <img src="/static/images/class_icons/{{ cid }}.gif"
+                        <img src="{{ cid|static_format:'images/class_icons/%s.gif' }}"
                              alt="{{ cname }}"
                              style="max-height: 32px; max-width: 32px; object-fit: contain;">
                     </a>

@@ -1,5 +1,5 @@
 {% extends 'pets/base.html' %}
-{% load data_utilities %}
+{% load data_utilities static_paths %}
 {% block title %}List Pets - EQ Archives {% endblock %}
 {% block content %}
     <div class="container eq-window-complex-fancy py-4">
@@ -12,7 +12,7 @@
                     <a href="/pets/list/{{ pet_class.0 }}"
                        class="btn eq-button-fancy-highlighted eq-button-fancy d-flex flex-column align-items-center rounded-0"
                        style="height: 100px;">
-                        <img src="/static/images/class_icons/{{ pet_class.0 }}.gif" class="img-fluid"
+                        <img src="{{ pet_class.0|static_format:'images/class_icons/%s.gif' }}" class="img-fluid"
                              alt="{{ pet_class.1 }}" style="max-height: 70%; max-width: 70%;">
                         <span class="text-truncate">{{ pet_class.1 }}</span>
                     </a>
@@ -20,7 +20,7 @@
                     <a href="/pets/list/{{ pet_class.0 }}"
                        class="btn eq-button-fancy d-flex flex-column align-items-center rounded-0"
                        style="height: 100px;">
-                        <img src="/static/images/class_icons/{{ pet_class.0 }}.gif" class="img-fluid"
+                        <img src="{{ pet_class.0|static_format:'images/class_icons/%s.gif' }}" class="img-fluid"
                              alt="{{ pet_class.1 }}" style="max-height: 70%; max-width: 70%;">
                         <span class="text-truncate">{{ pet_class.1 }}</span>
                     </a>
@@ -52,7 +52,7 @@
                         {% for p in pets %}
                             <tr>
                                 <td>{{ p.plevel }}</td>
-                                <td><img src="/static/images/icons/{{ p.new_icon }}.gif" alt="Pet Spell Icon"></td>
+                                <td><img src="{{ p.new_icon|static_format:'images/icons/%s.gif' }}" alt="Pet Spell Icon"></td>
                                 <td><a href="/spells/view/{{ p.id }}" class="link">{{ p.name }}</a></td>
                                 <td><a href="/pets/view/{{ p.teleport_zone }}" class="link">View</a></td>
                                 <td>{{ p.npc_race|npc_race }}</td>

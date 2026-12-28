@@ -1,5 +1,5 @@
 {% extends 'spells/base.html' %}
-{% load static %}
+{% load static static_paths %}
 {% load data_utilities %}
 {% load item_filters %}
 {% load humanize %}
@@ -28,7 +28,7 @@
                         </thead>
                         {% for s in spells %}
                             <tr>
-                                <td class="min"><img src="/static/images/icons/{{ s.new_icon }}.gif" alt="{{ s.name }}"> <a
+                                <td class="min"><img src="{{ s.new_icon|static_format:'images/icons/%s.gif' }}" alt="{{ s.name }}"> <a
                                         href="/spells/view/{{ s.id }}"
                                         class="link" target="_blank">{{ s.name }}</a></td>
                                 <td>{{ s.level }}</td>

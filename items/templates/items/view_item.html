@@ -2,7 +2,7 @@
 {% load data_utilities %}
 {% load item_filters %}
 {% load tradeskill_filters %}
-{% load static %}
+{% load static static_paths %}
 {% load humanize %}
 {% block extra_meta %}
     {% if item.Name %}
@@ -11,7 +11,7 @@
         <meta content="{{ item.get_clean_name }}" property="og:title">
         <meta content="{{ og_description }}" property="og:description">
         <meta name="description" content="EQA Item Information for {{ item.get_clean_name }}">
-        <meta content="https://{{ request.get_host }}/static/images/items/item_{{ item.icon }}.png" property="og:image">
+        <meta content="{{ request.scheme }}://{{ request.get_host }}{{ item.icon|static_format:'images/items/item_%s.png' }}" property="og:image">
         <meta property="og:url" content="https://{{ request.get_host }}/items/view/{{ item.id }}">
         <link rel="canonical" href="https://{{ request.get_host }}/items/view/{{ item.id }}">
     {% endif %}

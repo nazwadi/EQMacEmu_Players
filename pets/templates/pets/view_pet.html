@@ -1,5 +1,5 @@
 {% extends 'pets/base.html' %}
-{% load data_utilities %}
+{% load data_utilities static_paths %}
 {% load npc_filters %}
 {% block title %}{{ pet.title }} - EQ Archives{% endblock %}
 {% block content %}
@@ -104,7 +104,7 @@
                         <h6 class="text-center">This pet casts the following spells : </h6>
                         <dl>
                             {% for spell in spell_list %}
-                                <dd><img src="/static/images/icons/{{ spell.new_icon }}.gif" alt="spell icon"> <a href="/spells/view/{{ spell.id }}" class="link spell-tooltip" data-url="{{ spell.id }}">{{ spell.name }}</a></dd>
+                                <dd><img src="{{ spell.new_icon|static_format:'images/icons/%s.gif' }}" alt="spell icon"> <a href="/spells/view/{{ spell.id }}" class="link spell-tooltip" data-url="{{ spell.id }}">{{ spell.name }}</a></dd>
                             {% endfor %}
                         </dl>
                     </article>

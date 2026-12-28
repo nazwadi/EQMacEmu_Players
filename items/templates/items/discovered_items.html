@@ -1,6 +1,6 @@
 {% extends 'items/base.html' %}
 {% load data_utilities %}
-{% load static %}
+{% load static static_paths %}
 {% load humanize %}
 {% block extra_css %}
     <link href="https://cdn.datatables.net/v/bs5/dt-2.0.2/datatables.min.css" rel="stylesheet">
@@ -53,7 +53,7 @@
                         {% for item in recent_discoveries %}
                             <tr>
                                 <td>
-                                    <img src="/static/images/items/item_{{ item.item_id.icon }}.png"
+                                    <img src="{{ item.item_id.icon|static_format:'images/items/item_%s.png' }}"
                                          alt="item_{{ item.item_id.icon }}.png">
                                     <a class="tooltip-link link" data-url="{{ item.item_id }}"
                                        href="/items/view/{{ item.item_id }}">{{ item.item_id.Name }}</a>

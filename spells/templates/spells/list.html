@@ -1,5 +1,5 @@
 {% extends 'spells/base.html' %}
-{% load static %}
+{% load static static_paths %}
 {% load data_utilities expansion_filters %}
 {% load humanize %}
 {% block extra_css %}
@@ -64,7 +64,7 @@
                                         {% for row in spells_in_level %}
                                             <tr>
                                                 <td>{{ forloop.counter }}</td>
-                                                <td><img src="/static/images/icons/{{ row.spell.new_icon }}.gif"
+                                                <td><img src="{{ row.spell.new_icon|static_format:'images/icons/%s.gif' }}"
                                                          alt="{{ row.spell.new_icon }}.gif"> <a
                                                         href="/spells/view/{{ row.spell.id }}"
                                                         class="link">{{ row.spell.name }}</a>

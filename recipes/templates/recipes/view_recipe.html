@@ -1,7 +1,7 @@
 {% extends 'recipes/base.html' %}
 {% load data_utilities %}
 {% load tradeskill_filters %}
-{% load static %}
+{% load static static_paths %}
 {% block title %}{% if tradeskill_recipe.name  %}{{ tradeskill_recipe.name }} - EQ Archives{% else %}View Recipe{% endif %}{% endblock %}
 {% block content %}
     <div class="flex-shrink-0">
@@ -32,8 +32,8 @@
                                 {% for entry in tradeskill_recipe_entries %}
                                     {% if entry.component_count > 0 %}
                                         <dd><img class="no-round"
-                                                 style="background:url(/static/images/icons/blank_slot.gif);"
-                                                 src="/static/images/items/item_{{ entry.item_id.icon }}.png"
+                                                 style="background:url({% static 'images/icons/blank_slot.gif' %});"
+                                                 src="{{ entry.item_id.icon|static_format:'images/items/item_%s.png' }}"
                                                  alt="{{ entry.item_id.Name }}"/>
                                             <a style="text-decoration: none; color:#00ba00;"
                                                href="/items/view/{{ entry.item_id.id }}" data-url="12003"
@@ -53,8 +53,8 @@
                                     {% if entry.is_container %}
                                         {% if entry.item_id %}
                                         <dd><img class="no-round"
-                                                 style="background:url(/static/images/icons/blank_slot.gif);"
-                                                 src="/static/images/items/item_{{ entry.item_id.icon }}.png"
+                                                 style="background:url({% static 'images/icons/blank_slot.gif' %});"
+                                                 src="{{ entry.item_id.icon|static_format:'images/items/item_%s.png' }}"
                                                  alt="{{ entry.item_id.Name }}"/>&nbsp;<a style="text-decoration: none; color:#00ba00"
                                                                   href="/items/view/{{ entry.item_id }}"
                                                                   target="_blank">{{ entry.item_id.Name }}</a></dd>
@@ -63,8 +63,8 @@
                                                 {% with container_name=container.0|trade_container_filter %}
                                                     {% if container_name is not None %}
                                                         <dd><img class="no-round"
-                                                                 style="background:url(/static/images/icons/blank_slot.gif);"
-                                                                 src="/static/images/items/{{ container.0|trade_icon_filter }}"
+                                                                 style="background:url({% static 'images/icons/blank_slot.gif' %});"
+                                                                 src="{{ container.0|trade_icon_filter|static_format:'images/items/%s' }}"
                                                                  alt="{{ container_name }}"/>&nbsp;
                                                         {{ container_name }}
                                                     {% endif %}
@@ -85,8 +85,8 @@
                                     {% if entry.success_count > 0 %}
 
                                         <dd><img class="no-round"
-                                                 style="background:url(/static/images/icons/blank_slot.gif);"
-                                                 src="/static/images/items/item_{{ entry.item_id.icon }}.png" alt=""/>
+                                                 style="background:url({% static 'images/icons/blank_slot.gif' %});"
+                                                 src="{{ entry.item_id.icon|static_format:'images/items/item_%s.png' }}" alt=""/>
                                             <a
                                                     style="text-decoration:none;color:#00ba00"
                                                     href="/items/view/{{ entry.item_id.id }}"

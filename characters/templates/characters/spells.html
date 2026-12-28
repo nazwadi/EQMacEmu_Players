@@ -1,4 +1,4 @@
-{% load static %}
+{% load static static_paths %}
 {% load data_utilities expansion_filters %}
 {% block content %}
     <div class="">
@@ -81,7 +81,7 @@
                                                     <tr data-spell-row="true" data-expansion="{{ spell.expansion }}" data-level="{{ spell.level }}">
                                                         <td>
                                 <span class="d-inline-block">
-                                    <img src="/static/images/icons/{{ spell.custom_icon }}.gif"
+                                    <img src="{{ spell.custom_icon|static_format:'images/icons/%s.gif' }}"
                                          alt="{{ spell.custom_icon }}.gif">
                                 </span>
                                                             {% if spell.spell_id in character_spells %}

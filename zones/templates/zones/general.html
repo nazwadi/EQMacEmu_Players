@@ -66,9 +66,9 @@
                     <dd>
                         <svg class="bi my-1 theme-icon-active" fill="currentColor" width="1em" height="1em">
                             {% if zone_data.cast_outdoor == 1 %}
-                                <use href="/static/bootstrap-images/icons.svg#check2"></use>
+                                <use href="{% static 'bootstrap-images/icons.svg' %}#check2"></use>
                             {% else %}
-                                <use href="/static/bootstrap-images/icons.svg#x-circle"></use>
+                                <use href="{% static 'bootstrap-images/icons.svg' %}#x-circle"></use>
                             {% endif %}
                         </svg>
                         Cast Outdoor
@@ -76,9 +76,9 @@
                     <dd>
                         <svg class="bi my-1 theme-icon-active" fill="currentColor" width="1em" height="1em">
                             {% if zone_data.cast_dungeon == 1 %}
-                                <use href="/static/bootstrap-images/icons.svg#check2"></use>
+                                <use href="{% static 'bootstrap-images/icons.svg' %}#check2"></use>
                             {% else %}
-                                <use href="/static/bootstrap-images/icons.svg#x-circle"></use>
+                                <use href="{% static 'bootstrap-images/icons.svg' %}#x-circle"></use>
                             {% endif %}
                         </svg>
                         Cast Dungeon Only
@@ -86,9 +86,9 @@
                     <dd>
                         <svg class="bi my-1 theme-icon-active" fill="currentColor" width="1em" height="1em">
                             {% if zone_data.can_levitate == 1 %}
-                                <use href="/static/bootstrap-images/icons.svg#check2"></use>
+                                <use href="{% static 'bootstrap-images/icons.svg' %}#check2"></use>
                             {% else %}
-                                <use href="/static/bootstrap-images/icons.svg#x-circle"></use>
+                                <use href="{% static 'bootstrap-images/icons.svg' %}#x-circle"></use>
                             {% endif %}
                         </svg>
                         Levitate
@@ -96,32 +96,32 @@
                     <dd>
                         {% if zone_data.can_bind == 0 %}
                             <svg class="bi my-1 theme-icon-active" fill="currentColor" width="1em" height="1em">
-                                <use href="/static/bootstrap-images/icons.svg#x-circle"></use>
+                                <use href="{% static 'bootstrap-images/icons.svg' %}#x-circle"></use>
                             </svg>
                             None Can Bind
                         {% elif zone_data.can_bind == 1 %}
                             <svg class="bi my-1 theme-icon-active" fill="currentColor" width="1em" height="1em">
-                                <use href="/static/bootstrap-images/icons.svg#book"></use>
+                                <use href="{% static 'bootstrap-images/icons.svg' %}#book"></use>
                             </svg>
                             Casters can Bind
                         {% elif zone_data.can_bind == 2 %}
                             <svg class="bi my-1 theme-icon-active" fill="currentColor" width="1em" height="1em">
-                                <use href="/static/bootstrap-images/icons.svg#check2"></use>
+                                <use href="{% static 'bootstrap-images/icons.svg' %}#check2"></use>
                             </svg>
                             All can Bind
                         {% elif zone_data.can_bind == 3 %}
                             <svg class="bi my-1 theme-icon-active" fill="currentColor" width="1em" height="1em">
-                                <use href="/static/bootstrap-images/icons.svg#map"></use>
+                                <use href="{% static 'bootstrap-images/icons.svg' %}#map"></use>
                             </svg>
                             Bind in certain areas
                         {% else %}
-                            <use href="/static/bootstrap-images/icons.svg#check2"></use>
+                            <use href="{% static 'bootstrap-images/icons.svg' %}#check2"></use>
                         {% endif %}
                     </dd>
                     {% if zone_data.min_level > 0 %}
                         <dd>
                             <svg class="bi my-1 theme-icon-active" fill="currentColor" width="1em" height="1em">
-                                <use href="/static/bootstrap-images/icons.svg#info-circle"></use>
+                                <use href="{% static 'bootstrap-images/icons.svg' %}#info-circle"></use>
                             </svg>
                             Level Required:&nbsp;{{ zone_data.min_level }}
                         </dd>

@@ -1,7 +1,7 @@
 {% extends 'npcs/base.html' %}
 {% load data_utilities %}
 {% load npc_filters %}
-{% load static %}
+{% load static static_paths %}
 {% load humanize %}
 {% load expansion_filters %}
 {% load markdown_extras %}
@@ -566,7 +566,7 @@
                                     {% for ld_entry in loot_data.1 %}
                                         <tr>
                                             <td>
-                                                <img src="/static/images/items/item_{{ ld_entry.item_id.icon }}.png"
+                                                <img src="{{ ld_entry.item_id.icon|static_format:'images/items/item_%s.png' }}"
                                                      alt="{{ ld_entry.item_id.Name }}">
                                                 <a class="tooltip-link link"
                                                    data-url="{{ ld_entry.item_id.id }}"

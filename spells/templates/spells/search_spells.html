@@ -1,5 +1,5 @@
 {% extends 'spells/base.html' %}
-{% load data_utilities %}
+{% load data_utilities static_paths %}
 {% block extra_css %}
     <link href="https://cdn.datatables.net/v/bs5/dt-2.0.2/datatables.min.css" rel="stylesheet">
 {% endblock %}
@@ -57,7 +57,7 @@
                                 <tr>
                                     <td class="text-start">{{ spell_result.id }}</td>
                                     <td>
-                                        <img src="/static/images/icons/{{ spell_result.custom_icon }}.gif"
+                                        <img src="{{ spell_result.custom_icon|static_format:'images/icons/%s.gif' }}"
                                              alt="{{ spell_result.name }}">&nbsp;
                                         <a href="/spells/view/{{ spell_result.id }}">{{ spell_result.name }}</a>
                                     </td>

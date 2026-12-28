@@ -1,5 +1,5 @@
 {% extends 'items/base.html' %}
-{% load static %}
+{% load static static_paths %}
 {% load markdown_extras %}
 {% block title %}BIS Edit History{% if selected_class %} — {{ selected_class }}{% endif %} - EQ Archives{% endblock %}
 
@@ -33,7 +33,7 @@
                    style="width: 46px; height: 46px; padding: 4px;"
                    data-bs-toggle="tooltip" data-bs-placement="bottom"
                    title="{{ cname }}{% if cid == 15 %} (Luclin){% endif %}">
-                    <img src="/static/images/class_icons/{{ cid }}.gif"
+                    <img src="{{ cid|static_format:'images/class_icons/%s.gif' }}"
                          alt="{{ cname }}"
                          style="max-height: 32px; max-width: 32px; object-fit: contain;">
                 </a>
