@@ -1,5 +1,4 @@
-/* Spell source badges on spell search. search.css restyles every .badge with !important,
-   so these use the extra class for higher specificity. */
+/* Spell source badges on spell search and spell pages. */
 .badge.spell-source { border: none !important; color: #fff !important; font-weight: 600; }
 .badge.spell-source-scroll { background-color: #2e7d4f !important; }
 .badge.spell-source-aa { background-color: #3b5bb5 !important; }

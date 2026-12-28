@@ -316,11 +316,11 @@
     color: var(--text-primary) !important;
 }
 
-/* Category badges in search results */
-.badge {
-    background-color: var(--bg-tertiary) !important;
-    color: var(--text-secondary) !important;
-    border: 1px solid var(--border-color) !important;
+/* Themed badges. Other Bootstrap badge colors (danger, warning, info, dark) keep their meaning. */
+/* Light backgrounds need dark text, as Bootstrap's text-bg-warning/info give it */
+.badge.bg-warning,
+.badge.bg-info {
+    color: #212529;
 }
 
 .badge.bg-primary {
