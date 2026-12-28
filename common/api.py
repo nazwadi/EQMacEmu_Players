@@ -9,7 +9,6 @@ from common.models.zones import Zone
 from common.models.faction import FactionList
 from common.models.tradeskill import TradeskillRecipe
 from common.templatetags.tradeskill_filters import tradeskill_filter
-from characters.templatetags import data_utilities
 from npcs.templatetags import npc_filters
 
 @require_http_methods(["GET"])
@@ -55,8 +54,8 @@ def api_search(request):
         'name': npc.name.replace('_', ' '),
         'url': f'/npcs/view/{npc.id}',
         'level': npc.level,
-        'race': data_utilities.npc_race(npc.race),
-        'class': data_utilities.npc_class(npc.class_name),
+        'race': npc_filters.npc_race(npc.race),
+        'class': npc_filters.npc_class(npc.class_name),
         'body_type': npc_filters.body_type(npc.bodytype),
         'hp': npc.hp,
         'MR': npc.MR

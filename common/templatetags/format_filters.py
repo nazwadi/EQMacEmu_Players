@@ -1,0 +1,46 @@
+"""General-purpose formatting filters (yes/no, timestamps and durations, arithmetic, splitting) and the define tag."""
+import datetime
+
+from django import template
+
+register = template.Library()
+
+
+@register.filter(name='yes_no')
+def yes_no(value):
+    return "yes" if value == 1 else "no"
+
+
+@register.filter(name='from_timestamp')
+def from_timestamp(value):
+    return datetime.datetime.fromtimestamp(value)
+
+
+@register.filter(name='time_played')
+def time_played(value):
+    return datetime.timedelta(seconds=value)
+
+
+@register.filter(name="datetime_delta")
+def datetime_delta(value):
+    return datetime.timedelta(seconds=value) if value else value
+
+
+@register.filter(name="datetime_from_timestamp")
+def datetime_from_timestamp(value):
+    return datetime.datetime.fromtimestamp(value)
+
+
+@register.filter(name="multiply")
+def multiply(value, arg):
+    return value * arg
+
+
+@register.filter(name="split")
+def split(value, arg):
+    return value.split(arg)
+
+
+@register.simple_tag
+def define(value=None):
+    return value

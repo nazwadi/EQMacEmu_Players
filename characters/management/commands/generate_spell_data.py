@@ -1,5 +1,6 @@
 import json
-import characters.templatetags.data_utilities as du
+from common.templatetags.character_filters import player_skill
+from spells.templatetags.spell_page_tags import spell_target_type
 from pathlib import Path
 from common.models.items import Items
 from common.models.spells import SpellsNew
@@ -155,8 +156,8 @@ def generate_spell_list(class_id: int):
                 "classes14": spell.classes14,
                 "classes15": spell.classes15,
                 "mana": spell.mana,
-                "skill": du.player_skill(spell.skill),
-                "target_type": du.spell_target_type(spell.target_type),
+                "skill": player_skill(spell.skill),
+                "target_type": spell_target_type(spell.target_type),
                 "scrolls": [(scroll.id, scroll.Name) for scroll in scrolls],
                 "expansion": 0 if spell.level <= 49 else 1,  # Starting point
                 "custom_icon": spell.custom_icon

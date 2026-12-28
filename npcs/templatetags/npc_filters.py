@@ -3,6 +3,7 @@ import math
 from django import template
 from django.utils.html import format_html
 from common.constants import BODY_TYPES
+from common.constants import RACES
 from npcs.abilities import get_ability_by_id
 
 register = template.Library()
@@ -80,3 +81,66 @@ def npc_special_ability(values):
             ability.id, ability.name,
         ))
     return ''.join(result)
+
+
+@register.filter(name='clean_name')
+def clean_name(value):
+    """Remove underscores and prepended # from NPC names"""
+    if value:
+        value = value.replace('_', ' ')
+        return value.replace('#', '')
+    return value
+
+
+@register.filter(name='npc_class')
+def npc_class(value):
+    classes = {
+        0: 'Soldier',
+        1: 'Warrior',
+        2: 'Cleric',
+        3: 'Paladin',
+        4: 'Ranger',
+        5: 'Shadowknight',
+        6: 'Druid',
+        7: 'Monk',
+        8: 'Bard',
+        9: 'Rogue',
+        10: 'Shaman',
+        11: 'Necromancer',
+        12: 'Wizard',
+        13: 'Magician',
+        14: 'Enchanter',
+        15: 'Beastlord',
+        16: 'Berserker',
+        17: 'Banker',
+        18: 'Unknown18',
+        19: 'Unknown19',
+        20: 'Warrior GM',
+        21: 'Cleric GM',
+        22: 'Paladin GM',
+        23: 'Ranger GM',
+        24: 'Shadowknight GM',
+        25: 'Druid GM',
+        26: 'Monk GM',
+        27: 'Bard GM',
+        28: 'Rogue GM',
+        29: 'Shaman GM',
+        30: 'Necromancer GM',
+        31: 'Wizard GM',
+        32: 'Magician GM',
+        33: 'Enchanter GM',
+        34: 'Beastlord GM',
+        35: 'Berserker GM',
+        36: 'Unknown36',
+        37: 'Unknown37',
+        38: 'Unknown38',
+        39: 'Unknown39',
+        40: 'Banker',
+        41: 'Shopkeeper'
+    }
+    return classes[value] if value in classes else "Unknown"
+
+
+@register.filter(name="npc_race")
+def npc_race(value):
+    return RACES[value] if value in RACES else value

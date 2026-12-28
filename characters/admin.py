@@ -2,7 +2,7 @@ from django.contrib import admin
 
 # Register your models here.
 from common.models.characters import Characters
-from .templatetags.data_utilities import player_class  # Import your filter function
+from common.templatetags.character_filters import player_class
 
 
 class CharactersAdmin(admin.ModelAdmin):
