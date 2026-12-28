@@ -69,6 +69,7 @@ class ArchiveFileTests(SimpleTestCase):
         self.assertEqual(get_expansion(utc(2010, 10, 11)), 'underfoot')
         self.assertEqual(get_expansion(utc(2010, 10, 12)), 'hot')
         self.assertEqual(get_expansion(utc(2011, 11, 15)), 'voa')
+        self.assertEqual(get_expansion(utc(2020, 12, 8)), 'cov')
         self.assertEqual(get_expansion(utc(2022, 1, 19)), 'tol')
 
 

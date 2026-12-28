@@ -82,7 +82,7 @@ EXPANSION_RELEASES = [
     (date(2017, 12, 12), 'ros'),
     (date(2018, 12, 11), 'tbl'),
     (date(2019, 12, 18), 'tov'),
-    (date(2020, 12, 15), 'cov'),
+    (date(2020, 12, 8), 'cov'),  # launch notes: "Claws of Veeshan is now available"
     (date(2021, 12, 7), 'tol'),
 ]
 
