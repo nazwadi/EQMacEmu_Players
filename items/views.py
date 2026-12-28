@@ -314,7 +314,7 @@ def discovered_items(request):
         query_limit = request.POST.get("query_limit")
         try:
             query_limit = int(query_limit)
-        except ValueError:
+        except (TypeError, ValueError):
             return redirect("/items/discovered")
         if query_limit < 0:
             query_limit = 0

@@ -60,7 +60,7 @@ def search(request):
                       context={"classes": classes},
                       )
     if request.method == "POST":
-        spell_name = request.POST.get("spell_name")
+        spell_name = request.POST.get("spell_name", "")
         class_name = request.POST.get("class_name")
         level = request.POST.get("level")
         if class_name == "Warrior":
