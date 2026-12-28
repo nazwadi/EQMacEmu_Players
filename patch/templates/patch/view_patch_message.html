@@ -329,7 +329,13 @@
         .exp-other     { background: rgba(60,60,80,0.35);  color: #aac;    border: 1px solid #446; }
 
         /* Source notes footnote */
-        .source-notes { font-size: 0.75rem; color: var(--text-muted); border-top: 1px solid var(--border-light); margin-top: 1.5rem; padding-top: 0.75rem; }
+        .provenance { border-top: 1px solid var(--border-light); margin-top: 1.5rem; padding-top: 0.75rem; }
+        .provenance h2 { color: var(--text-primary); font-size: 0.85rem; }
+        .provenance p { font-size: 0.85rem; }  /* main.css sets every p to 16px */
+        .card .provenance a, .card .other-dates a { color: #d4b866 !important; text-decoration: underline; }
+        .other-dates { color: var(--text-secondary); }
+        .other-dates-label { font-weight: 600; }
+        .badge-translated  { background: rgba(150,110,30,0.35); color: #eb6; border: 1px solid rgba(150,110,30,0.6); }
 
         /* Ensure proper styling for Bootstrap icons */
         .bi {
@@ -396,9 +402,28 @@
                                 {{ patch_message.patch_date|as_written|date:"F d, Y" }}
                             </time>
                             <p class="text-muted small mb-2">
-                                Dated as the message gives it, in US Pacific time. Other archives sometimes
-                                give the day before, when an evening announcement was posted.
+                                {% if patch_message.date_basis == 'live' %}
+                                    Dated the day the change went live, in US Pacific time.
+                                {% elif patch_message.date_basis == 'posted' %}
+                                    Dated the day the message was posted, in US Pacific time.
+                                {% else %}
+                                    Dated as the message gives it, in US Pacific time. Whether that's the day it was
+                                    posted or the day the change went live hasn't been checked.
+                                {% endif %}
                             </p>
+                            {% with claims=patch_message.date_claims.all %}
+                                {% if claims %}
+                                    <div class="other-dates small mb-2">
+                                        <span class="other-dates-label">Other archives give a different date:</span>
+                                        <ul class="list-unstyled mb-0">
+                                            {% for claim in claims %}
+                                                <li><time datetime="{{ claim.claimed_date|date:'Y-m-d' }}">{{ claim.claimed_date|date:"F j, Y" }}</time>,
+                                                    {% if claim.source_url %}<a href="{{ claim.source_url }}" rel="nofollow noopener" target="_blank">{{ claim.source_name }}</a>{% else %}{{ claim.source_name }}{% endif %}{% if claim.note %}. {{ claim.note }}{% endif %}</li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                {% endif %}
+                            {% endwith %}
                             <div class="d-flex gap-2 justify-content-center flex-wrap">
                                 {% if patch_message.patch_type == 'hotfix' %}
                                     <span class="badge-patch-type badge-hotfix">Hotfix</span>
@@ -406,6 +431,9 @@
                                     <span class="badge-patch-type badge-press">Press Release</span>
                                 {% elif patch_message.patch_type == 'news' %}
                                     <span class="badge-patch-type badge-news">News</span>
+                                {% endif %}
+                                {% if patch_message.translated_from %}
+                                    <span class="badge-patch-type badge-translated">Translated from {{ patch_message.translated_from }}</span>
                                 {% endif %}
                                 {% if patch_message.expansion %}
                                     {% with exp=patch_message.expansion %}
@@ -494,17 +522,36 @@
                                     </a>
                                 </div>
                                 <pre class="patch-plaintext p-3 bg-light rounded">{{ patch_message.text_as_written }}</pre>
-                                {% if patch_message.source_notes %}
-                                    <p class="source-notes">Source:
-                                        {% if patch_message.source_notes|slice:":4" == "http" %}
-                                            <a href="{{ patch_message.source_notes }}" rel="nofollow noopener" target="_blank">{{ patch_message.source_notes }}</a>
-                                        {% else %}
-                                            {{ patch_message.source_notes }}
-                                        {% endif %}
-                                    </p>
-                                {% endif %}
                             </div>
                         </div>
+
+                        <section class="provenance" aria-labelledby="provenance-heading">
+                            <h2 class="h6 mb-1" id="provenance-heading">Source</h2>
+                            <p class="mb-1">
+                                {% if patch_message.source_name %}
+                                    Found on
+                                    {% if patch_message.source_url %}<a href="{{ patch_message.source_url }}" rel="nofollow noopener" target="_blank">{{ patch_message.source_name }}</a>{% else %}{{ patch_message.source_name }}{% endif %}{% if patch_message.translated_from %}, translated from {{ patch_message.translated_from }}{% endif %}.
+                                {% else %}
+                                    Not recorded yet.
+                                {% endif %}
+                            </p>
+                            {% with versions=patch_message.other_versions %}
+                                {% if versions %}
+                                    <p class="mb-1">Other versions of this message:
+                                        {% for version in versions %}<a href="{{ version.get_absolute_url }}">{{ version.title }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}
+                                    </p>
+                                {% endif %}
+                            {% endwith %}
+                            {% if patch_message.source_notes and patch_message.source_notes != patch_message.source_url %}
+                                <p class="mb-0">Notes:
+                                    {% if patch_message.source_notes|slice:":4" == "http" %}
+                                        <a href="{{ patch_message.source_notes }}" rel="nofollow noopener" target="_blank">{{ patch_message.source_notes }}</a>
+                                    {% else %}
+                                        {{ patch_message.source_notes }}
+                                    {% endif %}
+                                </p>
+                            {% endif %}
+                        </section>
                     </div>
                 </div>
             </div>

@@ -86,3 +86,21 @@ def next_date_slug(day: datetime.date) -> tuple[str, int]:
     while date_slug(day, number) in taken:
         number += 1
     return date_slug(day, number), number
+
+
+# Hosts whose pages a patch message's text is commonly found on, and the source name each gets
+URL_SOURCES = [
+    ('forums.daybreakgames.com', 'Daybreak Games forums'),
+    ('allakhazam.com', 'Allakhazam'),
+]
+
+
+def source_name_for(url: str) -> str:
+    """The source name for a page a message was found on: a known site's name, otherwise the page's host."""
+    from urllib.parse import urlsplit
+
+    host = urlsplit(url or '').hostname or ''
+    for known, name in URL_SOURCES:
+        if host == known or host.endswith('.' + known):
+            return name
+    return host.removeprefix('www.')

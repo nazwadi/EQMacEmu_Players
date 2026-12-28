@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import PatchMessage, Comment, PatchSlugRedirect, PatchTag
+from .models import Comment, KnownMissingMessage, PatchDateClaim, PatchMessage, PatchSlugRedirect, PatchTag
 from .utils import next_date_slug, patch_day
 from quests.models import QuestPatchHistory
 from npcs.models import NPCPatchHistory
@@ -62,13 +62,20 @@ class PatchSlugRedirectInline(admin.TabularInline):
     verbose_name_plural = "Earlier addresses (redirect here)"
 
 
+class PatchDateClaimInline(admin.TabularInline):
+    model = PatchDateClaim
+    extra = 0
+    fields = ('claimed_date', 'source_name', 'source_url', 'note')
+
+
 class PatchMessageAdmin(admin.ModelAdmin):
     list_display = ("title", "patch_date", "patch_type", "expansion", "markdown_edited", "short_description")
-    list_filter = ("patch_type", "expansion", "markdown_edited", "patch_year", "tags")
-    search_fields = ["title", "body_plaintext"]
+    list_filter = ("patch_type", "expansion", "markdown_edited", "date_basis", "source_name", "patch_year", "tags")
+    search_fields = ["title", "slug", "body_plaintext"]
+    raw_id_fields = ("variant_of",)
     readonly_fields = ("markdown_edited",)
     filter_horizontal = ("tags",)
-    inlines = [PatchSlugRedirectInline, QuestPatchHistoryInline, NPCPatchHistoryInline, ItemPatchHistoryInline, SpellPatchHistoryInline, ZonePatchHistoryInline]
+    inlines = [PatchDateClaimInline, PatchSlugRedirectInline, QuestPatchHistoryInline, NPCPatchHistoryInline, ItemPatchHistoryInline, SpellPatchHistoryInline, ZonePatchHistoryInline]
 
     def get_form(self, request, obj=None, **kwargs):
         form = super().get_form(request, obj, **kwargs)
@@ -101,6 +108,12 @@ class CommentAdmin(admin.ModelAdmin):
         queryset.update(active=True)
 
 
+class KnownMissingMessageAdmin(admin.ModelAdmin):
+    list_display = ('date', 'description', 'source_name', 'translated_from')
+    search_fields = ('description', 'source_name', 'note')
+
+
 admin.site.register(PatchMessage, PatchMessageAdmin)
+admin.site.register(KnownMissingMessage, KnownMissingMessageAdmin)
 admin.site.register(Comment, CommentAdmin)
 admin.site.register(PatchTag, PatchTagAdmin)

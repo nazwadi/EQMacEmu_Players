@@ -320,7 +320,7 @@ def exported_messages(request):
     that way.
     """
     get = request.GET
-    patches = PatchMessage.objects.prefetch_related('tags')
+    patches = PatchMessage.objects.select_related('variant_of').prefetch_related('tags', 'date_claims')
     if not any(get.get(p, '').strip() for p in FILTER_PARAMS if p != 'sort'):
         return patches.order_by('patch_date', 'patch_number_this_date'), 'everquest-patches'
     found = search_patches(get.get('q', ''), get.get('start_date', ''), get.get('end_date', ''),
@@ -369,6 +369,13 @@ def export_json(request):
                 'body_plaintext': pm.body_plaintext or '',
                 'body_markdown': pm.body_markdown or '',
                 'source_notes': pm.source_notes or '',
+                'source_name': pm.source_name,
+                'source_url': pm.source_url,
+                'translated_from': pm.translated_from,
+                'date_basis': pm.date_basis,
+                'other_dates': [{'date': c.claimed_date.isoformat(), 'source_name': c.source_name,
+                                 'source_url': c.source_url, 'note': c.note} for c in pm.date_claims.all()],
+                'variant_of': pm.variant_of.slug if pm.variant_of else None,
                 'url': request.build_absolute_uri(pm.get_absolute_url()),
             }
             if i > 0:
@@ -396,7 +403,8 @@ def export_csv(request):
     def rows():
         yield writer.writerow([
             'title', 'header', 'slug', 'patch_date', 'patch_year',
-            'patch_type', 'expansion', 'tags', 'body_plaintext', 'source_notes', 'url',
+            'patch_type', 'expansion', 'tags', 'body_plaintext', 'source_notes',
+            'source_name', 'source_url', 'translated_from', 'date_basis', 'other_dates', 'variant_of', 'url',
         ])
         for pm in patches:
             yield writer.writerow([
@@ -410,6 +418,12 @@ def export_csv(request):
                 '|'.join(t.slug for t in pm.tags.all()),
                 pm.body_plaintext or '',
                 pm.source_notes or '',
+                pm.source_name,
+                pm.source_url,
+                pm.translated_from,
+                pm.date_basis,
+                '|'.join(f'{c.claimed_date.isoformat()} {c.source_name}' for c in pm.date_claims.all()),
+                pm.variant_of.slug if pm.variant_of else '',
                 request.build_absolute_uri(pm.get_absolute_url()),
             ])
 

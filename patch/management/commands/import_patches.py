@@ -28,7 +28,7 @@ from django.utils import timezone as django_timezone
 
 from patch.models import PatchMessage, PatchSlugRedirect
 from patch.tagging import autotag
-from patch.utils import date_slug, title_from_header
+from patch.utils import date_slug, source_name_for, title_from_header
 
 # ---------------------------------------------------------------------------
 # Patch type classification
@@ -429,6 +429,8 @@ class Command(BaseCommand):
                 patch_type=classify_patch_type(title),
                 expansion=get_expansion(message.patch_date),
                 source_notes=message.source_url or f'EverQuest live patch archive, {message.file}',
+                source_name=source_name_for(message.source_url),
+                source_url=message.source_url or '',
             )
             autotag([added])
             known.append(KnownMessage(title, message.patch_date, key, added_now=True))
