@@ -1,0 +1,66 @@
+import re
+
+from django.test import SimpleTestCase
+
+from patch.search import parse_query, words_pattern
+from patch.views import excerpt, highlight_text
+
+
+class ParseQueryTests(SimpleTestCase):
+    def test_plain_words_are_all_required(self):
+        query = parse_query('feign death')
+        self.assertEqual(query.required, [['feign'], ['death']])
+        self.assertEqual(query.fulltext_query, '+feign +death')
+
+    def test_phrase(self):
+        query = parse_query('"Feign Death" bards')
+        self.assertEqual(query.required, [['feign', 'death'], ['bards']])
+        sql, params = query.sql()
+        self.assertEqual(params, ['+feign +death +bards', words_pattern(['feign', 'death'])])
+        self.assertIn('REGEXP', sql)
+
+    def test_exclusion(self):
+        query = parse_query('feign -death')
+        self.assertEqual((query.required, query.excluded), ([['feign']], [['death']]))
+        self.assertIn('NOT REGEXP', query.sql()[0])
+
+    def test_plus_is_the_same_as_a_plain_word(self):
+        self.assertEqual(parse_query('+feign').required, [['feign']])
+
+    def test_short_words_and_stopwords_use_a_regex(self):
+        query = parse_query('AE with mana')
+        self.assertEqual(query.fulltext_query, '+mana')
+        sql, params = query.sql()
+        self.assertEqual(params, ['+mana', words_pattern(['ae']), words_pattern(['with'])])
+
+    def test_word_with_punctuation_is_a_phrase(self):
+        self.assertEqual(parse_query("Veeshan's").required, [['veeshan', 's']])
+
+    def test_no_indexed_word_means_no_relevance(self):
+        self.assertEqual(parse_query('AE').relevance_sql(), ('0', []))
+
+    def test_nothing_searchable(self):
+        self.assertFalse(parse_query('?? "" -'))
+
+
+class WordsPatternTests(SimpleTestCase):
+    """The regex is run by MariaDB; Python's re reads the same syntax, so it is checked here."""
+
+    def match(self, words, text):
+        return re.search(words_pattern(words).replace('(?i)', ''), text, re.IGNORECASE) is not None
+
+    def test_whole_words_across_line_breaks(self):
+        self.assertTrue(self.match(['feign', 'death'], 'Feign\r\nDeath now works'))
+        self.assertFalse(self.match(['ae'], 'maelstrom'))
+        self.assertTrue(self.match(['ae'], 'the AE damage'))
+
+
+class HighlightTests(SimpleTestCase):
+    def test_highlights_phrase_and_escapes(self):
+        highlighter = re.compile(r'\bfeign[^a-z0-9]+death\b', re.IGNORECASE)
+        self.assertEqual(highlight_text('<b> Feign Death', highlighter),
+                         '&lt;b&gt; <span class="search-highlight">Feign Death</span>')
+
+    def test_excerpt_around_first_match(self):
+        text = 'x ' * 200 + 'Feign Death ' + 'y ' * 200
+        self.assertIn('Feign Death', excerpt(text, re.compile('feign', re.IGNORECASE)))

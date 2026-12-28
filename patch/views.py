@@ -18,92 +18,50 @@ from .models import PatchMessage, PatchSlugRedirect, PatchTag, EXPANSION_CHOICES
 from .models import Comment
 from datetime import datetime, timedelta, timezone as dt_timezone
 from .forms import CommentForm
+from .search import parse_query
 
 EXPANSION_ORDER = [exp for exp, _ in EXPANSION_CHOICES]
 
 
-def highlight_text(text, search_terms):
-    """Safely highlight search terms in text."""
-    if not text or not search_terms:
+def highlight_text(text, highlighter):
+    """Text with the searched words and phrases wrapped in highlight spans, escaped for HTML."""
+    if not text or highlighter is None:
         return text
-
-    # Escape HTML first
-    text = escape(text)
-
-    # Split search query into terms and remove empty strings
-    terms = [term.strip() for term in search_terms.split() if term.strip()]
-
-    # Create a regular expression pattern that matches any of the terms (case insensitive)
-    pattern = '|'.join(map(re.escape, terms))
-    if pattern:
-        # Wrap matched terms with highlight span
-        highlighted = re.sub(
-            f'({pattern})',
-            r'<span class="search-highlight">\1</span>',
-            text,
-            flags=re.IGNORECASE
-        )
-        return mark_safe(highlighted)
-
-    return text
+    parts, last = [], 0
+    for m in highlighter.finditer(text):
+        parts.append(escape(text[last:m.start()]))
+        parts.append(f'<span class="search-highlight">{escape(m.group())}</span>')
+        last = m.end()
+    parts.append(escape(text[last:]))
+    return mark_safe(''.join(parts))
 
 
-def process_search_results(results, search_query):
-    """Process and highlight search results."""
-    processed_results = []
+def excerpt(content, highlighter, before=100, after=200):
+    """About 300 characters of content around the first match (or from the start), cut at spaces."""
+    m = highlighter.search(content) if highlighter else None
+    if m is None:
+        return content[:before + after] + (' ...' if len(content) > before + after else '')
+    start = max(0, m.start() - before)
+    end = min(len(content), m.start() + after)
+    if start > 0:
+        start = content.find(' ', start) + 1
+    if end < len(content):
+        end = content.rfind(' ', 0, end)
+    return ('... ' if start > 0 else '') + content[start:end] + (' ...' if end < len(content) else '')
 
+
+def process_search_results(results, query):
+    """Search results with their title and an excerpt highlighted."""
+    patterns = query.highlight_patterns()
+    highlighter = re.compile('|'.join(f'(?:{p})' for p in patterns), re.IGNORECASE) if patterns else None
+    processed = []
     for result in results:
-        # Create a new dict with highlighted content
-        processed_result = dict(result)
-
-        # Highlight title and content
-        processed_result['title_highlighted'] = highlight_text(
-            result['title'],
-            search_query
-        )
-
+        row = dict(result)
+        row['title_highlighted'] = highlight_text(result['title'], highlighter)
         if result['body_plaintext']:
-            # Get context around the first match in the content
-            content = result['body_plaintext']
-            terms = search_query.split()
-
-            # Find the first occurrence of any search term
-            first_match_pos = -1
-            for term in terms:
-                pos = content.lower().find(term.lower())
-                if pos != -1 and (first_match_pos == -1 or pos < first_match_pos):
-                    first_match_pos = pos
-
-            # Extract context around the match
-            if first_match_pos != -1:
-                start = max(0, first_match_pos - 100)
-                end = min(len(content), first_match_pos + 200)
-
-                # Adjust to word boundaries
-                if start > 0:
-                    start = content.find(' ', start) + 1
-                if end < len(content):
-                    end = content.rfind(' ', 0, end)
-
-                context = content[start:end]
-                if start > 0:
-                    context = '... ' + context
-                if end < len(content):
-                    context = context + ' ...'
-            else:
-                # If no match found, use the beginning of the content
-                context = content[:300]
-                if len(content) > 300:
-                    context = context + ' ...'
-
-            processed_result['content_preview'] = highlight_text(
-                context,
-                search_query
-            )
-
-        processed_results.append(processed_result)
-
-    return processed_results
+            row['content_preview'] = highlight_text(excerpt(result['body_plaintext'], highlighter), highlighter)
+        processed.append(row)
+    return processed
 
 
 def moved_patch(slug: str, view_name: str):
@@ -112,6 +70,17 @@ def moved_patch(slug: str, view_name: str):
     if earlier is None:
         raise Http404('No patch message has this address.')
     return redirect(view_name, slug=earlier.patch_message.slug, permanent=True)
+
+
+def date_range():
+    """The first and last days with a patch message, as YYYY-MM-DD, for the search form's date pickers."""
+    span = PatchMessage.objects.aggregate(first=Min('patch_date'), last=Max('patch_date'))
+    if span['first'] is None:
+        return {'first': '', 'last': ''}
+    return {
+        'first': span['first'].astimezone(dt_timezone.utc).strftime('%Y-%m-%d'),
+        'last': span['last'].astimezone(dt_timezone.utc).strftime('%Y-%m-%d'),
+    }
 
 
 # Create your views here.
@@ -128,6 +97,7 @@ def index(request):
     start_date = request.GET.get('start_date', '')
     end_date = request.GET.get('end_date', '')
     tag_filter = request.GET.get('tag', '')
+    sort = 'relevance' if request.GET.get('sort') == 'relevance' else 'date'
     patch_messages = []
 
     all_tags = PatchTag.objects.order_by('name')
@@ -156,34 +126,31 @@ def index(request):
             except ValueError:
                 end_date = ''
 
+        query = parse_query(search_query)
+        search_sql, search_params = query.sql()
+        relevance_sql, relevance_params = query.relevance_sql()
+        if sort == 'relevance' and query.fulltext_query:
+            order_by = 'relevance DESC, patch_date DESC, patch_number_this_date ASC'
+        else:
+            order_by = 'patch_year DESC, patch_date DESC, patch_number_this_date ASC'
+
         with connection.cursor() as cursor:
-            base_query = """
-                    SELECT id, title, body_plaintext, patch_date, patch_year,
-                           patch_number_this_date, slug, patch_type, expansion
-                """
-
-            if search_query:
-                base_query += """,
-                        MATCH(title, body_plaintext, body_markdown) AGAINST(%s IN NATURAL LANGUAGE MODE) AS relevance
-                    FROM patch_patchmessage
-                    WHERE MATCH(title, body_plaintext, body_markdown) AGAINST(%s IN NATURAL LANGUAGE MODE)
-                    """
-                params = [search_query, search_query] + date_params
-            else:
-                base_query += """
-                    FROM patch_patchmessage
-                    WHERE 1=1
-                    """
-                params = date_params
-
-            final_query = base_query + date_filter + """
-                    ORDER BY patch_year DESC, patch_date DESC, patch_number_this_date ASC
-                """
-
-            cursor.execute(final_query, params)
+            cursor.execute(
+                f"""
+                SELECT id, title, body_plaintext, patch_date, patch_year,
+                       patch_number_this_date, slug, patch_type, expansion,
+                       {relevance_sql} AS relevance
+                FROM patch_patchmessage
+                WHERE 1=1{search_sql}{date_filter}
+                ORDER BY {order_by}
+                """,
+                relevance_params + search_params + date_params,
+            )
 
             columns = [col[0] for col in cursor.description]
             results = [dict(zip(columns, row)) for row in cursor.fetchall()]
+            if search_query.strip() and not query:
+                results = []  # only punctuation was typed: nothing to search for
 
             # Apply tag filter in Python if set (raw SQL path)
             if tag_filter:
@@ -193,8 +160,8 @@ def index(request):
                 results = [r for r in results if r['id'] in tagged_ids]
 
             # Process and highlight search results if there's a search query
-            if search_query:
-                patch_messages = process_search_results(results, search_query)
+            if query:
+                patch_messages = process_search_results(results, query)
             else:
                 patch_messages = results
         return render(request, 'patch/index.html', {
@@ -203,8 +170,10 @@ def index(request):
             'start_date': start_date.strftime('%Y-%m-%d') if isinstance(start_date, datetime) else '',
             'end_date': end_date.strftime('%Y-%m-%d') if isinstance(end_date, datetime) else '',
             'is_search': True,
+            'sort': sort,
             'all_tags': all_tags,
             'active_tag': active_tag,
+            'date_range': date_range(),
         })
     else:
         # Get patches grouped by year
@@ -257,8 +226,10 @@ def index(request):
             'years_data': years_data,
             'patches_by_expansion': patches_by_expansion,
             'is_search': False,
+            'sort': sort,
             'all_tags': all_tags,
             'active_tag': active_tag,
+            'date_range': date_range(),
         })
 
 

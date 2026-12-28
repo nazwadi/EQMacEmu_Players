@@ -466,19 +466,31 @@
                 <div class="col-12">
                     <input type="text" name="q" class="form-control"
                            placeholder="Search patch notes..."
+                           aria-describedby="search-help"
                            value="{{ search_query|default:'' }}">
+                    <div id="search-help" class="form-text">
+                        All words must appear. <code>"feign death"</code> finds the exact phrase;
+                        <code>-word</code> leaves out messages with that word.
+                    </div>
                 </div>
-                <div class="col-md-5">
+                <div class="col-md-4">
                     <label for="start_date" class="form-label">From Date</label>
                     <input type="date" class="form-control" id="start_date"
                            name="start_date" value="{{ start_date }}"
-                           min="1999-01-01" max="2010-12-31">
+                           min="{{ date_range.first }}" max="{{ date_range.last }}">
                 </div>
-                <div class="col-md-5">
+                <div class="col-md-4">
                     <label for="end_date" class="form-label">To Date</label>
                     <input type="date" class="form-control" id="end_date"
                            name="end_date" value="{{ end_date }}"
-                           min="1999-01-01" max="2010-12-31">
+                           min="{{ date_range.first }}" max="{{ date_range.last }}">
+                </div>
+                <div class="col-md-2">
+                    <label for="sort" class="form-label">Sort</label>
+                    <select class="form-select" id="sort" name="sort">
+                        <option value="date"{% if sort != 'relevance' %} selected{% endif %}>Newest first</option>
+                        <option value="relevance"{% if sort == 'relevance' %} selected{% endif %}>Best match</option>
+                    </select>
                 </div>
                 <div class="col-md-2">
                     <label class="form-label">&nbsp;</label>
