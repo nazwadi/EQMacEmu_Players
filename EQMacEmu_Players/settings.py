@@ -164,6 +164,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'dkp.context_processors.dkp_context',
                 'EQMacEmu_Players.context_processors.navigation_context',
+                'EQMacEmu_Players.context_processors.site_context',
                 'petitions.context_processors.petition_context',
             ],
         },

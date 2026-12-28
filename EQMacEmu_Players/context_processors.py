@@ -14,3 +14,8 @@ def navigation_context(request):
         'nav_section': nav_section,
         'nav_page': request.resolver_match.url_name if request.resolver_match else None,
     }
+
+def site_context(request):
+    """The site's name (settings.SITE_NAME) for every template."""
+    from django.conf import settings
+    return {'site_name': settings.SITE_NAME}
