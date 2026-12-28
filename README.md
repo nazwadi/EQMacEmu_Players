@@ -87,7 +87,7 @@ This assembles all static assets (including Django admin and third-party app ass
 python manage.py runserver
 ```
 
-For production, use Gunicorn or uWSGI behind Nginx or Apache. Configure your web server to serve the `staticfiles/` directory at `/static/`.
+For production, use Gunicorn or uWSGI behind Nginx or Apache. Configure your web server to serve the `staticfiles/` directory at `/static/`. [`docs/nginx.example.conf`](docs/nginx.example.conf) is a commented nginx example: static and media files, the canonical-hostname redirect, scanner blocking and old wiki/AllaClone links.
 
 ## Configuration
 
