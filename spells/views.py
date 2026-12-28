@@ -8,7 +8,7 @@ from django.views.decorators.http import require_http_methods, require_safe
 from common.models.spells import SpellsNew
 from common.models.items import Items
 from spells.models import SpellExpansion, SpellPatchHistory
-from spells.sources import SOURCES, spell_sources
+from spells.sources import PLAYER_SOURCES, SOURCES, spell_sources
 from spells.utils import calc_buff_duration
 from spells.utils import linked_names, prep_spell_data
 from django.db.models import Q
@@ -222,10 +222,12 @@ def view_spell(request, spell_id):
         # fetch only the columns the template shows (about 4x faster than whole rows).
         items_with_effect = (Items.objects.filter(Q(click_effect=spell_data.id) |
                                                   Q(worn_effect=spell_data.id) |
-                                                  Q(proc_effect=spell_data.id))
-                             .only('id', 'Name', 'icon', 'click_effect', 'worn_effect', 'proc_effect'))
+                                                  Q(proc_effect=spell_data.id) |
+                                                  Q(focus_effect=spell_data.id))
+                             .only('id', 'Name', 'icon', 'click_effect', 'worn_effect', 'proc_effect', 'focus_effect'))
 
         scrolls = Items.objects.filter(scroll_effect=spell_data.id, scroll_type=7).only('id', 'Name')
+        source_keys = spell_sources([spell_data.id])[spell_data.id]
 
         # Reagents: up to four (item id, count) slots, looked up in one query
         reagent_slots = [(getattr(spell_data, f'components{n}'), getattr(spell_data, f'component_counts{n}'))
@@ -249,6 +251,8 @@ def view_spell(request, spell_id):
                                "spell_effects": sp_effects,
                                "expansion": expansion,
                                "scrolls": scrolls,
+                               "spell_sources": [SOURCES[key] for key in source_keys],
+                               "player_obtainable": any(key in PLAYER_SOURCES for key in source_keys),
                                "components": components,
                                "spell_min_duration": spell_min_duration,
                                "spell_min_time": spell_min_time,

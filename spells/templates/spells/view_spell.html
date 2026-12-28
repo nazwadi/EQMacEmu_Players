@@ -4,9 +4,10 @@
 {% load spell_page_tags %}
 {% block extra_css %}
     <link rel="stylesheet" href="{% static 'spells/css/eq-ui.css' %}">
+    <link rel="stylesheet" href="{% static 'spells/css/spell_sources.css' %}">
 {% endblock %}
 {% block content %}
-    {% if scrolls|length == 0 %}
+    {% if not player_obtainable %}
         <div class="mt-3 border text-center alert alert-dark"><img src="{% static 'images/flag_topbox.png' %}">&nbsp;This
             spell ID is not a player obtainable spell!
         </div>
@@ -43,6 +44,9 @@
                                                    alt="{{ spell_data.name }}">&nbsp;{{ spell_data.name }}
                         </h3>
                         <span style="font-weight: bold; color: #8aa3ff;">Spell ID:</span>&nbsp;{{ spell_data.id }} <br/>
+                        {% if spell_sources %}
+                            <span style="font-weight: bold; color: #8aa3ff;">Source:</span>&nbsp;{% for label, tooltip, badge_class in spell_sources %}<span class="badge spell-source {{ badge_class }} me-1" title="{{ tooltip }}">{{ label }}</span>{% endfor %}<br/>
+                        {% endif %}
                         <hr/>
                         <h6 class="eq-header">Effects</h6>
                         <div class="col">
@@ -258,7 +262,7 @@
                 <div class="eq-window-simple">
                     <div class="row">
                     <h3 class="eq-header text-center">Items with Spell Effect:</h3>
-                    <div class="col-12 col-md-4">
+                    <div class="col-12 col-md-6 col-lg-3">
                         <article class="p-3">
                             <h6 class="text-center">Worn:</h6>
                             <ul>
@@ -274,7 +278,7 @@
                             </ul>
                         </article>
                     </div>
-                    <div class="col-12 col-md-4">
+                    <div class="col-12 col-md-6 col-lg-3">
                         <article class="p-3">
                             <h6 class="text-center">Click:</h6>
                             <ul>
@@ -290,7 +294,7 @@
                             </ul>
                         </article>
                     </div>
-                    <div class="col-12 col-md-4">
+                    <div class="col-12 col-md-6 col-lg-3">
                         <article class="p-3">
                             <h6 class="text-center">Proc:</h6>
                             <ul>
@@ -306,7 +310,22 @@
                             </ul>
                         </article>
                     </div>
-
+                    <div class="col-12 col-md-6 col-lg-3">
+                        <article class="p-3">
+                            <h6 class="text-center">Focus:</h6>
+                            <ul>
+                                {% for item in items_with_effect %}
+                                    {% if item.focus_effect == spell_data.id %}
+                                        <li>
+                                            <img class="no-round" style="background:url({% static 'images/icons/blank_slot.gif' %});"
+                                                 src="{{ item.icon|static_format:'images/items/item_%s.png' }}" alt=""/>
+                                            <a href="/items/view/{{ item.id }}" data-url="{{ item.id }}">{{ item.Name }}</a>
+                                        </li>
+                                    {% endif %}
+                                {% endfor %}
+                            </ul>
+                        </article>
+                    </div>
                 </div>
             </div>
             </div>
