@@ -176,14 +176,19 @@
         .cite-box summary { cursor: pointer; color: var(--link-color) !important; font-size: 0.875rem; width: fit-content; }
         .cite-box summary:hover, .cite-box summary:focus-visible { color: var(--text-primary) !important; text-decoration: underline; }
         .cite-box .cite-label { color: var(--text-secondary) !important; }
+        /* The box is drawn on .cite-field, which holds both the text and its copy icon, so the icon always
+           sits inside it. The text inside is unboxed and unlimited in width (main.css caps p at 100em). */
+        .cite-field {
+            position: relative;
+            background-color: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 4px;
+        }
         .cite-text {
+            max-width: none; width: 100%; margin: 0;
             white-space: pre-wrap; overflow-wrap: anywhere; user-select: all;
-            background-color: var(--bg-tertiary) !important; color: var(--text-primary) !important;
-            border: 1px solid var(--border-color); border-radius: 4px;
+            background: transparent !important; border: 0 !important; color: var(--text-primary) !important;
         }
         .cite-box .cite-note { color: var(--text-secondary) !important; }
-        .cite-field { position: relative; }
-        .cite-field .cite-text { padding-right: 2.75rem !important; }
+        .cite-field .cite-text { padding-right: 2.75rem !important; min-height: 2.75rem; }
         .cite-copy {
             position: absolute; top: 0.35rem; right: 0.35rem;
             display: inline-flex; align-items: center; justify-content: center;
