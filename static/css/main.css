@@ -1180,7 +1180,7 @@ p.text-muted {
 
 /* Footer wrapper — full-bleed, no border-radius, anchors the page bottom */
 .footer-wrapper {
-    background-color: var(--bg-secondary);
+    background-color: var(--bg-primary);
     border-top: 2px solid var(--border-color);
     border-radius: 0 !important;
     box-shadow: none !important;
