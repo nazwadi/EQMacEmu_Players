@@ -7,6 +7,7 @@ from django.http import Http404, HttpRequest, HttpResponse, JsonResponse
 from django.contrib import messages
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_http_methods
+from django.templatetags.static import static
 
 from characters.utils import get_character_keyring
 
@@ -167,7 +168,7 @@ def character_profile(request: HttpRequest, character_name: str) -> HttpResponse
                 'id': item.id,
                 'name': item.Name,
                 'icon': item.icon,
-                'icon_url': f"/static/magelo/items/item_{item.icon}.png",
+                'icon_url': static(f"magelo/items/item_{item.icon}.png"),
                 'slots': item.slots,
                 'weight': item.weight,
                 'charges': inv_item['charges'],

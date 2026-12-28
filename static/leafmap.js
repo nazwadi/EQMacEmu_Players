@@ -23,14 +23,8 @@ document.addEventListener('DOMContentLoaded', function () {
     let zMin = Number.POSITIVE_INFINITY
     let zMax = Number.NEGATIVE_INFINITY
 
-    function loadMap(mapBaseName) {
-        const fileNames = [
-            `/static/assets/maps/${mapBaseName}.txt`,
-            `/static/assets/maps/${mapBaseName}_1.txt`,
-            `/static/assets/maps/${mapBaseName}_2.txt`,
-            `/static/assets/maps/${mapBaseName}_3.txt`
-        ]
-
+    // fileNames: URLs of the zone's map files that exist, from the page (see the zone_map_urls filter)
+    function loadMap(fileNames) {
         Promise.all(fileNames.map(fileName => loadFile(fileName))).then(() => {
             initializeSliders()
             updateMapBasedOnZRange()
@@ -197,7 +191,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // Initialize map with default map name
-    loadMap(mapBaseName)
+    loadMap(mapFileUrls)
     var gratOps = {
         interval: 200,
         showOriginLabel: false,

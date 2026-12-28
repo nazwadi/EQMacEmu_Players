@@ -24,6 +24,7 @@ from common.models.items import DiscoveredItems
 from common.models.items import Items
 from quests.models import Quests
 from django.db.models import Q
+from django.templatetags.static import static
 from collections import namedtuple
 
 logger = logging.getLogger(__name__)
@@ -463,7 +464,7 @@ def view_item(request, item_id):
             forage[forage_tuple.z_short_name] = list()
         forage[forage_tuple.z_short_name].append(forage_tuple)
 
-    obj_path = f"/static/models/equip/{item.idfile.lower()}{'.glb'}"
+    obj_path = static(f"models/equip/{item.idfile.lower()}.glb")
 
     related_quests = Quests.objects.filter(
         Q(quest_items__item_id=item_id) | Q(itemreward_rewards__item_id=item_id),

@@ -1,4 +1,5 @@
 from django import template
+from django.templatetags.static import static
 import math
 
 register = template.Library()
@@ -248,10 +249,10 @@ def calculate_item_price(item_price: int) -> str:
     gold = math.floor((item_price % 1000) / 100)
     silver = math.floor((item_price % 100) / 10)
     copper = item_price % 10
-    html = str(platinum)+'&nbsp;<img src="/static/images/icons/Platinum.png" alt="Platinum.png">&nbsp;'
-    html += str(gold)+'&nbsp;<img src="/static/images/icons/Gold.png" alt="Gold.png">&nbsp;'
-    html += str(silver)+'&nbsp;<img src="/static/images/icons/Silver.png" alt="Silver.png">&nbsp;'
-    html += str(copper)+'&nbsp;<img src="/static/images/icons/Copper.png" alt="Copper.png">'
+    html = str(platinum)+'&nbsp;<img src="'+static('images/icons/Platinum.png')+'" alt="Platinum.png">&nbsp;'
+    html += str(gold)+'&nbsp;<img src="'+static('images/icons/Gold.png')+'" alt="Gold.png">&nbsp;'
+    html += str(silver)+'&nbsp;<img src="'+static('images/icons/Silver.png')+'" alt="Silver.png">&nbsp;'
+    html += str(copper)+'&nbsp;<img src="'+static('images/icons/Copper.png')+'" alt="Copper.png">'
 
     return html
 

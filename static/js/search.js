@@ -776,7 +776,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 extraInfo += item.MR ? `<small class="text-muted">MR ${item.MR}</small>` : '';
                 break;
             case 'spells':
-                iconHtml = item.custom_icon ? `<img src="/static/images/icons/${item.custom_icon}.gif" alt="${item.custom_icon}.gif" class="me-2" style="width: 24px; height: 24px;"/>` : '';
+                iconHtml = item.custom_icon ? `<img src="${item.icon_url}" alt="${item.custom_icon}.gif" class="me-2" style="width: 24px; height: 24px;"/>` : '';
                 extraInfo = item.mana ? `<small class="text-muted">${item.mana} Mana</small>` : '';
                 break;
             case 'zones':

@@ -1,5 +1,6 @@
 from django.db.models import Q
 from django.http import JsonResponse
+from django.templatetags.static import static
 from django.views.decorators.http import require_http_methods
 from common.models.items import Items
 from common.models.npcs import NPCTypes
@@ -36,7 +37,7 @@ def api_search(request):
         'name': item.Name,
         'url': f'/items/view/{item.id}',
         'icon': item.icon,
-        'icon_url': f'/static/images/items/item_{item.icon}.png',
+        'icon_url': static(f'images/items/item_{item.icon}.png'),
     } for item in items]
 
     # NPCs search with space/underscore handling
@@ -68,6 +69,7 @@ def api_search(request):
         'name': spell.name,
         'url': f'/spells/view/{spell.id}',
         'custom_icon': spell.custom_icon,
+        'icon_url': static(f'images/icons/{spell.custom_icon}.gif'),
         'mana': spell.mana
     } for spell in spells]
 

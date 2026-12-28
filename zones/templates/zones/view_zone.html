@@ -1,5 +1,5 @@
 {% extends 'zones/base.html' %}
-{% load static %}
+{% load static static_paths %}
 {% load data_utilities %}
 {% load humanize %}
 {% block extra_meta %}
@@ -231,8 +231,9 @@
             });
         });
     </script>
+    {{ zone_data.short_name|zone_map_urls|json_script:"map-file-urls" }}
     <script type="text/javascript">
-        mapBaseName = JSON.parse('"{{ zone_data.short_name }}"')
+        mapFileUrls = JSON.parse(document.getElementById('map-file-urls').textContent)
     </script>
     <script type="text/javascript" src="{% static "leaflet.js" %}"></script>
     <script type="text/javascript" src="{% static "L.SimpleGraticule.js" %}"></script>

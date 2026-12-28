@@ -690,8 +690,9 @@
     </div>
 {% endblock %}
 {% block extra_js %}
+    {{ zone.short_name|zone_map_urls|json_script:"map-file-urls" }}
     <script>
-        mapBaseName = JSON.parse('"{{ zone.short_name }}"');
+        mapFileUrls = JSON.parse(document.getElementById('map-file-urls').textContent);
         const creatureSpawnPoints = [
             {% for sp in spawn_point_list %}{x: {{ sp.x|multiply:-1 }}, y: {{ sp.y|multiply:-1 }}},{% endfor %}
         ];
