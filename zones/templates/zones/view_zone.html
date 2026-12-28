@@ -1,5 +1,6 @@
 {% extends 'zones/base.html' %}
 {% load static static_paths %}
+{% load patch_dates %}
 {% load zone_filters %}
 {% load humanize %}
 {% block meta_description %}{{ zone_data.long_name }} — zone information on EQ Archives including NPCs, items, and quests.{% endblock %}
@@ -138,7 +139,7 @@
                         <ul class="list-unstyled mt-3 mb-0">
                             {% for entry in zone_patch_history %}
                             <li class="mb-2">
-                                <a href="{% url 'patch:view' entry.patch.slug %}">{{ entry.patch.patch_date|date:"M j, Y" }}</a>
+                                <a href="{% url 'patch:view' entry.patch.slug %}">{{ entry.patch.patch_date|as_written|date:"M j, Y" }}</a>
                                 <span class="badge bg-secondary ms-1">{{ entry.get_role_display }}</span>
                                 {% if entry.notes %}<br><small class="text-muted">{{ entry.notes }}</small>{% endif %}
                             </li>

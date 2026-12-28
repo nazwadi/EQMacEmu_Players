@@ -1,12 +1,13 @@
 {% extends 'patch/base.html' %}
 {% load static %}
+{% load patch_dates %}
 {% load humanize %}
 {% load markdown_extras %}
 {% block og_type %}article{% endblock %}
 {% block og_title %}{{ patch_message.title }} — EQ Archives{% endblock %}
 {% block og_description %}{{ patch_message.body_plaintext|truncatechars:160 }}{% endblock %}
 {% block extra_meta %}
-    <meta property="article:published_time" content="{{ patch_message.patch_date|date:'c' }}">
+    <meta property="article:published_time" content="{{ patch_message.patch_date|as_written|date:'c' }}">
     <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{% url 'patch:view' slug=patch_message.slug %}">
 {% endblock %}
 {% block extra_css %}
@@ -356,9 +357,9 @@
                         <!-- Patch Title -->
                         <header class="text-center mb-4">
                             <h1 class="h4 mb-2">{{ patch_message.title }}</h1>
-                            <time datetime="{{ patch_message.patch_date|date:'Y-m-d' }}"
+                            <time datetime="{{ patch_message.patch_date|as_written|date:'Y-m-d' }}"
                                   class="text-muted small d-block mb-2">
-                                {{ patch_message.patch_date|date:"F d, Y" }}
+                                {{ patch_message.patch_date|as_written|date:"F d, Y" }}
                             </time>
                             <div class="d-flex gap-2 justify-content-center flex-wrap">
                                 {% if patch_message.patch_type == 'hotfix' %}
@@ -554,8 +555,8 @@
                                                 <a href="{% url 'patch:view' slug=patch.slug %}"
                                                    class="list-group-item list-group-item-action {% if patch.slug == patch_message.slug %}active{% endif %}">
                                                     <span class="d-block small fw-medium">{{ patch.title|truncatechars:48 }}</span>
-                                                    <time datetime="{{ patch.patch_date|date:'c' }}" class="d-block small text-muted">
-                                                        {{ patch.patch_date|date:"M j, Y" }}{% if patch.patch_date|date:"H:i" != "00:00" %} {{ patch.patch_date|date:"H:i" }}{% endif %}
+                                                    <time datetime="{{ patch.patch_date|as_written|date:'c' }}" class="d-block small text-muted">
+                                                        {{ patch.patch_date|as_written|date:"M j, Y" }}{% if patch.patch_date|as_written|date:"H:i" != "00:00" %} {{ patch.patch_date|as_written|date:"H:i" }}{% endif %}
                                                     </time>
                                                 </a>
                                             {% endfor %}

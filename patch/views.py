@@ -15,7 +15,7 @@ from django.db.models.functions import TruncMonth
 
 from .models import PatchMessage, PatchTag, EXPANSION_CHOICES
 from .models import Comment
-from datetime import datetime
+from datetime import datetime, timezone as dt_timezone
 from .forms import CommentForm
 
 EXPANSION_ORDER = [exp for exp, _ in EXPANSION_CHOICES]
@@ -280,7 +280,8 @@ def view_patch_message(request, slug: str):
     comments = Comment.objects.filter(patch_message=patch_message).filter(active=True)
 
     patches_this_year = PatchMessage.objects.filter(patch_year=patch_message.patch_year)
-    patches_by_month = patches_this_year.annotate(month=TruncMonth('patch_date')).order_by("month")
+    # Patch dates are stored as written, so group them by month in UTC rather than the site's time zone.
+    patches_by_month = patches_this_year.annotate(month=TruncMonth('patch_date', tzinfo=dt_timezone.utc)).order_by("month")
     patches_by_month_dict = {}
     for patch in patches_by_month:
         month_key = patch.month.strftime('%B')  # For example, 'January 2025'

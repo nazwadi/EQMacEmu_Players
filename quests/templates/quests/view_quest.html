@@ -1,5 +1,6 @@
 {% extends 'quests/base.html' %}
 {% load static %}
+{% load patch_dates %}
 {% load expansion_filters %}
 {% load character_filters zone_filters %}
 {% load markdown_extras %}
@@ -385,7 +386,7 @@
                                     <th scope="row">Introduced:</th>
                                     <td>
                                         <a href="{% url 'patch:view' patch_introduced.patch.slug %}">
-                                            {{ patch_introduced.patch.patch_date|date:"M j, Y" }}
+                                            {{ patch_introduced.patch.patch_date|as_written|date:"M j, Y" }}
                                         </a>
                                         {% if patch_introduced.notes %}
                                             <br><small class="text-muted">{{ patch_introduced.notes }}</small>
@@ -402,7 +403,7 @@
                                         <ul class="list-group">
                                             {% for entry in patch_updates %}
                                                 <li class="list-group-item">
-                                                    <a href="{% url 'patch:view' entry.patch.slug %}">{{ entry.patch.patch_date|date:"M j, Y" }}</a>
+                                                    <a href="{% url 'patch:view' entry.patch.slug %}">{{ entry.patch.patch_date|as_written|date:"M j, Y" }}</a>
                                                     {% if entry.notes %}
                                                         <br><small class="text-muted">{{ entry.notes }}</small>
                                                     {% endif %}

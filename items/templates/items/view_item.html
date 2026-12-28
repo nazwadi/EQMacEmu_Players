@@ -1,5 +1,6 @@
 {% extends 'items/base.html' %}
 {% load npc_filters %}
+{% load patch_dates %}
 {% load item_filters %}
 {% load tradeskill_filters %}
 {% load static static_paths %}
@@ -236,7 +237,7 @@
                         <ul class="list-unstyled mb-0">
                             {% for entry in item_patch_history %}
                             <li class="mb-1">
-                                <a href="{% url 'patch:view' entry.patch.slug %}">{{ entry.patch.patch_date|date:"M j, Y" }}</a>
+                                <a href="{% url 'patch:view' entry.patch.slug %}">{{ entry.patch.patch_date|as_written|date:"M j, Y" }}</a>
                                 <span class="badge bg-secondary ms-1">{{ entry.get_role_display }}</span>
                                 {% if entry.notes %}<br><small class="text-muted">{{ entry.notes }}</small>{% endif %}
                             </li>

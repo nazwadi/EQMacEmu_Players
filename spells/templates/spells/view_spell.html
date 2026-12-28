@@ -1,5 +1,6 @@
 {% extends 'spells/base.html' %}
 {% load static static_paths %}
+{% load patch_dates %}
 {% load character_filters format_filters expansion_filters %}
 {% load spell_page_tags %}
 {% block extra_css %}
@@ -338,7 +339,7 @@
         <ul class="list-unstyled mb-0">
             {% for entry in spell_patch_history %}
             <li class="mb-1">
-                <a href="{% url 'patch:view' entry.patch.slug %}">{{ entry.patch.patch_date|date:"M j, Y" }}</a>
+                <a href="{% url 'patch:view' entry.patch.slug %}">{{ entry.patch.patch_date|as_written|date:"M j, Y" }}</a>
                 <span class="badge bg-secondary ms-1">{{ entry.get_role_display }}</span>
                 {% if entry.notes %}<br><small class="text-muted">{{ entry.notes }}</small>{% endif %}
             </li>

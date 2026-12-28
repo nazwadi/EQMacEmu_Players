@@ -1,5 +1,6 @@
 {% extends 'patch/base.html' %}
 {% load static %}
+{% load patch_dates %}
 {% load humanize %}
 {% block content %}
 <style>
@@ -535,7 +536,7 @@
                                     {% endif %}
                                 </a>
                                 <div class="patch-meta text-muted">
-                                    {{ patch_message.patch_date|date:"F j, Y" }}
+                                    {{ patch_message.patch_date|as_written|date:"F j, Y" }}
                                 </div>
                                 {% if patch_message.body_plaintext %}
                                     <div class="patch-preview-text text-muted">
@@ -569,7 +570,7 @@
                                 </a>
                             </h6>
                             <div class="text-muted small mb-1">
-                                {{ patch_message.patch_date|date:"F j, Y" }}
+                                {{ patch_message.patch_date|as_written|date:"F j, Y" }}
                             </div>
                             {% if patch_message.body_plaintext %}
                                 <div class="text-muted small">
@@ -671,7 +672,7 @@
                                                 {{ patch.title }}
                                             </a>
                                             <div class="patch-meta text-muted">
-                                                {{ patch.patch_date|date:"F j, Y" }}
+                                                {{ patch.patch_date|as_written|date:"F j, Y" }}
                                             </div>
                                             {% if patch.body_plaintext %}
                                                 <div class="patch-preview-text text-muted">
@@ -691,7 +692,7 @@
                                             {{ patch.title }}
                                         </a>
                                         <div class="compact-patch-date text-muted">
-                                            {{ patch.patch_date|date:"M j, Y" }}
+                                            {{ patch.patch_date|as_written|date:"M j, Y" }}
                                         </div>
                                     </div>
                                 {% endfor %}
@@ -718,7 +719,7 @@
                                             {{ patch.title }}
                                         </a>
                                         <div class="compact-patch-date text-muted">
-                                            {{ patch.patch_date|date:"M j, Y" }}
+                                            {{ patch.patch_date|as_written|date:"M j, Y" }}
                                         </div>
                                     </div>
                                 {% endfor %}
