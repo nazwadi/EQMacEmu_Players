@@ -60,7 +60,7 @@ EXPANSION_RELEASES = [
     (date(2000, 12, 5), 'velious'),
     (date(2001, 12, 4), 'luclin'),
     (date(2002, 10, 22), 'pop'),
-    (date(2003, 2, 10), 'ykesha'),
+    (date(2003, 2, 24), 'ykesha'),  # the archive's February 24, 2003 message announces it
     (date(2003, 9, 9), 'ldon'),
     (date(2004, 2, 10), 'gates'),
     (date(2004, 9, 14), 'omens'),
