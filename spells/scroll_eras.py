@@ -24,7 +24,7 @@ from dataclasses import dataclass, field
 from django.db import connections
 
 from common.expansion import EXPANSION_FILTER_MAX, PLANES_OF_POWER
-from spells.quest_rewards import quest_rewards, script_zone
+from spells.quest_rewards import quest_rewards, script_npcs, script_zone
 from spells.sources import ITEM_TYPE_SPELL
 
 ERA_NAMES = {0: 'Classic', 1: 'Kunark', 2: 'Velious', 3: 'Luclin', 4: 'PoP'}
@@ -32,7 +32,8 @@ ERA_LONG_NAMES = {0: 'Classic', 1: 'The Ruins of Kunark', 2: 'The Scars of Velio
                   4: 'The Planes of Power'}
 
 KIND_LABELS = {
-    'merchant': 'Sold by', 'loot': 'Drops from', 'recipe': 'Made with the recipe', 'ground': 'Ground spawn',
+    'merchant': 'Sold by', 'loot': 'Drops from', 'scripted merchant': 'Sold by (spawned by a script)',
+    'scripted loot': 'Drops from (spawned by a script)', 'recipe': 'Made with the recipe', 'ground': 'Ground spawn',
     'fishing': 'Fished', 'forage': 'Foraged', 'starting': 'Starting item',
 }
 
@@ -144,6 +145,15 @@ SMALL_LOOKUP = 20
 _SPAWN = ("{J} spawnentry se ON se.npcID = nt.id "
           "{J} spawn2 s2 ON s2.spawngroupID = se.spawngroupID "
           "{J} zone z ON z.short_name = s2.zone")
+# An NPC with no spawn point counts when a script in its zone names it (quest_rewards.script_npcs), which is how scripts
+# spawn it. Like the NPC search, its zone comes from its id (zone number * 1000 + n); it has no spawn rows to limit its era
+_SCRIPTED = ("{J} zone z ON z.zoneidnumber = FLOOR(nt.id / 1000) "
+             "WHERE NOT EXISTS (SELECT 1 FROM spawnentry nse WHERE nse.npcID = nt.id)")
+_MERCHANT_FROM = "FROM merchantlist ml {J} npc_types nt ON nt.merchant_id = ml.merchantid AND nt.merchant_id > 0 "
+_LOOT_FROM = ("FROM lootdrop_entries lde {J} lootdrop ld ON ld.id = lde.lootdrop_id "
+              "{J} loottable_entries lte ON lte.lootdrop_id = lde.lootdrop_id "
+              "{J} loottable lt ON lt.id = lte.loottable_id "
+              "{J} npc_types nt ON nt.loottable_id = lt.id ")
 _KINDS = {
     'merchant': (f"FROM merchantlist ml {{J}} npc_types nt ON nt.merchant_id = ml.merchantid "
                  f"AND nt.merchant_id > 0 "
@@ -161,6 +171,13 @@ _KINDS = {
               'z.expansion'),
              ('lde.max_expansion', 'ld.max_expansion', 'lt.max_expansion', 'se.max_expansion', 's2.max_expansion'),
              ('lde', 'ld', 'lt', 'se', 's2'), 'z'),
+    'scripted merchant': (_MERCHANT_FROM + _SCRIPTED,
+                          'ml.item', 'nt.name', 'z.short_name', 'z.long_name', ('ml.min_expansion', 'z.expansion'),
+                          ('ml.max_expansion',), ('ml',), 'z'),
+    'scripted loot': (_LOOT_FROM + _SCRIPTED,
+                      'lde.item_id', 'nt.name', 'z.short_name', 'z.long_name',
+                      ('lde.min_expansion', 'ld.min_expansion', 'lt.min_expansion', 'z.expansion'),
+                      ('lde.max_expansion', 'ld.max_expansion', 'lt.max_expansion'), ('lde', 'ld', 'lt'), 'z'),
     'recipe': ("FROM tradeskill_recipe_entries e JOIN tradeskill_recipe r ON r.id = e.recipe_id "
                "WHERE e.successcount > 0 AND r.enabled",
                'e.item_id', 'r.name', "''", "''", ('r.min_expansion',), ('r.max_expansion',), ('r',), None),
@@ -178,8 +195,11 @@ _KINDS = {
 }
 
 
+_SCRIPTED_KINDS = ('scripted merchant', 'scripted loot')
+
 # The column of each kind's linked row (NPC or recipe), for its page
-_REF_COLUMNS = {'merchant': 'nt.id', 'loot': 'nt.id', 'recipe': 'r.id'}
+_REF_COLUMNS = {'merchant': 'nt.id', 'loot': 'nt.id', 'scripted merchant': 'nt.id', 'scripted loot': 'nt.id',
+                'recipe': 'r.id'}
 
 
 def _query(kind, item_ids, content, detail):
@@ -190,6 +210,12 @@ def _query(kind, item_ids, content, detail):
     marks = ', '.join(['%s'] * len(item_ids))
     sql = f" {from_where} AND {item_col} IN ({marks}) AND {start} <= {end}"
     params = list(item_ids)
+    if kind in _SCRIPTED_KINDS:
+        npc_ids = sorted(script_npcs())
+        if not npc_ids:
+            return []
+        sql += f" AND nt.id IN ({', '.join(['%s'] * len(npc_ids))})"
+        params += npc_ids
     if content is not None:
         for table in tables:
             filter_sql, filter_params = content.filter_sql(table)
@@ -300,6 +326,6 @@ def _scroll_eras(spell_ids, content, detail):
             del result[undated[item_id]]
 
     for era in result.values():
-        era.evidence.sort(key=lambda e: (e.start, e.kind != 'merchant', e.zone_name, e.name))
+        era.evidence.sort(key=lambda e: (e.start, e.kind not in ('merchant', 'scripted merchant'), e.zone_name, e.name))
         era.quests.sort(key=lambda q: (q.zone_era is None, q.zone_era or 0, q.script))
     return result

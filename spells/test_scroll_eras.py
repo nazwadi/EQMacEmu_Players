@@ -67,6 +67,26 @@ class EraSqlTests(SimpleTestCase):
         self.assertIn('STRAIGHT_JOIN', captured[0])
         self.assertNotIn('STRAIGHT_JOIN', captured[1])
 
+    def test_npcs_with_no_spawn_point_count_only_when_a_script_names_them(self):
+        captured = []
+
+        class Cursor:
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def execute(self, sql, params): captured.append((sql, params))
+            def fetchall(self): return []
+
+        with mock.patch.object(se, 'connections', {'game_database': mock.Mock(cursor=Cursor)}):
+            with mock.patch.object(se, 'script_npcs', return_value=frozenset()):
+                self.assertEqual(se._query('scripted loot', [15001], None, False), [])
+            self.assertEqual(captured, [])
+            with mock.patch.object(se, 'script_npcs', return_value=frozenset({162491})):
+                se._query('scripted loot', [15001], None, False)
+        sql, params = captured[0]
+        self.assertIn('FLOOR(nt.id / 1000)', sql)
+        self.assertIn('AND nt.id IN (%s)', sql)
+        self.assertEqual(params, [15001, 162491])
+
 
 class ScrollEraTests(SimpleTestCase):
     """scroll_eras with the database queries replaced."""

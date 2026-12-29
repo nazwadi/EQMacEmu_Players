@@ -139,13 +139,21 @@ def _load():
     try:
         return json.loads(QUEST_REWARDS_FILE.read_text())
     except FileNotFoundError:
-        return {'source': None, 'rewards': {}}
+        return {'source': None, 'rewards': {}, 'script_npcs': []}
 
 
 def quest_rewards(item_ids):
     """{item_id: [script path relative to the quests folder, ...]} for the scroll items quest scripts hand out."""
     rewards = _load()['rewards']
     return {item_id: rewards[str(item_id)] for item_id in item_ids if str(item_id) in rewards}
+
+
+def script_npcs():
+    """
+    The NPC ids with no spawn point that a script in the NPC's own zone names: the ones scripts spawn. An NPC with no
+    spawn point that no script names may never appear in the game, so its loot and wares date nothing.
+    """
+    return frozenset(_load().get('script_npcs', ()))
 
 
 def quest_source():
