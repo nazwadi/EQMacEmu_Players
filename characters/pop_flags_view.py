@@ -8,7 +8,6 @@ from django.views.decorators.vary import vary_on_cookie
 
 from characters import pop_flags
 from characters.utils import get_owned_characters
-from common.expansion import content_filter, expansion_view
 from common.models.characters import Characters
 from common.utils import valid_game_account_owner
 
@@ -25,17 +24,6 @@ def _zone_names():
             list(pop_flags.ZONE_IDS),
         )
         return {row[0]: {'short_name': row[1], 'long_name': row[2], 'min_level': row[3]} for row in cur.fetchall()}
-
-
-def _zones_past_expansion(expansion: int):
-    """Long names of the page's zones whose zone.expansion is above expansion: a player can't enter them."""
-    placeholders = ', '.join(['%s'] * len(pop_flags.ZONE_IDS))
-    with connections['game_database'].cursor() as cur:
-        cur.execute(
-            f"SELECT long_name FROM zone WHERE zoneidnumber IN ({placeholders}) AND expansion > %s ORDER BY zoneidnumber",
-            [*pop_flags.ZONE_IDS, expansion],
-        )
-        return [row[0] for row in cur.fetchall()]
 
 
 def _character_flags(character_id: int):
@@ -141,10 +129,6 @@ def pop_flags_checker(request: HttpRequest) -> HttpResponse:
                                                                   'long_name': entry['rule'].short_name,
                                                                   'min_level': None})
 
-    context['expansion_view'] = expansion_view(request)
-    content = content_filter(request)
-    context['zones_past_expansion'] = (_zones_past_expansion(content.expansion)
-                                       if content is not None and not content.all_expansions else [])
     context['zone_count'] = len(pop_flags.ZONE_IDS)
     context['phrase_groups'] = pop_flags.phrase_groups(checked)
     context['seer_script'] = pop_flags.SEER_SCRIPT

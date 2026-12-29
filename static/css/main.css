@@ -2123,3 +2123,15 @@ ul.errorlist li {
     color: #ff6b6b !important;
     font-weight: 500;
 }
+
+/* Expansion switch (templates/includes/expansion_switch.html): while a filter hides content, mark the line so a
+   filtered page isn't mistaken for the whole archive. Quiet by design: an edge and a faint tint, not an alert. */
+.expansion-switch-filtered {
+    border-left: 3px solid var(--accent-color);
+    background: rgba(252, 199, 33, 0.06);
+    border-radius: 0 4px 4px 0;
+    padding: 6px 10px;
+}
+.expansion-switch-filtered .fa-filter {
+    color: var(--accent-color);
+}

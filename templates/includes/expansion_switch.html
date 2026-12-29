@@ -1,25 +1,29 @@
 {% comment %}
 The expansion switch on a page that can show only the game server's content (common/expansion.py).
 Context: expansion_view (common.expansion.expansion_view); nothing shows when it is None.
+By default the page shows everything. While a filter is on, the line is marked (a filter icon, a gold edge) and says
+what it hides and whose setting it is, so nobody mistakes a filtered page for the whole archive.
 {% endcomment %}
 {% if expansion_view %}
-    <div class="expansion-switch d-flex flex-wrap align-items-center gap-2 mb-3"
+    <div class="expansion-switch{% if not expansion_view.showing_all %} expansion-switch-filtered{% endif %} d-flex flex-wrap align-items-center gap-2 mb-3"
          data-expansion-cookie="{{ expansion_view.cookie }}">
         <span class="small" aria-live="polite">
             {% if expansion_view.showing_all %}
                 Showing every expansion in the database.
             {% else %}
-                Showing only what the server's rules switch on:
-                {{ expansion_view.content.expansion_name }}{% if expansion_view.content.caps_level %}, up to level {{ expansion_view.content.max_level }}{% endif %}.
+                <i class="fas fa-filter me-1" aria-hidden="true"></i>
+                <span class="fw-semibold">Filtered by {% if expansion_view.chosen %}your{% else %}this site's{% endif %} setting:</span>
+                showing only {{ expansion_view.content.expansion_name }}{% if expansion_view.content.caps_level %}, up to level {{ expansion_view.content.max_level }}{% endif %}.
+                Later content is hidden.
             {% endif %}
         </span>
         <div class="btn-group btn-group-sm" role="group" aria-label="Expansions shown">
-            <button type="button" class="btn btn-outline-secondary{% if not expansion_view.showing_all %} active{% endif %}"
-                    data-expansion-view="{{ expansion_view.current }}"
-                    aria-pressed="{% if expansion_view.showing_all %}false{% else %}true{% endif %}">Server's expansion</button>
             <button type="button" class="btn btn-outline-secondary{% if expansion_view.showing_all %} active{% endif %}"
                     data-expansion-view="{{ expansion_view.all }}"
                     aria-pressed="{% if expansion_view.showing_all %}true{% else %}false{% endif %}">All expansions</button>
+            <button type="button" class="btn btn-outline-secondary{% if not expansion_view.showing_all %} active{% endif %}"
+                    data-expansion-view="{{ expansion_view.current }}"
+                    aria-pressed="{% if expansion_view.showing_all %}false{% else %}true{% endif %}">Server's expansion only</button>
         </div>
     </div>
 {% endif %}

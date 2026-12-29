@@ -118,18 +118,20 @@ class VisitorChoiceTests(SimpleTestCase):
         return request
 
     def test_cookie_and_default(self):
-        self.assertFalse(expansion.shows_all(self.request()))
+        # the archive shows everything unless someone chooses otherwise
+        self.assertTrue(expansion.shows_all(self.request()))
         self.assertTrue(expansion.shows_all(self.request('all')))
         self.assertFalse(expansion.shows_all(self.request('current')))
-        self.assertFalse(expansion.shows_all(self.request('nonsense')))
-        with override_settings(EXPANSION_DEFAULT_VIEW='all'):
-            self.assertTrue(expansion.shows_all(self.request()))
-            self.assertFalse(expansion.shows_all(self.request('current')))
+        self.assertTrue(expansion.shows_all(self.request('nonsense')))
+        with override_settings(EXPANSION_DEFAULT_VIEW='current'):
+            self.assertFalse(expansion.shows_all(self.request()))
+            self.assertTrue(expansion.shows_all(self.request('all')))
 
     def test_content_filter(self):
         luclin = ServerContent(3, 60)
         with mock.patch.object(expansion, 'server_content', return_value=luclin):
-            self.assertEqual(expansion.content_filter(self.request()), luclin)
+            self.assertIsNone(expansion.content_filter(self.request()))
+            self.assertEqual(expansion.content_filter(self.request('current')), luclin)
             self.assertIsNone(expansion.content_filter(self.request('all')))
             view = expansion.expansion_view(self.request('all'))
             self.assertTrue(view['showing_all'])
@@ -140,3 +142,31 @@ class VisitorChoiceTests(SimpleTestCase):
         with mock.patch.object(expansion, 'server_content', return_value=None):  # game database unreadable
             self.assertIsNone(expansion.content_filter(self.request()))
             self.assertIsNone(expansion.expansion_view(self.request()))
+
+
+class SwitchTemplateTests(SimpleTestCase):
+    """The switch's line: plain while everything shows, marked and explained while a filter hides content."""
+    def render(self, cookie=None):
+        from django.template.loader import render_to_string
+        request = RequestFactory().get('/')
+        if cookie is not None:
+            request.COOKIES[expansion.EXPANSION_COOKIE] = cookie
+        with mock.patch.object(expansion, 'server_content', return_value=ServerContent(3, 60)):
+            return render_to_string('includes/expansion_switch.html',
+                                    {'expansion_view': expansion.expansion_view(request)})
+
+    def test_everything_by_default(self):
+        html = self.render()
+        self.assertIn('Showing every expansion in the database.', html)
+        self.assertNotIn('expansion-switch-filtered', html)
+
+    def test_a_visitors_filter_is_marked_as_theirs(self):
+        html = self.render('current')
+        self.assertIn('expansion-switch-filtered', html)
+        self.assertIn('Filtered by your setting:', html)
+        self.assertIn('showing only The Shadows of Luclin, up to level 60.', html)
+
+    @override_settings(EXPANSION_DEFAULT_VIEW='current')
+    def test_a_sites_default_filter_says_so(self):
+        self.assertIn("Filtered by this site's setting:", self.render())
+

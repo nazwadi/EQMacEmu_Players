@@ -54,8 +54,9 @@ SITE_OG_IMAGE = os.environ.get("SITE_OG_IMAGE", "images/brand/og-card.png")
 # Unset, they come from the game database's rules (Expansion:CurrentExpansion, Character:MaxLevel).
 CURRENT_EXPANSION = int(os.environ["CURRENT_EXPANSION"]) if os.environ.get("CURRENT_EXPANSION") else None
 MAX_PLAYER_LEVEL = int(os.environ["MAX_PLAYER_LEVEL"]) if os.environ.get("MAX_PLAYER_LEVEL") else None
-# What those pages show a visitor who hasn't chosen: "current" (the server's expansion) or "all" (an archive of them all)
-EXPANSION_DEFAULT_VIEW = "all" if os.environ.get("EXPANSION_DEFAULT_VIEW", "current").strip().lower() == "all" else "current"
+# What those pages show a visitor who hasn't chosen: "all" (everything in the database, the default) or "current"
+# (only the server's expansion)
+EXPANSION_DEFAULT_VIEW = "current" if os.environ.get("EXPANSION_DEFAULT_VIEW", "all").strip().lower() == "current" else "all"
 # The game server tools to offer (common/game_server_tools.py): "all" (default), "none", or a comma-separated list of
 # accounts, characters, magelo, character_transfer, petitions, discovered_items, dkp, raid_scheduler
 from common.game_server_tools import parse as _parse_game_server_tools

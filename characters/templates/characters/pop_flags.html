@@ -87,16 +87,6 @@
         She answers only while you are sitting.
     </p>
 
-    <div class="d-flex justify-content-center">
-        {% include "includes/expansion_switch.html" %}
-    </div>
-    {% if zones_past_expansion %}
-        <div class="alert alert-warning text-center mx-auto mb-3" style="max-width: 60rem;" role="note">
-            The server's rules switch on {{ expansion_view.content.expansion_name }}, and a player can enter only zones
-            from that expansion or earlier: {{ zones_past_expansion|length }} of the {{ zone_count }} zones on this page
-            are from a later one, so players can't enter them on the server as its rules stand.
-        </div>
-    {% endif %}
 
     {% if user.is_authenticated and owned_character_names %}
     <div class="eq-window-nested-tan" style="padding:12px 16px; margin-bottom:14px;">

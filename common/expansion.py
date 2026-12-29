@@ -17,7 +17,8 @@ What the server's rules allow, from the TAKP server source:
   zone/zoning.cpp).
 
 Visitors choose with the EXPANSION_COOKIE cookie ("current" or "all"); without one, pages follow
-settings.EXPANSION_DEFAULT_VIEW. Settings CURRENT_EXPANSION and MAX_PLAYER_LEVEL, when set, are used instead of the
+settings.EXPANSION_DEFAULT_VIEW, which is "all": the archive shows everything unless someone chooses otherwise, and a
+filtered page says so (templates/includes/expansion_switch.html). Settings CURRENT_EXPANSION and MAX_PLAYER_LEVEL, when set, are used instead of the
 game database's rules.
 """
 import time
@@ -166,8 +167,8 @@ def _read_server_content():
 
 
 def default_view():
-    """settings.EXPANSION_DEFAULT_VIEW: SHOW_CURRENT (the default) or SHOW_ALL."""
-    return SHOW_ALL if getattr(settings, 'EXPANSION_DEFAULT_VIEW', SHOW_CURRENT) == SHOW_ALL else SHOW_CURRENT
+    """settings.EXPANSION_DEFAULT_VIEW: SHOW_ALL (the default) or SHOW_CURRENT."""
+    return SHOW_CURRENT if getattr(settings, 'EXPANSION_DEFAULT_VIEW', SHOW_ALL) == SHOW_CURRENT else SHOW_ALL
 
 
 def shows_all(request):
@@ -194,10 +195,12 @@ def content_filter(request):
 def expansion_view(request):
     """
     What a page's expansion switch shows: None when the server's rules switch everything on (no switch is needed),
-    else {'showing_all': bool, 'content': ServerContent, 'cookie': EXPANSION_COOKIE}.
+    else {'showing_all': bool, 'chosen': whether the visitor chose (else the site's default applies),
+    'content': ServerContent, 'cookie': EXPANSION_COOKIE}.
     """
     content = server_content()
     if content is None or not content.restricts:
         return None
-    return {'showing_all': shows_all(request), 'content': content, 'cookie': EXPANSION_COOKIE,
-            'all': SHOW_ALL, 'current': SHOW_CURRENT}
+    return {'showing_all': shows_all(request),
+            'chosen': request.COOKIES.get(EXPANSION_COOKIE) in (SHOW_ALL, SHOW_CURRENT),
+            'content': content, 'cookie': EXPANSION_COOKIE, 'all': SHOW_ALL, 'current': SHOW_CURRENT}
