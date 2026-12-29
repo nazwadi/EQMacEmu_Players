@@ -37,9 +37,7 @@
                                             <th>Race</th>
                                             <th>Rank</th>
                                             <th>Zone</th>
-                                            <th>Alt</th>
                                             <th>Last Online</th>
-                                            <th>Public Note</th>
                                         </tr>
                                         </thead>
                                         <tbody>
@@ -51,17 +49,7 @@
                                                 <td>{{ member.char_id.race|player_race }}</td>
                                                 <td>{{ member.rank_title }}</td>
                                                 <td>{{ member.zone_name }}</td>
-                                                <td>
-                                                    <input id="alt-{{ member.char_id.id }}"
-                                                           class="eq-checkbox"
-                                                           type="checkbox"
-                                                           {% if member.alt %}checked{% endif %}
-                                                           disabled/>
-                                                    <label for="alt-{{ member.char_id.id }}"
-                                                           class="eq-checkbox-label"></label>
-                                                </td>
                                                 <td>{{ member.char_id.last_login|datetime_from_timestamp|naturaltime }}</td>
-                                                <td>{{ member.public_note }}</td>
                                             </tr>
                                         {% endfor %}
                                         </tbody>
