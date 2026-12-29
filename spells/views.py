@@ -1,4 +1,6 @@
-from django.http import Http404
+import json
+
+from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import render
 from django.core.exceptions import ObjectDoesNotExist
 from django.db.models import F
@@ -8,6 +10,7 @@ from django.views.decorators.vary import vary_on_cookie
 from common.expansion import content_filter, expansion_view
 from common.models.spells import SpellsNew
 from common.models.items import Items
+from spells.class_spell_eras import CLASS_SPELL_ERAS_FILE, FIELDS, rows as class_spell_era_rows
 from spells.models import SpellExpansion, SpellPatchHistory
 from spells.quest_rewards import quest_source
 from spells.scroll_eras import scroll_eras
@@ -32,6 +35,22 @@ def index(request):
                   template_name="spells/spells_index.html",
                   context={},
                   )
+
+
+@require_safe
+def export_class_spell_eras_csv(request):
+    """The expansion each class got each spell in, as the CSV file the site uses (spells/data/class_spell_eras.csv)."""
+    return FileResponse(open(CLASS_SPELL_ERAS_FILE, 'rb'), as_attachment=True, filename='class_spell_eras.csv',
+                        content_type='text/csv; charset=utf-8')
+
+
+@require_safe
+def export_class_spell_eras_json(request):
+    """The same rows as the CSV, as a JSON array of objects with the CSV's columns (numbers as numbers, empty as null)."""
+    data = [{field: row[field] for field in FIELDS} for row in class_spell_era_rows()]
+    response = HttpResponse(json.dumps(data, ensure_ascii=False, indent=1), content_type='application/json; charset=utf-8')
+    response['Content-Disposition'] = 'attachment; filename="class_spell_eras.json"'
+    return response
 
 
 @require_http_methods(["GET", "HEAD", "POST"])

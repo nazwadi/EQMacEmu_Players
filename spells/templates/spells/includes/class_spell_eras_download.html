@@ -1,0 +1,15 @@
+{% load static %}
+{# The data behind the Expansion column: the expansion each class got each spell in, for anyone to reuse #}
+<p class="small text-center mb-0">
+    Which expansion each class got each spell in:
+    <a href="{% url 'spells:export_class_spell_eras_csv' %}" class="btn btn-outline-secondary btn-sm ms-1"
+       title="Download the expansion each class got each spell in, as CSV">
+        <svg class="bi" fill="currentColor" width="1em" height="1em" aria-hidden="true">
+            <use href="{% static 'spells/bootstrap-icons.svg' %}#download"></use>
+        </svg> CSV</a>
+    <a href="{% url 'spells:export_class_spell_eras_json' %}" class="btn btn-outline-secondary btn-sm ms-1"
+       title="Download the expansion each class got each spell in, as JSON">
+        <svg class="bi" fill="currentColor" width="1em" height="1em" aria-hidden="true">
+            <use href="{% static 'spells/bootstrap-icons.svg' %}#download"></use>
+        </svg> JSON</a>
+</p>

@@ -3,10 +3,12 @@ Checks on spells/data/class_spell_eras.csv for every class and every level: the 
 get each spell in, at the levels TAKP's spell data (the game as of 2002) gives. The levels a class got spells at
 changed over the years; if the file moves to another year's levels, these checks and OPEN_QUESTIONS change with it.
 """
+import json
 from collections import Counter
 from unittest import mock
 
 from django.test import SimpleTestCase
+from django.urls import reverse
 
 from spells import class_spell_eras as eras
 
@@ -170,3 +172,25 @@ class LookupTests(SimpleTestCase):
         rows.filter.return_value.values_list.return_value = [(207, 0), (999999, 2)]
         with mock.patch.object(utils.SpellExpansion, 'objects', rows):
             self.assertEqual(utils.class_expansions(3, [207, 999999]), {207: eras.LUCLIN, 999999: 2})
+
+
+class DownloadTests(SimpleTestCase):
+    """The CSV and JSON downloads give researchers the file the site uses."""
+
+    def test_csv_is_the_file_itself(self):
+        response = self.client.get(reverse('spells:export_class_spell_eras_csv'))
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('attachment; filename="class_spell_eras.csv"', response['Content-Disposition'])
+        self.assertEqual(b''.join(response.streaming_content), eras.CLASS_SPELL_ERAS_FILE.read_bytes())
+
+    def test_json_has_every_row_with_the_csv_columns(self):
+        response = self.client.get(reverse('spells:export_class_spell_eras_json'))
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('attachment; filename="class_spell_eras.json"', response['Content-Disposition'])
+        data = json.loads(response.content)
+        self.assertEqual(len(data), len(eras.rows()))
+        self.assertTrue(all(list(row) == eras.FIELDS for row in data))
+        first = data[0]
+        self.assertIsInstance(first['class_id'], int)
+        self.assertIsInstance(first['spell_id'], int)
+        self.assertTrue(all(row['expansion'] is None or isinstance(row['expansion'], int) for row in data))
