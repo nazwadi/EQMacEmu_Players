@@ -136,8 +136,8 @@ class LinkTests(SimpleTestCase):
         for link in ('/items/discovered', '/magelo/', '/dkp/', '/raids/', '/petitions/', '/character_transfer/',
                      '/accounts/inventory_search'):
             self.assertNotIn(f'href="{link}', html)
-        # the archive and the site account stay
-        for link in ('/items/search', '/characters/exp', '/characters/pop-flags', '/accounts/list',
+        # the archive and the site account stay, Best in Slot among them
+        for link in ('/items/search', '/items/bis', '/characters/exp', '/characters/pop-flags', '/accounts/list',
                      '/accounts/logout/'):
             self.assertIn(f'href="{link}"', html)
 
