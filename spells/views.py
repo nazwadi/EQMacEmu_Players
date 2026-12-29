@@ -1,4 +1,3 @@
-import json
 from django.http import Http404
 from django.shortcuts import render
 from django.core.exceptions import ObjectDoesNotExist
@@ -11,6 +10,7 @@ from spells.models import SpellExpansion, SpellPatchHistory
 from spells.sources import PLAYER_SOURCES, SOURCES, spell_sources
 from spells.utils import calc_buff_duration
 from spells.utils import linked_names, prep_spell_data
+from spells.vendors import SPELL_CLASSES, get_buy_list
 from django.db.models import Q
 
 
@@ -167,32 +167,12 @@ def buy_spells(request, class_id):
     :param class_id: a class id field unique identifier
     :return: Http response
     """
-    clsid = str(class_id) if class_id in [2, 3, 4, 5, 6, 8, 10, 11, 12, 13, 14, 15] else None
-    filename = f'static/spell_data/spell_buy.json'
-    with open(filename, 'r') as json_file:
-        spell_list = json.load(json_file)
-    try:
-        spells = spell_list[clsid]
-    except KeyError:
+    if class_id not in SPELL_CLASSES:
         raise Http404("Sorry, that class id doesn't exist, or the class doesn't cast spells.")
-
-    for spell in spells:
-        if spell['purchase_location_info'] != "None":
-            grouped_locations = {}
-            purchase_locations = spell['purchase_location_info'].split(';')
-            for location in purchase_locations:
-                merchant = location.split(',')
-                zone_key = merchant[3]
-                merchant_id = merchant[0].replace(' ', '')
-                merchant_info = merchant[1]
-                if zone_key not in grouped_locations:
-                    grouped_locations.update({zone_key: []})
-                grouped_locations[zone_key].append({'id': merchant_id, 'info': merchant_info})
-                spell['purchase_location_info'] = grouped_locations
     return render(request=request,
                   template_name="spells/buy.html",
-                  context={"class_id": clsid,
-                           "spells": spells},
+                  context={"class_id": str(class_id),
+                           "spells": get_buy_list(class_id)},
                   )
 
 

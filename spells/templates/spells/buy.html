@@ -35,13 +35,13 @@
                                 <td class="min"><a href="/items/view/{{ s.item_id }}" class="link" target="_blank">{{ s.item_name }}</a>
                                 </td>
                                 <td class="min col-2">
-                                    {{ s.item_price|multiply:s.item_rate | calculate_item_price|safe }}
+                                    {{ s.price|calculate_item_price|safe }}
                                 </td>
                                 <td>
-                                    {% if s.purchase_location_info != "None" %}
+                                    {% if s.vendors %}
                                         <ul>
                                             {# Output the grouped information with links #}
-                                            {% for zone_key, merchants in s.purchase_location_info.items %}
+                                            {% for zone_key, merchants in s.vendors.items %}
                                                 <li>{{ zone_key }}:
                                                     {% for merchant in merchants %}
                                                         <a class="link" href="/npcs/view/{{ merchant.id }}">
