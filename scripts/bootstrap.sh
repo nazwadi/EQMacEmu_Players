@@ -8,9 +8,6 @@
 
 set -e
 
-echo "==> Generating per-class spell data..."
-python manage.py generate_spell_data
-
 echo "==> Importing Best-in-Slot data from markdown..."
 python manage.py import_bis_from_markdown
 

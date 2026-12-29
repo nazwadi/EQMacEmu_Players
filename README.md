@@ -63,13 +63,12 @@ This runs the following commands in order — you can also run them individually
 
 | Command | What it does |
 |---|---|
-| `generate_spell_data` | Builds per-class spell JSON files used by character spell tabs |
 | `import_bis_from_markdown` | Seeds the Best-in-Slot table from `items/templates/items/best_in_slot/` |
 | `resolve_bis_item_ids` | Matches BIS entry names to item IDs in the game database |
 | `compute_item_expansions --seed-ranges` | Populates the item ID → expansion range table with defaults |
 | `compute_item_expansions` | Infers each item's expansion from zone provenance and ID ranges |
 
-**Re-running after game DB updates:** `generate_spell_data` and `compute_item_expansions --force` should be re-run whenever the game database receives a significant content update.
+**Re-running after game DB updates:** `compute_item_expansions --force` should be re-run whenever the game database receives a significant content update.
 
 **Adjusting item expansion ranges:** Edit the ranges via the Django admin (*Item Expansion ID Ranges*), then run `python manage.py compute_item_expansions --force` to recompute. Individual item exceptions can be pinned by setting `is_override=True` on the item's *Item Expansion* admin entry.
 

@@ -27,6 +27,8 @@ TRIGGER_LIMIT_EFFECTS = (232,)
 
 TRAP_TYPE_DEBUFF = 0  # trapTypeDebuff (zone/trap.h): effectvalue is the spell cast
 
+ITEM_TYPE_SPELL = 20  # ItemTypeSpell (common/item_data.h), "spells and tomes": scrolleffect is the spell
+
 # key: (label, tooltip, CSS class from spells/css/spell_sources.css), in display order
 SOURCES = {
     "scroll": ("Scroll", "Learned from a spell scroll", "spell-source-scroll"),
@@ -45,6 +47,25 @@ def _ids(cursor, sql, params):
     return {row[0] for row in cursor.fetchall()}
 
 
+def scroll_items(spell_ids):
+    """
+    Map each spell ID that has a spell scroll to its scrolls, [(item_id, item_name), ...] by item ID.
+
+    Spells with no scroll are left out.
+    """
+    spell_ids = sorted(set(spell_ids))
+    if not spell_ids:
+        return {}
+    marks = ", ".join(["%s"] * len(spell_ids))
+    cursor = connections["game_database"].cursor()
+    cursor.execute(f"SELECT scrolleffect, id, Name FROM items WHERE itemtype = {ITEM_TYPE_SPELL} "
+                   f"AND scrolleffect IN ({marks}) ORDER BY id", spell_ids)
+    scrolls = {}
+    for spell_id, item_id, item_name in cursor.fetchall():
+        scrolls.setdefault(spell_id, []).append((item_id, item_name))
+    return scrolls
+
+
 def spell_sources(spell_ids):
     """
     Map each spell ID to its source keys, in SOURCES order.
@@ -59,8 +80,8 @@ def spell_sources(spell_ids):
     cursor = connections["game_database"].cursor()
 
     found = {
-        "scroll": _ids(cursor, f"SELECT scrolleffect FROM items WHERE itemtype = 20 AND scrolleffect IN ({marks})",
-                       spell_ids),
+        "scroll": _ids(cursor, f"SELECT scrolleffect FROM items WHERE itemtype = {ITEM_TYPE_SPELL} "
+                               f"AND scrolleffect IN ({marks})", spell_ids),
         "aa": _ids(cursor, f"SELECT spell_id FROM aa_actions WHERE spell_id IN ({marks}) "
                            f"UNION SELECT spellid FROM altadv_vars WHERE spellid IN ({marks})", spell_ids * 2)
               | (AA_EXTRA_SPELL_IDS & set(spell_ids)),

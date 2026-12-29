@@ -7,7 +7,9 @@ from common.constants import SE
 from common.constants import RACES
 from common.constants import ZONE_SHORT_TO_LONG
 from common.constants import SPELL_TARGETS
+from .models import SpellExpansion
 from .se_utils import describe_se_ac
+from .sources import scroll_items
 
 FEAR_MAX_LEVEL = 52
 
@@ -1077,3 +1079,87 @@ def calc_buff_duration(level, formula, duration):
             return 65534
         case _:  # Unknown formula
             return 0
+
+
+# Rule Character:MaxLevel (Server/common/ruletypes.h). A class can scribe a spell once its level reaches the
+# spell's classes<N> value (Client::OPMemorizeSpell, zone/client_process.cpp), so a value above this (255 for
+# "not this class", 254 as on AA spells) is one no player of that class reaches; 0 is unset (CanUseSpell).
+MAX_PLAYER_LEVEL = 65
+
+# Abbreviations of player classes 1-15, the classes1-classes15 columns of spells_new (common/classes.h)
+CLASS_ABBREVIATIONS = ("WAR", "CLR", "PAL", "RNG", "SHD", "DRU", "MNK", "BRD", "ROG", "SHM",
+                       "NEC", "WIZ", "MAG", "ENC", "BST")
+
+_CLASS_SPELL_FIELDS = ("id", "name", "custom_icon", "mana", "skill", "target_type", "not_player_spell",
+                       *(f"classes{n}" for n in range(1, len(CLASS_ABBREVIATIONS) + 1)))
+
+
+def usable_spell_level(level) -> bool:
+    """True when a spells_new classes<N> value is a level a player of that class can reach."""
+    return level is not None and 1 <= level <= MAX_PLAYER_LEVEL
+
+
+def group_class_spells(spells, class_id: int, scrolls: dict, expansions: dict, scribed_spell_ids=()) -> dict:
+    """
+    Group a class's spells by the level the class gets them, keeping those with a spell scroll or in the
+    spell book. Spells keep their order within a level.
+
+    A not_player_spell spell is left out unless it is in the spell book: the server's list of spells a
+    player can scribe skips them (Client::GetScribeableSpells, zone/client.cpp). Harm Touch (88) is one;
+    a Shadow Knight casts it from the ability slot (Client::Handle_OP_CastSpell, zone/client_packet.cpp),
+    even though a "Spell: Harm Touch" item exists.
+
+    :param spells: SpellsNew rows (or objects with the same attributes)
+    :param class_id: player class 1-15
+    :param scrolls: {spell_id: [(item_id, item_name), ...]}, from spells.sources.scroll_items
+    :param expansions: {spell_id: expansion}, from SpellExpansion; spells without one get None
+    :param scribed_spell_ids: spell IDs in the character's spell book
+    :return: {level: [{'spell_id', 'name', 'level', 'custom_icon', 'classes', 'mana', 'skill',
+                       'target_type', 'scrolls', 'expansion'}, ...]}
+    """
+    scribed_spell_ids = set(scribed_spell_ids)
+    spell_list = {}
+    for spell in spells:
+        level = getattr(spell, f"classes{class_id}")
+        if not usable_spell_level(level):
+            continue
+        if spell.id not in scribed_spell_ids and (spell.id not in scrolls or spell.not_player_spell):
+            continue
+        classes = [(abbreviation, getattr(spell, f"classes{n}"))
+                   for n, abbreviation in enumerate(CLASS_ABBREVIATIONS, start=1)]
+        spell_list.setdefault(level, []).append({
+            "spell_id": spell.id,
+            "name": spell.name,
+            "level": level,
+            "custom_icon": spell.custom_icon,
+            "classes": [(abbreviation, lvl) for abbreviation, lvl in classes if usable_spell_level(lvl)],
+            "mana": spell.mana,
+            "skill": spell.skill,
+            "target_type": spell.target_type,
+            "scrolls": scrolls.get(spell.id, []),
+            "expansion": expansions.get(spell.id),
+        })
+    return spell_list
+
+
+def get_class_spell_list(class_id: int, scribed_spell_ids=()) -> dict:
+    """
+    A class's player spells by level, from the game database: every player spell the class can use at
+    levels 1 to MAX_PLAYER_LEVEL that has a spell scroll, plus any in the character's spell book.
+
+    :param class_id: player class 1-15; any other value gives {}
+    :param scribed_spell_ids: spell IDs in the character's spell book
+    :return: see group_class_spells
+    """
+    if not 1 <= class_id <= len(CLASS_ABBREVIATIONS):
+        return {}
+    level_field = f"classes{class_id}"
+    spells = list(SpellsNew.objects
+                  .filter(**{f"{level_field}__gte": 1, f"{level_field}__lte": MAX_PLAYER_LEVEL})
+                  .only(*_CLASS_SPELL_FIELDS)
+                  .order_by(level_field, "name", "id"))
+    spell_ids = [spell.id for spell in spells]
+    scrolls = scroll_items(spell_ids)
+    # SpellExpansion lives in a different database from SpellsNew, so this can't be a join
+    expansions = dict(SpellExpansion.objects.filter(id__in=spell_ids).values_list("id", "expansion"))
+    return group_class_spells(spells, class_id, scrolls, expansions, scribed_spell_ids)

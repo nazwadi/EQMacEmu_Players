@@ -1,11 +1,8 @@
 """
 utils.py - reusable utility functions used in character views
 """
-import json
-
 from collections import namedtuple
 
-from django.core.exceptions import ObjectDoesNotExist
 from django.db import connections
 
 from accounts.models import LoginServerAccounts
@@ -19,6 +16,7 @@ from common.models.guilds import Guilds
 from common.models.guilds import GuildMembers
 from common.models.guilds import GuildRanks
 from common.models.zones import Zone
+from spells.utils import get_class_spell_list
 
 
 def get_character_inventory(character_id: int) -> tuple:
@@ -162,16 +160,12 @@ def get_skill_information(character_id: int):
 
 
 def get_spell_information(character_id: int, class_id: int):
-    scribed_spells = CharacterSpells.objects.filter(id=character_id)
-    character_spells = []
-    for spell in scribed_spells:
-        try:
-            character_spells.append(spell.spell_id.id)
-        except ObjectDoesNotExist:
-            continue
-    filename = f'static/spell_data/{class_id}.json'
-    with open(filename, 'r') as json_file:
-        spell_list = json.load(json_file)
+    """
+    The character's scribed spell IDs, and its class's spells by level (spells.utils.get_class_spell_list).
+    """
+    # character_spells rows are (id = character id, slot_id, spell_id): ZoneDatabase::SaveCharacterSpell
+    character_spells = set(CharacterSpells.objects.filter(id=character_id).values_list('spell_id', flat=True))
+    spell_list = get_class_spell_list(class_id, scribed_spell_ids=character_spells)
     return character_spells, spell_list
 
 
