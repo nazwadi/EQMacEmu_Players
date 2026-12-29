@@ -57,6 +57,18 @@ class ClassSpellListTests(SimpleTestCase):
         spell_list = group_class_spells(spells, 5, scrolls, {}, scribed_spell_ids=[89])
         self.assertEqual([entry["spell_id"] for entry in spell_list[1]], [89])
 
+    def test_server_content_leaves_out_later_expansions_and_levels_unless_scribed(self):
+        from common.expansion import ServerContent
+        spells = [spell(1, "Luclin", classes12=55), spell(2, "Planar", classes12=55), spell(3, "Unmapped", classes12=55),
+                  spell(4, "Sixty-one", classes12=61), spell(5, "Scribed planar", classes12=58)]
+        scrolls = {n: [(100 + n, "s")] for n in range(1, 6)}
+        expansions = {1: 3, 2: 4, 4: 3, 5: 4}
+        spell_list = group_class_spells(spells, 12, scrolls, expansions, scribed_spell_ids=[5],
+                                        content=ServerContent(3, 60))
+        self.assertEqual({level: [e["spell_id"] for e in entries] for level, entries in spell_list.items()},
+                         {55: [1, 3], 58: [5]})
+        self.assertEqual(len(group_class_spells(spells, 12, scrolls, expansions)), 3)
+
     def test_class_column_lists_usable_classes_only(self):
         entry = group_class_spells([spell(1, "Shared", classes2=34, classes3=39, classes6=254, classes15=65)],
                                    2, {1: [(101, "s")]}, {})[34][0]

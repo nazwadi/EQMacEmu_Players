@@ -159,13 +159,14 @@ def get_skill_information(character_id: int):
     return character_magic_songs, character_skills
 
 
-def get_spell_information(character_id: int, class_id: int):
+def get_spell_information(character_id: int, class_id: int, content=None):
     """
-    The character's scribed spell IDs, and its class's spells by level (spells.utils.get_class_spell_list).
+    The character's scribed spell IDs, and its class's spells by level (spells.utils.get_class_spell_list),
+    filtered by content (a common.expansion.ServerContent) unless it is None.
     """
     # character_spells rows are (id = character id, slot_id, spell_id): ZoneDatabase::SaveCharacterSpell
     character_spells = set(CharacterSpells.objects.filter(id=character_id).values_list('spell_id', flat=True))
-    spell_list = get_class_spell_list(class_id, scribed_spell_ids=character_spells)
+    spell_list = get_class_spell_list(class_id, scribed_spell_ids=character_spells, content=content)
     return character_spells, spell_list
 
 

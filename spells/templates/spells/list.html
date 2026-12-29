@@ -21,6 +21,9 @@
                 {% else %}
                     <h2 class="col-12 text-center eq-header">{{ class_id|player_class }} Spells by Level</h2>
                 {% endif %}
+                <div class="col-12 d-flex justify-content-center pt-3">
+                    {% include "includes/expansion_switch.html" %}
+                </div>
                 <div class="col-12">
                     <ul class="nav justify-content-center py-3">
                         {% for  level, spell in spells.items %}

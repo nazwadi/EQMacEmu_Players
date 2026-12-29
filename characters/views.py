@@ -6,6 +6,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import connections
 
+from common.expansion import content_filter, expansion_view
 from common.models.characters import Characters
 from common.models.characters import CharacterCurrency
 from common.models.characters import CharacterLanguages
@@ -136,7 +137,8 @@ def view_character(request, character_name):
                                                            deity_id=character.deity)
 
         character_spells, spell_list = get_spell_information(character_id=character.id,
-                                                             class_id=character.class_name)
+                                                             class_id=character.class_name,
+                                                             content=content_filter(request))
 
         discovered_items = DiscoveredItems.objects.filter(char_name=character.name)
 
@@ -178,6 +180,7 @@ def view_character(request, character_name):
                           "non_casters": non_casters,
                           "time_played": time_played,
                           "spell_list": spell_list,
+                          "expansion_view": expansion_view(request),
                       }
                       )
 

@@ -7,6 +7,7 @@ from django.contrib.auth.decorators import login_required
 from django.db import connections, transaction
 from django.views.decorators.http import require_http_methods, require_safe
 from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.vary import vary_on_cookie
 from django.http import Http404
 
 from items.models import BISEntry, BISRevision, ItemExpansion, ItemPatchHistory, SLOT_ORDER, ITEM_EXPANSION_CHOICES
@@ -15,6 +16,7 @@ from items.utils import get_race_bitmask
 from items.utils import build_stat_query
 from items.utils import get_item_effect_names
 from common.constants import PLAYER_CLASSES
+from common.expansion import content_filter, expansion_view
 from common.constants import PLAYER_RACES
 from common.constants import EQUIPMENT_SLOTS
 from common.constants import ITEM_TYPES
@@ -346,6 +348,7 @@ def discovered_items(request):
                                "recent_discoveries": recent_discoveries})
 
 
+@vary_on_cookie
 def view_item(request, item_id):
     """
     Defines view for https://url.tld/items/view/<int:pk>
@@ -419,15 +422,23 @@ def view_item(request, item_id):
     # Run a quick sanity check before attempting a more compute-intensive query
     is_sold = cursor.execute("""SELECT item FROM merchantlist WHERE item=%s LIMIT 1""", [item_id])
     sold_by = None
+    content = content_filter(request)
     if is_sold:
-        # If it exists, run the more intensive query
-        cursor.execute("""SELECT npc_types.id, npc_types.name, spawn2.zone, zone.long_name, npc_types.class
+        # If it exists, run the more intensive query. With the server's content only, keep the merchantlist,
+        # spawnentry and spawn2 rows its rules switch on, in zones a player can enter (common/expansion.py).
+        gate, gate_params = '', []
+        if content is not None:
+            for sql, params in (*(content.filter_sql(table) for table in ('merchantlist', 'spawnentry', 'spawn2')),
+                                content.zone_sql('zone')):
+                gate += sql
+                gate_params += params
+        cursor.execute(f"""SELECT npc_types.id, npc_types.name, spawn2.zone, zone.long_name, npc_types.class
                                             FROM npc_types, merchantlist, spawn2, zone, spawnentry
                                             WHERE merchantlist.item=%s
                                                 AND npc_types.id=spawnentry.npcID
                                                 AND spawnentry.spawngroupID=spawn2.spawngroupID
                                                 AND merchantlist.merchantid=npc_types.merchant_id
-                                                AND zone.short_name=spawn2.zone""", [[item_id]])
+                                                AND zone.short_name=spawn2.zone{gate}""", [item_id, *gate_params])
         sold_by_results = cursor.fetchall()
         SoldByTuple = namedtuple('SoldByTuple', ['npc_id', 'npc_name', 'z_short_name', 'z_long_name', 'npc_class'])
         sold_by = dict()
@@ -491,6 +502,8 @@ def view_item(request, item_id):
                       "created_by_these_tradeskill_recipes": created_by_these_tradeskill_recipes,
                       "used_in_these_tradeskill_recipes": used_in_these_tradeskill_recipes,
                       "sold_by": sold_by,
+                      "in_merchant_lists": bool(is_sold),
+                      "expansion_view": expansion_view(request),
                       "forage": forage,
                       "ground_spawns": ground_spawns,
                       "related_quests": related_quests,

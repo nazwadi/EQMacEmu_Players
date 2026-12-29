@@ -9,10 +9,13 @@ join the server uses to load a zone's merchant lists (zone/zone.cpp, Zone::GetMe
 The server opens a shop window only for an NPC of class Merchant (Client::Handle_OP_ShopRequest in
 zone/client_packet.cpp; Class::Merchant is 41 in common/classes.h).
 
-Like the "Sold by" list on the item page, this does not apply the server's content filters
-(min/max_expansion and content flags on merchantlist, spawnentry and spawn2).
+Given a common.expansion.ServerContent, it keeps only what the server's rules switch on: merchantlist, spawnentry
+and spawn2 rows ContentFilterCriteria passes, zones a player can enter, and spells from the current expansion or
+earlier (spell_expansion; a spell with no row there is kept) up to the level cap.
 """
 from django.db import connections
+
+from spells.models import SpellExpansion
 
 # Classes that scribe spells or songs (the classes the buy page has always listed).
 SPELL_CLASSES = (2, 3, 4, 5, 6, 8, 10, 11, 12, 13, 14, 15)
@@ -68,7 +71,7 @@ def build_buy_list(scroll_rows, vendor_rows):
     return spells
 
 
-def get_buy_list(class_id):
+def get_buy_list(class_id, content=None):
     """
     Read the scrolls a class can scribe, and the NPCs that sell them, from the game database.
 
@@ -77,6 +80,7 @@ def get_buy_list(class_id):
     zone/client.cpp use the same two tests).
 
     :param class_id: one of SPELL_CLASSES
+    :param content: a common.expansion.ServerContent to filter by, or None for everything
     :return: see build_buy_list
     """
     if class_id not in SPELL_CLASSES:
@@ -90,10 +94,20 @@ def get_buy_list(class_id):
             WHERE s.{level_column} < 255 AND s.not_player_spell = 0
             ORDER BY s.{level_column}, s.name, i.id""")
         scroll_rows = cursor.fetchall()
+        if content is not None:
+            scroll_rows = [row for row in scroll_rows if content.allows_level(row[2])]
+            expansions = dict(SpellExpansion.objects.filter(id__in={row[0] for row in scroll_rows})
+                              .values_list('id', 'expansion'))
+            scroll_rows = [row for row in scroll_rows if content.allows_expansion(expansions.get(row[0]))]
         vendor_rows = []
         item_ids = sorted({row[4] for row in scroll_rows})
         if item_ids:
             placeholders = ', '.join(['%s'] * len(item_ids))
+            gate, gate_params = '', []
+            if content is not None:
+                for sql, params in (*(content.filter_sql(table) for table in ('ml', 'se', 's2')), content.zone_sql('z')):
+                    gate += sql
+                    gate_params += params
             cursor.execute(f"""
                 SELECT DISTINCT ml.item, nt.id, nt.name, COALESCE(z.long_name, s2.zone) AS zone_name
                 FROM merchantlist ml
@@ -101,7 +115,7 @@ def get_buy_list(class_id):
                 JOIN spawnentry se ON se.npcID = nt.id
                 JOIN spawn2 s2 ON s2.spawngroupID = se.spawngroupID
                 LEFT JOIN zone z ON z.short_name = s2.zone
-                WHERE ml.item IN ({placeholders}) AND nt.class = %s
-                ORDER BY zone_name, nt.name, nt.id""", [*item_ids, MERCHANT_CLASS])
+                WHERE ml.item IN ({placeholders}) AND nt.class = %s{gate}
+                ORDER BY zone_name, nt.name, nt.id""", [*item_ids, MERCHANT_CLASS, *gate_params])
             vendor_rows = cursor.fetchall()
     return build_buy_list(scroll_rows, vendor_rows)

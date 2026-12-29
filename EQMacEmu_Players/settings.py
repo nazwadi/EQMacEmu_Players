@@ -46,6 +46,12 @@ RAID_SCHEDULER_DISCORD_WEBHOOK_URL = os.environ.get("RAID_SCHEDULER_DISCORD_WEBH
 SITE_URL = os.environ.get("SITE_URL", "http://localhost:8000")
 # The site's name, as citations of its pages give it
 SITE_NAME = os.environ.get("SITE_NAME", "EQ Archives")
+# Optional: what "current expansion" means on pages that can show only the game server's content (common/expansion.py).
+# Unset, they come from the game database's rules (Expansion:CurrentExpansion, Character:MaxLevel).
+CURRENT_EXPANSION = int(os.environ["CURRENT_EXPANSION"]) if os.environ.get("CURRENT_EXPANSION") else None
+MAX_PLAYER_LEVEL = int(os.environ["MAX_PLAYER_LEVEL"]) if os.environ.get("MAX_PLAYER_LEVEL") else None
+# What those pages show a visitor who hasn't chosen: "current" (the server's expansion) or "all" (an archive of them all)
+EXPANSION_DEFAULT_VIEW = "all" if os.environ.get("EXPANSION_DEFAULT_VIEW", "current").strip().lower() == "all" else "current"
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent

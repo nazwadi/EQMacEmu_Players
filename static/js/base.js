@@ -56,3 +56,16 @@ document.addEventListener('DOMContentLoaded', function () {
         setCollapsed(!isCollapsed);
     });
 });
+
+// Expansion switch (templates/includes/expansion_switch.html): remember the choice in a cookie for a year, then
+// reload, since the server builds the filtered page
+document.addEventListener('click', function (event) {
+    const button = event.target.closest('[data-expansion-view]');
+    if (!button) return;
+    const container = button.closest('[data-expansion-cookie]');
+    if (!container) return;
+    const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+    document.cookie = container.dataset.expansionCookie + '=' + encodeURIComponent(button.dataset.expansionView)
+        + '; path=/; max-age=31536000; SameSite=Lax' + secure;
+    window.location.reload();
+});

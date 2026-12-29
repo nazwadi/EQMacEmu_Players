@@ -15,6 +15,9 @@
                 {% else %}
                     <h2 class="text-center eq-header">{{ class_id|intword|player_class }} Spells by Level</h2>
                 {% endif %}
+                <div class="col-12 d-flex justify-content-center pt-3">
+                    {% include "includes/expansion_switch.html" %}
+                </div>
                 <div class="col-12 p-3 mb-4 eq-window-fancy ">
                     <table class="eq-table">
                         <thead class="eq-table-floating-header">

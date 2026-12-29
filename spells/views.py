@@ -3,7 +3,9 @@ from django.shortcuts import render
 from django.core.exceptions import ObjectDoesNotExist
 from django.db.models import F
 from django.views.decorators.http import require_http_methods, require_safe
+from django.views.decorators.vary import vary_on_cookie
 
+from common.expansion import content_filter, expansion_view
 from common.models.spells import SpellsNew
 from common.models.items import Items
 from spells.models import SpellExpansion, SpellPatchHistory
@@ -83,6 +85,7 @@ def search(request):
 
 
 @require_safe
+@vary_on_cookie
 def list_spells(request, class_id):
     """
     Defines view for https://url.tld/spells/list/<int:pk>
@@ -134,6 +137,7 @@ def list_spells(request, class_id):
         case _:
             result = None
     spells = dict()
+    content = content_filter(request)
     if result is not None:
         class_spells = list(result)
         # One query for every spell's expansion instead of one per spell.
@@ -146,6 +150,8 @@ def list_spells(request, class_id):
         names = linked_names(class_spells)
         for spell in class_spells:
             expansion = expansions.get(spell.id)
+            if content is not None and not (content.allows_level(spell.level) and content.allows_expansion(expansion)):
+                continue
             spell_effects = prep_spell_data(spell, names)
             if spell.level in spells:
                 spells[spell.level].append({"spell": spell, "spell_effects": spell_effects, "expansion": expansion})
@@ -154,11 +160,13 @@ def list_spells(request, class_id):
     return render(request=request,
                   template_name="spells/list.html",
                   context={"class_id": clsid,
-                           "spells": spells},
+                           "spells": spells,
+                           "expansion_view": expansion_view(request)},
                   )
 
 
 @require_safe
+@vary_on_cookie
 def buy_spells(request, class_id):
     """
     Defines view for https://url.tld/spells/buy/<int:pk>
@@ -172,7 +180,8 @@ def buy_spells(request, class_id):
     return render(request=request,
                   template_name="spells/buy.html",
                   context={"class_id": str(class_id),
-                           "spells": get_buy_list(class_id)},
+                           "spells": get_buy_list(class_id, content_filter(request)),
+                           "expansion_view": expansion_view(request)},
                   )
 
 

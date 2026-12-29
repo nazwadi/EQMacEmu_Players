@@ -1099,7 +1099,7 @@ def usable_spell_level(level) -> bool:
     return level is not None and 1 <= level <= MAX_PLAYER_LEVEL
 
 
-def group_class_spells(spells, class_id: int, scrolls: dict, expansions: dict, scribed_spell_ids=()) -> dict:
+def group_class_spells(spells, class_id: int, scrolls: dict, expansions: dict, scribed_spell_ids=(), content=None) -> dict:
     """
     Group a class's spells by the level the class gets them, keeping those with a spell scroll or in the
     spell book. Spells keep their order within a level.
@@ -1114,6 +1114,8 @@ def group_class_spells(spells, class_id: int, scrolls: dict, expansions: dict, s
     :param scrolls: {spell_id: [(item_id, item_name), ...]}, from spells.sources.scroll_items
     :param expansions: {spell_id: expansion}, from SpellExpansion; spells without one get None
     :param scribed_spell_ids: spell IDs in the character's spell book
+    :param content: a common.expansion.ServerContent: leave out spells above its level cap or from a later
+        expansion, unless they are in the spell book; None keeps them
     :return: {level: [{'spell_id', 'name', 'level', 'custom_icon', 'classes', 'mana', 'skill',
                        'target_type', 'scrolls', 'expansion'}, ...]}
     """
@@ -1124,6 +1126,9 @@ def group_class_spells(spells, class_id: int, scrolls: dict, expansions: dict, s
         if not usable_spell_level(level):
             continue
         if spell.id not in scribed_spell_ids and (spell.id not in scrolls or spell.not_player_spell):
+            continue
+        if (content is not None and spell.id not in scribed_spell_ids
+                and not (content.allows_level(level) and content.allows_expansion(expansions.get(spell.id)))):
             continue
         classes = [(abbreviation, getattr(spell, f"classes{n}"))
                    for n, abbreviation in enumerate(CLASS_ABBREVIATIONS, start=1)]
@@ -1142,13 +1147,14 @@ def group_class_spells(spells, class_id: int, scrolls: dict, expansions: dict, s
     return spell_list
 
 
-def get_class_spell_list(class_id: int, scribed_spell_ids=()) -> dict:
+def get_class_spell_list(class_id: int, scribed_spell_ids=(), content=None) -> dict:
     """
     A class's player spells by level, from the game database: every player spell the class can use at
     levels 1 to MAX_PLAYER_LEVEL that has a spell scroll, plus any in the character's spell book.
 
     :param class_id: player class 1-15; any other value gives {}
     :param scribed_spell_ids: spell IDs in the character's spell book
+    :param content: see group_class_spells
     :return: see group_class_spells
     """
     if not 1 <= class_id <= len(CLASS_ABBREVIATIONS):
@@ -1162,4 +1168,4 @@ def get_class_spell_list(class_id: int, scribed_spell_ids=()) -> dict:
     scrolls = scroll_items(spell_ids)
     # SpellExpansion lives in a different database from SpellsNew, so this can't be a join
     expansions = dict(SpellExpansion.objects.filter(id__in=spell_ids).values_list("id", "expansion"))
-    return group_class_spells(spells, class_id, scrolls, expansions, scribed_spell_ids)
+    return group_class_spells(spells, class_id, scrolls, expansions, scribed_spell_ids, content)
