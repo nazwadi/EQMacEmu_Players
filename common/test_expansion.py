@@ -117,7 +117,8 @@ class VisitorChoiceTests(SimpleTestCase):
             request.COOKIES[expansion.EXPANSION_COOKIE] = cookie
         return request
 
-    def test_cookie_and_default(self):
+    @mock.patch.object(expansion, 'server_content', return_value=ServerContent(3, 60))
+    def test_cookie_and_default(self, _):
         # the archive shows everything unless someone chooses otherwise
         self.assertTrue(expansion.shows_all(self.request()))
         self.assertTrue(expansion.shows_all(self.request('all')))
@@ -138,10 +139,29 @@ class VisitorChoiceTests(SimpleTestCase):
             self.assertEqual(view['content'], luclin)
         with mock.patch.object(expansion, 'server_content', return_value=ServerContent(EXPANSION_ALL, 65)):
             self.assertIsNone(expansion.content_filter(self.request()))
-            self.assertIsNone(expansion.expansion_view(self.request()))
+            self.assertIsNone(expansion.content_filter(self.request('current')))  # nothing for the rules to hide
+            view = expansion.expansion_view(self.request('current'))
+            self.assertTrue(view['showing_all'])
+            self.assertIsNone(view['server'])  # no "Server's expansion" option
         with mock.patch.object(expansion, 'server_content', return_value=None):  # game database unreadable
             self.assertIsNone(expansion.content_filter(self.request()))
-            self.assertIsNone(expansion.expansion_view(self.request()))
+            self.assertTrue(expansion.expansion_view(self.request())['showing_all'])
+
+    def test_an_era_filters_as_a_server_set_to_it(self):
+        flagged = ServerContent(EXPANSION_ALL, 65, ('May1999',), ('Classic_OldWorldDrops',))
+        with mock.patch.object(expansion, 'server_content', return_value=flagged):
+            content = expansion.content_filter(self.request('era-1'))
+            self.assertEqual(content, ServerContent(1, 65, ('May1999',), ('Classic_OldWorldDrops',)))
+            self.assertFalse(expansion.shows_all(self.request('era-1')))
+            view = expansion.expansion_view(self.request('era-1'))
+            self.assertEqual((view['selected'], view['era']), ('era-1', 1))
+            self.assertEqual(view['content'].expansion_name, 'The Ruins of Kunark')
+        with mock.patch.object(expansion, 'server_content', return_value=None):
+            self.assertEqual(expansion.content_filter(self.request('era-0')), ServerContent(0, 65))
+
+    def test_unknown_eras_are_ignored(self):
+        for value in ('era-5', 'era-', 'era-x', 'era--1'):
+            self.assertIsNone(expansion.chosen_era(self.request(value)), value)
 
 
 class SwitchTemplateTests(SimpleTestCase):
@@ -164,7 +184,22 @@ class SwitchTemplateTests(SimpleTestCase):
         html = self.render('current')
         self.assertIn('expansion-switch-filtered', html)
         self.assertIn('Filtered by your setting:', html)
-        self.assertIn('showing only The Shadows of Luclin, up to level 60.', html)
+        self.assertIn("showing the server's expansion, The Shadows of Luclin, and earlier, up to level 60.", html)
+        self.assertIn('<option value="current" selected>', html)
+
+    def test_an_era(self):
+        html = self.render('era-2')
+        self.assertIn('expansion-switch-filtered', html)
+        self.assertIn('showing The Scars of Velious and earlier.', html)
+        self.assertIn('<option value="era-2" selected>Velious</option>', html)
+
+    def test_the_eras_are_offered_on_any_site(self):
+        from django.template.loader import render_to_string
+        with mock.patch.object(expansion, 'server_content', return_value=ServerContent(EXPANSION_ALL, 65)):
+            html = render_to_string('includes/expansion_switch.html',
+                                    {'expansion_view': expansion.expansion_view(RequestFactory().get('/'))})
+        self.assertIn('value="era-0"', html)
+        self.assertNotIn('value="current"', html)
 
     @override_settings(EXPANSION_DEFAULT_VIEW='current')
     def test_a_sites_default_filter_says_so(self):

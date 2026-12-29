@@ -1,8 +1,9 @@
 {% comment %}
-The expansion switch on a page that can show only the game server's content (common/expansion.py).
+The expansion switch on a page that can show less than the whole game database (common/expansion.py).
 Context: expansion_view (common.expansion.expansion_view); nothing shows when it is None.
-By default the page shows everything. While a filter is on, the line is marked (a filter icon, a gold edge) and says
-what it hides and whose setting it is, so nobody mistakes a filtered page for the whole archive.
+A visitor shows every expansion (the default), one era and earlier, or, when the server's rules leave something out,
+the server's expansion. While a filter is on, the line is marked (a filter icon, a gold edge) and says what it hides
+and whose setting it is, so nobody mistakes a filtered page for the whole archive.
 {% endcomment %}
 {% if expansion_view %}
     <div class="expansion-switch{% if not expansion_view.showing_all %} expansion-switch-filtered{% endif %} d-flex flex-wrap align-items-center gap-2 mb-3"
@@ -13,17 +14,25 @@ what it hides and whose setting it is, so nobody mistakes a filtered page for th
             {% else %}
                 <i class="fas fa-filter me-1" aria-hidden="true"></i>
                 <span class="fw-semibold">Filtered by {% if expansion_view.chosen %}your{% else %}this site's{% endif %} setting:</span>
-                showing only {{ expansion_view.content.expansion_name }}{% if expansion_view.content.caps_level %}, up to level {{ expansion_view.content.max_level }}{% endif %}.
+                {% if expansion_view.era is not None %}
+                    showing {{ expansion_view.content.expansion_name }} and earlier.
+                {% else %}
+                    showing the server's expansion, {{ expansion_view.content.expansion_name }}, and earlier{% if expansion_view.content.caps_level %}, up to level {{ expansion_view.content.max_level }}{% endif %}.
+                {% endif %}
                 Later content is hidden.
             {% endif %}
         </span>
-        <div class="btn-group btn-group-sm" role="group" aria-label="Expansions shown">
-            <button type="button" class="btn btn-outline-secondary{% if expansion_view.showing_all %} active{% endif %}"
-                    data-expansion-view="{{ expansion_view.all }}"
-                    aria-pressed="{% if expansion_view.showing_all %}true{% else %}false{% endif %}">All expansions</button>
-            <button type="button" class="btn btn-outline-secondary{% if not expansion_view.showing_all %} active{% endif %}"
-                    data-expansion-view="{{ expansion_view.current }}"
-                    aria-pressed="{% if expansion_view.showing_all %}false{% else %}true{% endif %}">Server's expansion only</button>
-        </div>
+        <label class="visually-hidden" for="expansion-view-select">Expansions shown</label>
+        <select id="expansion-view-select" class="form-select form-select-sm w-auto" data-expansion-select>
+            <option value="{{ expansion_view.all }}"{% if expansion_view.selected == expansion_view.all %} selected{% endif %}>All expansions</option>
+            {% if expansion_view.server %}
+                <option value="{{ expansion_view.current }}"{% if expansion_view.selected == expansion_view.current %} selected{% endif %}>Server's expansion ({{ expansion_view.server.expansion_name }}{% if expansion_view.server.caps_level %}, level {{ expansion_view.server.max_level }}{% endif %})</option>
+            {% endif %}
+            <optgroup label="An era and earlier">
+                {% for value, name in expansion_view.eras %}
+                    <option value="{{ value }}"{% if expansion_view.selected == value %} selected{% endif %}>{{ name }}</option>
+                {% endfor %}
+            </optgroup>
+        </select>
     </div>
 {% endif %}

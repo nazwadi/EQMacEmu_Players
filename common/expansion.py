@@ -16,10 +16,12 @@ What the server's rules allow, from the TAKP server source:
 - A player can't zone into a zone whose zone.expansion is above the current expansion (Client::Handle_OP_ZoneChange,
   zone/zoning.cpp).
 
-Visitors choose with the EXPANSION_COOKIE cookie ("current" or "all"); without one, pages follow
-settings.EXPANSION_DEFAULT_VIEW, which is "all": the archive shows everything unless someone chooses otherwise, and a
-filtered page says so (templates/includes/expansion_switch.html). Settings CURRENT_EXPANSION and MAX_PLAYER_LEVEL, when set, are used instead of the
-game database's rules.
+Visitors choose with the EXPANSION_COOKIE cookie: "all", "current" (the server's rules) or an era, "era-0" (Classic)
+to "era-4" (Planes of Power), for researching one period on any site, whatever its server's rules. An era filters as
+a TAKP server set to that expansion would: by min/max_expansion, zone.expansion and the server's content flags, with
+no level cap. Without a cookie, pages follow settings.EXPANSION_DEFAULT_VIEW, which is "all": the archive shows
+everything unless someone chooses otherwise, and a filtered page says so (templates/includes/expansion_switch.html).
+Settings CURRENT_EXPANSION and MAX_PLAYER_LEVEL, when set, are used instead of the game database's rules.
 """
 import time
 from dataclasses import dataclass
@@ -44,6 +46,8 @@ RULE_DEFAULTS = {'Expansion:CurrentExpansion': EXPANSION_ALL, 'Character:MaxLeve
 EXPANSION_COOKIE = 'expansion_view'
 SHOW_ALL = 'all'
 SHOW_CURRENT = 'current'
+ERA_PREFIX = 'era-'
+ERA_SHORT_NAMES = {0: 'Classic', 1: 'Kunark', 2: 'Velious', 3: 'Luclin', 4: 'Planes of Power'}
 
 CACHE_SECONDS = 600
 
@@ -166,41 +170,87 @@ def _read_server_content():
     )
 
 
+def era_value(era):
+    """The cookie value for an era: era-0 (Classic) to era-4 (Planes of Power)."""
+    return f'{ERA_PREFIX}{era}'
+
+
+def chosen_view(request):
+    """SHOW_ALL, SHOW_CURRENT or an era's value, from the visitor's cookie; None if they haven't chosen."""
+    chosen = request.COOKIES.get(EXPANSION_COOKIE)
+    if chosen in (SHOW_ALL, SHOW_CURRENT) or chosen in {era_value(e) for e in EXPANSION_NAMES}:
+        return chosen
+    return None
+
+
+def chosen_era(request):
+    """The era the visitor chose (0-4), or None."""
+    chosen = chosen_view(request) or ''
+    return int(chosen[len(ERA_PREFIX):]) if chosen.startswith(ERA_PREFIX) else None
+
+
+def era_content(era):
+    """What a TAKP server set to this expansion shows: its expansion, no level cap, the server's content flags."""
+    content = server_content()
+    return ServerContent(expansion=era, max_level=RULE_DEFAULTS['Character:MaxLevel'],
+                         flags_enabled=content.flags_enabled if content else (),
+                         flags_disabled=content.flags_disabled if content else ())
+
+
 def default_view():
     """settings.EXPANSION_DEFAULT_VIEW: SHOW_ALL (the default) or SHOW_CURRENT."""
     return SHOW_CURRENT if getattr(settings, 'EXPANSION_DEFAULT_VIEW', SHOW_ALL) == SHOW_CURRENT else SHOW_ALL
 
 
 def shows_all(request):
-    """True when the visitor chose to see every expansion, or hasn't chosen and the site's default is all."""
-    chosen = request.COOKIES.get(EXPANSION_COOKIE)
-    if chosen not in (SHOW_ALL, SHOW_CURRENT):
-        chosen = default_view()
-    return chosen == SHOW_ALL
+    """
+    True when nothing is filtered: the visitor chose every expansion, or chose the server's expansion (or hasn't
+    chosen, and the site's default is the server's expansion) and the server's rules switch everything on.
+    """
+    if chosen_era(request) is not None:
+        return False
+    if (chosen_view(request) or default_view()) == SHOW_ALL:
+        return True
+    content = server_content()
+    return content is None or not content.restricts
 
 
 def content_filter(request):
     """
-    The ServerContent to filter by, or None to show everything: the visitor shows all expansions, the server's rules
-    switch everything on, or the game database can't be read.
+    The ServerContent to filter by, or None to show everything: the visitor shows all expansions, or the server's
+    expansion when its rules switch everything on (or the game database can't be read).
     """
+    era = chosen_era(request)
+    if era is not None:
+        return era_content(era)
     if shows_all(request):
         return None
-    content = server_content()
-    if content is None or not content.restricts:
-        return None
-    return content
+    return server_content()
 
 
 def expansion_view(request):
     """
-    What a page's expansion switch shows: None when the server's rules switch everything on (no switch is needed),
-    else {'showing_all': bool, 'chosen': whether the visitor chose (else the site's default applies),
-    'content': ServerContent, 'cookie': EXPANSION_COOKIE}.
+    What a page's expansion switch shows:
+    {'showing_all': bool, 'chosen': whether the visitor chose (else the site's default applies),
+     'selected': the option shown as chosen, 'era': the era chosen or None,
+     'content': the ServerContent filtered by, or the server's when nothing is filtered (may be None),
+     'server': the server's ServerContent when its rules leave something out (the "Server's expansion" option), else None,
+     'eras': [(value, name)], 'cookie', 'all', 'current'}.
     """
-    content = server_content()
-    if content is None or not content.restricts:
-        return None
-    return {'showing_all': shows_all(request),
-            'chosen': request.COOKIES.get(EXPANSION_COOKIE) in (SHOW_ALL, SHOW_CURRENT),
-            'content': content, 'cookie': EXPANSION_COOKIE, 'all': SHOW_ALL, 'current': SHOW_CURRENT}
+    server = server_content()
+    restricting = server if server is not None and server.restricts else None
+    era = chosen_era(request)
+    showing_all = shows_all(request)
+    if era is not None:
+        selected = era_value(era)
+    elif showing_all:
+        selected = SHOW_ALL
+    else:
+        selected = SHOW_CURRENT
+    return {'showing_all': showing_all,
+            'chosen': chosen_view(request) is not None,
+            'selected': selected, 'era': era,
+            'content': content_filter(request) or server,
+            'server': restricting,
+            'eras': [(era_value(e), name) for e, name in ERA_SHORT_NAMES.items()],
+            'cookie': EXPANSION_COOKIE, 'all': SHOW_ALL, 'current': SHOW_CURRENT}
