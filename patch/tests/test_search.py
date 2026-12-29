@@ -78,9 +78,23 @@ class ExportFilenameTests(SimpleTestCase):
 
 
 class SourceFilterTests(SimpleTestCase):
-    def test_only_known_values_filter(self):
+    def test_special_values(self):
         self.assertEqual(source_filter('none'), NO_SOURCE)
         self.assertEqual(source_filter(' none '), NO_SOURCE)
         self.assertEqual(source_filter('translated'), TRANSLATED)
-        for value in ('', None, 'None', 'Translated', 'allakhazam', '1'):
+
+    def test_empty_means_any_source(self):
+        for value in ('', None, '   '):
             self.assertEqual(source_filter(value), '', value)
+
+    def test_any_other_value_is_a_source_name(self):
+        self.assertEqual(source_filter(' eqic.net '), 'eqic.net')
+        self.assertEqual(source_filter("Dolalin's eq-archives"), "Dolalin's eq-archives")
+        self.assertEqual(len(source_filter('x' * 300)), 100)
+
+    def test_export_file_names_say_which_source(self):
+        from patch.views import source_file_part
+        self.assertEqual(source_file_part(NO_SOURCE), 'no-source')
+        self.assertEqual(source_file_part(TRANSLATED), 'translated')
+        self.assertEqual(source_file_part("Dolalin's eq-archives"), 'dolalins-eq-archives')
+        self.assertEqual(source_file_part(''), '')

@@ -123,9 +123,11 @@ TRANSLATED = 'translated'  # and for messages whose text is a translation
 
 
 def source_filter(value: str) -> str:
-    """The source filter an address asks for: NO_SOURCE, TRANSLATED, or '' for any source."""
-    value = (value or '').strip()
-    return value if value in (NO_SOURCE, TRANSLATED) else ''
+    """
+    The source filter an address asks for: NO_SOURCE, TRANSLATED, a source's name (the messages credited to it,
+    their first source), or '' for any source.
+    """
+    return (value or '').strip()[:100]
 
 
 def search_patches(search_query='', start_date='', end_date='', tag='', sort='date', source='') -> SearchResult:
@@ -166,6 +168,11 @@ def search_patches(search_query='', start_date='', end_date='', tag='', sort='da
         # The credited source, the first in the list, is a translation.
         where_sql += (f" AND (SELECT s.translated_from FROM {sources} s WHERE s.patch_message_id ="
                       f" {PatchMessage._meta.db_table}.id ORDER BY s.position, s.id LIMIT 1) <> ''")
+    elif source_filter(source):
+        # Credited to this source: it is the first in the message's list.
+        where_sql += (f" AND (SELECT s.name FROM {sources} s WHERE s.patch_message_id ="
+                      f" {PatchMessage._meta.db_table}.id ORDER BY s.position, s.id LIMIT 1) = %s")
+        params.append(source_filter(source))
     if sort == 'relevance' and query.fulltext_query:
         order_by = 'relevance DESC, patch_date DESC, patch_number_this_date ASC'
     else:

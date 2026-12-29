@@ -538,6 +538,7 @@
                                 {% if source %}
                                     Source:
                                     {% if source.url %}<a href="{{ source.url }}" rel="nofollow noopener" target="_blank">{{ source.name }}</a>{% else %}{{ source.name }}{% endif %}{% if source.translated_from %}, translated from {{ source.translated_from }}{% endif %}{% if source.posted %}, posted {{ source.posted }}{% endif %}.{% if source.note %} {{ source.note }}{% endif %}
+                                    <a href="{% url 'patch:index' %}?source={{ source.name|urlencode }}" class="small">All messages credited to {{ source.name }}</a>
                                 {% else %}
                                     No source yet: the site has this text, but where it was first published hasn't been
                                     identified. <a href="{% url 'patch:index' %}?source=none">Messages with no source yet</a>

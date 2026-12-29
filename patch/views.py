@@ -114,8 +114,7 @@ def coverage(request):
 
     total = len(days)
     # Each source, with how many messages credit it and how many more it has a copy of.
-    credited = Counter(PatchMessage.objects.annotate(credited=credited_source_field('name'))
-                       .exclude(credited__isnull=True).values_list('credited', flat=True))
+    credited = dict(credited_source_counts())
     copies = Counter(name for name, _ in set(PatchSource.objects.filter(position__gt=0)
                                              .values_list('name', 'patch_message_id')))
     sources = sorted(({'source_name': name, 'n': credited.get(name, 0), 'copies': copies.get(name, 0)}
@@ -140,6 +139,14 @@ def coverage(request):
         'with_other_dates': PatchMessage.objects.filter(date_claims__isnull=False).distinct().count(),
         'with_versions': PatchMessage.objects.filter(variant_of__isnull=False).count(),
     })
+
+
+def credited_source_counts():
+    """(name, number of messages credited to it) for each source credited on a message, most messages first."""
+    from collections import Counter
+    credited = Counter(PatchMessage.objects.annotate(credited=credited_source_field('name'))
+                       .exclude(credited__isnull=True).values_list('credited', flat=True))
+    return sorted(credited.items(), key=lambda item: (-item[1], item[0].lower()))
 
 
 def moved_patch(slug: str, view_name: str):
@@ -197,6 +204,7 @@ def index(request):
             'all_tags': all_tags,
             'active_tag': active_tag,
             'active_source': active_source,
+            'credited_sources': credited_source_counts(),
             'filter_query': filter_query,
             'date_range': date_range(),
         })
@@ -213,6 +221,8 @@ def index(request):
         elif active_source == TRANSLATED:
             patches_qs = (patches_qs.annotate(credited_language=credited_source_field('translated_from'))
                           .exclude(credited_language__isnull=True).exclude(credited_language=''))
+        elif active_source:
+            patches_qs = patches_qs.annotate(credited=credited_source_field('name')).filter(credited=active_source)
 
         patches_by_year = patches_qs.values('patch_year', 'title', 'slug', 'patch_date', 'body_plaintext')
 
@@ -260,6 +270,7 @@ def index(request):
             'all_tags': all_tags,
             'active_tag': active_tag,
             'active_source': active_source,
+            'credited_sources': credited_source_counts(),
             'filter_query': filter_query,
             'date_range': date_range(),
         })
@@ -410,8 +421,13 @@ def exported_messages(request):
         messages_ = list(patches.filter(id__in=ids).order_by('patch_date', 'patch_number_this_date'))
     name = '-'.join(part for part in ('everquest-patches', slugify(get.get('q', ''))[:40],
                                       slugify(get.get('tag', '')),
-                                      {NO_SOURCE: 'no-source', TRANSLATED: 'translated'}.get(source_filter(get.get('source', '')), '')) if part)
+                                      source_file_part(source_filter(get.get('source', '')))) if part)
     return messages_, name
+
+
+def source_file_part(source: str) -> str:
+    """The part of an export's file name that names its source filter."""
+    return {NO_SOURCE: 'no-source', TRANSLATED: 'translated'}.get(source, slugify(source)[:40])
 
 
 def export_filename(name: str, patches, extension: str) -> str:

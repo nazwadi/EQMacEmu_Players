@@ -687,8 +687,23 @@
                     <a href="{% url 'patch:index' %}{% if active_tag %}?tag={{ active_tag|urlencode }}{% endif %}" class="tag-filter-btn {% if not active_source %}active{% endif %}">Any</a>
                     <a href="?source=none{% if active_tag %}&amp;tag={{ active_tag|urlencode }}{% endif %}" class="tag-filter-btn {% if active_source == 'none' %}active{% endif %}">No source yet</a>
                     <a href="?source=translated{% if active_tag %}&amp;tag={{ active_tag|urlencode }}{% endif %}" class="tag-filter-btn {% if active_source == 'translated' %}active{% endif %}">Translated</a>
+                    {# Any one source: the messages credited to it (their first source) #}
+                    <form method="get" action="{% url 'patch:index' %}" class="source-pick d-inline-flex align-items-center gap-1">
+                        {% if active_tag %}<input type="hidden" name="tag" value="{{ active_tag }}">{% endif %}
+                        <label for="source-pick" class="visually-hidden">Credited to</label>
+                        <select id="source-pick" name="source" class="form-select form-select-sm w-auto" onchange="this.form.submit()">
+                            <option value=""{% if not active_source or active_source == 'none' or active_source == 'translated' %} selected{% endif %}>Credited to…</option>
+                            {% for name, count in credited_sources %}
+                                <option value="{{ name }}"{% if active_source == name %} selected{% endif %}>{{ name }} ({{ count }})</option>
+                            {% endfor %}
+                        </select>
+                        <noscript><button type="submit" class="tag-filter-btn">Show</button></noscript>
+                    </form>
                     <a href="{% url 'patch:coverage' %}#sources" class="tag-filter-how">About sources</a>
                 </div>
+                {% if active_source and active_source != 'none' and active_source != 'translated' %}
+                    <p class="small mb-3">Showing the messages credited to <strong>{{ active_source }}</strong>, the first place each one's text was found. <a href="{% url 'patch:index' %}{% if active_tag %}?tag={{ active_tag|urlencode }}{% endif %}">Show every source</a></p>
+                {% endif %}
 
                 <!-- Sticky Year Navigation -->
                 <div class="year-nav-sticky card">
