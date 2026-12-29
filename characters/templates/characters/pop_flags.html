@@ -1,0 +1,265 @@
+{% extends 'characters/base.html' %}
+
+{% block title %}PoP Flags Checker - {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}Check which Planes of Power zones a character can enter, from Seer Mal Nae`Shi's output or the character's own flags.{% endblock %}
+
+{% block content %}
+<style>
+.pop-flags-page { max-width: 1200px; margin: 0 auto; }
+.pop-opt-header {
+    font-family: menuetto, serif; font-size: 17px; color: #fcc721;
+    text-shadow: 0 0 3px #000, 1px 2px 5px #000;
+    border-bottom: 1px solid rgba(200,170,60,0.2);
+    padding-bottom: 6px; margin-bottom: 8px; letter-spacing: 0.03em;
+}
+.pop-section-header {
+    background: rgba(100,90,60,0.3); border-left: 3px solid #8a7a50;
+    padding: 5px 10px; margin: 14px 0 5px;
+    font-family: menuetto, serif; color: #c4a050; font-size: 15px; letter-spacing: 0.04em;
+}
+.pop-cb-row {
+    display: flex; align-items: flex-start; gap: 8px;
+    font-size: 14px; color: #b0a88c; line-height: 1.4; padding: 4px 0; cursor: pointer;
+}
+.pop-cb-row input[type=checkbox] { flex-shrink: 0; margin-top: 3px; accent-color: #8a7a50; cursor: pointer; }
+.pop-cb-row:hover { color: #d4c89e; }
+.pop-cb-cmd { font-size: 11px; color: #6a6050; white-space: nowrap; }
+@media (min-width: 768px) { .pop-cb-col { border-left: 1px solid rgba(255,255,255,0.06); padding-left: 20px !important; } }
+.pop-cb-scroll { max-height: 420px; overflow-y: auto; padding-right: 6px; }
+.pop-input {
+    background: #1a1810; border: 1px solid rgba(255,255,255,0.15); color: #c0b89a; font-size: 14px;
+}
+.pop-input:focus { background: #1a1810; color: #e0d8ba; }
+.result-section { border: 1px solid rgba(255,255,255,0.07); border-radius: 3px; margin-bottom: 10px; overflow: hidden; }
+.result-section-title {
+    padding: 8px 16px; font-family: menuetto, serif; font-size: 17px; letter-spacing: 0.05em;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+.result-section-body { padding: 10px 16px; font-size: 14px; line-height: 1.7; }
+.result-section-body ul { margin: 0; padding-left: 20px; }
+.result-section-body li { margin-bottom: 4px; }
+.pop-chain { display: inline-block; font-size: 12px; opacity: 0.75; margin-right: 6px; }
+.pop-needs { font-size: 12px; opacity: 0.8; }
+.sect-now .result-section-title     { background: rgba(30,70,30,0.5);  color: #7dbf7d; }
+.sect-now .result-section-body      { color: #c4dfc4; }
+.sect-unlock .result-section-title  { background: rgba(60,55,25,0.5);  color: #c4a050; }
+.sect-unlock .result-section-body   { color: #d4c090; }
+.sect-unknown .result-section-title { background: rgba(30,55,80,0.5);  color: #80b4d8; }
+.sect-unknown .result-section-body  { color: #a0c0d8; }
+.sect-blocked .result-section-title { background: rgba(80,15,15,0.5);  color: #d06060; }
+.sect-blocked .result-section-body  { color: #c09090; }
+.sect-done .result-section-title    { background: rgba(15,55,15,0.5);  color: #5ab85a; }
+.sect-done .result-section-body     { color: #90c890; }
+.pop-progress-wrap { background: rgba(0,0,0,0.35); border-radius: 3px; height: 6px; overflow: hidden; margin: 4px 0; }
+.pop-progress-bar { height: 100%; background: linear-gradient(90deg, #4a7a4a, #7dbf7d); border-radius: 3px; }
+.pop-progress-label { font-size: 13px; color: #6a8868; letter-spacing: 0.02em; margin-bottom: 12px; }
+.pop-note { font-size: 13px; color: #908070; }
+.pop-zone-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px 8px; padding: 4px 0; }
+@media (max-width: 991px) { .pop-zone-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 575px) { .pop-zone-grid { grid-template-columns: 1fr; } }
+.pop-zone-tier {
+    grid-column: 1 / -1; font-family: menuetto, serif; font-size: 12px; color: #8a7a50;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 10px 0 3px; border-bottom: 1px solid rgba(255,255,255,0.05); margin-top: 2px;
+}
+.pop-zone-item {
+    display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 5px 8px;
+    border-radius: 2px; border-left: 3px solid; line-height: 1.3; cursor: help;
+}
+.pop-zone-item.z-open, .pop-zone-item.z-flagged { border-color: #5ab85a; background: rgba(15,50,15,0.3); color: #88c488; }
+.pop-zone-item.z-ready   { border-color: #7aa0d8; background: rgba(20,35,70,0.3);  color: #98b4e0; }
+.pop-zone-item.z-level   { border-color: #b08a30; background: rgba(55,45,10,0.3);  color: #b09040; }
+.pop-zone-item.z-locked  { border-color: #503030; background: rgba(35,12,12,0.2);  color: #8a7070; }
+.pop-zone-item.z-unknown { border-color: #606060; background: rgba(40,40,40,0.2);  color: #a0a0a0; }
+.pop-zone-name { flex: 1; }
+.pop-zone-short { display: block; font-family: monospace; font-size: 11px; opacity: 0.6; margin-top: 1px; }
+.pop-zone-badge { font-size: 11px; white-space: nowrap; opacity: 0.9; flex-shrink: 0; text-align: right; }
+.pop-legend { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 10px; font-size: 12px; }
+.pop-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.pop-swatch { display: inline-block; width: 12px; height: 12px; border-left: 3px solid; }
+</style>
+
+<div class="container-fluid py-4 pop-flags-page">
+    <h2 class="eq-header text-center mb-1" style="font-size: 180%;">Planes of Power Flags Checker</h2>
+    <p class="text-center mb-3" style="color:#a09078; font-size:15px;">
+        Find <strong style="color:#c4a050;">Seer Mal Nae`Shi</strong> in the Plane of Knowledge.
+        Sit down, target her, and say <em>unlock memories</em>, then <em>guided meditation</em>.
+        She answers only while you are sitting.
+    </p>
+
+    {% if user.is_authenticated and owned_character_names %}
+    <div class="eq-window-nested-tan" style="padding:12px 16px; margin-bottom:14px;">
+        <form method="get" action="{% url 'characters:pop_flags' %}" style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:0;">
+            <label for="char-select" style="font-family:menuetto,serif; font-size:15px; color:#c4a050; white-space:nowrap; margin:0;">
+                Load from character:
+            </label>
+            <select id="char-select" name="character" class="form-select pop-input" style="width:auto; min-width:180px;">
+                {% for name in owned_character_names %}
+                    <option value="{{ name }}"{% if name == loaded_character %} selected{% endif %}>{{ name }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="eq-button">Load Flags</button>
+            <span class="pop-note">Reads the character's quest flags and zone flags from the server, including the ones the Seer never mentions.</span>
+        </form>
+    </div>
+    {% endif %}
+    {% if load_error %}
+    <div class="eq-window-nested-tan" style="padding:10px 16px; margin-bottom:14px; color:#d06060;">{{ load_error }}</div>
+    {% endif %}
+
+    <form method="post" action="{% url 'characters:pop_flags' %}" class="eq-window-nested-tan" style="padding: 16px;">
+        {% csrf_token %}
+        <p style="font-size:13px; color:#6a6050; text-align:center; margin-bottom:12px; margin-top:0;">
+            Paste your log <em>and</em> tick lines; both are used together.
+        </p>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="pop-opt-header">Paste Log Text</div>
+                <p style="font-size:14px; color:#908070; margin-bottom:6px;">
+                    Turn on logging, target the Seer, run these, then paste the log here. Extra lines are ignored.
+                </p>
+                <pre style="font-size:13px; color:#806858; background:rgba(0,0,0,0.25); padding:8px; border-radius:3px; margin-bottom:8px; line-height:1.6;">/log on
+/sit
+/say unlock memories
+/say guided meditation
+/log off</pre>
+                <label for="seertext" class="visually-hidden">Seer log text</label>
+                <textarea id="seertext" name="seer_text" class="form-control pop-input" rows="16" spellcheck="false"
+                    style="font-size:13px; font-family:monospace; resize:vertical; min-height:300px;"
+                    placeholder="Paste your log output here...">{{ seer_text }}</textarea>
+                <div style="display:flex; align-items:center; gap:10px; margin-top:10px;">
+                    <label for="level" class="pop-note" style="margin:0;">Your level (optional, for the portals' level tests):</label>
+                    <input id="level" name="level" type="number" min="1" max="65" value="{{ level|default_if_none:'' }}"
+                           class="form-control pop-input" style="width:90px;">
+                </div>
+            </div>
+
+            <div class="col-md-6 pop-cb-col">
+                <div class="pop-opt-header">Tick What the Seer Said</div>
+                <p style="font-size:14px; color:#908070; margin-bottom:6px;">
+                    These are her lines word for word, grouped by flag chain.
+                </p>
+                <div class="pop-cb-scroll">
+                    {% for group in phrase_groups %}
+                        <div class="pop-section-header">{{ group.label }}</div>
+                        {% for item in group.phrases %}
+                            <label class="pop-cb-row">
+                                <input type="checkbox" name="phrase" value="{{ item.phrase.key }}"{% if item.checked %} checked{% endif %}>
+                                <span>{{ item.phrase.text }} <span class="pop-cb-cmd">({{ item.phrase.command }})</span></span>
+                            </label>
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-4" style="display:flex; gap:12px; justify-content:center;">
+            <button type="submit" class="eq-button-fancy">Check My Flags</button>
+            <a href="{% url 'characters:pop_flags' %}" class="eq-button" style="text-decoration:none;">Clear</a>
+        </div>
+    </form>
+
+    {% if result %}
+    <div id="flagResults" style="margin-top:20px;">
+        <div class="pop-note" style="margin-bottom:8px;">
+            {% if mode == 'character' %}
+                Loaded from the server for <strong>{{ loaded_character }}</strong> (level {{ level }}).
+            {% else %}
+                Matched {{ matched|length }} Seer line{{ matched|length|pluralize }} in the pasted text.
+                {% if not matched %}Nothing in the paste matched her lines; only ticked lines were used.{% endif %}
+            {% endif %}
+        </div>
+        <div class="pop-progress-label">{{ result.steps_done }} / {{ result.steps_total }} quest steps complete</div>
+        <div class="pop-progress-wrap"><div class="pop-progress-bar" style="width:{% widthratio result.steps_done result.steps_total 100 %}%"></div></div>
+
+        <div class="result-section" style="margin-top:12px;">
+            <div class="result-section-title" style="background:rgba(40,35,20,0.6); color:#b09050; font-size:15px;">Zone Access</div>
+            <div class="result-section-body" style="padding:8px 12px;">
+                <div class="pop-legend">
+                    <span><span class="pop-swatch" style="border-color:#5ab85a; background:rgba(15,50,15,0.3);"></span><span style="color:#88c488;">Open or flagged</span></span>
+                    <span><span class="pop-swatch" style="border-color:#7aa0d8; background:rgba(20,35,70,0.3);"></span><span style="color:#98b4e0;">Your quest flags give access (the route sets the zone flag)</span></span>
+                    <span><span class="pop-swatch" style="border-color:#b08a30; background:rgba(55,45,10,0.3);"></span><span style="color:#b09040;">Portal lets you in at level L</span></span>
+                    <span><span class="pop-swatch" style="border-color:#503030; background:rgba(35,12,12,0.2);"></span><span style="color:#8a7070;">Locked</span></span>
+                    <span><span class="pop-swatch" style="border-color:#606060; background:rgba(40,40,40,0.2);"></span><span style="color:#a0a0a0;">The Seer does not show this flag</span></span>
+                </div>
+                <div class="pop-zone-grid">
+                    {% for group in result.zones %}
+                        <div class="pop-zone-tier">{{ group.label }}</div>
+                        {% for entry in group.zones %}
+                            <div class="pop-zone-item {% if entry.unknown %}z-unknown{% else %}z-{{ entry.status }}{% endif %}"
+                                 title="{% if entry.status == 'open' %}No zone flag needed.{% elif entry.status == 'flagged' %}The server has this zone flag for the character.{% elif entry.status == 'ready' %}Quest flags met.{% elif entry.status == 'level' %}High enough for the portal's level test.{% elif entry.unknown %}The Seer does not print the flag this zone needs.{% else %}Not yet.{% endif %}&#10;Needs: {{ entry.rule.requirement }}&#10;Route: {{ entry.rule.route }}{% if entry.rule.level %}&#10;The portal also lets in level {{ entry.rule.level }}+.{% endif %}{% if entry.rule.key_item %}&#10;The portal also accepts the {{ entry.rule.key_item }} on your key ring.{% endif %}{% if entry.zone.min_level %}&#10;Zone minimum level: {{ entry.zone.min_level }}.{% endif %}">
+                                <span class="pop-zone-name">{{ entry.zone.long_name }}<span class="pop-zone-short">{{ entry.zone.short_name }}</span></span>
+                                <span class="pop-zone-badge">
+                                    {% if entry.status == 'open' or entry.status == 'flagged' %}&#10003;
+                                    {% elif entry.status == 'ready' %}ready
+                                    {% elif entry.status == 'level' %}L{{ entry.rule.level }}
+                                    {% elif entry.unknown %}?
+                                    {% elif entry.rule.level %}L{{ entry.rule.level }}
+                                    {% else %}&#10005;{% endif %}
+                                </span>
+                            </div>
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+                <div class="pop-note" style="margin-top:8px;">Hover a zone for what it needs and how the zone flag is set.</div>
+            </div>
+        </div>
+
+        {% if result.unlock_ready or result.unlock_waiting %}
+        <div class="result-section sect-unlock">
+            <div class="result-section-title">Checklist Flags</div>
+            <div class="result-section-body"><ul>
+                {% if result.unlock_ready %}
+                    <li>Sit and say <em>unlock memories</em> to the Seer to turn these into character flags: {{ result.unlock_ready|join:", " }}.</li>
+                {% endif %}
+                {% if result.unlock_waiting %}
+                    <li>Kills remembered, waiting for an earlier flag in the same chain: {{ result.unlock_waiting|join:", " }}. Get that flag, then say <em>unlock memories</em>.</li>
+                {% endif %}
+            </ul></div>
+        </div>
+        {% endif %}
+
+        {% if result.now %}
+        <div class="result-section sect-now">
+            <div class="result-section-title">You Can Do Now</div>
+            <div class="result-section-body"><ul>
+                {% for item in result.now %}<li title="{{ item.source }}"><span class="pop-chain">{{ item.chain }}:</span>{{ item.text }}</li>{% endfor %}
+            </ul></div>
+        </div>
+        {% endif %}
+
+        {% if result.unknown %}
+        <div class="result-section sect-unknown">
+            <div class="result-section-title">The Seer Does Not Say</div>
+            <div class="result-section-body">
+                <p class="pop-note" style="margin:0 0 6px;">She prints nothing for these steps, so pasted text cannot show them done. Loading a character from the server can.</p>
+                <ul>
+                {% for item in result.unknown %}<li title="{{ item.source }}"><span class="pop-chain">{{ item.chain }}:</span>{{ item.text }}</li>{% endfor %}
+                </ul>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if result.blocked %}
+        <div class="result-section sect-blocked">
+            <div class="result-section-title">Not Yet</div>
+            <div class="result-section-body"><ul>
+                {% for item in result.blocked %}<li title="{{ item.source }}"><span class="pop-chain">{{ item.chain }}:</span>{{ item.text }}{% if item.needs %} <span class="pop-needs">(needs {{ item.needs }})</span>{% endif %}</li>{% endfor %}
+            </ul></div>
+        </div>
+        {% endif %}
+
+        {% if result.done %}
+        <div class="result-section sect-done">
+            <div class="result-section-title">Completed</div>
+            <div class="result-section-body"><ul>
+                {% for item in result.done %}<li title="{{ item.source }}"><span class="pop-chain">{{ item.chain }}:</span>{{ item.text }}</li>{% endfor %}
+            </ul></div>
+        </div>
+        {% endif %}
+
+        <p class="pop-note">The rules come from the server's quest scripts: the Seer's lines from {{ seer_script }}, and each step's script is shown when you hover it.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
