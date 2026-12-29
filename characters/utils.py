@@ -14,8 +14,11 @@ from common.faction import FactionMods
 from common.models.characters import CharacterSkills
 from common.models.characters import CharacterSpells
 from common.models.faction import FactionListMod
+from common.models.characters import Characters
 from common.models.guilds import Guilds
 from common.models.guilds import GuildMembers
+from common.models.guilds import GuildRanks
+from common.models.zones import Zone
 
 
 def get_character_inventory(character_id: int) -> tuple:
@@ -76,16 +79,74 @@ def get_faction_information(character_id: int, race_id: int, class_id: int, deit
     return final_faction
 
 
-def get_guild_information(character_id: int):
-    guild_members = GuildMembers.objects.filter(char_id=character_id).first()
-    if guild_members is not None:
-        guild_id = guild_members.guild_id
-        guild = Guilds.objects.filter(id=int(guild_id.id)).first()
-        guild_members = GuildMembers.objects.filter(guild_id=guild.id)
-    else:
-        guild = None
+# TAKP common/guilds.h: ranks run 0 to GUILD_MAX_RANK (8).
+GUILD_MAX_RANK = 8
+# The titles TAKP gives ranks 0-2 when a guild has no guild_ranks row for them
+# (BaseGuildManager::_CreateGuild in common/guild_base.cpp). Ranks 3-8 start with no title.
+DEFAULT_GUILD_RANK_TITLES = {0: "Member", 1: "Officer", 2: "Leader"}
 
-    return guild, guild_members
+
+def get_guild_rank_titles(rank_rows) -> dict:
+    """
+    Builds a guild's rank titles the way TAKP's BaseGuildManager::LoadGuilds does: start from the
+    defaults, then a guild_ranks row's title replaces its rank's title, even an empty one.
+    Rows for ranks above GUILD_MAX_RANK are skipped, as TAKP skips them.
+
+    :param rank_rows: (rank, title) pairs from guild_ranks for one guild
+    :return: dict of rank number to title
+    """
+    titles = dict(DEFAULT_GUILD_RANK_TITLES)
+    for rank, title in rank_rows:
+        if rank <= GUILD_MAX_RANK:
+            titles[rank] = title
+    return titles
+
+
+def get_guild_rank_title(rank_titles: dict, rank: int) -> str:
+    """
+    Returns the title to show for a rank. TAKP calls a rank above GUILD_MAX_RANK "Invalid Rank"
+    (BaseGuildManager::GetGuildRankName) and its #guild setrank command shows an untitled rank as
+    "Nameless".
+    """
+    if rank > GUILD_MAX_RANK:
+        return "Invalid Rank"
+    return rank_titles.get(rank) or "Nameless"
+
+
+def get_guild_information(character_id: int):
+    """
+    Returns the character's guild, its roster and a summary, or (None, None, None) when the
+    character is in no guild.
+
+    The roster holds only members whose character exists, as TAKP's guild member queries join
+    character_data. Each member gets rank_title and zone_name, and the roster is sorted by rank
+    (higher numbers are senior ranks in TAKP), then level, then name.
+    """
+    member = GuildMembers.objects.filter(char_id=character_id).first()
+    if member is None:
+        return None, None, None
+    guild = Guilds.objects.filter(id=member.guild_id_id).first()
+    if guild is None:
+        return None, None, None
+
+    guild_members = list(GuildMembers.objects.filter(guild_id=guild.id)
+                         .select_related('char_id')
+                         .order_by('-rank', '-char_id__level', 'char_id__name'))
+    rank_titles = get_guild_rank_titles(
+        GuildRanks.objects.filter(guild_id=guild.id).values_list('rank', 'title'))
+    zone_names = dict(Zone.objects.filter(
+        zone_id_number__in={m.char_id.zone_id for m in guild_members}
+    ).values_list('zone_id_number', 'long_name'))
+    for guild_member in guild_members:
+        guild_member.rank_title = get_guild_rank_title(rank_titles, guild_member.rank)
+        guild_member.zone_name = zone_names.get(guild_member.char_id.zone_id, "Unknown")
+
+    guild_summary = {
+        "leader_name": Characters.objects.filter(id=guild.leader).values_list('name', flat=True).first(),
+        "member_count": len(guild_members),
+        "rank_title": get_guild_rank_title(rank_titles, member.rank),
+    }
+    return guild, guild_members, guild_summary
 
 
 def get_skill_information(character_id: int):

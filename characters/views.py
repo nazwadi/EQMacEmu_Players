@@ -143,7 +143,7 @@ def view_character(request, character_name):
         # 0 - Unknown, 1 - Warrior, 7 - Monk, 9 - Rogue
         non_casters = [0, 1, 7, 9]
 
-        guild, guild_members = get_guild_information(character_id=character.id)
+        guild, guild_members, guild_summary = get_guild_information(character_id=character.id)
 
         character_inventory = get_character_inventory(character_id=character.id)
 
@@ -173,6 +173,7 @@ def view_character(request, character_name):
                           "face_image": face_image,
                           "guild": guild,
                           "guild_members": guild_members,
+                          "guild_summary": guild_summary,
                           "last_login": last_login,
                           "non_casters": non_casters,
                           "time_played": time_played,

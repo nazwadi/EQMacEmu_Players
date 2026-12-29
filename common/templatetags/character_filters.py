@@ -134,17 +134,6 @@ def gender_filter(value):
             return "Unknown"
 
 
-@register.filter
-def guild_rank(rank_value):
-    """Convert guild rank number to name"""
-    rank_names = {
-        0: 'Member',
-        1: 'Officer',
-        2: 'Leader',
-    }
-    return rank_names.get(rank_value, 'Member')
-
-
 @register.filter(name='inventory_slot')
 def inventory_slot(value):
     slot = {

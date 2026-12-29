@@ -114,7 +114,7 @@
                                 {% if guild %}
                                     <div class="col" style="margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(123, 113, 74, 0.3);">
                                         <div><span style="font-weight: bold">Guild:</span> {{ guild.name }}</div>
-                                        <div><span style="font-weight: bold">Guild Rank: </span> {{ guild.rank|guild_rank }}</div>
+                                        <div><span style="font-weight: bold">Guild Rank: </span> {{ guild_summary.rank_title }}</div>
                                     </div>
                                 {% endif %}
                             </div>

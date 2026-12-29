@@ -1,5 +1,5 @@
 {% load static %}
-{% load character_filters zone_filters format_filters %}
+{% load character_filters format_filters %}
 {% load humanize %}
 {% block content %}
     <div class="">
@@ -17,6 +17,16 @@
                                     <p>{{ guild.motd }}</p>
                                 </div>
 
+                                <div class="eq-window-nested-tan">
+                                    <div class="eq-window-nested-tan eq-header">
+                                        <h5>Guild Info</h5>
+                                    </div>
+                                    <div style="display: flex; flex-wrap: wrap; gap: 2rem; padding: 0.5rem 0.25rem;">
+                                        <div><strong>Leader:</strong> {{ guild_summary.leader_name|default:"Unknown" }}</div>
+                                        <div><strong>Members:</strong> {{ guild_summary.member_count }}</div>
+                                    </div>
+                                </div>
+
                                 <div class="eq-window-nested-tan" style="overflow-x: auto;">
                                     <table class="eq-table eq-highlight-rows bordered">
                                         <thead class="eq-table-floating-header">
@@ -30,9 +40,6 @@
                                             <th>Alt</th>
                                             <th>Last Online</th>
                                             <th>Public Note</th>
-                                            {% if user_is_guild_leader %}
-                                                <th>Actions</th>
-                                            {% endif %}
                                         </tr>
                                         </thead>
                                         <tbody>
@@ -42,8 +49,8 @@
                                                 <td>{{ member.char_id.level }}</td>
                                                 <td>{{ member.char_id.class_name|player_class }}</td>
                                                 <td>{{ member.char_id.race|player_race }}</td>
-                                                <td>{{ member.rank|guild_rank }}</td>
-                                                <td>{{ member.char_id.zone_id|zone_filter:"long" }}</td>
+                                                <td>{{ member.rank_title }}</td>
+                                                <td>{{ member.zone_name }}</td>
                                                 <td>
                                                     <input id="alt-{{ member.char_id.id }}"
                                                            class="eq-checkbox"
@@ -55,21 +62,6 @@
                                                 </td>
                                                 <td>{{ member.char_id.last_login|datetime_from_timestamp|naturaltime }}</td>
                                                 <td>{{ member.public_note }}</td>
-                                                {% if user_is_guild_leader %}
-                                                    <td>
-                                                    <form method="post"
-                                                          action="{% url 'characters:promote_member' member.char_id.id %}"
-                                                          style="display: flex; gap: 5px; align-items: center;">
-                                                        {% csrf_token %}
-                                                        <select name="new_rank">
-                                                            <option value="0" {% if member.rank == 0 %}selected{% endif %}>Member</option>
-                                                            <option value="1" {% if member.rank == 1 %}selected{% endif %}>Officer</option>
-                                                            <option value="2" {% if member.rank == 2 %}selected{% endif %}>Leader</option>
-                                                        </select>
-                                                        <button type="submit" class="eq-button-fancy">Update</button>
-                                                    </form>
-                                                    </td>
-                                                {% endif %}
                                             </tr>
                                         {% endfor %}
                                         </tbody>
