@@ -72,7 +72,9 @@ This runs the following commands in order — you can also run them individually
 
 **Re-running after game DB updates:** `compute_item_expansions --force` should be re-run whenever the game database receives a significant content update.
 
-**Quest-rewarded spell scrolls:** a spell page's "Scroll (quest)" source comes from `spells/data/quest_scroll_rewards.json`, which is kept in the repository with the quests repository's address and commit it was read from (the site doesn't need the quest scripts itself). After the quests change, run `python manage.py build_quest_scroll_rewards /path/to/quests` and commit the file.
+**Quest-rewarded spell scrolls:** a spell page's "Scroll (quest)" source comes from `spells/data/quest_scroll_rewards.json`, which is kept in the repository with the quests repository's address and commit it was read from (the site doesn't need the quest scripts itself). After the quests change, run `python manage.py build_quest_scroll_rewards /path/to/quests` and commit the file. It also records the NPCs with no spawn point that a script in their zone names, so their loot and wares count as a scroll's source.
+
+**Class spell expansions:** the expansion each class could first get each of its spells in is `spells/data/class_spell_eras.csv`, a plain CSV anyone can reuse; its columns and where each value comes from are described in `spells/class_spell_eras.py`. The class spell lists show it and filter by it. Its levels are TAKP's (the game as of 2002); `python manage.py check_class_spell_eras` lists any differences from your game database.
 
 **Adjusting item expansion ranges:** Edit the ranges via the Django admin (*Item Expansion ID Ranges*), then run `python manage.py compute_item_expansions --force` to recompute. Individual item exceptions can be pinned by setting `is_override=True` on the item's *Item Expansion* admin entry.
 

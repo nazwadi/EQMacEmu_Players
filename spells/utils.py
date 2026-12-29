@@ -1166,6 +1166,20 @@ def get_class_spell_list(class_id: int, scribed_spell_ids=(), content=None) -> d
                   .order_by(level_field, "name", "id"))
     spell_ids = [spell.id for spell in spells]
     scrolls = scroll_items(spell_ids)
+    expansions = class_expansions(class_id, spell_ids)
+    return group_class_spells(spells, class_id, scrolls, expansions, scribed_spell_ids, content)
+
+
+
+def class_expansions(class_id: int, spell_ids) -> dict:
+    """
+    {spell_id: expansion} for a class's spells: the expansion the class could first get each one in
+    (spells/class_spell_eras.py), else the spell's SpellExpansion row.
+    """
+    from .class_spell_eras import class_spell_expansions
+    spell_ids = list(spell_ids)
     # SpellExpansion lives in a different database from SpellsNew, so this can't be a join
     expansions = dict(SpellExpansion.objects.filter(id__in=spell_ids).values_list("id", "expansion"))
-    return group_class_spells(spells, class_id, scrolls, expansions, scribed_spell_ids, content)
+    by_class = class_spell_expansions(class_id)
+    expansions.update((spell_id, by_class[spell_id]) for spell_id in spell_ids if spell_id in by_class)
+    return expansions

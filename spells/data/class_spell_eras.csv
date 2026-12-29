@@ -1,0 +1,2280 @@
+class_id,class,level,spell_id,spell,expansion,expansion_name,basis,introduced
+2,Cleric,1,202,Courage,0,Classic,curated,0
+2,Cleric,1,203,Cure Poison,0,Classic,curated,0
+2,Cleric,1,207,Divine Aura,0,Classic,curated,0
+2,Cleric,1,201,Flash of Light,0,Classic,curated,0
+2,Cleric,1,208,Lull,0,Classic,curated,0
+2,Cleric,1,200,Minor Healing,0,Classic,curated,0
+2,Cleric,1,209,Spook the Dead,0,Classic,curated,0
+2,Cleric,1,14,Strike,0,Classic,curated,0
+2,Cleric,1,205,True North,0,Classic,curated,0
+2,Cleric,1,210,Yaulp,0,Classic,curated,0
+2,Cleric,5,212,Cure Blindness,0,Classic,curated,0
+2,Cleric,5,213,Cure Disease,0,Classic,curated,0
+2,Cleric,5,560,Furor,0,Classic,curated,0
+2,Cleric,5,36,Gate,0,Classic,curated,0
+2,Cleric,5,11,Holy Armor,0,Classic,curated,0
+2,Cleric,5,17,Light Healing,0,Classic,curated,0
+2,Cleric,5,215,Reckless Strength,0,Classic,curated,0
+2,Cleric,5,216,Stun,0,Classic,curated,0
+2,Cleric,5,211,Summon Drink,0,Classic,curated,0
+2,Cleric,5,218,Ward Undead,0,Classic,curated,0
+2,Cleric,9,219,Center,0,Classic,curated,0
+2,Cleric,9,224,Endure Fire,0,Classic,curated,0
+2,Cleric,9,227,Endure Poison,0,Classic,curated,0
+2,Cleric,9,229,Fear,0,Classic,curated,0
+2,Cleric,9,223,Hammer of Wrath,0,Classic,curated,0
+2,Cleric,9,222,Invigor,0,Classic,curated,
+2,Cleric,9,230,Root,0,Classic,curated,0
+2,Cleric,9,2501,Sanctuary,3,The Shadows of Luclin,curated,3
+2,Cleric,9,221,Sense the Dead,0,Classic,curated,0
+2,Cleric,9,501,Soothe,0,Classic,curated,0
+2,Cleric,9,50,Summon Food,0,Classic,curated,0
+2,Cleric,9,231,Word of Pain,0,Classic,curated,0
+2,Cleric,14,35,Bind Affinity,0,Classic,curated,0
+2,Cleric,14,48,Cancel Magic,0,Classic,curated,0
+2,Cleric,14,225,Endure Cold,0,Classic,curated,0
+2,Cleric,14,226,Endure Disease,0,Classic,curated,0
+2,Cleric,14,233,Expulse Undead,0,Classic,curated,0
+2,Cleric,14,234,Halo of Light,0,Classic,curated,0
+2,Cleric,14,12,Healing,0,Classic,curated,0
+2,Cleric,14,235,Invisibility versus Undead,0,Classic,curated,0
+2,Cleric,14,2168,Reanimation,3,The Shadows of Luclin,curated,3
+2,Cleric,14,232,Sense Summoned,0,Classic,curated,0
+2,Cleric,14,16,Smite,0,Classic,curated,0
+2,Cleric,14,485,Symbol of Transal,0,Classic,curated,0
+2,Cleric,19,3575,Blessing of Piety,4,The Planes of Power,curated,4
+2,Cleric,19,47,Calm,0,Classic,curated,0
+2,Cleric,19,2502,Celestial Remedy,3,The Shadows of Luclin,curated,3
+2,Cleric,19,89,Daring,0,Classic,curated,0
+2,Cleric,19,228,Endure Magic,0,Classic,curated,0
+2,Cleric,19,417,Extinguish Fatigue,0,Classic,curated,
+2,Cleric,19,123,Holy Might,0,Classic,curated,0
+2,Cleric,19,2169,Reconstitution,3,The Shadows of Luclin,curated,3
+2,Cleric,19,368,Spirit Armor,0,Classic,curated,0
+2,Cleric,19,248,Ward Summoned,0,Classic,curated,0
+2,Cleric,19,413,Word of Shadow,0,Classic,curated,0
+2,Cleric,19,43,Yaulp II,0,Classic,curated,0
+2,Cleric,24,244,Bravery,0,Classic,curated,0
+2,Cleric,24,95,Counteract Poison,0,Classic,curated,0
+2,Cleric,24,117,Dismiss Undead,0,Classic,curated,0
+2,Cleric,24,15,Greater Healing,0,Classic,curated,0
+2,Cleric,24,37,Hammer of Striking,0,Classic,curated,0
+2,Cleric,24,126,Inspire Fear,0,Classic,curated,0
+2,Cleric,24,2170,Reparation,3,The Shadows of Luclin,curated,3
+2,Cleric,24,486,Symbol of Ryltan,0,Classic,curated,0
+2,Cleric,24,128,Wave of Fear,0,Classic,curated,0
+2,Cleric,29,52,Abundant Drink,0,Classic,curated,0
+2,Cleric,29,2175,Celestial Health,3,The Shadows of Luclin,curated,3
+2,Cleric,29,96,Counteract Disease,0,Classic,curated,0
+2,Cleric,29,130,Divine Barrier,0,Classic,curated,0
+2,Cleric,29,663,Expulse Summoned,0,Classic,curated,0
+2,Cleric,29,18,Guard,0,Classic,curated,0
+2,Cleric,29,1885,Imbue Amber,1,The Ruins of Kunark,curated,1
+2,Cleric,29,1894,Imbue Black Pearl,1,The Ruins of Kunark,curated,1
+2,Cleric,29,1897,Imbue Black Sapphire,1,The Ruins of Kunark,curated,1
+2,Cleric,29,1895,Imbue Diamond,1,The Ruins of Kunark,curated,1
+2,Cleric,29,1888,Imbue Emerald,1,The Ruins of Kunark,curated,1
+2,Cleric,29,1798,Imbue Opal,1,The Ruins of Kunark,curated,1
+2,Cleric,29,1898,Imbue Peridot,1,The Ruins of Kunark,curated,1
+2,Cleric,29,1800,Imbue Plains Pebble,1,The Ruins of Kunark,curated,1
+2,Cleric,29,1896,Imbue Rose Quartz,1,The Ruins of Kunark,curated,1
+2,Cleric,29,1887,Imbue Ruby,1,The Ruins of Kunark,curated,1
+2,Cleric,29,1886,Imbue Sapphire,1,The Ruins of Kunark,curated,1
+2,Cleric,29,1799,Imbue Topaz,1,The Ruins of Kunark,curated,1
+2,Cleric,29,131,Instill,0,Classic,curated,0
+2,Cleric,29,59,Panic the Dead,0,Classic,curated,0
+2,Cleric,29,391,Revive,0,Classic,curated,0
+2,Cleric,29,2503,Sermon of the Righteous,3,The Shadows of Luclin,curated,3
+2,Cleric,29,414,Word of Spirit,0,Classic,curated,0
+2,Cleric,29,329,Wrath,0,Classic,curated,0
+2,Cleric,34,53,Abundant Food,0,Classic,curated,0
+2,Cleric,34,1445,Armor of Protection,2,The Scars of Velious,curated,2
+2,Cleric,34,480,Atone,0,Classic,curated,0
+2,Cleric,34,134,Blinding Luminance,0,Classic,curated,0
+2,Cleric,34,662,Expel Undead,0,Classic,curated,0
+2,Cleric,34,124,Force,0,Classic,curated,0
+2,Cleric,34,504,Frenzied Strength,0,Classic,curated,0
+2,Cleric,34,2171,Renewal,3,The Shadows of Luclin,curated,3
+2,Cleric,34,60,Resist Fire,0,Classic,curated,0
+2,Cleric,34,62,Resist Poison,0,Classic,curated,0
+2,Cleric,34,9,Superior Healing,0,Classic,curated,0
+2,Cleric,34,487,Symbol of Pinzarn,0,Classic,curated,0
+2,Cleric,34,405,Tremor,0,Classic,curated,0
+2,Cleric,34,312,Valor,0,Classic,curated,0
+2,Cleric,34,135,Word of Health,0,Classic,curated,0
+2,Cleric,39,19,Armor of Faith,0,Classic,curated,0
+2,Cleric,39,3576,Blessing of Faith,4,The Planes of Power,curated,4
+2,Cleric,39,13,Complete Healing,0,Classic,curated,0
+2,Cleric,39,115,Dismiss Summoned,0,Classic,curated,0
+2,Cleric,39,127,Invoke Fear,0,Classic,curated,0
+2,Cleric,39,49,Nullify Magic,0,Classic,curated,0
+2,Cleric,39,45,Pacify,0,Classic,curated,0
+2,Cleric,39,2946,Remove Curse,3,The Shadows of Luclin,curated,3
+2,Cleric,39,61,Resist Cold,0,Classic,curated,0
+2,Cleric,39,63,Resist Disease,0,Classic,curated,0
+2,Cleric,39,388,Resuscitate,0,Classic,curated,0
+2,Cleric,39,2504,Sacred Word,3,The Shadows of Luclin,curated,3
+2,Cleric,39,1443,Turning of the Unnatural,2,The Scars of Velious,curated,2
+2,Cleric,39,415,Word of Souls,0,Classic,curated,0
+2,Cleric,44,118,Banish Undead,0,Classic,curated,0
+2,Cleric,44,1444,Celestial Healing,2,The Scars of Velious,curated,2
+2,Cleric,44,406,Earthquake,0,Classic,curated,0
+2,Cleric,44,675,Hammer of Requital,0,Classic,curated,0
+2,Cleric,44,64,Resist Magic,0,Classic,curated,0
+2,Cleric,44,314,Resolution,0,Classic,curated,0
+2,Cleric,44,2172,Restoration,3,The Shadows of Luclin,curated,3
+2,Cleric,44,672,Retribution,0,Classic,curated,0
+2,Cleric,44,488,Symbol of Naltron,0,Classic,curated,0
+2,Cleric,44,3692,Temperance,5,The Legacy of Ykesha,curated,5
+2,Cleric,44,44,Yaulp III,0,Classic,curated,0
+2,Cleric,49,97,Abolish Poison,0,Classic,curated,0
+2,Cleric,49,2505,Armor of the Faithful,3,The Shadows of Luclin,curated,3
+2,Cleric,49,664,Expel Summoned,0,Classic,curated,0
+2,Cleric,49,132,Immobilize,0,Classic,curated,0
+2,Cleric,49,392,Resurrection,0,Classic,curated,0
+2,Cleric,49,20,Shield of Words,0,Classic,curated,0
+2,Cleric,49,125,Sound of Force,0,Classic,curated,0
+2,Cleric,49,416,Word Divine,0,Classic,curated,0
+2,Cleric,49,136,Word of Healing,0,Classic,curated,0
+2,Cleric,50,1411,Improved Invis to Undead,2,The Scars of Velious,curated,2
+2,Cleric,51,1547,Death Pact,1,The Ruins of Kunark,curated,1
+2,Cleric,51,1532,Dread of Night,1,The Ruins of Kunark,curated,1
+2,Cleric,51,1518,Remedy,1,The Ruins of Kunark,curated,1
+2,Cleric,51,1726,Sunskin,1,The Ruins of Kunark,curated,1
+2,Cleric,52,2506,Epitaph of Life,3,The Shadows of Luclin,curated,3
+2,Cleric,52,1536,Heroic Bond,1,The Ruins of Kunark,introduced,1
+2,Cleric,52,1538,Heroic Bond,1,The Ruins of Kunark,curated,1
+2,Cleric,52,1533,Heroism,1,The Ruins of Kunark,curated,1
+2,Cleric,52,1542,Upheaval,1,The Ruins of Kunark,curated,1
+2,Cleric,52,1520,Word of Vigor,1,The Ruins of Kunark,curated,1
+2,Cleric,53,1526,Annul Magic,1,The Ruins of Kunark,curated,1
+2,Cleric,53,1519,Divine Light,1,The Ruins of Kunark,curated,1
+2,Cleric,53,1534,Yaulp IV,1,The Ruins of Kunark,curated,1
+2,Cleric,54,2507,Mark of Retribution,3,The Shadows of Luclin,curated,3
+2,Cleric,54,1543,Reckoning,1,The Ruins of Kunark,curated,1
+2,Cleric,54,2880,Remove Greater Curse,3,The Shadows of Luclin,curated,3
+2,Cleric,54,1535,Symbol of Marzin,1,The Ruins of Kunark,curated,1
+2,Cleric,54,1721,Unswerving Hammer of Faith,1,The Ruins of Kunark,curated,1
+2,Cleric,55,1528,Exile Undead,1,The Ruins of Kunark,curated,1
+2,Cleric,55,1539,Fortitude,1,The Ruins of Kunark,curated,1
+2,Cleric,55,1446,Stun Command,2,The Scars of Velious,curated,2
+2,Cleric,55,1541,Wake of Tranquility,1,The Ruins of Kunark,curated,1
+2,Cleric,56,116,Banish Summoned,1,The Ruins of Kunark,curated,0
+2,Cleric,56,2181,Hammer of Judgement,3,The Shadows of Luclin,curated,3
+2,Cleric,56,2508,Judgement,3,The Shadows of Luclin,curated,3
+2,Cleric,56,1548,Mark of Karn,1,The Ruins of Kunark,curated,1
+2,Cleric,56,133,Paralyzing Earth,1,The Ruins of Kunark,curated,0
+2,Cleric,56,1524,Reviviscence,1,The Ruins of Kunark,curated,1
+2,Cleric,56,2326,Yaulp V,3,The Shadows of Luclin,curated,3
+2,Cleric,57,1540,Aegis,1,The Ruins of Kunark,curated,1
+2,Cleric,57,1537,Bulwark of Faith,1,The Ruins of Kunark,curated,1
+2,Cleric,57,1527,Trepidation,1,The Ruins of Kunark,curated,1
+2,Cleric,57,1521,Word of Restoration,1,The Ruins of Kunark,curated,1
+2,Cleric,58,1525,Antidote,1,The Ruins of Kunark,curated,1
+2,Cleric,58,2509,Blessed Armor of the Risen,3,The Shadows of Luclin,curated,3
+2,Cleric,58,1544,Enforced Reverence,1,The Ruins of Kunark,curated,1
+2,Cleric,58,2182,Ethereal Light,3,The Shadows of Luclin,curated,3
+2,Cleric,58,3135,Hammer of Divinity,3,The Shadows of Luclin,curated,3
+2,Cleric,58,1774,Naltron's Mark,1,The Ruins of Kunark,curated,1
+2,Cleric,59,1522,Celestial Elixir,1,The Ruins of Kunark,curated,1
+2,Cleric,59,2462,Ethereal Remedy,3,The Shadows of Luclin,curated,3
+2,Cleric,59,1545,The Unspoken Word,1,The Ruins of Kunark,curated,1
+2,Cleric,60,1447,Aegolism,2,The Scars of Velious,curated,2
+2,Cleric,60,2122,Ancient: Gift of Aegolism,2,The Scars of Velious,curated,3
+2,Cleric,60,2109,Ancient: High Priest's Bulwark,2,The Scars of Velious,curated,3
+2,Cleric,60,1530,Banishment of Shadows,1,The Ruins of Kunark,curated,1
+2,Cleric,60,2510,Blessing of Aegolism,3,The Shadows of Luclin,curated,3
+2,Cleric,60,1546,Divine Intervention,1,The Ruins of Kunark,curated,1
+2,Cleric,60,2180,Ethereal Elixir,3,The Shadows of Luclin,curated,3
+2,Cleric,60,3136,Hammer of Souls,3,The Shadows of Luclin,curated,3
+2,Cleric,60,2893,Marzin's Mark,3,The Shadows of Luclin,curated,3
+2,Cleric,60,1523,Word of Redemption,1,The Ruins of Kunark,curated,1
+2,Cleric,61,3296,Faith,4,The Planes of Power,level 61-65,4
+2,Cleric,61,3465,Supernal Remedy,4,The Planes of Power,level 61-65,4
+2,Cleric,61,3466,Symbol of Kazad,4,The Planes of Power,level 61-65,4
+2,Cleric,61,3481,Tarnation,4,The Planes of Power,level 61-65,4
+2,Cleric,61,3470,Ward of Gallantry,4,The Planes of Power,level 61-65,4
+2,Cleric,62,3472,Blessing of Reverence,4,The Planes of Power,level 61-65,4
+2,Cleric,62,3476,Condemnation,4,The Planes of Power,level 61-65,4
+2,Cleric,62,3195,Greater Immobilize,4,The Planes of Power,level 61-65,4
+2,Cleric,62,3187,Sermon of Penitence,4,The Planes of Power,level 61-65,4
+2,Cleric,62,3475,Supernal Elixir,4,The Planes of Power,level 61-65,4
+2,Cleric,62,3467,Virtue,4,The Planes of Power,level 61-65,4
+2,Cleric,63,3478,Hammer of Damnation,4,The Planes of Power,level 61-65,4
+2,Cleric,63,3047,Kazad`s Mark,4,The Planes of Power,level 61-65,4
+2,Cleric,63,3482,Sound of Might,4,The Planes of Power,level 61-65,4
+2,Cleric,63,3480,Supernal Light,4,The Planes of Power,level 61-65,4
+2,Cleric,64,3473,Catastrophe,4,The Planes of Power,level 61-65,4
+2,Cleric,64,3468,Destroy Undead,4,The Planes of Power,level 61-65,4
+2,Cleric,64,3592,Imbue Valor,4,The Planes of Power,level 61-65,4
+2,Cleric,64,3469,Mark of Kings,4,The Planes of Power,level 61-65,4
+2,Cleric,64,3196,Petrifying Earth,4,The Planes of Power,level 61-65,4
+2,Cleric,64,3471,Word of Replenishment,4,The Planes of Power,level 61-65,4
+2,Cleric,65,3474,Armor of the Zealot,4,The Planes of Power,level 61-65,4
+2,Cleric,65,3479,Hand of Virtue,4,The Planes of Power,level 61-65,4
+2,Cleric,65,3477,Mark of the Righteous,4,The Planes of Power,level 61-65,4
+2,Cleric,65,3197,Pacification,4,The Planes of Power,level 61-65,4
+2,Cleric,65,3464,The Silent Command,4,The Planes of Power,level 61-65,4
+2,Cleric,65,3186,Yaulp VI,4,The Planes of Power,level 61-65,4
+3,Paladin,1,87,Lay on Hands,0,Classic,curated,
+3,Paladin,9,2581,Cease,3,The Shadows of Luclin,curated,3
+3,Paladin,9,202,Courage,0,Classic,curated,0
+3,Paladin,9,203,Cure Poison,0,Classic,curated,0
+3,Paladin,9,201,Flash of Light,0,Classic,curated,0
+3,Paladin,9,200,Minor Healing,0,Classic,curated,0
+3,Paladin,9,209,Spook the Dead,0,Classic,curated,0
+3,Paladin,9,205,True North,0,Classic,curated,0
+3,Paladin,9,210,Yaulp,0,Classic,curated,0
+3,Paladin,15,213,Cure Disease,0,Classic,curated,0
+3,Paladin,15,2582,Desist,3,The Shadows of Luclin,curated,3
+3,Paladin,15,223,Hammer of Wrath,0,Classic,curated,0
+3,Paladin,15,11,Holy Armor,0,Classic,curated,0
+3,Paladin,15,17,Light Healing,0,Classic,curated,0
+3,Paladin,15,208,Lull,0,Classic,curated,0
+3,Paladin,15,221,Sense the Dead,0,Classic,curated,0
+3,Paladin,15,218,Ward Undead,0,Classic,curated,0
+3,Paladin,22,219,Center,0,Classic,curated,0
+3,Paladin,22,227,Endure Poison,0,Classic,curated,0
+3,Paladin,22,234,Halo of Light,0,Classic,curated,0
+3,Paladin,22,222,Invigor,0,Classic,curated,
+3,Paladin,22,235,Invisibility versus Undead,0,Classic,curated,0
+3,Paladin,22,2168,Reanimation,3,The Shadows of Luclin,curated,3
+3,Paladin,22,215,Reckless Strength,0,Classic,curated,0
+3,Paladin,22,230,Root,0,Classic,curated,0
+3,Paladin,30,228,Endure Magic,2,The Scars of Velious,curated,0
+3,Paladin,30,233,Expulse Undead,0,Classic,curated,0
+3,Paladin,30,37,Hammer of Striking,0,Classic,curated,0
+3,Paladin,30,12,Healing,0,Classic,curated,0
+3,Paladin,30,2583,Instrument of Nife,3,The Shadows of Luclin,curated,3
+3,Paladin,30,2169,Reconstitution,3,The Shadows of Luclin,curated,3
+3,Paladin,30,501,Soothe,0,Classic,curated,0
+3,Paladin,30,368,Spirit Armor,0,Classic,curated,0
+3,Paladin,30,216,Stun,0,Classic,curated,0
+3,Paladin,30,485,Symbol of Transal,0,Classic,curated,0
+3,Paladin,35,2170,Reparation,3,The Shadows of Luclin,curated,3
+3,Paladin,39,48,Cancel Magic,0,Classic,curated,0
+3,Paladin,39,95,Counteract Poison,0,Classic,curated,0
+3,Paladin,39,89,Daring,0,Classic,curated,0
+3,Paladin,39,1453,Divine Purpose,2,The Scars of Velious,curated,2
+3,Paladin,39,2584,Divine Vigor,3,The Shadows of Luclin,curated,3
+3,Paladin,39,226,Endure Disease,0,Classic,curated,0
+3,Paladin,39,15,Greater Healing,0,Classic,curated,0
+3,Paladin,39,18,Guard,0,Classic,curated,0
+3,Paladin,39,391,Revive,3,The Shadows of Luclin,curated,0
+3,Paladin,39,486,Symbol of Ryltan,0,Classic,curated,0
+3,Paladin,39,3577,Wave of Life,4,The Planes of Power,curated,4
+3,Paladin,39,43,Yaulp II,0,Classic,curated,0
+3,Paladin,44,3683,Ethereal Cleansing,5,The Legacy of Ykesha,curated,5
+3,Paladin,49,19,Armor of Faith,1,The Ruins of Kunark,curated,0
+3,Paladin,49,3578,Brell's Steadfast Aegis,4,The Planes of Power,curated,4
+3,Paladin,49,47,Calm,0,Classic,curated,0
+3,Paladin,49,117,Dismiss Undead,0,Classic,curated,0
+3,Paladin,49,693,Divine Might,1,The Ruins of Kunark,curated,1
+3,Paladin,49,123,Holy Might,0,Classic,curated,0
+3,Paladin,49,2946,Remove Curse,3,The Shadows of Luclin,curated,3
+3,Paladin,49,2171,Renewal,3,The Shadows of Luclin,curated,3
+3,Paladin,49,487,Symbol of Pinzarn,0,Classic,curated,0
+3,Paladin,49,2586,Thunder of Karana,3,The Shadows of Luclin,curated,3
+3,Paladin,49,312,Valor,0,Classic,curated,0
+3,Paladin,49,2585,Valor of Marr,3,The Shadows of Luclin,curated,3
+3,Paladin,50,1454,Flame of Light,2,The Scars of Velious,curated,2
+3,Paladin,51,207,Divine Aura,3,The Shadows of Luclin,curated,0
+3,Paladin,51,45,Pacify,1,The Ruins of Kunark,curated,0
+3,Paladin,51,63,Resist Disease,1,The Ruins of Kunark,curated,0
+3,Paladin,52,124,Force,1,The Ruins of Kunark,curated,0
+3,Paladin,52,504,Frenzied Strength,1,The Ruins of Kunark,curated,0
+3,Paladin,52,3684,Light of Life,5,The Legacy of Ykesha,curated,5
+3,Paladin,53,1288,Divine Glory,2,The Scars of Velious,curated,2
+3,Paladin,53,3975,Force of Akera,5,The Legacy of Ykesha,curated,4
+3,Paladin,54,662,Expel Undead,1,The Ruins of Kunark,curated,0
+3,Paladin,54,131,Instill,1,The Ruins of Kunark,curated,0
+3,Paladin,54,2587,Quellious' Word of Tranquility,3,The Shadows of Luclin,curated,3
+3,Paladin,55,1743,Divine Favor,1,The Ruins of Kunark,curated,1
+3,Paladin,55,64,Resist Magic,2,The Scars of Velious,curated,0
+3,Paladin,55,2172,Restoration,3,The Shadows of Luclin,curated,3
+3,Paladin,55,1455,Wave of Healing,2,The Scars of Velious,curated,2
+3,Paladin,56,2588,Breath of Tunare,3,The Shadows of Luclin,curated,3
+3,Paladin,56,96,Counteract Disease,1,The Ruins of Kunark,curated,0
+3,Paladin,56,44,Yaulp III,1,The Ruins of Kunark,curated,0
+3,Paladin,57,9,Superior Healing,1,The Ruins of Kunark,curated,0
+3,Paladin,58,2589,Healing Wave of Prexus,3,The Shadows of Luclin,curated,3
+3,Paladin,58,49,Nullify Magic,1,The Ruins of Kunark,curated,0
+3,Paladin,58,488,Symbol of Naltron,1,The Ruins of Kunark,curated,0
+3,Paladin,59,1283,Celestial Cleansing,2,The Scars of Velious,curated,3
+3,Paladin,59,392,Resurrection,1,The Ruins of Kunark,curated,0
+3,Paladin,60,2590,Brell's Mountainous Barrier,3,The Shadows of Luclin,curated,3
+3,Paladin,60,1456,Divine Strength,2,The Scars of Velious,curated,2
+3,Paladin,60,2880,Remove Greater Curse,3,The Shadows of Luclin,curated,3
+3,Paladin,60,314,Resolution,1,The Ruins of Kunark,curated,0
+3,Paladin,60,20,Shield of Words,1,The Ruins of Kunark,curated,0
+3,Paladin,60,1534,Yaulp IV,2,The Scars of Velious,curated,1
+3,Paladin,61,3195,Greater Immobilize,4,The Planes of Power,level 61-65,4
+3,Paladin,61,1533,Heroism,4,The Planes of Power,level 61-65,1
+3,Paladin,61,62,Resist Poison,4,The Planes of Power,level 61-65,0
+3,Paladin,61,3429,Touch of Nife,4,The Planes of Power,level 61-65,4
+3,Paladin,62,3190,Crusader`s Touch,4,The Planes of Power,level 61-65,4
+3,Paladin,62,3428,Deny Undead,4,The Planes of Power,level 61-65,4
+3,Paladin,62,3245,Force of Akilae,4,The Planes of Power,level 61-65,4
+3,Paladin,62,3422,Ward of Nife,4,The Planes of Power,level 61-65,4
+3,Paladin,63,1411,Improved Invis to Undead,4,The Planes of Power,level 61-65,2
+3,Paladin,63,3430,Light of Nife,4,The Planes of Power,level 61-65,4
+3,Paladin,63,3424,Pious Might,4,The Planes of Power,level 61-65,4
+3,Paladin,63,1535,Symbol of Marzin,4,The Planes of Power,level 61-65,1
+3,Paladin,64,3247,Aura of the Crusader,4,The Planes of Power,level 61-65,4
+3,Paladin,64,1538,Heroic Bond,4,The Planes of Power,level 61-65,1
+3,Paladin,64,3426,Quellious' Word of Serenity,4,The Planes of Power,level 61-65,4
+3,Paladin,64,3485,Supernal Cleansing,4,The Planes of Power,level 61-65,4
+3,Paladin,65,3432,Brell's Stalwart Shield,4,The Planes of Power,level 61-65,4
+3,Paladin,65,1537,Bulwark of Faith,4,The Planes of Power,level 61-65,1
+3,Paladin,65,3246,Shackles of Tunare,4,The Planes of Power,level 61-65,4
+3,Paladin,65,3427,Wave of Marr,4,The Planes of Power,level 61-65,4
+4,Ranger,9,224,Endure Fire,0,Classic,curated,0
+4,Ranger,9,239,Flame Lick,0,Classic,curated,0
+4,Ranger,9,51,Glimpse,0,Classic,curated,0
+4,Ranger,9,240,Lull Animal,0,Classic,curated,0
+4,Ranger,9,200,Minor Healing,0,Classic,curated,0
+4,Ranger,9,26,Skin like Wood,0,Classic,curated,0
+4,Ranger,9,242,Snare,0,Classic,curated,0
+4,Ranger,9,2591,Tangling Weeds,3,The Shadows of Luclin,curated,3
+4,Ranger,15,92,Burst of Fire,0,Classic,curated,0
+4,Ranger,15,247,Camouflage,0,Classic,curated,0
+4,Ranger,15,203,Cure Poison,0,Classic,curated,0
+4,Ranger,15,237,Dance of the Fireflies,0,Classic,curated,0
+4,Ranger,15,269,Feet like Cat,0,Classic,curated,0
+4,Ranger,15,249,Grasping Roots,0,Classic,curated,0
+4,Ranger,15,2592,Hawk Eye,3,The Shadows of Luclin,curated,3
+4,Ranger,15,252,Invoke Lightning,0,Classic,curated,0
+4,Ranger,15,515,Thistlecoat,0,Classic,curated,0
+4,Ranger,22,500,Bind Sight,0,Classic,curated,0
+4,Ranger,22,213,Cure Disease,3,The Shadows of Luclin,curated,0
+4,Ranger,22,225,Endure Cold,0,Classic,curated,0
+4,Ranger,22,86,Enduring Breath,0,Classic,curated,0
+4,Ranger,22,254,Firefist,0,Classic,curated,0
+4,Ranger,22,250,Harmony,0,Classic,curated,0
+4,Ranger,22,91,Ignite,0,Classic,curated,0
+4,Ranger,22,17,Light Healing,0,Classic,curated,0
+4,Ranger,22,241,Panic Animal,0,Classic,curated,0
+4,Ranger,22,263,Skin like Rock,0,Classic,curated,0
+4,Ranger,22,248,Ward Summoned,0,Classic,curated,0
+4,Ranger,29,3565,Flaming Arrow,4,The Planes of Power,curated,4
+4,Ranger,30,516,Barbcoat,0,Classic,curated,0
+4,Ranger,30,48,Cancel Magic,0,Classic,curated,0
+4,Ranger,30,655,Eyes of the Cat,0,Classic,curated,0
+4,Ranger,30,222,Invigor,0,Classic,curated,
+4,Ranger,30,2593,Riftwind's Protection,3,The Shadows of Luclin,curated,3
+4,Ranger,30,256,Shield of Thistles,0,Classic,curated,0
+4,Ranger,30,278,Spirit of Wolf,0,Classic,curated,0
+4,Ranger,30,264,Stinging Swarm,0,Classic,curated,0
+4,Ranger,30,268,Strength of Earth,0,Classic,curated,0
+4,Ranger,39,517,Bramblecoat,0,Classic,curated,0
+4,Ranger,39,3564,Burning Arrow,4,The Planes of Power,curated,4
+4,Ranger,39,1461,Call of Sky,2,The Scars of Velious,curated,2
+4,Ranger,39,513,Calm Animal,0,Classic,curated,0
+4,Ranger,39,419,Careless Lightning,0,Classic,curated,0
+4,Ranger,39,115,Dismiss Summoned,0,Classic,curated,0
+4,Ranger,39,3601,Harmony of Nature,4,The Planes of Power,curated,4
+4,Ranger,39,12,Healing,0,Classic,curated,0
+4,Ranger,39,261,Levitate,0,Classic,curated,0
+4,Ranger,39,2594,Nature's Precision,3,The Shadows of Luclin,curated,3
+4,Ranger,39,80,See Invisible,0,Classic,curated,0
+4,Ranger,39,421,Skin like Steel,0,Classic,curated,0
+4,Ranger,49,691,Call of Flame,0,Classic,curated,0
+4,Ranger,49,76,Ensnaring Roots,0,Classic,curated,0
+4,Ranger,49,2595,Force of Nature,3,The Shadows of Luclin,curated,3
+4,Ranger,49,78,Immolate,0,Classic,curated,0
+4,Ranger,49,60,Resist Fire,0,Classic,curated,0
+4,Ranger,49,129,Shield of Brambles,0,Classic,curated,0
+4,Ranger,49,518,Spikecoat,0,Classic,curated,0
+4,Ranger,49,34,Superior Camouflage,2,The Scars of Velious,curated,0
+4,Ranger,49,425,Wolf Form,0,Classic,curated,0
+4,Ranger,50,1462,Call of Earth,2,The Scars of Velious,curated,2
+4,Ranger,51,512,Ensnare,1,The Ruins of Kunark,curated,0
+4,Ranger,51,1741,Jolt,1,The Ruins of Kunark,curated,1
+4,Ranger,51,1397,Strength of Nature,2,The Scars of Velious,curated,2
+4,Ranger,52,417,Extinguish Fatigue,1,The Ruins of Kunark,curated,
+4,Ranger,52,2596,Falcon Eye,3,The Shadows of Luclin,curated,3
+4,Ranger,52,57,Firestrike,1,The Ruins of Kunark,curated,0
+4,Ranger,53,430,Storm Strength,1,The Ruins of Kunark,curated,0
+4,Ranger,54,259,Drones of Doom,1,The Ruins of Kunark,curated,0
+4,Ranger,54,2597,Jolting Blades,3,The Shadows of Luclin,curated,3
+4,Ranger,54,422,Skin like Diamond,1,The Ruins of Kunark,curated,0
+4,Ranger,55,1463,Call of Fire,2,The Scars of Velious,curated,2
+4,Ranger,55,145,Chloroplast,1,The Ruins of Kunark,curated,0
+4,Ranger,55,1296,Cinder Jolt,2,The Scars of Velious,curated,2
+4,Ranger,55,61,Resist Cold,1,The Ruins of Kunark,curated,0
+4,Ranger,56,539,Chill Sight,1,The Ruins of Kunark,curated,0
+4,Ranger,56,426,Greater Wolf Form,1,The Ruins of Kunark,curated,0
+4,Ranger,56,2598,Mark of the Predator,3,The Shadows of Luclin,curated,3
+4,Ranger,57,15,Greater Healing,1,The Ruins of Kunark,curated,0
+4,Ranger,58,2599,Eagle Eye,3,The Shadows of Luclin,curated,3
+4,Ranger,58,49,Nullify Magic,1,The Ruins of Kunark,curated,0
+4,Ranger,58,432,Shield of Spikes,1,The Ruins of Kunark,curated,0
+4,Ranger,59,1740,Calefaction,1,The Ruins of Kunark,curated,1
+4,Ranger,59,423,Skin like Nature,1,The Ruins of Kunark,curated,0
+4,Ranger,60,1464,Call of the Predator,2,The Scars of Velious,curated,2
+4,Ranger,60,490,Enveloping Roots,1,The Ruins of Kunark,curated,0
+4,Ranger,60,519,Thorncoat,1,The Ruins of Kunark,curated,0
+4,Ranger,60,2600,Warder's Protection,3,The Shadows of Luclin,curated,3
+4,Ranger,61,1526,Annul Magic,4,The Planes of Power,level 61-65,1
+4,Ranger,61,1551,Circle of Winter,4,The Planes of Power,level 61-65,1
+4,Ranger,61,96,Counteract Disease,4,The Planes of Power,level 61-65,0
+4,Ranger,61,95,Counteract Poison,4,The Planes of Power,level 61-65,0
+4,Ranger,61,1529,Exile Summoned,4,The Planes of Power,level 61-65,1
+4,Ranger,62,3419,Call of the Rathe,4,The Planes of Power,level 61-65,4
+4,Ranger,62,1290,Chloroblast,4,The Planes of Power,level 61-65,2
+4,Ranger,62,665,Drifting Death,4,The Planes of Power,level 61-65,0
+4,Ranger,62,356,Shield of Thorns,4,The Planes of Power,level 61-65,0
+4,Ranger,62,3487,Strength of Tunare,4,The Planes of Power,level 61-65,4
+4,Ranger,63,1558,Bladecoat,4,The Planes of Power,level 61-65,1
+4,Ranger,63,1552,Circle of Summer,4,The Planes of Power,level 61-65,1
+4,Ranger,63,3192,Earthen Roots,4,The Planes of Power,level 61-65,4
+4,Ranger,63,3418,Frozen Wind,4,The Planes of Power,level 61-65,4
+4,Ranger,64,3431,Brushfire,4,The Planes of Power,level 61-65,4
+4,Ranger,64,3415,Nature's Rebuke,4,The Planes of Power,level 61-65,4
+4,Ranger,64,1568,Regrowth,4,The Planes of Power,level 61-65,1
+4,Ranger,64,3417,Spirit of the Predator,4,The Planes of Power,level 61-65,4
+4,Ranger,65,3420,Cry of Thunder,4,The Planes of Power,level 61-65,4
+4,Ranger,65,2887,Mask of the Stalker,4,The Planes of Power,level 61-65,3
+4,Ranger,65,1559,Natureskin,4,The Planes of Power,level 61-65,1
+4,Ranger,65,3039,Protection of the Wild,4,The Planes of Power,level 61-65,4
+4,Ranger,65,2517,Spirit of Eagle,4,The Planes of Power,level 61-65,3
+5,Shadow Knight,9,2571,Despair,3,The Shadows of Luclin,curated,3
+5,Shadow Knight,9,340,Disease Cloud,0,Classic,curated,0
+5,Shadow Knight,9,235,Invisibility versus Undead,0,Classic,curated,0
+5,Shadow Knight,9,491,Leering Corpse,0,Classic,curated,0
+5,Shadow Knight,9,341,Lifetap,0,Classic,curated,0
+5,Shadow Knight,9,342,Locate Corpse,0,Classic,curated,0
+5,Shadow Knight,9,221,Sense the Dead,0,Classic,curated,0
+5,Shadow Knight,9,343,Siphon Strength,0,Classic,curated,0
+5,Shadow Knight,15,351,Bone Walk,0,Classic,curated,0
+5,Shadow Knight,15,344,Clinging Darkness,0,Classic,curated,0
+5,Shadow Knight,15,225,Endure Cold,0,Classic,curated,0
+5,Shadow Knight,15,229,Fear,0,Classic,curated,0
+5,Shadow Knight,15,502,Lifespike,0,Classic,curated,0
+5,Shadow Knight,15,347,Numb the Dead,0,Classic,curated,0
+5,Shadow Knight,15,2572,Scream of Hate,3,The Shadows of Luclin,curated,3
+5,Shadow Knight,15,354,Shadow Step,0,Classic,curated,0
+5,Shadow Knight,19,3583,Tiny Companion,4,The Planes of Power,curated,4
+5,Shadow Knight,22,362,Convoke Shadow,0,Classic,curated,0
+5,Shadow Knight,22,213,Cure Disease,3,The Shadows of Luclin,curated,0
+5,Shadow Knight,22,357,Dark Empathy,0,Classic,curated,0
+5,Shadow Knight,22,352,Deadeye,0,Classic,curated,0
+5,Shadow Knight,22,355,Engulfing Darkness,0,Classic,curated,0
+5,Shadow Knight,22,346,Grim Aura,2,The Scars of Velious,curated,0
+5,Shadow Knight,22,209,Spook the Dead,0,Classic,curated,0
+5,Shadow Knight,22,359,Vampiric Embrace,0,Classic,curated,0
+5,Shadow Knight,22,218,Ward Undead,0,Classic,curated,0
+5,Shadow Knight,25,2213,Lesser Summon Corpse,3,The Shadows of Luclin,curated,3
+5,Shadow Knight,29,1289,Strengthen Death,2,The Scars of Velious,curated,2
+5,Shadow Knight,30,226,Endure Disease,0,Classic,curated,0
+5,Shadow Knight,30,366,Feign Death,0,Classic,curated,0
+5,Shadow Knight,30,522,Gather Shadows,0,Classic,curated,0
+5,Shadow Knight,30,360,Heat Blood,0,Classic,curated,0
+5,Shadow Knight,30,445,Lifedraw,0,Classic,curated,0
+5,Shadow Knight,30,492,Restless Bones,0,Classic,curated,0
+5,Shadow Knight,30,2573,Scream of Pain,3,The Shadows of Luclin,curated,3
+5,Shadow Knight,30,363,Wave of Enfeeblement,0,Classic,curated,0
+5,Shadow Knight,34,236,Shieldskin,0,Classic,curated,0
+5,Shadow Knight,34,3561,Spear of Disease,4,The Planes of Power,curated,4
+5,Shadow Knight,34,1221,Terror of Darkness,3,The Shadows of Luclin,curated,3
+5,Shadow Knight,39,440,Animate Dead,0,Classic,curated,0
+5,Shadow Knight,39,48,Cancel Magic,0,Classic,curated,0
+5,Shadow Knight,39,233,Expulse Undead,0,Classic,curated,0
+5,Shadow Knight,39,367,Heart Flutter,0,Classic,curated,0
+5,Shadow Knight,39,61,Resist Cold,0,Classic,curated,0
+5,Shadow Knight,39,2574,Scream of Death,3,The Shadows of Luclin,curated,3
+5,Shadow Knight,39,370,Shadow Vortex,0,Classic,curated,0
+5,Shadow Knight,39,1457,Shroud of Hate,2,The Scars of Velious,curated,2
+5,Shadow Knight,39,1225,Voice of Darkness,3,The Shadows of Luclin,curated,3
+5,Shadow Knight,44,1222,Terror of Shadows,3,The Shadows of Luclin,curated,3
+5,Shadow Knight,49,478,Breath of the Dead,0,Classic,curated,0
+5,Shadow Knight,49,117,Dismiss Undead,0,Classic,curated,0
+5,Shadow Knight,49,452,Dooming Darkness,0,Classic,curated,0
+5,Shadow Knight,49,127,Invoke Fear,0,Classic,curated,0
+5,Shadow Knight,49,692,Life Leech,0,Classic,curated,0
+5,Shadow Knight,49,90,Shadow Sight,0,Classic,curated,0
+5,Shadow Knight,49,3560,Spear of Pain,4,The Planes of Power,curated,4
+5,Shadow Knight,49,441,Summon Dead,0,Classic,curated,0
+5,Shadow Knight,49,1226,Voice of Shadows,3,The Shadows of Luclin,curated,3
+5,Shadow Knight,49,414,Word of Spirit,0,Classic,curated,0
+5,Shadow Knight,50,1458,Shroud of Pain,2,The Scars of Velious,curated,2
+5,Shadow Knight,51,199,Harmshield,2,The Scars of Velious,curated,0
+5,Shadow Knight,51,446,Siphon Life,1,The Ruins of Kunark,curated,0
+5,Shadow Knight,51,3,Summon Corpse,2,The Scars of Velious,curated,0
+5,Shadow Knight,52,2575,Abduction of Strength,3,The Shadows of Luclin,TAKP scroll source,3
+5,Shadow Knight,52,442,Malignant Dead,1,The Ruins of Kunark,curated,0
+5,Shadow Knight,52,2576,Mental Corruption,3,The Shadows of Luclin,curated,3
+5,Shadow Knight,52,448,Rest the Dead,1,The Ruins of Kunark,curated,0
+5,Shadow Knight,52,1285,Summon Companion,2,The Scars of Velious,curated,2
+5,Shadow Knight,53,451,Boil Blood,1,The Ruins of Kunark,curated,0
+5,Shadow Knight,53,1223,Terror of Death,3,The Shadows of Luclin,curated,3
+5,Shadow Knight,54,364,Banshee Aura,1,The Ruins of Kunark,curated,0
+5,Shadow Knight,54,59,Panic the Dead,1,The Ruins of Kunark,curated,0
+5,Shadow Knight,54,3562,Spear of Plague,4,The Planes of Power,curated,4
+5,Shadow Knight,54,2577,Torrent of Hate,3,The Shadows of Luclin,curated,3
+5,Shadow Knight,55,1742,Bobbing Corpse,1,The Ruins of Kunark,curated,1
+5,Shadow Knight,55,662,Expel Undead,1,The Ruins of Kunark,curated,0
+5,Shadow Knight,55,1459,Shroud of Death,2,The Scars of Velious,curated,2
+5,Shadow Knight,55,1376,Shroud of Undeath,2,The Scars of Velious,curated,1
+5,Shadow Knight,55,524,Spirit Tap,1,The Ruins of Kunark,curated,0
+5,Shadow Knight,55,1227,Voice of Death,3,The Shadows of Luclin,curated,3
+5,Shadow Knight,56,393,Steelskin,1,The Ruins of Kunark,curated,0
+5,Shadow Knight,56,2578,Torrent of Pain,3,The Shadows of Luclin,curated,3
+5,Shadow Knight,57,525,Drain Spirit,1,The Ruins of Kunark,curated,0
+5,Shadow Knight,57,454,Vampiric Curse,1,The Ruins of Kunark,curated,1
+5,Shadow Knight,58,495,Cackling Bones,1,The Ruins of Kunark,curated,0
+5,Shadow Knight,58,2892,Deathly Temptation,3,The Shadows of Luclin,curated,3
+5,Shadow Knight,58,49,Nullify Magic,1,The Ruins of Kunark,curated,0
+5,Shadow Knight,58,2579,Torrent of Fatigue,3,The Shadows of Luclin,curated,3
+5,Shadow Knight,59,453,Cascading Darkness,1,The Ruins of Kunark,curated,0
+5,Shadow Knight,59,394,Diamondskin,2,The Scars of Velious,curated,0
+5,Shadow Knight,59,1224,Terror of Terris,3,The Shadows of Luclin,curated,3
+5,Shadow Knight,60,1508,Asystole,1,The Ruins of Kunark,curated,1
+5,Shadow Knight,60,661,Augment Death,3,The Shadows of Luclin,curated,0
+5,Shadow Knight,60,2580,Cloak of the Akheva,3,The Shadows of Luclin,curated,3
+5,Shadow Knight,60,1460,Death Peace,2,The Scars of Velious,curated,2
+5,Shadow Knight,60,447,Drain Soul,2,The Scars of Velious,curated,0
+5,Shadow Knight,60,1228,Voice of Terris,3,The Shadows of Luclin,curated,3
+5,Shadow Knight,61,3406,Aura of Darkness,4,The Planes of Power,level 61-65,4
+5,Shadow Knight,61,3400,Festering Darkness,4,The Planes of Power,level 61-65,4
+5,Shadow Knight,61,6,Ignite Blood,4,The Planes of Power,level 61-65,0
+5,Shadow Knight,61,1411,Improved Invis to Undead,4,The Planes of Power,level 61-65,2
+5,Shadow Knight,62,456,Bond of Death,4,The Planes of Power,level 61-65,0
+5,Shadow Knight,62,3428,Deny Undead,4,The Planes of Power,level 61-65,4
+5,Shadow Knight,62,3401,Touch of Volatis,4,The Planes of Power,level 61-65,4
+5,Shadow Knight,62,3408,Zevfeer's Bite,4,The Planes of Power,level 61-65,4
+5,Shadow Knight,63,3403,Aura of Pain,4,The Planes of Power,level 61-65,4
+5,Shadow Knight,63,3489,Blood of Hate,4,The Planes of Power,level 61-65,4
+5,Shadow Knight,63,3227,Shroud of Chaos,4,The Planes of Power,level 61-65,4
+5,Shadow Knight,63,3405,Terror of Thule,4,The Planes of Power,level 61-65,4
+5,Shadow Knight,64,1414,Augmentation of Death,4,The Planes of Power,level 61-65,2
+5,Shadow Knight,64,443,Invoke Death,4,The Planes of Power,level 61-65,0
+5,Shadow Knight,64,3488,Pact of Hate,4,The Planes of Power,level 61-65,4
+5,Shadow Knight,64,3491,Spear of Decay,4,The Planes of Power,level 61-65,4
+5,Shadow Knight,65,3411,Aura of Hate,4,The Planes of Power,level 61-65,4
+5,Shadow Knight,65,3490,Cloak of Luclin,4,The Planes of Power,level 61-65,4
+5,Shadow Knight,65,1773,Conjure Corpse,4,The Planes of Power,level 61-65,1
+5,Shadow Knight,65,3413,Touch of Innoruuk,4,The Planes of Power,level 61-65,4
+5,Shadow Knight,65,3410,Voice of Thule,4,The Planes of Power,level 61-65,4
+6,Druid,1,93,Burst of Flame,0,Classic,curated,0
+6,Druid,1,237,Dance of the Fireflies,0,Classic,curated,0
+6,Druid,1,224,Endure Fire,0,Classic,curated,0
+6,Druid,1,239,Flame Lick,0,Classic,curated,0
+6,Druid,1,240,Lull Animal,0,Classic,curated,0
+6,Druid,1,200,Minor Healing,0,Classic,curated,0
+6,Druid,1,241,Panic Animal,0,Classic,curated,0
+6,Druid,1,238,Sense Animals,0,Classic,curated,0
+6,Druid,1,26,Skin like Wood,0,Classic,curated,0
+6,Druid,1,242,Snare,0,Classic,curated,0
+6,Druid,1,2591,Tangling Weeds,3,The Shadows of Luclin,curated,3
+6,Druid,5,92,Burst of Fire,0,Classic,curated,0
+6,Druid,5,247,Camouflage,0,Classic,curated,0
+6,Druid,5,213,Cure Disease,0,Classic,curated,0
+6,Druid,5,203,Cure Poison,0,Classic,curated,0
+6,Druid,5,36,Gate,0,Classic,curated,0
+6,Druid,5,249,Grasping Roots,0,Classic,curated,0
+6,Druid,5,250,Harmony,0,Classic,curated,0
+6,Druid,5,252,Invoke Lightning,0,Classic,curated,0
+6,Druid,5,248,Ward Summoned,0,Classic,curated,0
+6,Druid,5,253,Whirling Wind,0,Classic,curated,0
+6,Druid,9,225,Endure Cold,0,Classic,curated,0
+6,Druid,9,86,Enduring Breath,0,Classic,curated,0
+6,Druid,9,254,Firefist,0,Classic,curated,0
+6,Druid,9,91,Ignite,0,Classic,curated,0
+6,Druid,9,255,Invisibility versus Animals,0,Classic,curated,0
+6,Druid,9,17,Light Healing,0,Classic,curated,0
+6,Druid,9,2511,Protection of Wood,3,The Shadows of Luclin,curated,3
+6,Druid,9,256,Shield of Thistles,0,Classic,curated,0
+6,Druid,9,257,Starshine,0,Classic,curated,0
+6,Druid,9,268,Strength of Earth,0,Classic,curated,0
+6,Druid,9,515,Thistlecoat,0,Classic,curated,0
+6,Druid,9,258,Treeform,0,Classic,curated,0
+6,Druid,14,245,Befriend Animal,0,Classic,curated,0
+6,Druid,14,35,Bind Affinity,0,Classic,curated,0
+6,Druid,14,262,Cascade of Hail,0,Classic,curated,0
+6,Druid,14,663,Expulse Summoned,0,Classic,curated,0
+6,Druid,14,234,Halo of Light,0,Classic,curated,0
+6,Druid,14,222,Invigor,0,Classic,curated,
+6,Druid,14,261,Levitate,0,Classic,curated,0
+6,Druid,14,80,See Invisible,0,Classic,curated,0
+6,Druid,14,263,Skin like Rock,0,Classic,curated,0
+6,Druid,14,278,Spirit of Wolf,0,Classic,curated,0
+6,Druid,14,264,Stinging Swarm,0,Classic,curated,0
+6,Druid,14,211,Summon Drink,0,Classic,curated,0
+6,Druid,14,50,Summon Food,0,Classic,curated,0
+6,Druid,18,2183,Lesser Succor,3,The Shadows of Luclin,curated,3
+6,Druid,19,516,Barbcoat,0,Classic,curated,0
+6,Druid,19,513,Calm Animal,0,Classic,curated,0
+6,Druid,19,48,Cancel Magic,0,Classic,curated,0
+6,Druid,19,419,Careless Lightning,0,Classic,curated,0
+6,Druid,19,520,Dizzying Wind,0,Classic,curated,0
+6,Druid,19,226,Endure Disease,0,Classic,curated,0
+6,Druid,19,227,Endure Poison,0,Classic,curated,0
+6,Druid,19,139,Feral Spirit,0,Classic,curated,0
+6,Druid,19,12,Healing,0,Classic,curated,0
+6,Druid,19,2512,Protection of Rock,3,The Shadows of Luclin,curated,3
+6,Druid,19,532,Ring of Butcher,0,Classic,curated,0
+6,Druid,19,531,Ring of Commons,0,Classic,curated,0
+6,Druid,19,2417,Ring of Grimling,3,The Shadows of Luclin,curated,3
+6,Druid,19,530,Ring of Karana,0,Classic,curated,0
+6,Druid,19,2021,Ring of Surefall Glade,2,The Scars of Velious,TAKP scroll source,2
+6,Druid,19,533,Ring of Toxxulia,0,Classic,curated,0
+6,Druid,19,2433,Ring of the Nexus,3,The Shadows of Luclin,curated,3
+6,Druid,19,273,Shield of Barbs,0,Classic,curated,0
+6,Druid,19,34,Superior Camouflage,0,Classic,curated,0
+6,Druid,19,514,Terrorize Animal,0,Classic,curated,0
+6,Druid,19,3583,Tiny Companion,4,The Planes of Power,curated,4
+6,Druid,24,260,Charm Animals,0,Classic,curated,0
+6,Druid,24,99,Creeping Crud,0,Classic,curated,0
+6,Druid,24,115,Dismiss Summoned,0,Classic,curated,0
+6,Druid,24,76,Ensnaring Roots,0,Classic,curated,0
+6,Druid,24,27,Pogonip,0,Classic,curated,0
+6,Druid,24,60,Resist Fire,0,Classic,curated,0
+6,Druid,24,536,Ring of Feerrott,0,Classic,curated,0
+6,Druid,24,534,Ring of Lavastorm,0,Classic,curated,0
+6,Druid,24,535,Ring of Ro,0,Classic,curated,0
+6,Druid,24,537,Ring of Steamfont,0,Classic,curated,0
+6,Druid,24,2422,Ring of Twilight,3,The Shadows of Luclin,curated,3
+6,Druid,24,1326,Ring of the Combines,2,The Scars of Velious,curated,2
+6,Druid,24,421,Skin like Steel,0,Classic,curated,0
+6,Druid,24,220,Spirit of Cheetah,0,Classic,curated,0
+6,Druid,24,143,Sunbeam,0,Classic,curated,0
+6,Druid,24,405,Tremor,0,Classic,curated,0
+6,Druid,24,425,Wolf Form,0,Classic,curated,0
+6,Druid,29,753,Beguile Plants,1,The Ruins of Kunark,curated,1
+6,Druid,29,517,Bramblecoat,0,Classic,curated,0
+6,Druid,29,553,Circle of Butcher,0,Classic,curated,0
+6,Druid,29,551,Circle of Commons,0,Classic,curated,0
+6,Druid,29,2419,Circle of Grimling,3,The Shadows of Luclin,curated,3
+6,Druid,29,550,Circle of Karana,0,Classic,curated,0
+6,Druid,29,2020,Circle of Surefall Glade,2,The Scars of Velious,curated,2
+6,Druid,29,552,Circle of Toxxulia,0,Classic,curated,0
+6,Druid,29,2432,Circle of the Nexus,3,The Shadows of Luclin,curated,3
+6,Druid,29,217,Combust,0,Classic,curated,0
+6,Druid,29,96,Counteract Disease,0,Classic,curated,0
+6,Druid,29,95,Counteract Poison,0,Classic,curated,0
+6,Druid,29,512,Ensnare,0,Classic,curated,0
+6,Druid,29,417,Extinguish Fatigue,0,Classic,curated,
+6,Druid,29,15,Greater Healing,0,Classic,curated,0
+6,Druid,29,3601,Harmony of Nature,4,The Planes of Power,curated,4
+6,Druid,29,1888,Imbue Emerald,1,The Ruins of Kunark,curated,1
+6,Druid,29,1800,Imbue Plains Pebble,1,The Ruins of Kunark,curated,1
+6,Druid,29,78,Immolate,0,Classic,curated,0
+6,Druid,29,2513,Protection of Steel,3,The Shadows of Luclin,curated,3
+6,Druid,29,2427,Ring of Dawnshroud,3,The Shadows of Luclin,curated,3
+6,Druid,29,3182,Ring of Knowledge,4,The Planes of Power,curated,4
+6,Druid,29,538,Ring of Misty,0,Classic,curated,0
+6,Druid,29,424,Scale of Wolf,1,The Ruins of Kunark,curated,1
+6,Druid,29,129,Shield of Brambles,0,Classic,curated,0
+6,Druid,29,607,Succor: East,0,Classic,curated,0
+6,Druid,34,141,Beguile Animals,0,Classic,curated,0
+6,Druid,34,556,Circle of Feerrott,0,Classic,curated,0
+6,Druid,34,1434,Circle of Iceclad,2,The Scars of Velious,curated,2
+6,Druid,34,554,Circle of Lavastorm,0,Classic,curated,0
+6,Druid,34,555,Circle of Ro,0,Classic,curated,0
+6,Druid,34,557,Circle of Steamfont,0,Classic,curated,0
+6,Druid,34,2424,Circle of Twilight,3,The Shadows of Luclin,curated,3
+6,Druid,34,1517,Circle of the Combines,1,The Ruins of Kunark,curated,1
+6,Druid,34,259,Drones of Doom,0,Classic,curated,0
+6,Druid,34,406,Earthquake,0,Classic,curated,0
+6,Druid,34,228,Endure Magic,0,Classic,curated,0
+6,Druid,34,664,Expel Summoned,0,Classic,curated,0
+6,Druid,34,1439,Fury of Air,2,The Scars of Velious,curated,2
+6,Druid,34,426,Greater Wolf Form,0,Classic,curated,0
+6,Druid,34,418,Lightning Strike,0,Classic,curated,0
+6,Druid,34,144,Regeneration,0,Classic,curated,0
+6,Druid,34,61,Resist Cold,0,Classic,curated,0
+6,Druid,34,2029,Ring of Great Divide,2,The Scars of Velious,curated,2
+6,Druid,34,1433,Ring of Iceclad,2,The Scars of Velious,curated,2
+6,Druid,34,429,Strength of Stone,0,Classic,curated,0
+6,Druid,34,608,Succor: Butcher,0,Classic,curated,0
+6,Druid,39,28,Avalanche,0,Classic,curated,0
+6,Druid,39,2429,Circle of Dawnshroud,3,The Shadows of Luclin,curated,3
+6,Druid,39,1438,Circle of Great Divide,2,The Scars of Velious,curated,2
+6,Druid,39,3184,Circle of Knowledge,4,The Planes of Power,curated,4
+6,Druid,39,558,Circle of Misty,0,Classic,curated,0
+6,Druid,39,490,Enveloping Roots,0,Classic,curated,0
+6,Druid,39,57,Firestrike,0,Classic,curated,0
+6,Druid,39,137,Pack Regeneration,0,Classic,curated,0
+6,Druid,39,169,Pack Spirit,0,Classic,curated,0
+6,Druid,39,2514,Protection of Diamond,3,The Shadows of Luclin,curated,3
+6,Druid,39,2946,Remove Curse,3,The Shadows of Luclin,curated,3
+6,Druid,39,2031,Ring of Cobalt Scar,2,The Scars of Velious,curated,2
+6,Druid,39,2030,Ring of Wakening Lands,2,The Scars of Velious,curated,2
+6,Druid,39,1437,Ro`s Fiery Sundering,2,The Scars of Velious,curated,2
+6,Druid,39,428,Share Wolf Form,0,Classic,curated,0
+6,Druid,39,432,Shield of Spikes,0,Classic,curated,0
+6,Druid,39,422,Skin like Diamond,0,Classic,curated,0
+6,Druid,39,518,Spikecoat,0,Classic,curated,0
+6,Druid,39,3580,Spirit of Ash,4,The Planes of Power,TAKP scroll source,4
+6,Druid,39,609,Succor: Ro,0,Classic,curated,0
+6,Druid,39,1736,Wind of the North,1,The Ruins of Kunark,curated,1
+6,Druid,39,1737,Wind of the South,1,The Ruins of Kunark,curated,1
+6,Druid,44,142,Allure of the Wild,0,Classic,curated,0
+6,Druid,44,116,Banish Summoned,0,Classic,curated,0
+6,Druid,44,1740,Calefaction,1,The Ruins of Kunark,curated,1
+6,Druid,44,145,Chloroplast,0,Classic,curated,0
+6,Druid,44,1440,Circle of Cobalt Scar,2,The Scars of Velious,curated,2
+6,Druid,44,1398,Circle of Wakening Lands,2,The Scars of Velious,curated,2
+6,Druid,44,665,Drifting Death,0,Classic,curated,0
+6,Druid,44,1436,Fixation of Ro,2,The Scars of Velious,curated,2
+6,Druid,44,427,Form of the Great Wolf,0,Classic,curated,0
+6,Druid,44,49,Nullify Magic,0,Classic,curated,0
+6,Druid,44,63,Resist Disease,0,Classic,curated,0
+6,Druid,44,62,Resist Poison,0,Classic,curated,0
+6,Druid,44,140,Savage Spirit,0,Classic,curated,0
+6,Druid,44,430,Storm Strength,0,Classic,curated,0
+6,Druid,44,610,Succor: Lavastorm,0,Classic,curated,0
+6,Druid,44,1285,Summon Companion,3,The Shadows of Luclin,curated,2
+6,Druid,49,77,Engulfing Roots,0,Classic,curated,0
+6,Druid,49,433,Fire,0,Classic,curated,0
+6,Druid,49,29,Ice,0,Classic,curated,0
+6,Druid,49,420,Lightning Blast,0,Classic,curated,0
+6,Druid,49,138,Pack Chloroplast,0,Classic,curated,0
+6,Druid,49,2515,Protection of Nature,3,The Shadows of Luclin,curated,3
+6,Druid,49,64,Resist Magic,0,Classic,curated,0
+6,Druid,49,3579,Share Form of the Great Wolf,4,The Planes of Power,curated,4
+6,Druid,49,356,Shield of Thorns,0,Classic,curated,0
+6,Druid,49,423,Skin like Nature,0,Classic,curated,0
+6,Druid,49,671,Starfire,0,Classic,curated,0
+6,Druid,49,611,Succor: North,0,Classic,curated,0
+6,Druid,49,519,Thorncoat,0,Classic,curated,0
+6,Druid,50,1435,Improved Superior Camouflage,2,The Scars of Velious,curated,2
+6,Druid,51,1551,Circle of Winter,1,The Ruins of Kunark,curated,1
+6,Druid,51,2881,Everlasting Breath,3,The Shadows of Luclin,curated,3
+6,Druid,51,1727,Legacy of Spike,1,The Ruins of Kunark,curated,1
+6,Druid,51,2894,Levitation,3,The Shadows of Luclin,curated,3
+6,Druid,51,1550,Repulse Animal,1,The Ruins of Kunark,curated,1
+6,Druid,51,9,Superior Healing,1,The Ruins of Kunark,curated,0
+6,Druid,51,1542,Upheaval,1,The Ruins of Kunark,curated,1
+6,Druid,52,1600,Breath of Ro,1,The Ruins of Kunark,curated,1
+6,Druid,52,1553,Call of Karana,1,The Ruins of Kunark,curated,1
+6,Druid,52,1552,Circle of Summer,1,The Ruins of Kunark,curated,1
+6,Druid,52,1566,Egress,1,The Ruins of Kunark,curated,1
+6,Druid,52,2516,Foliage Shield,3,The Shadows of Luclin,curated,3
+6,Druid,53,1555,Glamour of Tunare,1,The Ruins of Kunark,curated,1
+6,Druid,53,1554,Spirit of Scale,1,The Ruins of Kunark,curated,1
+6,Druid,53,1601,Winged Death,1,The Ruins of Kunark,curated,1
+6,Druid,54,1602,Blizzard,1,The Ruins of Kunark,curated,1
+6,Druid,54,1562,Form of the Howler,1,The Ruins of Kunark,curated,1
+6,Druid,54,1568,Regrowth,1,The Ruins of Kunark,curated,1
+6,Druid,54,2880,Remove Greater Curse,3,The Shadows of Luclin,curated,3
+6,Druid,54,1603,Scoriae,1,The Ruins of Kunark,curated,1
+6,Druid,54,2517,Spirit of Eagle,3,The Shadows of Luclin,curated,3
+6,Druid,55,1526,Annul Magic,1,The Ruins of Kunark,curated,1
+6,Druid,55,1290,Chloroblast,2,The Scars of Velious,curated,2
+6,Druid,55,1529,Exile Summoned,1,The Ruins of Kunark,curated,1
+6,Druid,55,1557,Girdle of Karana,1,The Ruins of Kunark,curated,1
+6,Druid,55,1475,Nature Walkers Behest,2,The Scars of Velious,curated,2
+6,Druid,55,1556,Tunare's Request,1,The Ruins of Kunark,curated,1
+6,Druid,56,1558,Bladecoat,1,The Ruins of Kunark,curated,1
+6,Druid,56,1604,Breath of Karana,1,The Ruins of Kunark,curated,1
+6,Druid,56,1719,Engorging Roots,1,The Ruins of Kunark,curated,1
+6,Druid,56,2518,Ro's Smoldering Disjunction,3,The Shadows of Luclin,curated,3
+6,Druid,56,1725,Wake of Karana,1,The Ruins of Kunark,curated,1
+6,Druid,57,1767,Bonds of Tunare,1,The Ruins of Kunark,curated,1
+6,Druid,57,1605,Frost,1,The Ruins of Kunark,curated,1
+6,Druid,57,1559,Natureskin,1,The Ruins of Kunark,curated,1
+6,Druid,57,1567,Succor,1,The Ruins of Kunark,curated,1
+6,Druid,58,2519,Circle of Seasons,3,The Shadows of Luclin,curated,3
+6,Druid,58,1606,Fist of Karana,1,The Ruins of Kunark,curated,1
+6,Druid,58,1569,Regrowth of the Grove,1,The Ruins of Kunark,curated,1
+6,Druid,58,1560,Shield of Blades,1,The Ruins of Kunark,curated,1
+6,Druid,58,2179,Tunare's Renewal,3,The Shadows of Luclin,curated,3
+6,Druid,59,1561,Legacy of Thorn,1,The Ruins of Kunark,curated,1
+6,Druid,59,2188,Protection of the Cabbage,3,The Shadows of Luclin,curated,3
+6,Druid,59,1564,Spirit of Oak,1,The Ruins of Kunark,curated,1
+6,Druid,59,1607,Wildfire,1,The Ruins of Kunark,curated,1
+6,Druid,60,2125,Ancient: Legacy of Blades,2,The Scars of Velious,curated,3
+6,Druid,60,2126,Ancient: Starfire of Ro,2,The Scars of Velious,curated,3
+6,Druid,60,1531,Banishment,1,The Ruins of Kunark,curated,1
+6,Druid,60,1608,Entrapping Roots,1,The Ruins of Kunark,curated,1
+6,Druid,60,1563,Form of the Hunter,1,The Ruins of Kunark,curated,1
+6,Druid,60,1565,Mask of the Hunter,1,The Ruins of Kunark,curated,1
+6,Druid,60,2887,Mask of the Stalker,3,The Shadows of Luclin,curated,3
+6,Druid,60,2877,Moonfire,3,The Shadows of Luclin,curated,3
+6,Druid,60,2520,Nature's Recovery,3,The Shadows of Luclin,curated,3
+6,Druid,60,1291,Nature's Touch,2,The Scars of Velious,curated,2
+6,Druid,60,1442,Protection of the Glades,2,The Scars of Velious,curated,2
+6,Druid,61,3473,Catastrophe,4,The Planes of Power,level 61-65,4
+6,Druid,61,3192,Earthen Roots,4,The Planes of Power,level 61-65,4
+6,Druid,61,3435,Hand of Ro,4,The Planes of Power,level 61-65,4
+6,Druid,61,3433,Replenishment,4,The Planes of Power,level 61-65,4
+6,Druid,61,3434,Storm's Fury,4,The Planes of Power,level 61-65,4
+6,Druid,61,3436,Winter's Storm,4,The Planes of Power,level 61-65,4
+6,Druid,62,3185,Flight of Eagles,4,The Planes of Power,level 61-65,4
+6,Druid,62,3346,Imbue Storm,4,The Planes of Power,level 61-65,4
+6,Druid,62,3437,Immolation of Ro,4,The Planes of Power,level 61-65,4
+6,Druid,62,3438,Karana's Rage,4,The Planes of Power,level 61-65,4
+6,Druid,62,3439,Nature's Might,4,The Planes of Power,level 61-65,4
+6,Druid,62,3440,Ro's Illumination,4,The Planes of Power,level 61-65,4
+6,Druid,63,3441,Blessing of Replenishment,4,The Planes of Power,level 61-65,4
+6,Druid,63,3445,Command of Tunare,4,The Planes of Power,level 61-65,4
+6,Druid,63,3442,E'ci's Frosty Breath,4,The Planes of Power,level 61-65,4
+6,Druid,63,3443,Nature's Infusion,4,The Planes of Power,level 61-65,4
+6,Druid,63,3234,Protection of the Nine,4,The Planes of Power,level 61-65,4
+6,Druid,63,3448,Shield of Bracken,4,The Planes of Power,level 61-65,4
+6,Druid,63,3446,Swarming Death,4,The Planes of Power,level 61-65,4
+6,Druid,64,3450,Brackencoat,4,The Planes of Power,level 61-65,4
+6,Druid,64,3232,Karana's Renewal,4,The Planes of Power,level 61-65,4
+6,Druid,64,3444,Protection of Seasons,4,The Planes of Power,level 61-65,4
+6,Druid,64,3447,Savage Roots,4,The Planes of Power,level 61-65,4
+6,Druid,64,3449,Summer's Flame,4,The Planes of Power,level 61-65,4
+6,Druid,65,3451,Blessing of the Nine,4,The Planes of Power,level 61-65,4
+6,Druid,65,3238,Destroy Summoned,4,The Planes of Power,level 61-65,4
+6,Druid,65,3295,Legacy of Bracken,4,The Planes of Power,level 61-65,4
+6,Druid,65,3453,Mask of the Forest,4,The Planes of Power,level 61-65,4
+6,Druid,65,3452,Winter's Frost,4,The Planes of Power,level 61-65,4
+8,Bard,1,700,Chant of Battle,0,Classic,curated,0
+8,Bard,2,703,Chords of Dissonance,0,Classic,curated,0
+8,Bard,3,722,Jaxan`s Jig o` Vigor,0,Classic,curated,
+8,Bard,4,720,Lyssa`s Locating Lyric,0,Classic,curated,0
+8,Bard,5,717,Selo`s Accelerando,0,Classic,curated,0
+8,Bard,6,7,Hymn of Restoration,0,Classic,curated,0
+8,Bard,7,734,Jonthan's Whistling Warsong,0,Classic,curated,0
+8,Bard,8,728,Kelin`s Lugubrious Lament,0,Classic,curated,0
+8,Bard,9,710,Elemental Rhythms,0,Classic,curated,0
+8,Bard,9,2601,Magical Monologue,3,The Shadows of Luclin,curated,3
+8,Bard,10,701,Anthem de Arms,0,Classic,curated,0
+8,Bard,11,708,Cinda`s Charismatic Carillon,0,Classic,curated,0
+8,Bard,12,704,Brusco`s Boastful Bellow,0,Classic,curated,0
+8,Bard,13,711,Purifying Rhythms,0,Classic,curated,0
+8,Bard,14,737,Lyssa`s Cataloging Libretto,0,Classic,curated,0
+8,Bard,15,724,Kelin`s Lucid Lullaby,0,Classic,curated,0
+8,Bard,15,2602,Song of Sustenance,3,The Shadows of Luclin,curated,3
+8,Bard,16,729,Tarew`s Aquatic Ayre,0,Classic,curated,0
+8,Bard,17,709,Guardian Rhythms,0,Classic,curated,0
+8,Bard,18,730,Denon`s Disruptive Discord,0,Classic,curated,0
+8,Bard,19,719,Shauri`s Sonorous Clouding,0,Classic,curated,0
+8,Bard,20,1287,Cassindra`s Chant of Clarity,2,The Scars of Velious,curated,2
+8,Bard,20,705,Largo`s Melodic Binding,5,The Legacy of Ykesha,curated,0
+8,Bard,21,739,Melanie`s Mellifluous Motion,0,Classic,curated,0
+8,Bard,22,727,Alenia`s Disenchanting Melody,0,Classic,curated,0
+8,Bard,23,738,Selo`s Consonant Chain,0,Classic,curated,0
+8,Bard,24,735,Lyssa`s Veracious Concord,0,Classic,curated,0
+8,Bard,25,712,Psalm of Warmth,0,Classic,curated,0
+8,Bard,26,706,Angstlich`s Appalling Screech,0,Classic,curated,0
+8,Bard,27,725,Solon's Song of the Sirens,0,Classic,curated,0
+8,Bard,28,741,Crission`s Pixie Strike,0,Classic,curated,0
+8,Bard,29,715,Psalm of Vitality,0,Classic,curated,0
+8,Bard,30,2603,Amplification,3,The Shadows of Luclin,curated,3
+8,Bard,30,707,Fufil`s Curtailing Chant,0,Classic,curated,0
+8,Bard,31,718,Agilmente`s Aria of Eagles,0,Classic,curated,0
+8,Bard,32,723,Cassindra`s Chorus of Clarity,0,Classic,curated,0
+8,Bard,33,713,Psalm of Cooling,0,Classic,curated,0
+8,Bard,34,1448,Cantata of Soothing,2,The Scars of Velious,curated,2
+8,Bard,34,721,Lyssa`s Solidarity of Vision,0,Classic,curated,0
+8,Bard,35,736,Denon`s Dissension,0,Classic,curated,0
+8,Bard,36,740,Vilia`s Verses of Celerity,0,Classic,curated,0
+8,Bard,37,716,Psalm of Purity,0,Classic,curated,0
+8,Bard,38,743,Tuyen`s Chant of Flame,0,Classic,curated,0
+8,Bard,39,2604,Katta's Song of Sword Dancing,3,The Shadows of Luclin,curated,3
+8,Bard,39,750,Solon's Bewitching Bravura,1,The Ruins of Kunark,curated,0
+8,Bard,40,868,Sionachie`s Dreams,3,The Shadows of Luclin,curated,3
+8,Bard,40,726,Syvelian`s Anti-Magic Aria,0,Classic,curated,0
+8,Bard,41,714,Psalm of Mystic Shielding,0,Classic,curated,0
+8,Bard,42,702,McVaxius` Berserker Crescendo,0,Classic,curated,0
+8,Bard,42,3567,Tuyen`s Chant of Disease,4,The Planes of Power,curated,4
+8,Bard,43,742,Denon`s Desperate Dirge,0,Classic,curated,0
+8,Bard,44,745,Cassindra`s Elegy,0,Classic,curated,0
+8,Bard,45,3682,Aria of Asceticism,5,The Legacy of Ykesha,curated,5
+8,Bard,45,749,Jonthan's Provocation,1,The Ruins of Kunark,curated,0
+8,Bard,46,744,Tuyen`s Chant of Frost,0,Classic,curated,0
+8,Bard,47,748,Niv`s Melody of Preservation,0,Classic,curated,0
+8,Bard,48,746,Selo`s Chords of Cessation,0,Classic,curated,0
+8,Bard,49,2605,Selo`s Accelerating Chorus,3,The Shadows of Luclin,curated,3
+8,Bard,49,1450,Shield of Songs,2,The Scars of Velious,TAKP scroll source,2
+8,Bard,50,1449,Melody of Ervaj,2,The Scars of Velious,curated,2
+8,Bard,50,3566,Tuyen`s Chant of Poison,4,The Planes of Power,curated,4
+8,Bard,50,747,Verses of Victory,0,Classic,curated,0
+8,Bard,51,1751,Largo`s Absonant Binding,1,The Ruins of Kunark,curated,1
+8,Bard,51,1750,Selo`s Song of Travel,1,The Ruins of Kunark,curated,1
+8,Bard,52,3681,Aria of Innocence,5,The Legacy of Ykesha,curated,5
+8,Bard,52,2606,Battlecry of the Vah Shir,3,The Shadows of Luclin,curated,3
+8,Bard,52,1752,Nillipus` March of the Wee,1,The Ruins of Kunark,curated,1
+8,Bard,53,1754,Song of Dawn,1,The Ruins of Kunark,curated,1
+8,Bard,53,1753,Song of Twilight,1,The Ruins of Kunark,curated,1
+8,Bard,54,2607,Elemental Chorus,3,The Shadows of Luclin,curated,3
+8,Bard,54,1758,Selo`s Assonant Strane,1,The Ruins of Kunark,curated,1
+8,Bard,54,1757,Vilia`s Chorus of Celerity,1,The Ruins of Kunark,curated,1
+8,Bard,55,1747,Brusco`s Bombastic Bellow,1,The Ruins of Kunark,curated,1
+8,Bard,55,1759,Cantata of Replenishment,1,The Ruins of Kunark,curated,1
+8,Bard,55,1451,Occlusion of Sound,2,The Scars of Velious,curated,2
+8,Bard,56,2608,Purifying Chorus,3,The Shadows of Luclin,curated,3
+8,Bard,56,1755,Song of Highsun,1,The Ruins of Kunark,curated,1
+8,Bard,56,1756,Song of Midnight,1,The Ruins of Kunark,curated,1
+8,Bard,57,1761,Cassindra's Insipid Ditty,1,The Ruins of Kunark,curated,1
+8,Bard,57,1760,McVaxius` Rousing Rondo,1,The Ruins of Kunark,curated,1
+8,Bard,58,2609,Chorus of Replenishment,3,The Shadows of Luclin,curated,3
+8,Bard,58,1100,Dreams of Ayonae,3,The Shadows of Luclin,curated,3
+8,Bard,58,1762,Jonthan's Inspiration,1,The Ruins of Kunark,curated,1
+8,Bard,58,1763,Niv`s Harmonic,1,The Ruins of Kunark,curated,1
+8,Bard,59,1764,Denon`s Bereavement,1,The Ruins of Kunark,curated,1
+8,Bard,59,1765,Solon's Charismatic Concord,1,The Ruins of Kunark,curated,1
+8,Bard,60,773,Anc: Rytan's Dirge of Death,,,unknown,
+8,Bard,60,1196,Ancient: Lcea's Lament,2,The Scars of Velious,curated,3
+8,Bard,60,1197,Ancient: Lullaby of Shadow,3,The Shadows of Luclin,curated,3
+8,Bard,60,1748,Angstlich's Assonance,1,The Ruins of Kunark,curated,1
+8,Bard,60,1452,Composition of Ervaj,2,The Scars of Velious,curated,2
+8,Bard,60,2936,Ervaj's Lost Composition,3,The Shadows of Luclin,curated,3
+8,Bard,60,1749,Kazumi's Note of Preservation,1,The Ruins of Kunark,curated,1
+8,Bard,60,2610,Warsong of the Vah Shir,3,The Shadows of Luclin,curated,3
+8,Bard,61,3366,Saryrn's Scream of Pain,4,The Planes of Power,level 61-65,4
+8,Bard,61,3361,Silent Song of Quellious,4,The Planes of Power,level 61-65,4
+8,Bard,61,3363,Tuyen`s Chant of the Plague,4,The Planes of Power,level 61-65,4
+8,Bard,62,3030,Dreams of Thule,4,The Planes of Power,level 61-65,4
+8,Bard,62,3364,Druzzil's Disillusionment,4,The Planes of Power,level 61-65,4
+8,Bard,62,3365,Melody of Mischief,4,The Planes of Power,level 61-65,4
+8,Bard,62,3374,Warsong of Zek,4,The Planes of Power,level 61-65,4
+8,Bard,62,3651,Wind of Marr,4,The Planes of Power,level 61-65,4
+8,Bard,63,3368,Psalm of Veeshan,4,The Planes of Power,level 61-65,4
+8,Bard,63,3373,Tuyen`s Chant of Ice,4,The Planes of Power,level 61-65,4
+8,Bard,63,3370,Tuyen`s Chant of Venom,4,The Planes of Power,level 61-65,4
+8,Bard,64,3371,Call of the Banshee,4,The Planes of Power,level 61-65,4
+8,Bard,64,3372,Chorus of Marr,4,The Planes of Power,level 61-65,4
+8,Bard,64,3369,Dreams of Terris,4,The Planes of Power,level 61-65,4
+8,Bard,64,3066,Requiem of Time,4,The Planes of Power,level 61-65,4
+8,Bard,64,3362,Rizlona's Call of Flame,4,The Planes of Power,level 61-65,4
+8,Bard,65,3375,Harmony of Sound,4,The Planes of Power,level 61-65,4
+8,Bard,65,3376,Lullaby of Morell,4,The Planes of Power,level 61-65,4
+8,Bard,65,3367,Tuyen`s Chant of Fire,4,The Planes of Power,level 61-65,4
+10,Shaman,1,93,Burst of Flame,0,Classic,curated,0
+10,Shaman,1,213,Cure Disease,0,Classic,curated,0
+10,Shaman,1,266,Dexterous Aura,0,Classic,curated,0
+10,Shaman,1,225,Endure Cold,0,Classic,curated,0
+10,Shaman,1,201,Flash of Light,0,Classic,curated,0
+10,Shaman,1,267,Inner Fire,0,Classic,curated,0
+10,Shaman,1,200,Minor Healing,0,Classic,curated,0
+10,Shaman,1,40,Strengthen,0,Classic,curated,0
+10,Shaman,1,205,True North,0,Classic,curated,0
+10,Shaman,5,203,Cure Poison,0,Classic,curated,0
+10,Shaman,5,270,Drowsy,0,Classic,curated,0
+10,Shaman,5,224,Endure Fire,0,Classic,curated,0
+10,Shaman,5,269,Feet like Cat,0,Classic,curated,0
+10,Shaman,5,271,Fleeting Fury,0,Classic,curated,0
+10,Shaman,5,275,Frost Rift,0,Classic,curated,0
+10,Shaman,5,36,Gate,0,Classic,curated,0
+10,Shaman,5,274,Scale Skin,0,Classic,curated,0
+10,Shaman,5,75,Sicken,0,Classic,curated,0
+10,Shaman,5,272,Spirit Pouch,0,Classic,curated,0
+10,Shaman,5,211,Summon Drink,0,Classic,curated,0
+10,Shaman,9,212,Cure Blindness,0,Classic,curated,0
+10,Shaman,9,226,Endure Disease,0,Classic,curated,0
+10,Shaman,9,17,Light Healing,0,Classic,curated,0
+10,Shaman,9,238,Sense Animals,0,Classic,curated,0
+10,Shaman,9,276,Serpent Sight,0,Classic,curated,0
+10,Shaman,9,79,Spirit Sight,0,Classic,curated,0
+10,Shaman,9,279,Spirit of Bear,0,Classic,curated,0
+10,Shaman,9,278,Spirit of Wolf,0,Classic,curated,0
+10,Shaman,9,50,Summon Food,0,Classic,curated,0
+10,Shaman,9,277,Tainted Breath,0,Classic,curated,0
+10,Shaman,9,2521,Talisman of the Beast,3,The Shadows of Luclin,curated,3
+10,Shaman,14,35,Bind Affinity,0,Classic,curated,0
+10,Shaman,14,280,Burst of Strength,0,Classic,curated,0
+10,Shaman,14,281,Disempower,0,Classic,curated,0
+10,Shaman,14,227,Endure Poison,0,Classic,curated,0
+10,Shaman,14,86,Enduring Breath,0,Classic,curated,0
+10,Shaman,14,255,Invisibility versus Animals,0,Classic,curated,0
+10,Shaman,14,261,Levitate,0,Classic,curated,0
+10,Shaman,14,230,Root,0,Classic,curated,0
+10,Shaman,14,282,Spirit Strike,0,Classic,curated,0
+10,Shaman,14,284,Spirit of Snake,0,Classic,curated,0
+10,Shaman,14,283,Turtle Skin,0,Classic,curated,0
+10,Shaman,14,505,Walking Sleep,0,Classic,curated,0
+10,Shaman,19,511,Affliction,0,Classic,curated,0
+10,Shaman,19,48,Cancel Magic,0,Classic,curated,0
+10,Shaman,19,228,Endure Magic,0,Classic,curated,0
+10,Shaman,19,308,Frenzy,0,Classic,curated,0
+10,Shaman,19,2522,Grow,3,The Shadows of Luclin,curated,3
+10,Shaman,19,12,Healing,0,Classic,curated,0
+10,Shaman,19,365,Infectious Cloud,0,Classic,curated,0
+10,Shaman,19,526,Insidious Fever,0,Classic,curated,0
+10,Shaman,19,110,Malaise,0,Classic,curated,0
+10,Shaman,19,345,Shrink,0,Classic,curated,0
+10,Shaman,19,147,Spirit Strength,0,Classic,curated,0
+10,Shaman,19,148,Spirit of Cat,0,Classic,curated,0
+10,Shaman,19,3583,Tiny Companion,4,The Planes of Power,curated,4
+10,Shaman,19,580,Vision,0,Classic,curated,0
+10,Shaman,24,265,Cannibalize,0,Classic,curated,0
+10,Shaman,24,96,Counteract Disease,0,Classic,curated,0
+10,Shaman,24,640,Creeping Vision,0,Classic,curated,0
+10,Shaman,24,434,Envenomed Breath,0,Classic,curated,0
+10,Shaman,24,508,Frost Strike,0,Classic,curated,0
+10,Shaman,24,222,Invigor,0,Classic,curated,
+10,Shaman,24,437,Poison Storm,0,Classic,curated,0
+10,Shaman,24,649,Protect,0,Classic,curated,0
+10,Shaman,24,144,Regeneration,0,Classic,curated,0
+10,Shaman,24,61,Resist Cold,0,Classic,curated,0
+10,Shaman,24,424,Scale of Wolf,1,The Ruins of Kunark,curated,1
+10,Shaman,24,220,Spirit of Cheetah,0,Classic,curated,0
+10,Shaman,24,146,Spirit of Monkey,0,Classic,curated,0
+10,Shaman,24,149,Spirit of Ox,0,Classic,curated,0
+10,Shaman,29,150,Alluring Aura,0,Classic,curated,0
+10,Shaman,29,245,Befriend Animal,0,Classic,curated,0
+10,Shaman,29,95,Counteract Poison,0,Classic,curated,0
+10,Shaman,29,2523,Form of the Bear,3,The Shadows of Luclin,curated,3
+10,Shaman,29,15,Greater Healing,0,Classic,curated,0
+10,Shaman,29,1885,Imbue Amber,1,The Ruins of Kunark,curated,1
+10,Shaman,29,1895,Imbue Diamond,5,The Legacy of Ykesha,curated,1
+10,Shaman,29,1884,Imbue Ivory,1,The Ruins of Kunark,curated,1
+10,Shaman,29,1891,Imbue Jade,1,The Ruins of Kunark,curated,1
+10,Shaman,29,1886,Imbue Sapphire,1,The Ruins of Kunark,curated,1
+10,Shaman,29,42,Invisibility,0,Classic,curated,0
+10,Shaman,29,162,Listless Power,0,Classic,curated,0
+10,Shaman,29,39,Quickness,0,Classic,curated,0
+10,Shaman,29,151,Raging Strength,0,Classic,curated,0
+10,Shaman,29,60,Resist Fire,0,Classic,curated,0
+10,Shaman,29,349,Rising Dexterity,0,Classic,curated,0
+10,Shaman,29,506,Tagar's Insects,0,Classic,curated,0
+10,Shaman,29,46,Ultravision,0,Classic,curated,0
+10,Shaman,34,260,Charm Animals,1,The Ruins of Kunark,curated,0
+10,Shaman,34,164,Companion Spirit,0,Classic,curated,0
+10,Shaman,34,326,Fury,0,Classic,curated,0
+10,Shaman,34,161,Health,0,Classic,curated,0
+10,Shaman,34,131,Instill,0,Classic,curated,0
+10,Shaman,34,111,Malaisement,0,Classic,curated,0
+10,Shaman,34,160,Nimble,0,Classic,curated,0
+10,Shaman,34,63,Resist Disease,0,Classic,curated,0
+10,Shaman,34,31,Scourge,0,Classic,curated,0
+10,Shaman,34,431,Shifting Shield,0,Classic,curated,0
+10,Shaman,34,1427,Shock of the Tainted,2,The Scars of Velious,curated,2
+10,Shaman,34,167,Talisman of Tnarg,0,Classic,curated,0
+10,Shaman,34,509,Winter's Roar,0,Classic,curated,0
+10,Shaman,39,384,Assiduous Vision,0,Classic,curated,0
+10,Shaman,39,134,Blinding Luminance,0,Classic,curated,0
+10,Shaman,39,754,Cannibalize II,1,The Ruins of Kunark,curated,1
+10,Shaman,39,145,Chloroplast,0,Classic,curated,0
+10,Shaman,39,152,Deftness,0,Classic,curated,0
+10,Shaman,39,417,Extinguish Fatigue,0,Classic,curated,
+10,Shaman,39,153,Furious Strength,0,Classic,curated,0
+10,Shaman,39,438,Gale of Poison,0,Classic,curated,0
+10,Shaman,39,155,Glamour,0,Classic,curated,0
+10,Shaman,39,527,Insidious Malady,0,Classic,curated,0
+10,Shaman,39,2946,Remove Curse,3,The Shadows of Luclin,curated,3
+10,Shaman,39,62,Resist Poison,0,Classic,curated,0
+10,Shaman,39,2524,Spirit of Bih`Li,3,The Shadows of Luclin,curated,3
+10,Shaman,39,507,Togor's Insects,0,Classic,curated,0
+10,Shaman,39,1428,Tumultuous Strength,2,The Scars of Velious,curated,2
+10,Shaman,39,435,Venom of the Snake,0,Classic,curated,0
+10,Shaman,39,577,Vigilant Spirit,0,Classic,curated,0
+10,Shaman,44,154,Agility,0,Classic,curated,0
+10,Shaman,44,170,Alacrity,0,Classic,curated,0
+10,Shaman,44,1429,Blast of Poison,2,The Scars of Velious,curated,2
+10,Shaman,44,510,Blizzard Blast,0,Classic,curated,0
+10,Shaman,44,389,Guardian,0,Classic,curated,0
+10,Shaman,44,165,Guardian Spirit,0,Classic,curated,0
+10,Shaman,44,163,Incapacitate,0,Classic,curated,0
+10,Shaman,44,49,Nullify Magic,0,Classic,curated,0
+10,Shaman,44,64,Resist Magic,0,Classic,curated,0
+10,Shaman,44,158,Stamina,0,Classic,curated,0
+10,Shaman,44,1285,Summon Companion,2,The Scars of Velious,curated,2
+10,Shaman,44,168,Talisman of Altuna,0,Classic,curated,0
+10,Shaman,49,98,Abolish Disease,0,Classic,curated,0
+10,Shaman,49,156,Charisma,0,Classic,curated,0
+10,Shaman,49,157,Dexterity,0,Classic,curated,0
+10,Shaman,49,436,Envenomed Bolt,0,Classic,curated,0
+10,Shaman,49,166,Frenzied Spirit,0,Classic,curated,0
+10,Shaman,49,2525,Harnessing of Spirit,3,The Shadows of Luclin,curated,3
+10,Shaman,49,3454,Infusion of Spirit,4,The Planes of Power,curated,4
+10,Shaman,49,112,Malosi,0,Classic,curated,0
+10,Shaman,49,32,Plague,0,Classic,curated,0
+10,Shaman,49,337,Rage,0,Classic,curated,0
+10,Shaman,49,3573,Shock of Venom,4,The Planes of Power,curated,4
+10,Shaman,49,159,Strength,0,Classic,curated,0
+10,Shaman,50,1430,Spirit Quickening,2,The Scars of Velious,curated,2
+10,Shaman,51,2881,Everlasting Breath,3,The Shadows of Luclin,curated,3
+10,Shaman,51,132,Immobilize,1,The Ruins of Kunark,curated,0
+10,Shaman,51,2894,Levitation,3,The Shadows of Luclin,curated,3
+10,Shaman,51,9,Superior Healing,2,The Scars of Velious,curated,0
+10,Shaman,51,1570,Talisman of Jasinth,1,The Ruins of Kunark,curated,1
+10,Shaman,51,1588,Turgur's Insects,1,The Ruins of Kunark,curated,1
+10,Shaman,52,2526,Disinfecting Aura,3,The Shadows of Luclin,curated,3
+10,Shaman,52,1573,Insidious Decay,1,The Ruins of Kunark,curated,1
+10,Shaman,52,1819,Primal Essence,3,The Shadows of Luclin,curated,3
+10,Shaman,52,1568,Regrowth,1,The Ruins of Kunark,curated,1
+10,Shaman,52,1554,Spirit of Scale,1,The Ruins of Kunark,curated,1
+10,Shaman,53,1592,Cripple,1,The Ruins of Kunark,curated,1
+10,Shaman,53,1594,Deliriously Nimble,1,The Ruins of Kunark,curated,1
+10,Shaman,53,1571,Talisman of Shadoo,1,The Ruins of Kunark,curated,1
+10,Shaman,54,3574,Blast of Venom,4,The Planes of Power,curated,4
+10,Shaman,54,1572,Cannibalize III,1,The Ruins of Kunark,curated,1
+10,Shaman,54,1586,Ice Strike,1,The Ruins of Kunark,curated,1
+10,Shaman,54,2527,Plague of Insects,3,The Shadows of Luclin,curated,3
+10,Shaman,54,2880,Remove Greater Curse,3,The Shadows of Luclin,curated,3
+10,Shaman,54,1595,Riotous Health,1,The Ruins of Kunark,curated,1
+10,Shaman,54,1584,Shroud of the Spirits,1,The Ruins of Kunark,curated,1
+10,Shaman,55,1526,Annul Magic,1,The Ruins of Kunark,curated,1
+10,Shaman,55,1290,Chloroblast,2,The Scars of Velious,curated,2
+10,Shaman,55,1431,Form of the Great Bear,2,The Scars of Velious,curated,2
+10,Shaman,55,1574,Spirit of the Howler,1,The Ruins of Kunark,curated,1
+10,Shaman,55,1585,Talisman of Kragg,1,The Ruins of Kunark,curated,1
+10,Shaman,55,1587,Torrent of Poison,1,The Ruins of Kunark,curated,1
+10,Shaman,56,1575,Acumen,1,The Ruins of Kunark,curated,1
+10,Shaman,56,2248,Acumen,,,unknown,
+10,Shaman,56,1590,Bane of Nife,1,The Ruins of Kunark,curated,1
+10,Shaman,56,171,Celerity,1,The Ruins of Kunark,curated,0
+10,Shaman,56,133,Paralyzing Earth,1,The Ruins of Kunark,curated,0
+10,Shaman,56,2528,Regrowth of Dar Khura,3,The Shadows of Luclin,curated,3
+10,Shaman,57,1577,Malosini,1,The Ruins of Kunark,curated,1
+10,Shaman,57,1593,Maniacal Strength,1,The Ruins of Kunark,curated,1
+10,Shaman,57,1580,Talisman of the Brute,1,The Ruins of Kunark,curated,1
+10,Shaman,57,1579,Talisman of the Cat,1,The Ruins of Kunark,curated,1
+10,Shaman,58,2886,Acumen of Dar Khura,3,The Shadows of Luclin,curated,3
+10,Shaman,58,1332,Cannibalize IV,2,The Scars of Velious,curated,2
+10,Shaman,58,2435,Kragg's Mending,3,The Shadows of Luclin,curated,3
+10,Shaman,58,1596,Mortal Deftness,1,The Ruins of Kunark,curated,1
+10,Shaman,58,2529,Talisman of Epuration,3,The Shadows of Luclin,curated,3
+10,Shaman,58,1581,Talisman of the Rhino,1,The Ruins of Kunark,curated,1
+10,Shaman,58,1582,Talisman of the Serpent,1,The Ruins of Kunark,curated,1
+10,Shaman,58,1589,Tigir's Insects,1,The Ruins of Kunark,curated,1
+10,Shaman,59,1591,Pox of Bertoxxulous,1,The Ruins of Kunark,curated,1
+10,Shaman,59,1583,Talisman of the Raptor,1,The Ruins of Kunark,curated,1
+10,Shaman,59,1597,Unfailing Reverence,1,The Ruins of Kunark,curated,1
+10,Shaman,59,1599,Voice of the Berserker,1,The Ruins of Kunark,curated,1
+10,Shaman,60,2112,Ancient: Feral Avatar,2,The Scars of Velious,curated,3
+10,Shaman,60,2113,Ancient: Scourge of Nife,2,The Scars of Velious,curated,3
+10,Shaman,60,1598,Avatar,1,The Ruins of Kunark,curated,1
+10,Shaman,60,1432,Focus of Spirit,2,The Scars of Velious,curated,2
+10,Shaman,60,2530,Khura's Focusing,3,The Shadows of Luclin,curated,3
+10,Shaman,60,1578,Malo,1,The Ruins of Kunark,curated,1
+10,Shaman,60,1377,Primal Avatar,2,The Scars of Velious,curated,2
+10,Shaman,60,1576,Torpor,1,The Ruins of Kunark,curated,1
+10,Shaman,61,3378,Agility of the Wrulan,4,The Planes of Power,level 61-65,4
+10,Shaman,61,3380,Cloud of Grummus,4,The Planes of Power,level 61-65,4
+10,Shaman,61,3433,Replenishment,4,The Planes of Power,level 61-65,4
+10,Shaman,61,3379,Spear of Torment,4,The Planes of Power,level 61-65,4
+10,Shaman,61,3377,True Spirit,4,The Planes of Power,level 61-65,4
+10,Shaman,62,3381,Ancestral Guard,4,The Planes of Power,level 61-65,4
+10,Shaman,62,3382,Endurance of the Boar,4,The Planes of Power,level 61-65,4
+10,Shaman,62,3235,Focus of Soul,4,The Planes of Power,level 61-65,4
+10,Shaman,62,3195,Greater Immobilize,4,The Planes of Power,level 61-65,4
+10,Shaman,62,3595,Imbue Justice,4,The Planes of Power,level 61-65,4
+10,Shaman,62,3384,Talisman of the Tribunal,4,The Planes of Power,level 61-65,4
+10,Shaman,62,3383,Talisman of the Wrulan,4,The Planes of Power,level 61-65,4
+10,Shaman,62,3233,Tnarg`s Mending,4,The Planes of Power,level 61-65,4
+10,Shaman,63,3441,Blessing of Replenishment,4,The Planes of Power,level 61-65,4
+10,Shaman,63,3591,Imbue Disease,4,The Planes of Power,level 61-65,4
+10,Shaman,63,3386,Malicious Decay,4,The Planes of Power,level 61-65,4
+10,Shaman,63,3387,Malosinia,4,The Planes of Power,level 61-65,4
+10,Shaman,63,3388,Strength of the Diaku,4,The Planes of Power,level 61-65,4
+10,Shaman,63,172,Swift like the Wind,4,The Planes of Power,level 61-65,0
+10,Shaman,63,3389,Talisman of the Boar,4,The Planes of Power,level 61-65,4
+10,Shaman,63,3385,Tears of Saryrn,4,The Planes of Power,level 61-65,4
+10,Shaman,64,3394,Breath of Ultor,4,The Planes of Power,level 61-65,4
+10,Shaman,64,3593,Imbue War,4,The Planes of Power,level 61-65,4
+10,Shaman,64,3196,Petrifying Earth,4,The Planes of Power,level 61-65,4
+10,Shaman,64,3391,Talisman of Alacrity,4,The Planes of Power,level 61-65,4
+10,Shaman,64,3392,Talisman of the Diaku,4,The Planes of Power,level 61-65,4
+10,Shaman,64,3393,Tiny Terror,4,The Planes of Power,level 61-65,4
+10,Shaman,64,3390,Velium Strike,4,The Planes of Power,level 61-65,4
+10,Shaman,65,3396,Blood of Saryrn,4,The Planes of Power,level 61-65,4
+10,Shaman,65,3399,Ferine Avatar,4,The Planes of Power,level 61-65,4
+10,Shaman,65,3397,Focus of the Seventh,4,The Planes of Power,level 61-65,4
+10,Shaman,65,3395,Malos,4,The Planes of Power,level 61-65,4
+10,Shaman,65,3398,Quiescence,4,The Planes of Power,level 61-65,4
+11,Necromancer,1,338,Cavorting Bones,0,Classic,curated,0
+11,Necromancer,1,339,Coldlight,0,Classic,curated,0
+11,Necromancer,1,340,Disease Cloud,0,Classic,curated,0
+11,Necromancer,1,235,Invisibility versus Undead,0,Classic,curated,0
+11,Necromancer,1,341,Lifetap,0,Classic,curated,0
+11,Necromancer,1,342,Locate Corpse,0,Classic,curated,0
+11,Necromancer,1,288,Minor Shielding,0,Classic,curated,0
+11,Necromancer,1,331,Reclaim Energy,0,Classic,curated,0
+11,Necromancer,1,221,Sense the Dead,0,Classic,curated,0
+11,Necromancer,1,343,Siphon Strength,0,Classic,curated,0
+11,Necromancer,1,2759,Undead Pact,,,unknown,
+11,Necromancer,4,344,Clinging Darkness,0,Classic,curated,0
+11,Necromancer,4,225,Endure Cold,0,Classic,curated,0
+11,Necromancer,4,229,Fear,0,Classic,curated,0
+11,Necromancer,4,36,Gate,0,Classic,curated,0
+11,Necromancer,4,346,Grim Aura,0,Classic,curated,0
+11,Necromancer,4,491,Leering Corpse,0,Classic,curated,0
+11,Necromancer,4,502,Lifespike,0,Classic,curated,0
+11,Necromancer,4,347,Numb the Dead,0,Classic,curated,0
+11,Necromancer,4,348,Poison Bolt,0,Classic,curated,0
+11,Necromancer,4,205,True North,0,Classic,curated,0
+11,Necromancer,8,351,Bone Walk,0,Classic,curated,0
+11,Necromancer,8,357,Dark Empathy,0,Classic,curated,0
+11,Necromancer,8,641,Dark Pact,0,Classic,curated,0
+11,Necromancer,8,352,Deadeye,0,Classic,curated,0
+11,Necromancer,8,522,Gather Shadows,0,Classic,curated,0
+11,Necromancer,8,358,Impart Strength,0,Classic,curated,0
+11,Necromancer,8,246,Lesser Shielding,0,Classic,curated,0
+11,Necromancer,8,353,Mend Bones,0,Classic,curated,0
+11,Necromancer,8,354,Shadow Step,0,Classic,curated,0
+11,Necromancer,8,359,Vampiric Embrace,0,Classic,curated,0
+11,Necromancer,8,218,Ward Undead,0,Classic,curated,0
+11,Necromancer,12,35,Bind Affinity,0,Classic,curated,0
+11,Necromancer,12,362,Convoke Shadow,0,Classic,curated,0
+11,Necromancer,12,226,Endure Disease,0,Classic,curated,0
+11,Necromancer,12,355,Engulfing Darkness,0,Classic,curated,0
+11,Necromancer,12,2541,Focus Death,3,The Shadows of Luclin,curated,3
+11,Necromancer,12,360,Heat Blood,0,Classic,curated,0
+11,Necromancer,12,1509,Leach,0,Classic,curated,1
+11,Necromancer,12,2213,Lesser Summon Corpse,5,The Legacy of Ykesha,curated,3
+11,Necromancer,12,445,Lifedraw,0,Classic,curated,0
+11,Necromancer,12,1511,Scent of Dusk,1,The Ruins of Kunark,TAKP scroll source,1
+11,Necromancer,12,361,Sight Graft,0,Classic,curated,0
+11,Necromancer,12,209,Spook the Dead,0,Classic,curated,0
+11,Necromancer,12,363,Wave of Enfeeblement,0,Classic,curated,0
+11,Necromancer,16,364,Banshee Aura,0,Classic,curated,0
+11,Necromancer,16,48,Cancel Magic,0,Classic,curated,0
+11,Necromancer,16,213,Cure Disease,0,Classic,curated,0
+11,Necromancer,16,366,Feign Death,0,Classic,curated,0
+11,Necromancer,16,367,Heart Flutter,0,Classic,curated,0
+11,Necromancer,16,369,Hungry Earth,0,Classic,curated,0
+11,Necromancer,16,365,Infectious Cloud,0,Classic,curated,0
+11,Necromancer,16,492,Restless Bones,0,Classic,curated,0
+11,Necromancer,16,309,Shielding,0,Classic,curated,0
+11,Necromancer,16,236,Shieldskin,0,Classic,curated,0
+11,Necromancer,16,368,Spirit Armor,0,Classic,curated,0
+11,Necromancer,16,371,Voice Graft,0,Classic,curated,0
+11,Necromancer,19,3583,Tiny Companion,4,The Planes of Power,curated,4
+11,Necromancer,20,642,Allure of Death,0,Classic,curated,0
+11,Necromancer,20,440,Animate Dead,0,Classic,curated,0
+11,Necromancer,20,196,Dominate Undead,0,Classic,curated,0
+11,Necromancer,20,233,Expulse Undead,0,Classic,curated,0
+11,Necromancer,20,199,Harmshield,0,Classic,curated,0
+11,Necromancer,20,305,Identify,0,Classic,curated,0
+11,Necromancer,20,2542,Shackle of Bone,3,The Shadows of Luclin,curated,3
+11,Necromancer,20,1510,Shadow Compact,1,The Ruins of Kunark,TAKP scroll source,1
+11,Necromancer,20,370,Shadow Vortex,0,Classic,curated,0
+11,Necromancer,20,446,Siphon Life,0,Classic,curated,0
+11,Necromancer,20,698,Track Corpse,1,The Ruins of Kunark,curated,1
+11,Necromancer,20,413,Word of Shadow,0,Classic,curated,0
+11,Necromancer,24,478,Breath of the Dead,0,Classic,curated,0
+11,Necromancer,24,493,Haunting Corpse,0,Classic,curated,0
+11,Necromancer,24,449,Intensify Death,0,Classic,curated,0
+11,Necromancer,24,387,Leatherskin,0,Classic,curated,0
+11,Necromancer,24,65,Major Shielding,0,Classic,curated,0
+11,Necromancer,24,1514,Rapacious Subversion,1,The Ruins of Kunark,TAKP scroll source,1
+11,Necromancer,24,61,Resist Cold,0,Classic,curated,0
+11,Necromancer,24,448,Rest the Dead,0,Classic,curated,0
+11,Necromancer,24,1512,Scent of Shadow,1,The Ruins of Kunark,TAKP scroll source,1
+11,Necromancer,24,549,Screaming Terror,0,Classic,curated,0
+11,Necromancer,24,90,Shadow Sight,0,Classic,curated,0
+11,Necromancer,24,204,Shock of Poison,0,Classic,curated,0
+11,Necromancer,29,451,Boil Blood,0,Classic,curated,0
+11,Necromancer,29,699,Defoliate,4,The Planes of Power,curated,
+11,Necromancer,29,117,Dismiss Undead,0,Classic,curated,0
+11,Necromancer,29,452,Dooming Darkness,0,Classic,curated,0
+11,Necromancer,29,2543,Eternities Torment,3,The Shadows of Luclin,curated,3
+11,Necromancer,29,59,Panic the Dead,0,Classic,curated,0
+11,Necromancer,29,444,Renew Bones,0,Classic,curated,0
+11,Necromancer,29,524,Spirit Tap,0,Classic,curated,0
+11,Necromancer,29,441,Summon Dead,0,Classic,curated,0
+11,Necromancer,29,454,Vampiric Curse,0,Classic,curated,1
+11,Necromancer,29,414,Word of Spirit,0,Classic,curated,0
+11,Necromancer,34,197,Beguile Undead,0,Classic,curated,0
+11,Necromancer,34,643,Call of Bones,0,Classic,curated,0
+11,Necromancer,34,66,Greater Shielding,0,Classic,curated,0
+11,Necromancer,34,127,Invoke Fear,0,Classic,curated,0
+11,Necromancer,34,494,Invoke Shadow,0,Classic,curated,0
+11,Necromancer,34,63,Resist Disease,0,Classic,curated,0
+11,Necromancer,34,230,Root,0,Classic,curated,0
+11,Necromancer,34,393,Steelskin,0,Classic,curated,0
+11,Necromancer,34,455,Surge of Enfeeblement,0,Classic,curated,0
+11,Necromancer,34,1415,Torbas' Acid Blast,2,The Scars of Velious,curated,2
+11,Necromancer,34,435,Venom of the Snake,0,Classic,curated,0
+11,Necromancer,39,661,Augment Death,0,Classic,curated,0
+11,Necromancer,39,1412,Chilling Embrace,2,The Scars of Velious,curated,2
+11,Necromancer,39,96,Counteract Disease,0,Classic,curated,0
+11,Necromancer,39,525,Drain Spirit,0,Classic,curated,0
+11,Necromancer,39,662,Expel Undead,0,Classic,curated,0
+11,Necromancer,39,442,Malignant Dead,0,Classic,curated,0
+11,Necromancer,39,49,Nullify Magic,0,Classic,curated,0
+11,Necromancer,39,1513,Scent of Darkness,1,The Ruins of Kunark,TAKP scroll source,1
+11,Necromancer,39,31,Scourge,0,Classic,curated,0
+11,Necromancer,39,2544,Shackle of Spirit,3,The Shadows of Luclin,curated,3
+11,Necromancer,39,3,Summon Corpse,0,Classic,curated,0
+11,Necromancer,39,415,Word of Souls,0,Classic,curated,0
+11,Necromancer,44,67,Arch Shielding,0,Classic,curated,0
+11,Necromancer,44,1508,Asystole,1,The Ruins of Kunark,TAKP scroll source,1
+11,Necromancer,44,495,Cackling Bones,0,Classic,curated,0
+11,Necromancer,44,1413,Corporeal Empathy,2,The Scars of Velious,curated,2
+11,Necromancer,44,1515,Covetous Subversion,1,The Ruins of Kunark,TAKP scroll source,1
+11,Necromancer,44,457,Dead Man Floating,2,The Scars of Velious,curated,0
+11,Necromancer,44,394,Diamondskin,0,Classic,curated,0
+11,Necromancer,44,559,Ignite Bones,0,Classic,curated,0
+11,Necromancer,44,2014,Incinerate Bones,2,The Scars of Velious,curated,1
+11,Necromancer,44,694,Pact of Shadow,0,Classic,curated,0
+11,Necromancer,44,1285,Summon Companion,2,The Scars of Velious,curated,2
+11,Necromancer,45,3702,Auspice,5,The Legacy of Ykesha,curated,5
+11,Necromancer,49,118,Banish Undead,0,Classic,curated,0
+11,Necromancer,49,456,Bond of Death,0,Classic,curated,0
+11,Necromancer,49,198,Cajole Undead,0,Classic,curated,0
+11,Necromancer,49,453,Cascading Darkness,0,Classic,curated,0
+11,Necromancer,49,1391,Dead Men Floating,2,The Scars of Velious,TAKP scroll source,1
+11,Necromancer,49,447,Drain Soul,0,Classic,curated,0
+11,Necromancer,49,6,Ignite Blood,0,Classic,curated,0
+11,Necromancer,49,2545,Insidious Retrogression,3,The Shadows of Luclin,curated,3
+11,Necromancer,49,443,Invoke Death,0,Classic,curated,0
+11,Necromancer,49,644,Lich,0,Classic,curated,0
+11,Necromancer,49,133,Paralyzing Earth,0,Classic,curated,0
+11,Necromancer,49,3571,Torbas' Poison Blast,4,The Planes of Power,curated,4
+11,Necromancer,50,1411,Improved Invis to Undead,2,The Scars of Velious,curated,2
+11,Necromancer,51,1532,Dread of Night,1,The Ruins of Kunark,curated,1
+11,Necromancer,51,436,Envenomed Bolt,1,The Ruins of Kunark,curated,0
+11,Necromancer,51,1768,Sacrifice,1,The Ruins of Kunark,curated,1
+11,Necromancer,51,1620,Splurt,1,The Ruins of Kunark,curated,1
+11,Necromancer,52,1630,Defoliation,1,The Ruins of Kunark,curated,1
+11,Necromancer,52,2546,Degeneration,3,The Shadows of Luclin,curated,3
+11,Necromancer,52,1609,Manaskin,1,The Ruins of Kunark,curated,1
+11,Necromancer,52,32,Plague,1,The Ruins of Kunark,curated,0
+11,Necromancer,52,1716,Scent of Terris,1,The Ruins of Kunark,curated,1
+11,Necromancer,53,1526,Annul Magic,1,The Ruins of Kunark,curated,1
+11,Necromancer,53,1733,Convergence,1,The Ruins of Kunark,curated,1
+11,Necromancer,53,131,Instill,1,The Ruins of Kunark,curated,0
+11,Necromancer,53,1621,Minion of Shadows,1,The Ruins of Kunark,curated,1
+11,Necromancer,54,1613,Deflux,1,The Ruins of Kunark,curated,1
+11,Necromancer,54,1717,Shadowbond,1,The Ruins of Kunark,curated,1
+11,Necromancer,54,1610,Shield of the Magi,1,The Ruins of Kunark,curated,1
+11,Necromancer,54,2547,Succussion of Shadows,3,The Shadows of Luclin,curated,3
+11,Necromancer,54,1624,Thrall of Bones,1,The Ruins of Kunark,curated,1
+11,Necromancer,54,3572,Torbas' Venom Blast,4,The Planes of Power,curated,4
+11,Necromancer,55,1414,Augmentation of Death,2,The Scars of Velious,curated,2
+11,Necromancer,55,1614,Chill Bones,1,The Ruins of Kunark,curated,1
+11,Necromancer,55,2015,Conglaciation of Bone,2,The Scars of Velious,curated,2
+11,Necromancer,55,1734,Infusion,1,The Ruins of Kunark,curated,1
+11,Necromancer,55,1626,Levant,1,The Ruins of Kunark,curated,1
+11,Necromancer,55,1625,Skin of the Shadow,1,The Ruins of Kunark,curated,1
+11,Necromancer,56,1615,Cessation of Cor,1,The Ruins of Kunark,curated,1
+11,Necromancer,56,2548,Crippling Claudication,3,The Shadows of Luclin,curated,3
+11,Necromancer,56,1611,Demi Lich,1,The Ruins of Kunark,curated,1
+11,Necromancer,56,1718,Sedulous Subversion,1,The Ruins of Kunark,curated,1
+11,Necromancer,56,1622,Servant of Bones,1,The Ruins of Kunark,curated,1
+11,Necromancer,56,1527,Trepidation,1,The Ruins of Kunark,curated,1
+11,Necromancer,57,1773,Conjure Corpse,1,The Ruins of Kunark,curated,1
+11,Necromancer,57,1528,Exile Undead,1,The Ruins of Kunark,curated,1
+11,Necromancer,57,2312,Life Bind,3,The Shadows of Luclin,curated,
+11,Necromancer,57,1616,Vexing Mordinia,1,The Ruins of Kunark,curated,1
+11,Necromancer,58,132,Immobilize,1,The Ruins of Kunark,curated,0
+11,Necromancer,58,2549,Mind Wrack,3,The Shadows of Luclin,curated,3
+11,Necromancer,58,1617,Pyrocruor,1,The Ruins of Kunark,curated,1
+11,Necromancer,58,1612,Quivering Veil of Xarn,1,The Ruins of Kunark,curated,1
+11,Necromancer,59,1619,Devouring Darkness,1,The Ruins of Kunark,curated,1
+11,Necromancer,59,1623,Emissary of Thule,1,The Ruins of Kunark,curated,1
+11,Necromancer,59,1618,Touch of Night,1,The Ruins of Kunark,curated,1
+11,Necromancer,60,2115,Ancient: Lifebane,2,The Scars of Velious,curated,3
+11,Necromancer,60,2114,Ancient: Master of Death,2,The Scars of Velious,curated,3
+11,Necromancer,60,1416,Arch Lich,2,The Scars of Velious,curated,2
+11,Necromancer,60,1530,Banishment of Shadows,1,The Ruins of Kunark,curated,1
+11,Necromancer,60,1460,Death Peace,2,The Scars of Velious,curated,2
+11,Necromancer,60,1629,Enslave Death,1,The Ruins of Kunark,curated,1
+11,Necromancer,60,2885,Funeral Pyre of Kelador,3,The Shadows of Luclin,curated,3
+11,Necromancer,60,1393,Gangrenous Touch of Zum`uul,2,The Scars of Velious,curated,1
+11,Necromancer,60,1735,Trucidation,1,The Ruins of Kunark,curated,1
+11,Necromancer,60,2550,Zevfeer's Theft of Vitae,3,The Shadows of Luclin,curated,3
+11,Necromancer,61,3315,Dark Plague,4,The Planes of Power,level 61-65,4
+11,Necromancer,61,3304,Legacy of Zek,4,The Planes of Power,level 61-65,4
+11,Necromancer,61,3035,Neurotoxin,4,The Planes of Power,level 61-65,4
+11,Necromancer,61,3300,Shield of the Arcane,4,The Planes of Power,level 61-65,4
+11,Necromancer,61,3032,Touch of Mujaki,4,The Planes of Power,level 61-65,4
+11,Necromancer,62,3344,Imbue Nightmare,4,The Planes of Power,level 61-65,4
+11,Necromancer,62,3196,Petrifying Earth,4,The Planes of Power,level 61-65,4
+11,Necromancer,62,3305,Rune of Death,4,The Planes of Power,level 61-65,4
+11,Necromancer,62,3306,Saryrn's Kiss,4,The Planes of Power,level 61-65,4
+11,Necromancer,63,3308,Death's Silence,4,The Planes of Power,level 61-65,4
+11,Necromancer,63,3309,Embracing Darkness,4,The Planes of Power,level 61-65,4
+11,Necromancer,63,3301,Force Shield,4,The Planes of Power,level 61-65,4
+11,Necromancer,63,3195,Greater Immobilize,4,The Planes of Power,level 61-65,4
+11,Necromancer,63,3591,Imbue Disease,4,The Planes of Power,level 61-65,4
+11,Necromancer,63,3594,Imbue Torment,4,The Planes of Power,level 61-65,4
+11,Necromancer,63,3310,Saryrn's Companion,4,The Planes of Power,level 61-65,4
+11,Necromancer,64,3311,Seduction of Saryrn,4,The Planes of Power,level 61-65,4
+11,Necromancer,64,3302,Shield of Maelin,4,The Planes of Power,level 61-65,4
+11,Necromancer,64,3312,Touch of Death,4,The Planes of Power,level 61-65,4
+11,Necromancer,65,3303,Blood of Thule,4,The Planes of Power,level 61-65,4
+11,Necromancer,65,3314,Child of Bertoxxulous,4,The Planes of Power,level 61-65,4
+11,Necromancer,65,3468,Destroy Undead,4,The Planes of Power,level 61-65,4
+11,Necromancer,65,3316,Word of Terris,4,The Planes of Power,level 61-65,4
+12,Wizard,1,54,Frost Bolt,0,Classic,curated,0
+12,Wizard,1,288,Minor Shielding,0,Classic,curated,0
+12,Wizard,1,374,Numbing Cold,0,Classic,curated,0
+12,Wizard,1,372,Shock of Frost,0,Classic,curated,0
+12,Wizard,1,373,Sphere of Light,0,Classic,curated,0
+12,Wizard,1,205,True North,0,Classic,curated,0
+12,Wizard,4,375,Fade,0,Classic,curated,0
+12,Wizard,4,36,Gate,0,Classic,curated,0
+12,Wizard,4,51,Glimpse,0,Classic,curated,0
+12,Wizard,4,377,Icestrike,0,Classic,curated,0
+12,Wizard,4,378,O'Keils Radiation,0,Classic,curated,0
+12,Wizard,4,230,Root,0,Classic,curated,0
+12,Wizard,4,80,See Invisible,0,Classic,curated,0
+12,Wizard,4,376,Shock of Fire,0,Classic,curated,0
+12,Wizard,8,380,Column of Frost,0,Classic,curated,0
+12,Wizard,8,323,Eye of Zomm,0,Classic,curated,0
+12,Wizard,8,379,Fingers of Fire,0,Classic,curated,0
+12,Wizard,8,477,Fire Bolt,0,Classic,curated,0
+12,Wizard,8,246,Lesser Shielding,0,Classic,curated,0
+12,Wizard,8,232,Sense Summoned,0,Classic,curated,0
+12,Wizard,8,354,Shadow Step,0,Classic,curated,0
+12,Wizard,8,656,Shock of Ice,0,Classic,curated,0
+12,Wizard,12,35,Bind Affinity,0,Classic,curated,0
+12,Wizard,12,48,Cancel Magic,0,Classic,curated,0
+12,Wizard,12,85,Firestorm,0,Classic,curated,0
+12,Wizard,12,382,Frost Spiral of Al'Kabor,0,Classic,curated,0
+12,Wizard,12,529,Gaze,0,Classic,curated,0
+12,Wizard,12,234,Halo of Light,0,Classic,curated,0
+12,Wizard,12,2551,O'keils Embers,3,The Shadows of Luclin,curated,3
+12,Wizard,12,381,Resistant Skin,0,Classic,curated,0
+12,Wizard,12,383,Shock of Lightning,0,Classic,curated,0
+12,Wizard,16,500,Bind Sight,0,Classic,curated,0
+12,Wizard,16,657,Flame Shock,0,Classic,curated,0
+12,Wizard,16,679,Heat Sight,0,Classic,curated,0
+12,Wizard,16,305,Identify,0,Classic,curated,0
+12,Wizard,16,42,Invisibility,0,Classic,curated,0
+12,Wizard,16,38,Lightning Bolt,0,Classic,curated,0
+12,Wizard,16,386,Pillar of Fire,0,Classic,curated,0
+12,Wizard,16,385,Project Lightning,0,Classic,curated,0
+12,Wizard,16,309,Shielding,0,Classic,curated,0
+12,Wizard,16,236,Shieldskin,0,Classic,curated,0
+12,Wizard,18,2184,Lesser Evacuate,3,The Shadows of Luclin,curated,3
+12,Wizard,20,108,Elemental Shield,0,Classic,curated,0
+12,Wizard,20,543,Fay Gate,0,Classic,curated,0
+12,Wizard,20,458,Fire Spiral of Al'Kabor,0,Classic,curated,0
+12,Wizard,20,22,Force Shock,0,Classic,curated,0
+12,Wizard,20,2552,Garrisons Mighty Mana Shock,3,The Shadows of Luclin,curated,3
+12,Wizard,20,2418,Grimling Gate,3,The Shadows of Luclin,curated,3
+12,Wizard,20,131,Instill,0,Classic,curated,0
+12,Wizard,20,2945,Nexus Gate,3,The Shadows of Luclin,curated,3
+12,Wizard,20,542,North Gate,0,Classic,curated,0
+12,Wizard,20,578,Sight,0,Classic,curated,0
+12,Wizard,20,503,Tishan's Clash,0,Classic,curated,0
+12,Wizard,20,541,Tox Gate,0,Classic,curated,0
+12,Wizard,24,461,Cast Force,0,Classic,curated,0
+12,Wizard,24,546,Cazic Gate,0,Classic,curated,0
+12,Wizard,24,462,Column of Lightning,0,Classic,curated,0
+12,Wizard,24,1325,Combine Gate,1,The Ruins of Kunark,curated,1
+12,Wizard,24,544,Common Gate,0,Classic,curated,0
+12,Wizard,24,464,Frost Shock,0,Classic,curated,0
+12,Wizard,24,387,Leatherskin,0,Classic,curated,0
+12,Wizard,24,261,Levitate,0,Classic,curated,0
+12,Wizard,24,467,Lightning Storm,0,Classic,curated,0
+12,Wizard,24,65,Major Shielding,0,Classic,curated,0
+12,Wizard,24,545,Nek Gate,0,Classic,curated,0
+12,Wizard,24,547,Ro Gate,0,Classic,curated,0
+12,Wizard,24,2423,Twilight Gate,3,The Shadows of Luclin,curated,3
+12,Wizard,24,548,West Gate,0,Classic,curated,0
+12,Wizard,29,636,Bonds of Force,0,Classic,curated,0
+12,Wizard,29,2428,Dawnshroud Gate,3,The Shadows of Luclin,curated,3
+12,Wizard,29,468,Energy Storm,0,Classic,curated,0
+12,Wizard,29,602,Evacuate: North,0,Classic,curated,0
+12,Wizard,29,563,Fay Portal,0,Classic,curated,0
+12,Wizard,29,2420,Grimling Portal,3,The Shadows of Luclin,curated,3
+12,Wizard,29,1899,Imbue Fire Opal,1,The Ruins of Kunark,curated,1
+12,Wizard,29,465,Inferno Shock,0,Classic,curated,0
+12,Wizard,29,3183,Knowledge Gate,4,The Planes of Power,curated,4
+12,Wizard,29,579,Magnify,0,Classic,curated,0
+12,Wizard,29,2553,Minor Familiar,3,The Shadows of Luclin,curated,3
+12,Wizard,29,2944,Nexus Portal,3,The Shadows of Luclin,curated,3
+12,Wizard,29,562,North Portal,0,Classic,curated,0
+12,Wizard,29,3581,O`Keils Levity,4,The Planes of Power,curated,4
+12,Wizard,29,459,Shock Spiral of Al'Kabor,0,Classic,curated,0
+12,Wizard,29,470,Thunder Strike,0,Classic,curated,0
+12,Wizard,29,561,Tox Portal,0,Classic,curated,0
+12,Wizard,29,528,Yonder,0,Classic,curated,0
+12,Wizard,34,565,Cazic Portal,0,Classic,curated,0
+12,Wizard,34,463,Circle of Force,0,Classic,curated,0
+12,Wizard,34,1516,Combine Portal,1,The Ruins of Kunark,curated,1
+12,Wizard,34,603,Evacuate: Fay,0,Classic,curated,0
+12,Wizard,34,2026,Great Divide Gate,2,The Scars of Velious,curated,2
+12,Wizard,34,66,Greater Shielding,0,Classic,curated,0
+12,Wizard,34,1744,Harvest,1,The Ruins of Kunark,curated,1
+12,Wizard,34,658,Ice Shock,0,Classic,curated,0
+12,Wizard,34,1417,Iceclad Gate,2,The Scars of Velious,curated,2
+12,Wizard,34,1418,Iceclad Portal,2,The Scars of Velious,curated,2
+12,Wizard,34,469,Lava Storm,0,Classic,curated,0
+12,Wizard,34,564,Nek Portal,0,Classic,curated,0
+12,Wizard,34,49,Nullify Magic,0,Classic,curated,0
+12,Wizard,34,1419,O'Keils Flickering Flame,2,The Scars of Velious,curated,2
+12,Wizard,34,393,Steelskin,0,Classic,curated,0
+12,Wizard,34,471,Thunderclap,0,Classic,curated,0
+12,Wizard,34,2425,Twilight Portal,3,The Shadows of Luclin,curated,3
+12,Wizard,39,539,Chill Sight,0,Classic,curated,0
+12,Wizard,39,2028,Cobalt Scar Gate,2,The Scars of Velious,curated,2
+12,Wizard,39,566,Common Portal,0,Classic,curated,0
+12,Wizard,39,752,Concussion,1,The Ruins of Kunark,curated,1
+12,Wizard,39,2430,Dawnshroud Portal,3,The Shadows of Luclin,curated,3
+12,Wizard,39,2554,Elnerick's Entombment of Ice,3,The Shadows of Luclin,curated,3
+12,Wizard,39,604,Evacuate: Ro,0,Classic,curated,0
+12,Wizard,39,460,Force Spiral of Al'Kabor,0,Classic,curated,0
+12,Wizard,39,1423,Great Divide Portal,2,The Scars of Velious,curated,2
+12,Wizard,39,132,Immobilize,0,Classic,curated,0
+12,Wizard,39,1420,Invisibility to Undead,2,The Scars of Velious,curated,2
+12,Wizard,39,3180,Knowledge Portal,4,The Planes of Power,curated,4
+12,Wizard,39,466,Lightning Shock,0,Classic,curated,0
+12,Wizard,39,1739,Markar's Relocation,1,The Ruins of Kunark,curated,1
+12,Wizard,39,567,Ro Portal,0,Classic,curated,0
+12,Wizard,39,84,Shifting Sight,0,Classic,curated,0
+12,Wizard,39,1738,Tishan's Relocation,1,The Ruins of Kunark,curated,1
+12,Wizard,39,1339,Translocate: Combine,2,The Scars of Velious,curated,2
+12,Wizard,39,1336,Translocate: Fay,2,The Scars of Velious,curated,2
+12,Wizard,39,2421,Translocate: Grimling,3,The Shadows of Luclin,curated,3
+12,Wizard,39,2943,Translocate: Nexus,3,The Shadows of Luclin,curated,3
+12,Wizard,39,1338,Translocate: North,2,The Scars of Velious,curated,2
+12,Wizard,39,1337,Translocate: Tox,2,The Scars of Velious,curated,2
+12,Wizard,39,2027,Wakening Lands Gate,2,The Scars of Velious,curated,2
+12,Wizard,39,568,West Portal,0,Classic,curated,0
+12,Wizard,44,67,Arch Shielding,0,Classic,curated,0
+12,Wizard,44,1425,Cobalt Scar Portal,2,The Scars of Velious,curated,2
+12,Wizard,44,659,Conflagration,0,Classic,curated,0
+12,Wizard,44,394,Diamondskin,0,Classic,curated,0
+12,Wizard,44,109,Elemental Armor,0,Classic,curated,0
+12,Wizard,44,1421,Enticement of Flame,2,The Scars of Velious,curated,2
+12,Wizard,44,605,Evacuate: Nek,0,Classic,curated,0
+12,Wizard,44,23,Force Strike,0,Classic,curated,0
+12,Wizard,44,660,Frost Storm,0,Classic,curated,0
+12,Wizard,44,73,Gravity Flux,0,Classic,curated,0
+12,Wizard,44,1375,Translocate: Cazic,2,The Scars of Velious,curated,2
+12,Wizard,44,1372,Translocate: Common,2,The Scars of Velious,curated,2
+12,Wizard,44,1371,Translocate: Nek,2,The Scars of Velious,curated,2
+12,Wizard,44,1373,Translocate: Ro,2,The Scars of Velious,curated,2
+12,Wizard,44,2426,Translocate: Twilight,3,The Shadows of Luclin,curated,3
+12,Wizard,44,1374,Translocate: West,2,The Scars of Velious,curated,2
+12,Wizard,44,3811,Vision Shift,5,The Legacy of Ykesha,curated,5
+12,Wizard,44,1399,Wakening Lands Portal,2,The Scars of Velious,curated,2
+12,Wizard,46,666,Alter Plane: Hate,0,Classic,curated,0
+12,Wizard,46,674,Alter Plane: Sky,0,Classic,curated,0
+12,Wizard,49,606,Evacuate: West,0,Classic,curated,0
+12,Wizard,49,732,Ice Comet,0,Classic,curated,0
+12,Wizard,49,2555,Lesser Familiar,3,The Shadows of Luclin,curated,3
+12,Wizard,49,612,Markar's Clash,0,Classic,curated,0
+12,Wizard,49,133,Paralyzing Earth,0,Classic,curated,0
+12,Wizard,49,755,Rend,0,Classic,curated,0
+12,Wizard,49,733,Supernova,0,Classic,curated,0
+12,Wizard,49,2025,Translocate: Cobalt Scar,2,The Scars of Velious,curated,2
+12,Wizard,49,2431,Translocate: Dawnshroud,3,The Shadows of Luclin,curated,3
+12,Wizard,49,2023,Translocate: Great Divide,2,The Scars of Velious,curated,2
+12,Wizard,49,2022,Translocate: Iceclad,2,The Scars of Velious,curated,2
+12,Wizard,49,3181,Translocate: Knowledge,4,The Planes of Power,curated,4
+12,Wizard,49,2024,Translocate: Wakening Lands,2,The Scars of Velious,curated,2
+12,Wizard,49,731,Wrath of Al'Kabor,0,Classic,curated,0
+12,Wizard,50,1422,Translocate,2,The Scars of Velious,curated,2
+12,Wizard,51,1631,Atol's Spectral Shackles,1,The Ruins of Kunark,curated,1
+12,Wizard,51,1637,Draught of Fire,1,The Ruins of Kunark,curated,1
+12,Wizard,51,2894,Levitation,3,The Shadows of Luclin,curated,3
+12,Wizard,51,1646,Pillar of Frost,1,The Ruins of Kunark,curated,1
+12,Wizard,51,1634,Tishan's Discord,1,The Ruins of Kunark,curated,1
+12,Wizard,52,1627,Abscond,1,The Ruins of Kunark,curated,1
+12,Wizard,52,2556,Firetree's Familiar Augment,3,The Shadows of Luclin,curated,
+12,Wizard,52,1642,Lure of Frost,1,The Ruins of Kunark,curated,1
+12,Wizard,52,1609,Manaskin,1,The Ruins of Kunark,curated,1
+12,Wizard,52,1649,Tears of Druzzil,1,The Ruins of Kunark,curated,1
+12,Wizard,52,1334,Translocate: Group,2,The Scars of Velious,curated,2
+12,Wizard,53,1526,Annul Magic,1,The Ruins of Kunark,curated,1
+12,Wizard,53,1650,Inferno of Al'Kabor,1,The Ruins of Kunark,curated,1
+12,Wizard,53,1653,Jyll's Static Pulse,1,The Ruins of Kunark,curated,1
+12,Wizard,54,3582,Elemental Cloak,4,The Planes of Power,curated,4
+12,Wizard,54,2557,Familiar,3,The Shadows of Luclin,curated,3
+12,Wizard,54,1645,Pillar of Lightning,1,The Ruins of Kunark,curated,1
+12,Wizard,54,1610,Shield of the Magi,1,The Ruins of Kunark,curated,1
+12,Wizard,54,1656,Thunderbold,1,The Ruins of Kunark,curated,1
+12,Wizard,54,1639,Voltaic Draught,1,The Ruins of Kunark,curated,1
+12,Wizard,55,1643,Draught of Jiva,1,The Ruins of Kunark,curated,1
+12,Wizard,55,1406,Improved Invisibility,2,The Scars of Velious,curated,2
+12,Wizard,55,1638,Lure of Flame,1,The Ruins of Kunark,curated,1
+12,Wizard,55,1632,Plainsight,1,The Ruins of Kunark,curated,1
+12,Wizard,55,1648,Tears of Solusek,1,The Ruins of Kunark,curated,1
+12,Wizard,56,2558,Decession,3,The Shadows of Luclin,curated,3
+12,Wizard,56,1654,Jyll's Zephyr of Ice,1,The Ruins of Kunark,curated,1
+12,Wizard,56,1635,Markar's Discord,1,The Ruins of Kunark,curated,1
+12,Wizard,56,1651,Retribution of Al'Kabor,1,The Ruins of Kunark,curated,1
+12,Wizard,57,1641,Draught of Ice,1,The Ruins of Kunark,curated,1
+12,Wizard,57,1628,Evacuate,1,The Ruins of Kunark,curated,1
+12,Wizard,57,1720,Eye of Tallon,1,The Ruins of Kunark,curated,1
+12,Wizard,57,1644,Pillar of Flame,1,The Ruins of Kunark,curated,1
+12,Wizard,58,1633,Fetter,1,The Ruins of Kunark,curated,1
+12,Wizard,58,1640,Lure of Lightning,1,The Ruins of Kunark,curated,1
+12,Wizard,58,1728,Manasink,1,The Ruins of Kunark,curated,1
+12,Wizard,58,2559,Spellshield,3,The Shadows of Luclin,curated,3
+12,Wizard,58,1647,Tears of Prexus,1,The Ruins of Kunark,curated,1
+12,Wizard,59,1722,Flaming Sword of Xuzl,1,The Ruins of Kunark,curated,1
+12,Wizard,59,1636,Invert Gravity,1,The Ruins of Kunark,curated,1
+12,Wizard,59,1655,Jyll's Wave of Heat,1,The Ruins of Kunark,curated,1
+12,Wizard,59,1652,Vengeance of Al'Kabor,1,The Ruins of Kunark,curated,1
+12,Wizard,60,2116,Ancient: Destruction of Ice,3,The Shadows of Luclin,curated,3
+12,Wizard,60,2117,Ancient: Greater Concussion,3,The Shadows of Luclin,curated,3
+12,Wizard,60,1724,Disintegrate,1,The Ruins of Kunark,curated,1
+12,Wizard,60,2883,Elnerick's Electrical Rending,3,The Shadows of Luclin,curated,3
+12,Wizard,60,2882,Firetree's Familiar Enhancemnt,3,The Shadows of Luclin,curated,
+12,Wizard,60,2884,Garrison's Superior Sundering,3,The Shadows of Luclin,curated,3
+12,Wizard,60,2560,Greater Familiar,3,The Shadows of Luclin,curated,3
+12,Wizard,60,1311,Hsagra's Wrath,2,The Scars of Velious,curated,2
+12,Wizard,60,1426,Ice Spear of Solist,2,The Scars of Velious,curated,2
+12,Wizard,60,1769,Lure of Ice,1,The Ruins of Kunark,curated,1
+12,Wizard,60,1310,Porlos' Fury,2,The Scars of Velious,curated,2
+12,Wizard,60,1658,Sunstrike,1,The Ruins of Kunark,curated,1
+12,Wizard,60,1657,Winds of Gelid,1,The Ruins of Kunark,curated,1
+12,Wizard,61,3194,Greater Fetter,4,The Planes of Power,level 61-65,4
+12,Wizard,61,3328,Lure of Thunder,4,The Planes of Power,level 61-65,4
+12,Wizard,61,3326,Resistant Armor,4,The Planes of Power,level 61-65,4
+12,Wizard,61,3300,Shield of the Arcane,4,The Planes of Power,level 61-65,4
+12,Wizard,61,3327,Tears of Ro,4,The Planes of Power,level 61-65,4
+12,Wizard,62,3330,Draught of Ro,4,The Planes of Power,level 61-65,4
+12,Wizard,62,3329,Elemental Barrier,4,The Planes of Power,level 61-65,4
+12,Wizard,62,3331,Lure of Ro,4,The Planes of Power,level 61-65,4
+12,Wizard,62,3243,Teleport,4,The Planes of Power,level 61-65,4
+12,Wizard,63,3335,Agnarr's Thunder,4,The Planes of Power,level 61-65,4
+12,Wizard,63,3976,Draught of Lightning,4,The Planes of Power,level 61-65,4
+12,Wizard,63,3334,Draught of Thunder,4,The Planes of Power,level 61-65,4
+12,Wizard,63,3301,Force Shield,4,The Planes of Power,level 61-65,4
+12,Wizard,63,3337,Iceflame of E`ci,4,The Planes of Power,level 61-65,4
+12,Wizard,64,3336,Draught of E`ci,4,The Planes of Power,level 61-65,4
+12,Wizard,64,3302,Shield of Maelin,4,The Planes of Power,level 61-65,4
+12,Wizard,64,3189,Tears of Arlyxir,4,The Planes of Power,level 61-65,4
+12,Wizard,64,3333,Telekin,4,The Planes of Power,level 61-65,4
+12,Wizard,65,3244,Greater Decession,4,The Planes of Power,level 61-65,4
+12,Wizard,65,3191,Shock of Magic,4,The Planes of Power,level 61-65,4
+12,Wizard,65,3339,Strike of Solusek,4,The Planes of Power,level 61-65,4
+12,Wizard,65,3332,Tears of Marr,4,The Planes of Power,level 61-65,4
+13,Magician,1,93,Burst of Flame,0,Classic,curated,0
+13,Magician,1,310,Flare,0,Classic,curated,0
+13,Magician,1,288,Minor Shielding,0,Classic,curated,0
+13,Magician,1,331,Reclaim Energy,0,Classic,curated,0
+13,Magician,1,311,Summon Dagger,0,Classic,curated,0
+13,Magician,1,211,Summon Drink,0,Classic,curated,0
+13,Magician,1,50,Summon Food,0,Classic,curated,0
+13,Magician,1,205,True North,0,Classic,curated,0
+13,Magician,4,94,Burn,0,Classic,curated,0
+13,Magician,4,317,Elementalkin: Air,0,Classic,curated,0
+13,Magician,4,58,Elementalkin: Earth,0,Classic,curated,0
+13,Magician,4,316,Elementalkin: Fire,0,Classic,curated,0
+13,Magician,4,315,Elementalkin: Water,0,Classic,curated,0
+13,Magician,4,313,Fire Flux,0,Classic,curated,0
+13,Magician,4,36,Gate,0,Classic,curated,0
+13,Magician,4,232,Sense Summoned,0,Classic,curated,0
+13,Magician,4,318,Summon Bandages,0,Classic,curated,0
+13,Magician,4,2230,Summon Brass Choker,3,The Shadows of Luclin,curated,3
+13,Magician,4,1382,Summon Holy Ale of Brell,,,unknown,
+13,Magician,4,321,Summon Wisp,0,Classic,curated,0
+13,Magician,8,325,Dimensional Pocket,0,Classic,curated,0
+13,Magician,8,400,Elementaling: Air,0,Classic,curated,0
+13,Magician,8,397,Elementaling: Earth,0,Classic,curated,0
+13,Magician,8,399,Elementaling: Fire,0,Classic,curated,0
+13,Magician,8,398,Elementaling: Water,0,Classic,curated,0
+13,Magician,8,323,Eye of Zomm,0,Classic,curated,0
+13,Magician,8,322,Flame Bolt,0,Classic,curated,0
+13,Magician,8,42,Invisibility,0,Classic,curated,0
+13,Magician,8,246,Lesser Shielding,0,Classic,curated,0
+13,Magician,8,1504,Renew Elements,1,The Ruins of Kunark,curated,1
+13,Magician,8,332,Shield of Fire,0,Classic,curated,0
+13,Magician,8,324,Shock of Blades,0,Classic,curated,0
+13,Magician,8,613,Staff of Tracing,0,Classic,curated,0
+13,Magician,8,2233,Summon Linen Mantle,3,The Shadows of Luclin,curated,3
+13,Magician,12,35,Bind Affinity,0,Classic,curated,0
+13,Magician,12,327,Burnout,0,Classic,curated,0
+13,Magician,12,48,Cancel Magic,0,Classic,curated,0
+13,Magician,12,328,Column of Fire,0,Classic,curated,0
+13,Magician,12,404,Elemental: Air,0,Classic,curated,0
+13,Magician,12,401,Elemental: Earth,0,Classic,curated,0
+13,Magician,12,403,Elemental: Fire,0,Classic,curated,0
+13,Magician,12,402,Elemental: Water,0,Classic,curated,0
+13,Magician,12,330,Rain of Blades,0,Classic,curated,0
+13,Magician,12,2531,Summon Elemental Defender,3,The Shadows of Luclin,curated,3
+13,Magician,12,319,Summon Fang,0,Classic,curated,0
+13,Magician,12,2242,Summon Tarnished Bauble,3,The Shadows of Luclin,curated,3
+13,Magician,12,248,Ward Summoned,0,Classic,curated,0
+13,Magician,16,305,Identify,0,Classic,curated,0
+13,Magician,16,396,Minor Summoning: Air,0,Classic,curated,0
+13,Magician,16,335,Minor Summoning: Earth,0,Classic,curated,0
+13,Magician,16,395,Minor Summoning: Fire,0,Classic,curated,0
+13,Magician,16,336,Minor Summoning: Water,0,Classic,curated,0
+13,Magician,16,333,Phantom Leather,0,Classic,curated,0
+13,Magician,16,80,See Invisible,0,Classic,curated,0
+13,Magician,16,309,Shielding,0,Classic,curated,0
+13,Magician,16,334,Shock of Flame,0,Classic,curated,0
+13,Magician,16,614,Staff of Warding,0,Classic,curated,0
+13,Magician,16,320,Summon Heatstone,0,Classic,curated,0
+13,Magician,16,100,Summon Throwing Dagger,0,Classic,curated,0
+13,Magician,16,2239,Summon Tiny Ring,3,The Shadows of Luclin,curated,3
+13,Magician,19,3583,Tiny Companion,4,The Planes of Power,curated,4
+13,Magician,20,68,Bolt of Flame,0,Classic,curated,0
+13,Magician,20,108,Elemental Shield,0,Classic,curated,0
+13,Magician,20,663,Expulse Summoned,0,Classic,curated,0
+13,Magician,20,499,Lesser Summoning: Air,0,Classic,curated,0
+13,Magician,20,496,Lesser Summoning: Earth,0,Classic,curated,0
+13,Magician,20,498,Lesser Summoning: Fire,0,Classic,curated,0
+13,Magician,20,497,Lesser Summoning: Water,0,Classic,curated,0
+13,Magician,20,83,Rain of Fire,0,Classic,curated,0
+13,Magician,20,1505,Renew Summoning,0,Classic,curated,1
+13,Magician,20,411,Shield of Flame,0,Classic,curated,0
+13,Magician,20,102,Spear of Warding,0,Classic,curated,0
+13,Magician,20,101,Summon Arrows,0,Classic,curated,0
+13,Magician,20,2236,Summon Jade Bracelet,3,The Shadows of Luclin,curated,3
+13,Magician,20,2532,Summon Phantom Leather,3,The Shadows of Luclin,curated,3
+13,Magician,20,4,Summon Waterstone,0,Classic,curated,0
+13,Magician,24,55,Cornucopia,0,Classic,curated,0
+13,Magician,24,56,Everfount,0,Classic,curated,0
+13,Magician,24,189,Flame Flux,0,Classic,curated,0
+13,Magician,24,65,Major Shielding,0,Classic,curated,0
+13,Magician,24,110,Malaise,0,Classic,curated,0
+13,Magician,24,113,Shock of Spikes,0,Classic,curated,0
+13,Magician,24,615,Staff of Runes,0,Classic,curated,0
+13,Magician,24,2231,Summon Silver Choker,3,The Shadows of Luclin,curated,3
+13,Magician,24,572,Summoning: Air,0,Classic,curated,0
+13,Magician,24,569,Summoning: Earth,0,Classic,curated,0
+13,Magician,24,571,Summoning: Fire,0,Classic,curated,0
+13,Magician,24,570,Summoning: Water,0,Classic,curated,0
+13,Magician,29,106,Burnout II,0,Classic,curated,0
+13,Magician,29,115,Dismiss Summoned,0,Classic,curated,0
+13,Magician,29,1286,Expedience,2,The Scars of Velious,curated,2
+13,Magician,29,576,Greater Summoning: Air,0,Classic,curated,0
+13,Magician,29,573,Greater Summoning: Earth,0,Classic,curated,0
+13,Magician,29,575,Greater Summoning: Fire,0,Classic,curated,0
+13,Magician,29,574,Greater Summoning: Water,0,Classic,curated,0
+13,Magician,29,479,Inferno Shield,0,Classic,curated,0
+13,Magician,29,81,Phantom Chain,0,Classic,curated,0
+13,Magician,29,409,Rain of Spikes,0,Classic,curated,0
+13,Magician,29,103,Summon Coldstone,0,Classic,curated,0
+13,Magician,29,2234,Summon Leather Mantle,3,The Shadows of Luclin,curated,3
+13,Magician,29,2533,Summon Phantom Chain,3,The Shadows of Luclin,curated,3
+13,Magician,29,617,Sword of Runes,0,Classic,curated,0
+13,Magician,34,120,Blaze,0,Classic,curated,0
+13,Magician,34,69,Cinder Bolt,0,Classic,curated,0
+13,Magician,34,618,Dimensional Hole,0,Classic,curated,0
+13,Magician,34,66,Greater Shielding,0,Classic,curated,0
+13,Magician,34,623,Minor Conjuration: Air,0,Classic,curated,0
+13,Magician,34,620,Minor Conjuration: Earth,0,Classic,curated,0
+13,Magician,34,622,Minor Conjuration: Fire,0,Classic,curated,0
+13,Magician,34,621,Minor Conjuration: Water,0,Classic,curated,0
+13,Magician,34,1400,Monster Summoning I,2,The Scars of Velious,curated,2
+13,Magician,34,49,Nullify Magic,0,Classic,curated,0
+13,Magician,34,616,Staff of Symbols,0,Classic,curated,0
+13,Magician,34,1401,Summon Shard of the Core,2,The Scars of Velious,curated,2
+13,Magician,34,2243,Summon Shiny Bauble,3,The Shadows of Luclin,curated,3
+13,Magician,39,680,Barrier of Combustion,0,Classic,curated,0
+13,Magician,39,104,Dagger of Symbols,0,Classic,curated,0
+13,Magician,39,664,Expel Summoned,0,Classic,curated,0
+13,Magician,39,122,Flame Arc,0,Classic,curated,0
+13,Magician,39,627,Lesser Conjuration: Air,0,Classic,curated,0
+13,Magician,39,624,Lesser Conjuration: Earth,0,Classic,curated,0
+13,Magician,39,626,Lesser Conjuration: Fire,0,Classic,curated,0
+13,Magician,39,625,Lesser Conjuration: Water,0,Classic,curated,0
+13,Magician,39,121,Rain of Lava,0,Classic,curated,0
+13,Magician,39,1285,Summon Companion,2,The Scars of Velious,curated,2
+13,Magician,39,2534,Summon Phantom Plate,3,The Shadows of Luclin,curated,3
+13,Magician,39,105,Summon Ring of Flight,0,Classic,curated,0
+13,Magician,39,2240,Summon Twisted Ring,3,The Shadows of Luclin,curated,3
+13,Magician,44,67,Arch Shielding,0,Classic,curated,0
+13,Magician,44,631,Conjuration: Air,0,Classic,curated,0
+13,Magician,44,628,Conjuration: Earth,0,Classic,curated,0
+13,Magician,44,630,Conjuration: Fire,0,Classic,curated,0
+13,Magician,44,629,Conjuration: Water,0,Classic,curated,0
+13,Magician,44,109,Elemental Armor,0,Classic,curated,0
+13,Magician,44,1403,Elemental Maelstrom,2,The Scars of Velious,curated,2
+13,Magician,44,111,Malaisement,0,Classic,curated,0
+13,Magician,44,1503,Modulating Rod,0,Classic,curated,1
+13,Magician,44,82,Phantom Plate,0,Classic,curated,0
+13,Magician,44,3699,Primal Remedy,5,The Legacy of Ykesha,curated,5
+13,Magician,44,3584,Refresh Summoning,4,The Planes of Power,curated,4
+13,Magician,44,114,Shock of Swords,0,Classic,curated,0
+13,Magician,44,2237,Summon Opal Bracelet,3,The Shadows of Luclin,curated,3
+13,Magician,46,1944,Summon Orb,1,The Ruins of Kunark,curated,1
+13,Magician,49,116,Banish Summoned,0,Classic,curated,0
+13,Magician,49,107,Burnout III,0,Classic,curated,0
+13,Magician,49,635,Greater Conjuration: Air,0,Classic,curated,0
+13,Magician,49,632,Greater Conjuration: Earth,0,Classic,curated,0
+13,Magician,49,634,Greater Conjuration: Fire,0,Classic,curated,0
+13,Magician,49,633,Greater Conjuration: Water,0,Classic,curated,0
+13,Magician,49,70,Lava Bolt,0,Classic,curated,0
+13,Magician,49,410,Rain of Swords,0,Classic,curated,0
+13,Magician,49,412,Shield of Lava,0,Classic,curated,0
+13,Magician,49,2535,Summon Elemental Blanket,3,The Shadows of Luclin,curated,3
+13,Magician,50,1402,Monster Summoning II,2,The Scars of Velious,curated,2
+13,Magician,50,2232,Summon Golden Choker,3,The Shadows of Luclin,curated,3
+13,Magician,51,1680,Gift of Xev,1,The Ruins of Kunark,curated,1
+13,Magician,51,112,Malosi,1,The Ruins of Kunark,curated,0
+13,Magician,51,1659,Scintillation,1,The Ruins of Kunark,curated,1
+13,Magician,51,2235,Summon Silken Mantle,3,The Shadows of Luclin,curated,3
+13,Magician,51,1671,Vocarate: Earth,1,The Ruins of Kunark,curated,1
+13,Magician,52,1681,Bristlebane's Bundle,1,The Ruins of Kunark,curated,1
+13,Magician,52,1660,Char,1,The Ruins of Kunark,curated,1
+13,Magician,52,3700,Elemental Empathy,5,The Legacy of Ykesha,curated,5
+13,Magician,52,1666,Phantom Armor,1,The Ruins of Kunark,curated,1
+13,Magician,52,2244,Summon Brilliant Bauble,3,The Shadows of Luclin,curated,3
+13,Magician,52,2536,Transon's Elemental Infusion,3,The Shadows of Luclin,curated,3
+13,Magician,52,1673,Vocarate: Fire,1,The Ruins of Kunark,curated,1
+13,Magician,53,1526,Annul Magic,1,The Ruins of Kunark,curated,1
+13,Magician,53,1668,Boon of Immolation,1,The Ruins of Kunark,curated,1
+13,Magician,53,1682,Quiver of Marr,1,The Ruins of Kunark,curated,1
+13,Magician,53,2241,Summon Studded Ring,3,The Shadows of Luclin,curated,3
+13,Magician,53,1674,Vocarate: Air,1,The Ruins of Kunark,curated,1
+13,Magician,54,1683,Bandoleer of Luclin,1,The Ruins of Kunark,curated,1
+13,Magician,54,3582,Elemental Cloak,4,The Planes of Power,curated,4
+13,Magician,54,2879,Phantasmal Armor,3,The Shadows of Luclin,curated,3
+13,Magician,54,1661,Scars of Sigil,1,The Ruins of Kunark,curated,1
+13,Magician,54,1610,Shield of the Magi,1,The Ruins of Kunark,curated,1
+13,Magician,54,2238,Summon Ruby Bracelet,3,The Shadows of Luclin,curated,3
+13,Magician,54,2537,Veil of Elements,3,The Shadows of Luclin,curated,3
+13,Magician,54,1672,Vocarate: Water,1,The Ruins of Kunark,curated,1
+13,Magician,55,1472,Burnout IV,2,The Scars of Velious,curated,2
+13,Magician,55,1771,Call of the Hero,1,The Ruins of Kunark,curated,1
+13,Magician,55,1684,Pouch of Quellious,1,The Ruins of Kunark,curated,1
+13,Magician,55,1770,Rage of Zomm,1,The Ruins of Kunark,curated,1
+13,Magician,55,1662,Sirocco,1,The Ruins of Kunark,curated,1
+13,Magician,55,1405,Wrath of the Elements,2,The Scars of Velious,curated,2
+13,Magician,56,1667,Cadeau of Flame,1,The Ruins of Kunark,curated,1
+13,Magician,56,1679,Dyzil's Deafening Decoy,1,The Ruins of Kunark,curated,1
+13,Magician,56,1529,Exile Summoned,1,The Ruins of Kunark,curated,1
+13,Magician,56,2538,Mass Mystical Transvergance,3,The Shadows of Luclin,curated,3
+13,Magician,56,1685,Muzzle of Mardu,1,The Ruins of Kunark,curated,1
+13,Magician,56,3188,Rod of Mystical Transvergance,3,The Shadows of Luclin,curated,3
+13,Magician,57,1720,Eye of Tallon,1,The Ruins of Kunark,curated,1
+13,Magician,57,1675,Greater Vocaration: Earth,1,The Ruins of Kunark,curated,1
+13,Magician,57,1663,Shock of Steel,1,The Ruins of Kunark,curated,1
+13,Magician,58,1677,Greater Vocaration: Fire,1,The Ruins of Kunark,curated,1
+13,Magician,58,1577,Malosini,1,The Ruins of Kunark,curated,1
+13,Magician,58,2539,Transons Phantasmal Protection,3,The Shadows of Luclin,curated,3
+13,Magician,58,1670,Velocity,1,The Ruins of Kunark,curated,1
+13,Magician,59,1678,Greater Vocaration: Air,1,The Ruins of Kunark,curated,1
+13,Magician,59,1665,Manastorm,1,The Ruins of Kunark,curated,1
+13,Magician,59,1664,Seeking Flame of Seukor,1,The Ruins of Kunark,curated,1
+13,Magician,59,1284,Valiant Companion,2,The Scars of Velious,curated,3
+13,Magician,60,1669,Aegis of Ro,1,The Ruins of Kunark,curated,1
+13,Magician,60,2119,Ancient: Burnout Blaze,3,The Shadows of Luclin,curated,3
+13,Magician,60,2118,Ancient: Shock of Sun,3,The Shadows of Luclin,curated,3
+13,Magician,60,1531,Banishment,1,The Ruins of Kunark,curated,1
+13,Magician,60,1676,Greater Vocaration: Water,1,The Ruins of Kunark,curated,1
+13,Magician,60,1394,Maelstrom of Electricity,3,The Shadows of Luclin,curated,3
+13,Magician,60,1772,Mala,1,The Ruins of Kunark,curated,1
+13,Magician,60,1404,Monster Summoning III,2,The Scars of Velious,curated,2
+13,Magician,60,2540,Shock of Fiery Blades,3,The Shadows of Luclin,curated,3
+13,Magician,60,2896,Transon's Elemental Renewal,3,The Shadows of Luclin,curated,3
+13,Magician,61,3040,Belt of Magi'Kot,4,The Planes of Power,level 61-65,4
+13,Magician,61,3041,Blade of Walnan,4,The Planes of Power,level 61-65,4
+13,Magician,61,3329,Elemental Barrier,4,The Planes of Power,level 61-65,4
+13,Magician,61,3318,Firebolt of Tallon,4,The Planes of Power,level 61-65,4
+13,Magician,61,3198,Flameshield of Ro,4,The Planes of Power,level 61-65,4
+13,Magician,61,3300,Shield of the Arcane,4,The Planes of Power,level 61-65,4
+13,Magician,61,3209,Summon Glowing Bauble,4,The Planes of Power,level 61-65,4
+13,Magician,61,3205,Summon Platinum Choker,4,The Planes of Power,level 61-65,4
+13,Magician,61,3206,Summon Runed Mantle,4,The Planes of Power,level 61-65,4
+13,Magician,61,3207,Summon Sapphire Bracelet,4,The Planes of Power,level 61-65,4
+13,Magician,61,3208,Summon Spiked Ring,4,The Planes of Power,level 61-65,4
+13,Magician,61,3317,Ward of Xegony,4,The Planes of Power,level 61-65,4
+13,Magician,62,3237,Burnout V,4,The Planes of Power,level 61-65,4
+13,Magician,62,3042,Fist of Ixiblat,4,The Planes of Power,level 61-65,4
+13,Magician,62,3352,Imbue Earth,4,The Planes of Power,level 61-65,4
+13,Magician,62,3320,Servant of Marr,4,The Planes of Power,level 61-65,4
+13,Magician,62,3319,Sun Storm,4,The Planes of Power,level 61-65,4
+13,Magician,62,3045,Talisman of Return,4,The Planes of Power,level 61-65,4
+13,Magician,62,3031,Xegony's Phantasmal Guard,4,The Planes of Power,level 61-65,4
+13,Magician,63,3321,Black Steel,4,The Planes of Power,level 61-65,4
+13,Magician,63,3043,Blade of The Kedge,4,The Planes of Power,level 61-65,4
+13,Magician,63,3322,Child of Ro,4,The Planes of Power,level 61-65,4
+13,Magician,63,3483,Elemental Silence,4,The Planes of Power,level 61-65,4
+13,Magician,63,3486,Maelstrom of Ro,4,The Planes of Power,level 61-65,4
+13,Magician,63,3387,Malosinia,4,The Planes of Power,level 61-65,4
+13,Magician,63,3210,Summon Jewelry Bag,4,The Planes of Power,level 61-65,4
+13,Magician,64,3238,Destroy Summoned,4,The Planes of Power,level 61-65,4
+13,Magician,64,3044,Girdle of Magi'Kot,4,The Planes of Power,level 61-65,4
+13,Magician,64,3353,Imbue Air,4,The Planes of Power,level 61-65,4
+13,Magician,64,3323,Maelstrom of Thunder,4,The Planes of Power,level 61-65,4
+13,Magician,64,3239,Planar Renewal,4,The Planes of Power,level 61-65,4
+13,Magician,64,3302,Shield of Maelin,4,The Planes of Power,level 61-65,4
+13,Magician,65,3484,Call of the Arch Mage,4,The Planes of Power,level 61-65,4
+13,Magician,65,3356,Imbue Fire,4,The Planes of Power,level 61-65,4
+13,Magician,65,3357,Imbue Water,4,The Planes of Power,level 61-65,4
+13,Magician,65,3324,Rathe's Son,4,The Planes of Power,level 61-65,4
+13,Magician,65,3325,Sun Vortex,4,The Planes of Power,level 61-65,4
+14,Enchanter,1,208,Lull,0,Classic,curated,0
+14,Enchanter,1,287,Minor Illusion,0,Classic,curated,0
+14,Enchanter,1,288,Minor Shielding,0,Classic,curated,0
+14,Enchanter,1,285,Pendril's Animation,0,Classic,curated,0
+14,Enchanter,1,331,Reclaim Energy,0,Classic,curated,0
+14,Enchanter,1,286,Shallow Breath,0,Classic,curated,0
+14,Enchanter,1,40,Strengthen,0,Classic,curated,0
+14,Enchanter,1,289,Taper Enchantment,0,Classic,curated,0
+14,Enchanter,1,205,True North,0,Classic,curated,0
+14,Enchanter,1,41,Weaken,0,Classic,curated,0
+14,Enchanter,4,290,Color Flux,0,Classic,curated,0
+14,Enchanter,4,291,Enfeeblement,0,Classic,curated,0
+14,Enchanter,4,229,Fear,0,Classic,curated,0
+14,Enchanter,4,36,Gate,0,Classic,curated,0
+14,Enchanter,4,293,Haze,0,Classic,curated,0
+14,Enchanter,4,583,Illusion: Half-Elf,0,Classic,curated,0
+14,Enchanter,4,582,Illusion: Human,0,Classic,curated,0
+14,Enchanter,4,42,Invisibility,0,Classic,curated,0
+14,Enchanter,4,681,Juli`s Animation,0,Classic,curated,0
+14,Enchanter,4,292,Mesmerize,0,Classic,curated,0
+14,Enchanter,4,294,Suffocating Sphere,0,Classic,curated,0
+14,Enchanter,4,676,Tashan,0,Classic,curated,0
+14,Enchanter,8,298,Alliance,0,Classic,curated,0
+14,Enchanter,8,500,Bind Sight,0,Classic,curated,0
+14,Enchanter,8,48,Cancel Magic,0,Classic,curated,0
+14,Enchanter,8,296,Chaotic Feedback,0,Classic,curated,0
+14,Enchanter,8,1359,Enchant Clay,2,The Scars of Velious,curated,2
+14,Enchanter,8,667,Enchant Silver,0,Classic,curated,0
+14,Enchanter,8,297,Eye of Confusion,0,Classic,curated,0
+14,Enchanter,8,595,Illusion: Gnome,0,Classic,curated,0
+14,Enchanter,8,588,Illusion: Wood Elf,0,Classic,curated,0
+14,Enchanter,8,246,Lesser Shielding,0,Classic,curated,0
+14,Enchanter,8,3991,Mass Enchant Silver,5,The Legacy of Ykesha,curated,5
+14,Enchanter,8,295,Mircyl's Animation,0,Classic,curated,0
+14,Enchanter,8,230,Root,0,Classic,curated,0
+14,Enchanter,8,80,See Invisible,0,Classic,curated,0
+14,Enchanter,8,299,Sentinel,0,Classic,curated,0
+14,Enchanter,8,501,Soothe,0,Classic,curated,0
+14,Enchanter,12,35,Bind Affinity,0,Classic,curated,0
+14,Enchanter,12,300,Charm,0,Classic,curated,0
+14,Enchanter,12,521,Choke,0,Classic,curated,0
+14,Enchanter,12,645,Ebbing Strength,0,Classic,curated,0
+14,Enchanter,12,86,Enduring Breath,0,Classic,curated,0
+14,Enchanter,12,590,Illusion: Dark Elf,0,Classic,curated,0
+14,Enchanter,12,587,Illusion: Erudite,0,Classic,curated,0
+14,Enchanter,12,594,Illusion: Halfling,0,Classic,curated,0
+14,Enchanter,12,589,Illusion: High Elf,0,Classic,curated,0
+14,Enchanter,12,2561,Intellectual Advancement,3,The Shadows of Luclin,curated,3
+14,Enchanter,12,682,Kilan`s Animation,0,Classic,curated,0
+14,Enchanter,12,302,Languid Pace,0,Classic,curated,0
+14,Enchanter,12,301,Memory Blur,0,Classic,curated,0
+14,Enchanter,12,650,Mist,0,Classic,curated,0
+14,Enchanter,12,276,Serpent Sight,0,Classic,curated,0
+14,Enchanter,12,390,Thicken Mana,0,Classic,curated,0
+14,Enchanter,12,303,Whirl till you hurl,0,Classic,curated,0
+14,Enchanter,16,697,Breeze,1,The Ruins of Kunark,curated,1
+14,Enchanter,16,304,Chase the Moon,0,Classic,curated,0
+14,Enchanter,16,281,Disempower,0,Classic,curated,0
+14,Enchanter,16,668,Enchant Electrum,0,Classic,curated,0
+14,Enchanter,16,187,Enthrall,0,Classic,curated,0
+14,Enchanter,16,305,Identify,0,Classic,curated,0
+14,Enchanter,16,586,Illusion: Barbarian,0,Classic,curated,0
+14,Enchanter,16,591,Illusion: Dwarf,0,Classic,curated,0
+14,Enchanter,16,601,Illusion: Tree,0,Classic,curated,0
+14,Enchanter,16,235,Invisibility versus Undead,0,Classic,curated,0
+14,Enchanter,16,261,Levitate,0,Classic,curated,0
+14,Enchanter,16,307,Mesmerization,0,Classic,curated,0
+14,Enchanter,16,39,Quickness,0,Classic,curated,0
+14,Enchanter,16,481,Rune I,0,Classic,curated,0
+14,Enchanter,16,306,Sanity Warp,0,Classic,curated,0
+14,Enchanter,16,683,Shalee`s Animation,0,Classic,curated,0
+14,Enchanter,16,309,Shielding,0,Classic,curated,0
+14,Enchanter,19,3583,Tiny Companion,4,The Planes of Power,curated,4
+14,Enchanter,20,173,Benevolence,0,Classic,curated,0
+14,Enchanter,20,21,Berserker Strength,0,Classic,curated,0
+14,Enchanter,20,47,Calm,0,Classic,curated,0
+14,Enchanter,20,651,Cloud,0,Classic,curated,0
+14,Enchanter,20,177,Color Shift,0,Classic,curated,0
+14,Enchanter,20,439,Crystallize Mana,0,Classic,curated,0
+14,Enchanter,20,228,Endure Magic,0,Classic,curated,0
+14,Enchanter,20,179,Feckless Might,0,Classic,curated,0
+14,Enchanter,20,243,Illusion: Iksar,1,The Ruins of Kunark,curated,1
+14,Enchanter,20,593,Illusion: Ogre,0,Classic,curated,0
+14,Enchanter,20,592,Illusion: Troll,0,Classic,curated,0
+14,Enchanter,20,2562,Intellectual Superiority,3,The Shadows of Luclin,curated,3
+14,Enchanter,20,84,Shifting Sight,0,Classic,curated,0
+14,Enchanter,20,684,Sisna`s Animation,0,Classic,curated,0
+14,Enchanter,20,489,Sympathetic Aura,0,Classic,curated,0
+14,Enchanter,20,677,Tashani,0,Classic,curated,0
+14,Enchanter,24,170,Alacrity,0,Classic,curated,0
+14,Enchanter,24,182,Beguile,0,Classic,curated,0
+14,Enchanter,24,350,Chaos Flux,0,Classic,curated,0
+14,Enchanter,24,669,Enchant Gold,0,Classic,curated,0
+14,Enchanter,24,584,Illusion: Earth Elemental,0,Classic,curated,0
+14,Enchanter,24,581,Illusion: Skeleton,0,Classic,curated,0
+14,Enchanter,24,222,Invigor,0,Classic,curated,
+14,Enchanter,24,65,Major Shielding,0,Classic,curated,0
+14,Enchanter,24,482,Rune II,0,Classic,curated,0
+14,Enchanter,24,685,Sagar`s Animation,0,Classic,curated,0
+14,Enchanter,24,24,Strip Enchantment,0,Classic,curated,0
+14,Enchanter,24,185,Tepid Deeds,0,Classic,curated,0
+14,Enchanter,29,10,Augmentation,0,Classic,curated,0
+14,Enchanter,29,540,Clarify Mana,0,Classic,curated,0
+14,Enchanter,29,174,Clarity,0,Classic,curated,0
+14,Enchanter,29,408,Curse of the Simple Mind,0,Classic,curated,0
+14,Enchanter,29,619,Dyn`s Dizzying Draught,0,Classic,curated,0
+14,Enchanter,29,191,Feedback,0,Classic,curated,0
+14,Enchanter,29,2563,Haunting Visage,3,The Shadows of Luclin,curated,3
+14,Enchanter,29,597,Illusion: Air Elemental,0,Classic,curated,0
+14,Enchanter,29,599,Illusion: Water Elemental,0,Classic,curated,0
+14,Enchanter,29,131,Instill,0,Classic,curated,0
+14,Enchanter,29,162,Listless Power,0,Classic,curated,0
+14,Enchanter,29,49,Nullify Magic,0,Classic,curated,0
+14,Enchanter,29,652,Obscure,0,Classic,curated,0
+14,Enchanter,29,450,Suffocate,0,Classic,curated,0
+14,Enchanter,29,686,Uleen`s Animation,0,Classic,curated,0
+14,Enchanter,29,46,Ultravision,0,Classic,curated,0
+14,Enchanter,34,71,Anarchy,0,Classic,curated,0
+14,Enchanter,34,687,Boltran`s Animation,0,Classic,curated,0
+14,Enchanter,34,407,Cast Sight,0,Classic,curated,0
+14,Enchanter,34,670,Enchant Platinum,0,Classic,curated,0
+14,Enchanter,34,188,Entrance,0,Classic,curated,0
+14,Enchanter,34,3585,Entrancing Lights,4,The Planes of Power,curated,4
+14,Enchanter,34,1408,Gift of Magic,2,The Scars of Velious,curated,2
+14,Enchanter,34,66,Greater Shielding,0,Classic,curated,0
+14,Enchanter,34,598,Illusion: Fire Elemental,0,Classic,curated,0
+14,Enchanter,34,180,Insipid Weakness,0,Classic,curated,0
+14,Enchanter,34,74,Mana Sieve,0,Classic,curated,0
+14,Enchanter,34,646,Radiant Visage,0,Classic,curated,0
+14,Enchanter,34,483,Rune III,0,Classic,curated,0
+14,Enchanter,39,688,Aanya's Animation,0,Classic,curated,0
+14,Enchanter,39,183,Cajoling Whispers,0,Classic,curated,0
+14,Enchanter,39,2564,Calming Visage,3,The Shadows of Luclin,curated,3
+14,Enchanter,39,171,Celerity,0,Classic,curated,0
+14,Enchanter,39,695,Distill Mana,0,Classic,curated,0
+14,Enchanter,39,73,Gravity Flux,0,Classic,curated,0
+14,Enchanter,39,596,Illusion: Drybone,0,Classic,curated,0
+14,Enchanter,39,600,Illusion: Spirit Wolf,0,Classic,curated,0
+14,Enchanter,39,132,Immobilize,0,Classic,curated,0
+14,Enchanter,39,175,Insight,0,Classic,curated,0
+14,Enchanter,39,127,Invoke Fear,0,Classic,curated,0
+14,Enchanter,39,192,Mind Wipe,0,Classic,curated,0
+14,Enchanter,39,45,Pacify,0,Classic,curated,0
+14,Enchanter,39,648,Rampage,0,Classic,curated,0
+14,Enchanter,39,64,Resist Magic,0,Classic,curated,0
+14,Enchanter,39,653,Shade,0,Classic,curated,0
+14,Enchanter,39,1407,Wandering Mind,2,The Scars of Velious,curated,2
+14,Enchanter,44,67,Arch Shielding,0,Classic,curated,0
+14,Enchanter,44,1474,Boon of the Garou,2,The Scars of Velious,curated,2
+14,Enchanter,44,33,Brilliance,0,Classic,curated,0
+14,Enchanter,44,178,Color Skew,0,Classic,curated,0
+14,Enchanter,44,673,Discordant Mind,0,Classic,curated,0
+14,Enchanter,44,1797,Enchant Velium,2,The Scars of Velious,curated,2
+14,Enchanter,44,417,Extinguish Fatigue,0,Classic,curated,
+14,Enchanter,44,3586,Illusion: Scaled Wolf,4,The Planes of Power,curated,4
+14,Enchanter,44,585,Illusion: Werewolf,0,Classic,curated,0
+14,Enchanter,44,163,Incapacitate,0,Classic,curated,0
+14,Enchanter,44,25,Pillage Enchantment,0,Classic,curated,0
+14,Enchanter,44,484,Rune IV,0,Classic,curated,0
+14,Enchanter,44,186,Shiftless Deeds,0,Classic,curated,0
+14,Enchanter,44,1285,Summon Companion,2,The Scars of Velious,curated,2
+14,Enchanter,44,678,Tashania,0,Classic,curated,0
+14,Enchanter,44,181,Weakness,0,Classic,curated,0
+14,Enchanter,44,689,Yegoreff`s Animation,0,Classic,curated,0
+14,Enchanter,49,647,Adorning Grace,0,Classic,curated,0
+14,Enchanter,49,184,Allure,0,Classic,curated,0
+14,Enchanter,49,176,Berserker Spirit,0,Classic,curated,0
+14,Enchanter,49,193,Blanket of Forgetfulness,0,Classic,curated,0
+14,Enchanter,49,190,Dazzle,0,Classic,curated,0
+14,Enchanter,49,1890,Enchant Adamantite,1,The Ruins of Kunark,curated,1
+14,Enchanter,49,1893,Enchant Brellium,1,The Ruins of Kunark,curated,1
+14,Enchanter,49,1889,Enchant Mithril,1,The Ruins of Kunark,curated,1
+14,Enchanter,49,1892,Enchant Steel,1,The Ruins of Kunark,curated,1
+14,Enchanter,49,195,Gasping Embrace,0,Classic,curated,0
+14,Enchanter,49,72,Group Resist Magic,0,Classic,curated,0
+14,Enchanter,49,2565,Illusion: Imp,3,The Shadows of Luclin,curated,3
+14,Enchanter,49,690,Kintaz`s Animation,0,Classic,curated,0
+14,Enchanter,49,133,Paralyzing Earth,0,Classic,curated,0
+14,Enchanter,49,696,Purify Mana,0,Classic,curated,0
+14,Enchanter,49,194,Reoccurring Amnesia,0,Classic,curated,0
+14,Enchanter,49,654,Shadow,0,Classic,curated,0
+14,Enchanter,49,172,Swift like the Wind,0,Classic,curated,0
+14,Enchanter,50,1406,Improved Invisibility,2,The Scars of Velious,curated,2
+14,Enchanter,51,1687,Collaboration,1,The Ruins of Kunark,curated,1
+14,Enchanter,51,2881,Everlasting Breath,3,The Shadows of Luclin,curated,3
+14,Enchanter,51,2894,Levitation,3,The Shadows of Luclin,curated,3
+14,Enchanter,51,1686,Theft of Thought,1,The Ruins of Kunark,curated,1
+14,Enchanter,51,1541,Wake of Tranquility,1,The Ruins of Kunark,curated,1
+14,Enchanter,52,1694,Boon of the Clear Mind,1,The Ruins of Kunark,curated,1
+14,Enchanter,52,1696,Color Slant,1,The Ruins of Kunark,curated,1
+14,Enchanter,52,1690,Fascination,1,The Ruins of Kunark,curated,1
+14,Enchanter,52,1689,Rune V,1,The Ruins of Kunark,curated,1
+14,Enchanter,52,2566,Trickster's Augmentation,3,The Shadows of Luclin,curated,3
+14,Enchanter,53,1708,Aanya's Quickening,1,The Ruins of Kunark,curated,1
+14,Enchanter,53,1705,Boltran`s Agacerie,1,The Ruins of Kunark,curated,1
+14,Enchanter,53,1592,Cripple,1,The Ruins of Kunark,curated,1
+14,Enchanter,53,1697,Recant Magic,1,The Ruins of Kunark,curated,1
+14,Enchanter,54,2567,Beguiling Visage,3,The Shadows of Luclin,curated,3
+14,Enchanter,54,1693,Clarity II,1,The Ruins of Kunark,curated,1
+14,Enchanter,54,1698,Dementia,1,The Ruins of Kunark,curated,1
+14,Enchanter,54,1691,Glamour of Kintaz,1,The Ruins of Kunark,curated,1
+14,Enchanter,54,2826,Illusion: Vah Shir,3,The Shadows of Luclin,curated,3
+14,Enchanter,54,1610,Shield of the Magi,1,The Ruins of Kunark,curated,1
+14,Enchanter,55,1409,Gift of Insight,2,The Scars of Velious,curated,2
+14,Enchanter,55,1715,Largarn's Lamentation,1,The Ruins of Kunark,curated,1
+14,Enchanter,55,1714,Memory Flux,1,The Ruins of Kunark,curated,1
+14,Enchanter,55,1699,Wind of Tashani,1,The Ruins of Kunark,curated,1
+14,Enchanter,55,1723,Zumaik`s Animation,1,The Ruins of Kunark,curated,1
+14,Enchanter,56,1729,Augment,1,The Ruins of Kunark,curated,1
+14,Enchanter,56,2568,Horrifying Visage,3,The Shadows of Luclin,curated,3
+14,Enchanter,56,1701,Overwhelming Splendor,1,The Ruins of Kunark,curated,1
+14,Enchanter,56,1700,Torment of Argli,1,The Ruins of Kunark,curated,1
+14,Enchanter,56,1527,Trepidation,1,The Ruins of Kunark,curated,1
+14,Enchanter,57,1688,Enlightenment,1,The Ruins of Kunark,curated,1
+14,Enchanter,57,1712,Forlorn Deeds,1,The Ruins of Kunark,curated,1
+14,Enchanter,57,1702,Tashanian,1,The Ruins of Kunark,curated,1
+14,Enchanter,57,1711,Umbra,1,The Ruins of Kunark,curated,1
+14,Enchanter,58,1713,Bedlam,1,The Ruins of Kunark,curated,1
+14,Enchanter,58,2016,Dementing Visions,2,The Scars of Velious,curated,2
+14,Enchanter,58,1633,Fetter,1,The Ruins of Kunark,curated,1
+14,Enchanter,58,2569,Glamorous Visage,3,The Shadows of Luclin,curated,3
+14,Enchanter,58,1709,Wonderous Rapidity,1,The Ruins of Kunark,curated,1
+14,Enchanter,59,1703,Asphyxiate,1,The Ruins of Kunark,curated,1
+14,Enchanter,59,1695,Gift of Pure Thought,1,The Ruins of Kunark,curated,1
+14,Enchanter,59,1692,Rapture,1,The Ruins of Kunark,curated,1
+14,Enchanter,60,2121,Ancient: Chaotic Visions,3,The Shadows of Luclin,curated,3
+14,Enchanter,60,2120,Ancient: Eternal Rapture,3,The Shadows of Luclin,curated,3
+14,Enchanter,60,1707,Dictate,1,The Ruins of Kunark,curated,1
+14,Enchanter,60,1410,Gift of Brilliance,2,The Scars of Velious,curated,2
+14,Enchanter,60,2570,Koadic's Endless Intellect,3,The Shadows of Luclin,curated,3
+14,Enchanter,60,2895,Speed of the Brood,3,The Shadows of Luclin,curated,3
+14,Enchanter,60,1710,Visions of Grandeur,1,The Ruins of Kunark,curated,1
+14,Enchanter,60,1704,Wind of Tashanian,1,The Ruins of Kunark,curated,1
+14,Enchanter,61,3341,Apathy,4,The Planes of Power,level 61-65,4
+14,Enchanter,61,3199,Arcane Rune,4,The Planes of Power,level 61-65,4
+14,Enchanter,61,3229,Boggle,4,The Planes of Power,level 61-65,4
+14,Enchanter,61,3194,Greater Fetter,4,The Planes of Power,level 61-65,4
+14,Enchanter,61,3342,Howl of Tashan,4,The Planes of Power,level 61-65,4
+14,Enchanter,61,3591,Imbue Disease,4,The Planes of Power,level 61-65,4
+14,Enchanter,61,3595,Imbue Justice,4,The Planes of Power,level 61-65,4
+14,Enchanter,61,3343,Rune of Zebuxoruk,4,The Planes of Power,level 61-65,4
+14,Enchanter,61,3300,Shield of the Arcane,4,The Planes of Power,level 61-65,4
+14,Enchanter,62,3034,Aeldorb's Animation,4,The Planes of Power,level 61-65,4
+14,Enchanter,62,3347,Beckon,4,The Planes of Power,level 61-65,4
+14,Enchanter,62,3242,Guard of Druzzil,4,The Planes of Power,level 61-65,4
+14,Enchanter,62,3352,Imbue Earth,4,The Planes of Power,level 61-65,4
+14,Enchanter,62,3344,Imbue Nightmare,4,The Planes of Power,level 61-65,4
+14,Enchanter,62,3346,Imbue Storm,4,The Planes of Power,level 61-65,4
+14,Enchanter,62,3594,Imbue Torment,4,The Planes of Power,level 61-65,4
+14,Enchanter,62,3197,Pacification,4,The Planes of Power,level 61-65,4
+14,Enchanter,62,3240,Speed of Vallon,4,The Planes of Power,level 61-65,4
+14,Enchanter,62,3345,Strangle,4,The Planes of Power,level 61-65,4
+14,Enchanter,62,3359,Word of Morell,4,The Planes of Power,level 61-65,4
+14,Enchanter,63,3592,Imbue Valor,4,The Planes of Power,level 61-65,4
+14,Enchanter,63,3593,Imbue War,4,The Planes of Power,level 61-65,4
+14,Enchanter,63,3241,Night`s Dark Terror,4,The Planes of Power,level 61-65,4
+14,Enchanter,63,3354,Sleep,4,The Planes of Power,level 61-65,4
+14,Enchanter,63,3348,Torment of Scio,4,The Planes of Power,level 61-65,4
+14,Enchanter,63,3350,Tranquility,4,The Planes of Power,level 61-65,4
+14,Enchanter,63,3351,Uproar,4,The Planes of Power,level 61-65,4
+14,Enchanter,64,3358,Bliss,4,The Planes of Power,level 61-65,4
+14,Enchanter,64,3355,Command of Druzzil,4,The Planes of Power,level 61-65,4
+14,Enchanter,64,3353,Imbue Air,4,The Planes of Power,level 61-65,4
+14,Enchanter,64,3349,Insanity,4,The Planes of Power,level 61-65,4
+14,Enchanter,64,3302,Shield of Maelin,4,The Planes of Power,level 61-65,4
+14,Enchanter,65,3063,Illusion: Froglok,4,The Planes of Power,level 61-65,4
+14,Enchanter,65,3356,Imbue Fire,4,The Planes of Power,level 61-65,4
+14,Enchanter,65,3357,Imbue Water,4,The Planes of Power,level 61-65,4
+14,Enchanter,65,3178,Vallon's Quickening,4,The Planes of Power,level 61-65,4
+14,Enchanter,65,3360,Voice of Quellious,4,The Planes of Power,level 61-65,4
+15,Beastlord,9,213,Cure Disease,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,9,225,Endure Cold,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,9,201,Flash of Light,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,9,267,Inner Fire,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,9,200,Minor Healing,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,9,2611,Sharik's Replenishing,3,The Shadows of Luclin,"curated, Beastlord from Luclin",3
+15,Beastlord,9,2612,Spirit of Sharik,3,The Shadows of Luclin,"curated, Beastlord from Luclin",3
+15,Beastlord,9,2632,Summon Warder,3,The Shadows of Luclin,"curated, Beastlord from Luclin",
+15,Beastlord,15,2068,Blast of Frost,3,The Shadows of Luclin,"curated, Beastlord from Luclin",3
+15,Beastlord,15,203,Cure Poison,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,15,224,Endure Fire,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,15,271,Fleeting Fury,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,15,2613,Keshuval's Rejuvenation,3,The Shadows of Luclin,"curated, Beastlord from Luclin",3
+15,Beastlord,15,274,Scale Skin,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,15,238,Sense Animals,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,15,75,Sicken,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,15,2633,Spirit of Khaliz,3,The Shadows of Luclin,"curated, Beastlord from Luclin",3
+15,Beastlord,15,2635,Spirit of Lightning,3,The Shadows of Luclin,"curated, Beastlord from Luclin",3
+15,Beastlord,15,40,Strengthen,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,19,276,Serpent Sight,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,19,3583,Tiny Companion,4,The Planes of Power,TAKP scroll source,4
+15,Beastlord,22,270,Drowsy,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,22,227,Endure Poison,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,22,17,Light Healing,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,22,279,Spirit of Bear,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,22,2614,Spirit of Keshuval,3,The Shadows of Luclin,"curated, Beastlord from Luclin",3
+15,Beastlord,22,2636,Spirit of the Blizzard,3,The Shadows of Luclin,"curated, Beastlord from Luclin",3
+15,Beastlord,22,211,Summon Drink,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,22,277,Tainted Breath,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,24,226,Endure Disease,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,29,86,Enduring Breath,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,30,2615,Herikol's Soothing,3,The Shadows of Luclin,"curated, Beastlord from Luclin",3
+15,Beastlord,30,345,Shrink,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,30,79,Spirit Sight,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,30,147,Spirit Strength,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,30,282,Spirit Strike,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,30,2616,Spirit of Herikol,3,The Shadows of Luclin,"curated, Beastlord from Luclin",3
+15,Beastlord,30,2637,Spirit of Inferno,3,The Shadows of Luclin,"curated, Beastlord from Luclin",3
+15,Beastlord,30,278,Spirit of Wolf,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,30,50,Summon Food,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,30,283,Turtle Skin,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,34,3568,Ice Spear,4,The Planes of Power,TAKP scroll source,4
+15,Beastlord,39,48,Cancel Magic,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,39,228,Endure Magic,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,39,434,Envenomed Breath,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,39,12,Healing,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,39,261,Levitate,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,39,146,Spirit of Monkey,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,39,149,Spirit of Ox,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,39,2618,Spirit of Yekan,3,The Shadows of Luclin,"curated, Beastlord from Luclin",3
+15,Beastlord,39,2638,Spirit of the Scorpion,3,The Shadows of Luclin,"curated, Beastlord from Luclin",3
+15,Beastlord,39,1285,Summon Companion,3,The Shadows of Luclin,"curated, Beastlord from Luclin",2
+15,Beastlord,39,2619,Yekan's Quickening,3,The Shadows of Luclin,"curated, Beastlord from Luclin",3
+15,Beastlord,39,2617,Yekan's Recovery,3,The Shadows of Luclin,"curated, Beastlord from Luclin",3
+15,Beastlord,44,3689,Malaria,5,The Legacy of Ykesha,introduced,5
+15,Beastlord,44,2176,Spiritual Light,3,The Shadows of Luclin,"curated, Beastlord from Luclin",3
+15,Beastlord,49,96,Counteract Disease,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,49,308,Frenzy,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,49,3569,Frost Shard,4,The Planes of Power,TAKP scroll source,4
+15,Beastlord,49,222,Invigor,3,The Shadows of Luclin,"curated, Beastlord from Luclin",
+15,Beastlord,49,42,Invisibility,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,49,162,Listless Power,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,49,649,Protect,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,49,151,Raging Strength,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,49,2621,Spirit of Kashek,3,The Shadows of Luclin,"curated, Beastlord from Luclin",3
+15,Beastlord,49,2639,Spirit of Vermin,3,The Shadows of Luclin,"curated, Beastlord from Luclin",3
+15,Beastlord,49,2178,Spiritual Brawn,3,The Shadows of Luclin,"curated, Beastlord from Luclin",3
+15,Beastlord,49,2620,Vigor of Zehkes,3,The Shadows of Luclin,"curated, Beastlord from Luclin",3
+15,Beastlord,50,2634,Sha's Lethargy,3,The Shadows of Luclin,"curated, Beastlord from Luclin",3
+15,Beastlord,51,63,Resist Disease,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,51,2640,Spirit of Wind,3,The Shadows of Luclin,"curated, Beastlord from Luclin",3
+15,Beastlord,51,46,Ultravision,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,52,2622,Aid of Khurenz,3,The Shadows of Luclin,"curated, Beastlord from Luclin",3
+15,Beastlord,52,3690,Bond of the Wild,5,The Legacy of Ykesha,introduced,5
+15,Beastlord,52,161,Health,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,52,2177,Spiritual Radiance,3,The Shadows of Luclin,"curated, Beastlord from Luclin",3
+15,Beastlord,52,435,Venom of the Snake,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,53,152,Deftness,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,53,2641,Spirit of the Storm,3,The Shadows of Luclin,"curated, Beastlord from Luclin",3
+15,Beastlord,53,167,Talisman of Tnarg,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,54,153,Furious Strength,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,54,3570,Ice Shard,4,The Planes of Power,TAKP scroll source,4
+15,Beastlord,54,62,Resist Poison,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,54,2623,Spirit of Omakin,3,The Shadows of Luclin,"curated, Beastlord from Luclin",3
+15,Beastlord,54,2890,Spirit of Snow,3,The Shadows of Luclin,"curated, Beastlord from Luclin",3
+15,Beastlord,55,145,Chloroplast,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,55,2625,Omakin's Alacrity,3,The Shadows of Luclin,"curated, Beastlord from Luclin",3
+15,Beastlord,55,2624,Sha's Restoration,3,The Shadows of Luclin,"curated, Beastlord from Luclin",3
+15,Beastlord,56,163,Incapacitate,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,56,431,Shifting Shield,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,56,2888,Spirit of Flame,3,The Shadows of Luclin,"curated, Beastlord from Luclin",3
+15,Beastlord,56,2626,Spirit of Zehkes,3,The Shadows of Luclin,"curated, Beastlord from Luclin",3
+15,Beastlord,57,157,Dexterity,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,57,15,Greater Healing,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,57,158,Stamina,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,58,49,Nullify Magic,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,58,2627,Spirit of Khurenz,3,The Shadows of Luclin,"curated, Beastlord from Luclin",3
+15,Beastlord,58,168,Talisman of Altuna,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,59,510,Blizzard Blast,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,59,2628,Sha's Ferocity,3,The Shadows of Luclin,"curated, Beastlord from Luclin",3
+15,Beastlord,59,2629,Spiritual Purity,3,The Shadows of Luclin,"curated, Beastlord from Luclin",3
+15,Beastlord,60,170,Alacrity,3,The Shadows of Luclin,"curated, Beastlord from Luclin",0
+15,Beastlord,60,2941,Savagery,3,The Shadows of Luclin,"curated, Beastlord from Luclin",3
+15,Beastlord,60,2942,Sha's Advantage,3,The Shadows of Luclin,"curated, Beastlord from Luclin",3
+15,Beastlord,60,2631,Spirit of Khati Sha,3,The Shadows of Luclin,"curated, Beastlord from Luclin",3
+15,Beastlord,60,2630,Spiritual Strength,3,The Shadows of Luclin,"curated, Beastlord from Luclin",3
+15,Beastlord,61,1526,Annul Magic,4,The Planes of Power,level 61-65,1
+15,Beastlord,61,95,Counteract Poison,4,The Planes of Power,level 61-65,0
+15,Beastlord,61,3455,Healing of Sorsha,4,The Planes of Power,level 61-65,4
+15,Beastlord,61,3454,Infusion of Spirit,4,The Planes of Power,level 61-65,4
+15,Beastlord,61,3492,Scorpion Venom,4,The Planes of Power,level 61-65,4
+15,Beastlord,61,1571,Talisman of Shadoo,4,The Planes of Power,level 61-65,1
+15,Beastlord,62,1290,Chloroblast,4,The Planes of Power,level 61-65,2
+15,Beastlord,62,3457,Spirit of Arag,4,The Planes of Power,level 61-65,4
+15,Beastlord,62,3456,Spiritual Vigor,4,The Planes of Power,level 61-65,4
+15,Beastlord,62,1585,Talisman of Kragg,4,The Planes of Power,level 61-65,1
+15,Beastlord,63,98,Abolish Disease,4,The Planes of Power,level 61-65,0
+15,Beastlord,63,3458,Arag`s Celerity,4,The Planes of Power,level 61-65,4
+15,Beastlord,63,171,Celerity,4,The Planes of Power,level 61-65,0
+15,Beastlord,63,3493,Frost Spear,4,The Planes of Power,level 61-65,4
+15,Beastlord,63,3459,Spirit of Rellic,4,The Planes of Power,level 61-65,4
+15,Beastlord,63,1570,Talisman of Jasinth,4,The Planes of Power,level 61-65,1
+15,Beastlord,64,1568,Regrowth,4,The Planes of Power,level 61-65,1
+15,Beastlord,64,3461,Spirit of Sorsha,4,The Planes of Power,level 61-65,4
+15,Beastlord,64,3460,Spiritual Dominion,4,The Planes of Power,level 61-65,4
+15,Beastlord,65,1575,Acumen,4,The Planes of Power,level 61-65,1
+15,Beastlord,65,3463,Ferocity,4,The Planes of Power,level 61-65,4
+15,Beastlord,65,32,Plague,4,The Planes of Power,level 61-65,0
+15,Beastlord,65,3462,Sha`s Revenge,4,The Planes of Power,level 61-65,4

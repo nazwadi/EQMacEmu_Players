@@ -13,7 +13,7 @@ from spells.quest_rewards import quest_source
 from spells.scroll_eras import scroll_eras
 from spells.sources import PLAYER_SOURCES, SOURCES, spell_sources
 from spells.utils import calc_buff_duration
-from spells.utils import linked_names, prep_spell_data
+from spells.utils import class_expansions, linked_names, prep_spell_data
 from spells.vendors import SPELL_CLASSES, get_buy_list
 from django.db.models import Q
 
@@ -145,12 +145,8 @@ def list_spells(request, class_id):
     content = content_filter(request)
     if result is not None:
         class_spells = list(result)
-        # One query for every spell's expansion instead of one per spell.
-        # SpellExpansion lives in a different database from SpellsNew, so this can't be a join.
-        expansions = dict(
-            SpellExpansion.objects.filter(id__in=[spell.id for spell in class_spells])
-            .values_list('id', 'expansion')
-        )
+        # The expansion the class could first get each spell in, in one query instead of one per spell
+        expansions = class_expansions(clsid, [spell.id for spell in class_spells])
         # One query each for the items and spells that effect descriptions link to, instead of one per effect
         names = linked_names(class_spells)
         for spell in class_spells:
