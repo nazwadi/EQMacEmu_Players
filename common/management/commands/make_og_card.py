@@ -57,12 +57,12 @@ def gold_gradient(size):
 
 
 def background():
-    """Dark charcoal, lighter in the middle, with a double hairline frame."""
-    card = Image.new('RGB', (WIDTH, HEIGHT), (0x14, 0x14, 0x16))
+    """The site's neutral greys (--bg-secondary at the edges, --bg-tertiary in the middle), with a double hairline frame."""
+    card = Image.new('RGB', (WIDTH, HEIGHT), (0x1a, 0x1a, 0x1a))
     glow = Image.new('L', (WIDTH, HEIGHT), 0)
     ImageDraw.Draw(glow).ellipse((-150, -200, WIDTH + 150, HEIGHT + 200), fill=255)
     glow = glow.filter(ImageFilter.GaussianBlur(160))
-    card = Image.composite(Image.new('RGB', (WIDTH, HEIGHT), (0x2a, 0x2a, 0x2e)), card, glow)
+    card = Image.composite(Image.new('RGB', (WIDTH, HEIGHT), (0x2d, 0x2d, 0x2d)), card, glow)
     draw = ImageDraw.Draw(card)
     draw.rectangle((24, 24, WIDTH - 25, HEIGHT - 25), outline=FRAME_COLOR, width=2)
     draw.rectangle((32, 32, WIDTH - 33, HEIGHT - 33), outline=(0x3e, 0x3a, 0x2a), width=1)

@@ -69,3 +69,16 @@ document.addEventListener('click', function (event) {
         + '; path=/; max-age=31536000; SameSite=Lax' + secure;
     window.location.reload();
 });
+
+// The sticky sidebars sit just under the sticky navbar (static/css/main.css .side-nav), so keep --navbar-height
+// equal to the navbar's real height: it changes with the screen width and when the mobile menu opens
+(function () {
+    const navbar = document.querySelector('nav.navbar');
+    if (!navbar) return;
+    const update = function () {
+        document.documentElement.style.setProperty('--navbar-height', navbar.offsetHeight + 'px');
+    };
+    update();
+    if ('ResizeObserver' in window) new ResizeObserver(update).observe(navbar);
+    else window.addEventListener('resize', update);
+})();

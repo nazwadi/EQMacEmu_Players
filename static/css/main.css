@@ -131,6 +131,13 @@ body {
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
 }
 
+/* ...but not inside the navbar, whose own gradient should run edge to edge */
+.navbar > .container-fluid {
+    background: transparent;
+    border-radius: 0;
+    box-shadow: none;
+}
+
 /* Override hardcoded light backgrounds in zone pages */
 .list-group-item[style*="#cedff2"] {
     background-color: var(--bg-secondary) !important;
@@ -678,7 +685,8 @@ p.text-muted {
 }
 
 .navbar {
-    background: linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%) !important;
+    /* Lighter at the top, like the panels below it */
+    background: linear-gradient(180deg, var(--bg-tertiary) 0%, var(--bg-secondary) 100%) !important;
     border-bottom: 2px solid var(--border-color) !important;
     padding: 0 20px !important;
     position: sticky;
@@ -801,8 +809,8 @@ p.text-muted {
     }
 }
 .site-brand-tagline {
-    font: 400 0.85rem/1 Georgia, "Times New Roman", serif;
-    letter-spacing: 0.12em;
+    font: 400 0.76rem/1 Georgia, "Times New Roman", serif;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: #d6c48c;
     margin-top: 0.4rem;
@@ -856,7 +864,8 @@ p.text-muted {
 }
 
 .navbar-light .navbar-toggler-icon {
-    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%2833, 37, 41, 0.75%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") !important;
+    /* Light grey lines (--text-secondary): Bootstrap's dark ones barely show on the dark navbar */
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%23cccccc' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") !important;
 }
 
 /* Mega-menu dropdown */
@@ -960,6 +969,29 @@ p.text-muted {
         align-items: stretch;
     }
 
+    /* Each menu link fills the bar's height with its text centred, so the dividers run top to bottom */
+    .navbar-collapse > .navbar-nav,
+    .navbar-collapse > .navbar-nav > .nav-item {
+        display: flex;
+        align-items: stretch;
+    }
+
+    .navbar-collapse > .navbar-nav > .nav-item > .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 0.3em; /* flex drops the space before a dropdown arrow or the external-link icon */
+    }
+
+    .navbar-collapse > .navbar-nav > .nav-item > .dropdown-toggle::after {
+        margin-left: 0;
+    }
+
+    /* In a flex item a dropdown's default place is the top of the bar: open it from the bar's bottom edge */
+    .navbar-collapse > .navbar-nav > .nav-item > .dropdown-menu {
+        top: 100%;
+        left: 0;
+    }
+
     .navbar > .container-fluid > .d-flex {
         grid-column: 3;
         justify-content: flex-end;
@@ -989,8 +1021,8 @@ p.text-muted {
     border-right: 2px solid var(--border-color);
     padding: 20px 0 20px 0;
     position: sticky;
-    top: 60px;
-    height: calc(100vh - 60px);
+    top: var(--navbar-height, 84px);
+    height: calc(100vh - var(--navbar-height, 84px));
     overflow-y: auto;
     overflow-x: hidden;
     transition: width 0.2s ease, min-width 0.2s ease, padding 0.2s ease, border 0.2s ease;
