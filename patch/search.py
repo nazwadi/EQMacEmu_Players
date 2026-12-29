@@ -29,7 +29,7 @@ STOPWORDS = frozenset(
     'what when where who will with www'.split()
 )
 
-FULLTEXT_COLUMNS = 'title, body_plaintext, body_markdown'
+FULLTEXT_COLUMNS = 'title, body_plaintext'  # the message as written; its edited markdown adds formatting only
 SEARCHED_TEXT = "CONCAT_WS(' ', title, body_plaintext)"
 
 _TOKEN_RE = re.compile(r'(?P<sign>[+-]?)(?:"(?P<phrase>[^"]*)"?|(?P<word>[^\s"]+))')

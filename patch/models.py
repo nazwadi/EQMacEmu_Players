@@ -8,6 +8,8 @@ from django.template.defaultfilters import truncatewords
 
 from django.contrib.auth.models import User
 
+from .utils import patch_day
+
 PATCH_TYPE_CHOICES = [
     ('patch', 'Patch'),
     ('hotfix', 'Hotfix'),
@@ -67,7 +69,9 @@ class PatchMessage(models.Model):
     body_plaintext = models.TextField(blank=True, null=True)
     patch_date = models.DateTimeField(null=False)
     patch_number_this_date = models.IntegerField(null=False, default=1) # sometimes there is more than one patch in a day
-    patch_year = models.IntegerField(null=False, default=1999)
+    patch_year = models.IntegerField(null=False, editable=False,
+                                     help_text="The year the patch is from: the year of its patch date, "
+                                               "kept in step with that date")
     patch_type = models.CharField(max_length=20, choices=PATCH_TYPE_CHOICES, default='patch')
     expansion = models.CharField(max_length=20, choices=EXPANSION_CHOICES, blank=True, null=True)
     markdown_edited = models.BooleanField(default=False)
@@ -85,6 +89,20 @@ class PatchMessage(models.Model):
             models.Index(fields=['patch_year']),
             models.Index(fields=['patch_date']),
         ]
+        constraints = [
+            # Previous and next follow (patch_date, patch_number_this_date), so no two messages may share both
+            models.UniqueConstraint(fields=['patch_date', 'patch_number_this_date'], name='patch_unique_date_number',
+                                    violation_error_message='Another message has this date and number on that '
+                                                            'date. Give this one the next number.'),
+        ]
+
+    def save(self, *args, **kwargs):
+        # The year the patch is from, read from its own date (not the day it was saved)
+        self.patch_year = patch_day(self.patch_date).year
+        update_fields = kwargs.get('update_fields')
+        if update_fields is not None and 'patch_date' in update_fields:
+            kwargs['update_fields'] = {*update_fields, 'patch_year'}
+        super().save(*args, **kwargs)
 
     @property
     def short_description(self):
