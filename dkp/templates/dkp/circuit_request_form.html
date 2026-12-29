@@ -169,9 +169,15 @@ textarea.crf-input { resize: vertical; min-height: 80px; }
 {% block content %}
 <div class="crf-wrap">
 
+    {% if game_tools.raid_scheduler %}
     <a href="{% url 'raid_scheduler:schedule' %}" class="crf-back">
         <i class="fas fa-chevron-left" aria-hidden="true"></i> Back to Raid Schedule
     </a>
+    {% else %}
+    <a href="{% url 'dkp:circuit_list' %}" class="crf-back">
+        <i class="fas fa-chevron-left" aria-hidden="true"></i> Back to Circuits
+    </a>
+    {% endif %}
 
     <h1 class="crf-heading">Request a Raid Circuit</h1>
     <p class="crf-sub">
@@ -221,7 +227,7 @@ textarea.crf-input { resize: vertical; min-height: 80px; }
 
             <div class="crf-actions">
                 <button type="submit" class="crf-submit">Submit Request</button>
-                <a href="{% url 'raid_scheduler:board' %}" class="crf-cancel">Cancel</a>
+                <a href="{% if game_tools.raid_scheduler %}{% url 'raid_scheduler:board' %}{% else %}{% url 'dkp:circuit_list' %}{% endif %}" class="crf-cancel">Cancel</a>
             </div>
         </form>
     </div>

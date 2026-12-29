@@ -9,7 +9,8 @@ def _int(val):
 
 
 def dkp_context(request):
-    if not request.user.is_authenticated:
+    from django.conf import settings
+    if not request.user.is_authenticated or 'dkp' not in settings.GAME_SERVER_TOOLS:
         return {
             'dkp_membership': None, 'dkp_is_officer': False, 'dkp_circuits': [],
             'dkp_pending_count': 0, 'can_approve_circuits': False,

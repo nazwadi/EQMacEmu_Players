@@ -292,7 +292,19 @@ def register_request(request):
 
 @login_required
 def accounts(request):
+    """
+    The user's account page: their game accounts (while the accounts tool is on, GAME_SERVER_TOOLS) and the site
+    account's security settings.
+    """
     from django.db.models import Case, When, IntegerField
+
+    mfa_enabled = TOTPDevice.objects.filter(user=request.user, confirmed=True).exists()
+    passkey_count = WebAuthnCredential.objects.filter(user=request.user, confirmed=True).count()
+    if 'accounts' not in settings.GAME_SERVER_TOOLS:
+        # No login server to ask: the page shows the security settings alone
+        return render(request, "accounts/list_accounts.html",
+                      {"accounts_list": [], "mfa_enabled": mfa_enabled, "passkey_count": passkey_count,
+                       "account_count": 0})
 
     # Get mule account IDs from the world server
     mule_lsaccount_ids = Account.objects.filter(mule=1).values_list('lsaccount_id', flat=True)
@@ -317,8 +329,6 @@ def accounts(request):
             writer.writerow([acct.AccountName, acct.AccountEmail, acct.AccountCreateDate, acct.LastLoginDate])
         return response
 
-    mfa_enabled = TOTPDevice.objects.filter(user=request.user, confirmed=True).exists()
-    passkey_count = WebAuthnCredential.objects.filter(user=request.user, confirmed=True).count()
     account_count = queryset.count()
 
     return render(request,

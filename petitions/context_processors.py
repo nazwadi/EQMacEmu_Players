@@ -3,7 +3,8 @@ from .utils import is_staff_member
 
 
 def petition_context(request):
-    if not request.user.is_authenticated:
+    from django.conf import settings
+    if not request.user.is_authenticated or 'petitions' not in settings.GAME_SERVER_TOOLS:
         return {}
 
     unread_count = Notification.objects.filter(

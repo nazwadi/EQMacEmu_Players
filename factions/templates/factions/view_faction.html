@@ -73,7 +73,7 @@
                        aria-controls="offcanvas">
                         <span class="fa fa-question-circle"></span>
                     </a>
-                    {% if request.user.is_authenticated %}
+                    {% if request.user.is_authenticated and game_tools.characters %}
                         <div style="float: right;">
                             <button class="eq-button-fancy fs-6" type="button" data-bs-toggle="collapse"
                                     data-bs-target="#character_faction_list" aria-expanded="false"
@@ -155,7 +155,7 @@
                     </details>
                 </div>
             </div>
-            {% if request.user.is_authenticated %}
+            {% if request.user.is_authenticated and game_tools.characters %}
                 <div class="col-12">
                     <div class="collapse" id="character_faction_list">
                         <div class="start-50 translate-middle-x eq-window-nested-tan col-12 col-md-6">

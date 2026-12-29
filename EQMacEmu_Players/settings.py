@@ -56,6 +56,10 @@ CURRENT_EXPANSION = int(os.environ["CURRENT_EXPANSION"]) if os.environ.get("CURR
 MAX_PLAYER_LEVEL = int(os.environ["MAX_PLAYER_LEVEL"]) if os.environ.get("MAX_PLAYER_LEVEL") else None
 # What those pages show a visitor who hasn't chosen: "current" (the server's expansion) or "all" (an archive of them all)
 EXPANSION_DEFAULT_VIEW = "all" if os.environ.get("EXPANSION_DEFAULT_VIEW", "current").strip().lower() == "all" else "current"
+# The game server tools to offer (common/game_server_tools.py): "all" (default), "none", or a comma-separated list of
+# accounts, characters, magelo, character_transfer, petitions, discovered_items, dkp, raid_scheduler
+from common.game_server_tools import parse as _parse_game_server_tools
+GAME_SERVER_TOOLS = _parse_game_server_tools(os.environ.get("GAME_SERVER_TOOLS", "all"))
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -143,6 +147,8 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     # Must come after MessageMiddleware: it calls messages.warning()
     'EQMacEmu_Players.middleware.StaffMFARequiredMiddleware',
+    # 404 for the pages of game server tools that GAME_SERVER_TOOLS turns off
+    'EQMacEmu_Players.middleware.GameServerToolsMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 

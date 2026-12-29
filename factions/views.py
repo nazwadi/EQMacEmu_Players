@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.http import Http404
 from django.shortcuts import render, redirect
 from django.db import connections
@@ -145,7 +146,7 @@ def view_faction(request, faction_id):
                 lower_faction_groups[row[2]] = list()
             lower_faction_groups[row[2]].append(row)
 
-        if request.user.is_authenticated:
+        if request.user.is_authenticated and 'characters' in settings.GAME_SERVER_TOOLS:
             ls_accounts = LoginServerAccounts.objects.filter(ForumName=request.user.username)
             ls_account_ids = [ls_account.LoginServerID for ls_account in ls_accounts]
             result = []

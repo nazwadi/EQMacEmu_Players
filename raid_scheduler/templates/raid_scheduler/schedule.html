@@ -593,9 +593,9 @@
                     </div>
                     <div class="rsf-helptext">
                         Your guild, fellowship, group, or any organized raid force. Not listed?
-                        Use the write-in below for a casual event, or
+                        Use the write-in below for a casual event{% if game_tools.dkp %}, or
                         <a href="{% url 'dkp:circuit_request_create' %}" style="color:var(--link-color);">request a new circuit</a>
-                        to get full DKP tracking.
+                        to get full DKP tracking{% endif %}.
                     </div>
                     {% if form.circuit.errors %}
                     <ul class="rsf-errorlist">{% for e in form.circuit.errors %}<li>{{ e }}</li>{% endfor %}</ul>

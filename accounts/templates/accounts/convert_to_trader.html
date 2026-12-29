@@ -45,7 +45,7 @@
                     {% for trader in trader_accounts %}
                         <div class="trader-account-item">
                             <i class="fas fa-coins text-warning me-2"></i>
-                            <a href="{% url 'characters:list' trader.name %}">{{ trader.name }}</a>
+                            {% if game_tools.characters %}<a href="{% url 'characters:list' trader.name %}">{{ trader.name }}</a>{% else %}{{ trader.name }}{% endif %}
                             <small class="text-muted">(Trader Account)</small>
                         </div>
                     {% endfor %}

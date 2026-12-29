@@ -66,3 +66,25 @@ class SecurityHeadersMiddleware:
         )
 
         return response
+
+
+class GameServerToolsMiddleware:
+    """
+    Answers 404 for every page of a game server tool that settings.GAME_SERVER_TOOLS turns off
+    (common/game_server_tools.py), so a site without a game server doesn't offer pages that need one.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        return self.get_response(request)
+
+    def process_view(self, request, view_func, view_args, view_kwargs):
+        from django.http import Http404
+        from common.game_server_tools import tool_for
+        tool = tool_for(request.resolver_match)
+        if tool and tool not in settings.GAME_SERVER_TOOLS:
+            raise Http404("This tool is turned off on this site.")
+        return None
+

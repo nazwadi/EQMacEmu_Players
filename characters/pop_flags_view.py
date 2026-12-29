@@ -1,4 +1,5 @@
 """View for the Planes of Power flag checker; the rules live in characters/pop_flags.py."""
+from django.conf import settings
 from django.db import connections
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
@@ -80,10 +81,11 @@ def pop_flags_checker(request: HttpRequest) -> HttpResponse:
 
     POST: pasted Seer Mal Nae`Shi output and/or ticked Seer lines, plus an
     optional level.  GET ?character=<name>: a logged-in user's own character,
-    read from quest_globals and character_zone_flags.
+    read from quest_globals and character_zone_flags, while the characters tool is on (GAME_SERVER_TOOLS).
     """
+    load_characters = 'characters' in settings.GAME_SERVER_TOOLS
     owned_character_names = []
-    if request.user.is_authenticated:
+    if request.user.is_authenticated and load_characters:
         for account in get_owned_characters(request.user.username).values():
             owned_character_names.extend(account['characters'].keys())
         owned_character_names.sort()
@@ -115,7 +117,7 @@ def pop_flags_checker(request: HttpRequest) -> HttpResponse:
         })
         checked = keys
 
-    elif request.GET.get('character'):
+    elif request.GET.get('character') and load_characters:
         character_name = request.GET['character']
         character = Characters.objects.filter(name=character_name).first()
         if not request.user.is_authenticated:

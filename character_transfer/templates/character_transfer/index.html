@@ -101,7 +101,7 @@
                                                 {% for character in account.1.characters.items %}
                                                     <tr>
                                                         <td>
-                                                            <a href="/characters/view/{{ character.1.char_name }}">{{ character.1.char_name }}</a>
+                                                            {% if game_tools.characters %}<a href="/characters/view/{{ character.1.char_name }}">{{ character.1.char_name }}</a>{% else %}{{ character.1.char_name }}{% endif %}
                                                         </td>
                                                         <td>{{ character.1.char_race|player_race }}</td>
                                                         <td>{{ character.1.char_class|player_class }}</td>

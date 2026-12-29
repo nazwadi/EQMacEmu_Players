@@ -243,7 +243,7 @@
         <div class="result-section sect-unknown">
             <div class="result-section-title">The Seer Does Not Say</div>
             <div class="result-section-body">
-                <p class="pop-note" style="margin:0 0 6px;">She prints nothing for these steps, so pasted text cannot show them done. Loading a character from the server can.</p>
+                <p class="pop-note" style="margin:0 0 6px;">She prints nothing for these steps, so pasted text cannot show them done.{% if game_tools.characters %} Loading a character from the server can.{% endif %}</p>
                 <ul>
                 {% for item in result.unknown %}<li title="{{ item.source }}"><span class="pop-chain">{{ item.chain }}:</span>{{ item.text }}</li>{% endfor %}
                 </ul>

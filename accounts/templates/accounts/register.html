@@ -10,10 +10,18 @@
             <div class="card shadow-sm">
                 <div class="card-body p-4">
                     <h1>Register</h1>
+                    {% if game_tools.accounts %}
                     <h5 class="text-muted">Create a login management account</h5>
                     <p class="mb-4">
                         This account will let you manage your game accounts. You'll use it to create characters and log in to the game.
                     </p>
+                    {% else %}
+                    <h5 class="text-muted">Create a site account</h5>
+                    <p class="mb-4">
+                        This account signs you in to {{ SITE_NAME }}, so you can comment on patch notes and use the
+                        site's other member features.
+                    </p>
+                    {% endif %}
                     <form method="POST">
                         {% csrf_token %}
                         {{ form.username|as_crispy_field }}

@@ -4,11 +4,13 @@ A self-contained Django web application for [EverQuest Emulator](https://www.eqe
 
 ## Features
 
-- **Account management** — Login Server account registration, password reset, and self-service character transfers between accounts you own
-- **Inventory search** — Account-wide search across all characters' banks and inventories
-- **Magelo-style character profiles**
+- **Game server tools**, each of which can be turned off for a site with no game server (see [Game server tools](#game-server-tools)):
+  - **Account management** — creating and managing Login Server accounts, and self-service character transfers between accounts you own
+  - **Inventory search** — Account-wide search across all characters' banks and inventories
+  - **Magelo-style character profiles**
+  - **Discovered items**, **raid DKP**, a **raid scheduler**, and player **petitions**
 - **Alla-clone database browser:**
-  - Items, Discovered Items, and Best-in-Slot lists
+  - Items and Best-in-Slot lists
   - NPCs, Factions, Pets
   - Spells (search + per-class listings)
   - Tradeskill recipes
@@ -123,6 +125,39 @@ This app connects to three MySQL databases:
 | `ALLOWED_HOSTS` | Comma-separated list of allowed hostnames (e.g. `myserver.com,www.myserver.com`) |
 | `CSRF_TRUSTED_ORIGINS` | Comma-separated list of trusted origins (e.g. `https://myserver.com`) |
 | `ADMIN_URL` | URL path for the Django admin (default: `admin/`) — change this in production |
+
+### Game server tools
+
+The site serves two audiences: the players of a running TAKP server, and anyone browsing the game's database and
+history. The tools below are for a server's players. A server operator can offer all of them (the default), and a
+site that only archives the game, with no server, can turn off the ones that need one.
+
+| Variable | Description |
+|---|---|
+| `GAME_SERVER_TOOLS` | `all` (default), `none`, or a comma-separated list of the tools to keep on, e.g. `dkp,raid_scheduler` |
+
+| Tool | What it covers |
+|---|---|
+| `accounts` | Creating, editing and deleting Login Server accounts, converting one to a trader account, and the server list. Turned off, the account page shows only the site account's security settings and the register page describes a site account. |
+| `characters` | Character pages and guild rosters, inventory search, a faction page's "My Characters' Faction", and loading your own character into the PoP Flags Checker. |
+| `magelo` | Magelo profiles (gear, keys, AAs, flags) and item wishlists. |
+| `character_transfer` | Character transfers between a player's own game accounts. |
+| `petitions` | Player petitions and the staff petition queue. |
+| `discovered_items` | The discovered items list. |
+| `dkp` | Raid DKP: circuits, standings, raids and auctions. |
+| `raid_scheduler` | The raid schedule: the public board, scheduling raids and the calendar feed. |
+
+A tool that is off answers 404 at all of its addresses, and its links disappear from the menus, sidebars and other
+pages. An unknown name in the list stops the site at startup with a message naming it.
+
+These are never switched off: the database browser (items, NPCs, zones, spells, factions, recipes, pets, quests),
+patch messages, the experience calculator, the PoP Flags Checker with pasted Seer output, and site accounts (login,
+registration, password reset, passkeys and MFA).
+
+For developers: each tool's pages are listed in `common/game_server_tools.py` (`APP_TOOLS` for whole apps,
+`URL_TOOLS` for single pages), and templates test `game_tools.<name>` before linking to one. A new page in the
+`accounts` or `characters` app must be added either there or to the site pages in
+`common/test_game_server_tools.py`; the tests fail until it is.
 
 ### Email
 

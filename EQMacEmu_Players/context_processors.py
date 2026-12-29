@@ -18,11 +18,13 @@ def navigation_context(request):
 def site_context(request):
     """
     The site's name, tagline, link-preview image and address (settings.SITE_NAME, SITE_TAGLINE, SITE_OG_IMAGE,
-    SITE_URL) for every template.
+    SITE_URL) for every template, and game_tools: which game server tools are on (common/game_server_tools.py).
 
     Not site_name: Django's login and logout views (the admin login among them) set site_name to the
     request's host.
     """
     from django.conf import settings
+    from common.game_server_tools import flags
     return {'SITE_NAME': settings.SITE_NAME, 'SITE_TAGLINE': settings.SITE_TAGLINE,
-            'SITE_OG_IMAGE': settings.SITE_OG_IMAGE, 'SITE_URL': settings.SITE_URL}
+            'SITE_OG_IMAGE': settings.SITE_OG_IMAGE, 'SITE_URL': settings.SITE_URL,
+            'game_tools': flags()}

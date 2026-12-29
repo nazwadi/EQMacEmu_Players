@@ -60,6 +60,7 @@
                                     >Item Search</a
                                     >
                                 </li>
+                                {% if game_tools.discovered_items %}
                                 <li>
                                     <a
                                             class="dropdown-item"
@@ -67,6 +68,7 @@
                                     >Recently Discovered</a
                                     >
                                 </li>
+                                {% endif %}
                                 <li>
                                     <a
                                             class="dropdown-item"
@@ -179,6 +181,7 @@
                                 >
                                     Characters
                                 </li>
+                                {% if game_tools.magelo %}
                                 <li>
                                     <a
                                             class="dropdown-item"
@@ -186,6 +189,7 @@
                                     >Magelo Profiles</a
                                     >
                                 </li>
+                                {% endif %}
                                 <li>
                                     <a
                                             class="dropdown-item"
@@ -202,7 +206,7 @@
                                 </li>
                             </ul>
 
-                            {% if user.is_authenticated %}
+                            {% if user.is_authenticated %}{% if game_tools.characters or game_tools.character_transfer %}
                                 <ul class="mega-menu-col" role="list">
                                     <li
                                             class="mega-menu-heading"
@@ -210,6 +214,7 @@
                                     >
                                         Account
                                     </li>
+                                    {% if game_tools.characters %}
                                     <li>
                                         <a
                                                 class="dropdown-item"
@@ -217,6 +222,8 @@
                                         >Inventory Search</a
                                         >
                                     </li>
+                                    {% endif %}
+                                    {% if game_tools.character_transfer %}
                                     <li>
                                         <a
                                                 class="dropdown-item"
@@ -224,8 +231,10 @@
                                         >Character Transfer</a
                                         >
                                     </li>
+                                    {% endif %}
                                 </ul>
-                            {% endif %}
+                            {% endif %}{% endif %}
+                            {% if game_tools.dkp %}
                             <ul class="mega-menu-col" role="list">
                                 <li class="mega-menu-heading" aria-hidden="true">Raid DKP</li>
                                 {% if user.is_authenticated and dkp_membership %}
@@ -245,7 +254,9 @@
                                     {% endwith %}
                                 {% endif %}
                             </ul>
+                            {% endif %}
 
+                            {% if game_tools.raid_scheduler %}
                             <ul class="mega-menu-col" role="list">
                                 <li class="mega-menu-heading" aria-hidden="true">Raid Schedule</li>
                                 <li><a class="dropdown-item" href="{% url 'raid_scheduler:board' %}">Public Board</a></li>
@@ -253,6 +264,7 @@
                                 <li><a class="dropdown-item" href="{% url 'raid_scheduler:schedule' %}">Schedule a Raid</a></li>
                                 {% endif %}
                             </ul>
+                            {% endif %}
 
                         </div>
                     </div>
@@ -281,7 +293,7 @@
                     </a>
                 </li>
 
-                {% if user_is_staff %}
+                {% if user_is_staff and game_tools.petitions %}
                 <li class="nav-item">
                     <a class="nav-link d-flex align-items-center gap-1" href="{% url 'petitions:staff_list' %}">
                         <i class="fas fa-inbox"></i>
@@ -331,6 +343,7 @@
                             >Accounts</a
                             >
                         </li>
+                        {% if game_tools.character_transfer %}
                         <li>
                             <a
                                     class="dropdown-item"
@@ -338,6 +351,8 @@
                             >Character Transfer</a
                             >
                         </li>
+                        {% endif %}
+                        {% if game_tools.characters %}
                         <li>
                             <a
                                     class="dropdown-item"
@@ -345,8 +360,9 @@
                             >Inventory Search</a
                             >
                         </li>
+                        {% endif %}
+                        {% if game_tools.petitions %}
                         <li>
-                            <li>
                             <a class="dropdown-item d-flex align-items-center justify-content-between"
                                href="{% url 'petitions:list' %}">
                                 My Petitions
@@ -355,6 +371,7 @@
                                 {% endif %}
                             </a>
                         </li>
+                        {% endif %}
                         <li>
                             <hr class="dropdown-divider"/>
                         </li>
