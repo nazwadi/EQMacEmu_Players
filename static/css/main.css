@@ -1010,6 +1010,8 @@ p.text-muted {
 .layout-container {
     display: flex;
     flex: 1; /* grows to fill remaining body height; footer always visible */
+    /* at least a screen under the navbar, so the sidebar column fills it on short pages */
+    min-height: calc(100vh - var(--navbar-height, 84px));
 }
 
 /* Side Navigation */
@@ -1019,14 +1021,21 @@ p.text-muted {
     min-width: var(--sidebar-width);
     background: var(--bg-tertiary);
     border-right: 2px solid var(--border-color);
-    padding: 20px 0 20px 0;
-    position: sticky;
-    top: var(--navbar-height, 84px);
-    height: calc(100vh - var(--navbar-height, 84px));
-    overflow-y: auto;
-    overflow-x: hidden;
+    /* The column runs the full height of the page body; .side-nav-inner holds the links and stays pinned
+       under the sticky navbar, so on a page shorter than the window they stay put until the footer reaches
+       them. overflow-x: clip, not hidden: hidden would make this a scroll box and stop the pinning. */
+    overflow-x: clip;
     transition: width 0.2s ease, min-width 0.2s ease, padding 0.2s ease, border 0.2s ease;
     flex-shrink: 0;
+}
+
+.side-nav-inner {
+    position: sticky;
+    top: var(--navbar-height, 84px);
+    max-height: calc(100vh - var(--navbar-height, 84px));
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 20px 0;
 }
 
 /* Collapsed state — zero width, no dead space */

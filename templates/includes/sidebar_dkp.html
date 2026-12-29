@@ -1,5 +1,6 @@
 {% load static %}
 <nav class="side-nav" id="sideNav" aria-label="DKP navigation">
+<div class="side-nav-inner">
 {% include "includes/sidebar_app_strip.html" %}
 
     {% if dkp_circuits %}
@@ -134,6 +135,7 @@
     {% endif %}
 
 
+</div>
 </nav>
 <button class="side-nav-toggle" type="button" aria-label="Collapse navigation"
         aria-expanded="true" aria-controls="sideNav">&#8249;

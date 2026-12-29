@@ -1,5 +1,6 @@
 <!-- Side Navigation - Database section only, always visible -->
 <nav class="side-nav" id="sideNav" aria-label="Database navigation">
+<div class="side-nav-inner">
     <div class="side-nav-section" id="database-nav">
         <div class="side-nav-title">Database</div>
 
@@ -29,4 +30,5 @@
             <a href="{% url 'pets:list' %}" class="side-nav-item"{% if request.resolver_match.app_name == 'pets' and request.resolver_match.url_name == 'list' %} aria-current="page"{% endif %}>Pets</a>
         </div>
     </div>
+</div>
 </nav>
