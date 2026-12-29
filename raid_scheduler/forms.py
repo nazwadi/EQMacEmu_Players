@@ -72,13 +72,18 @@ class RaidEventForm(forms.ModelForm):
 
     @staticmethod
     def targets_json():
-        """Serialised target list for the JS picker, grouped by expansion."""
+        """
+        Serialised target list for the JS picker, grouped by expansion and, within it, by zone: a description
+        reads "Expansion \u2014 Zone".
+        """
         EXPANSION_ORDER = {'Luclin': 0, 'Velious': 1, 'Kunark': 2, 'Classic': 3, 'PoP': 4}
         targets = list(RaidTarget.objects.filter(is_active=True).values('id', 'name', 'description'))
         for t in targets:
-            expansion = t['description'].split(' \u2014 ')[0] if ' \u2014 ' in t['description'] else 'Other'
+            expansion, _, zone = t['description'].partition(' \u2014 ')
+            if not zone:
+                expansion = 'Other'
             t['expansion'] = expansion
-            t['_order'] = (EXPANSION_ORDER.get(expansion, 99), t['name'])
+            t['_order'] = (EXPANSION_ORDER.get(expansion, 99), zone.lower(), t['name'].lower())
         targets.sort(key=lambda t: t['_order'])
         for t in targets:
             del t['_order']
