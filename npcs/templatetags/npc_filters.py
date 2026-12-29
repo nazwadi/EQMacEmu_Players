@@ -85,10 +85,13 @@ def npc_special_ability(values):
 
 @register.filter(name='clean_name')
 def clean_name(value):
-    """Remove underscores and prepended # from NPC names"""
+    """
+    Remove underscores and prepended # from NPC names. A name of underscores alone (TAKP's untargetable
+    NPCs, body type 11, which the game shows with no name) reads "(no name)" rather than a blank link.
+    """
     if value:
-        value = value.replace('_', ' ')
-        return value.replace('#', '')
+        value = value.replace('_', ' ').replace('#', '')
+        return value if value.strip() else '(no name)'
     return value
 
 
