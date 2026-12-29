@@ -45,6 +45,10 @@ EXPANSION_CHOICES = [
     ('tov',       'Torment of Velious'),
     ('cov',       'Claws of Veeshan'),
     ('tol',       'Terror of Luclin'),
+    ('nos',       'Night of Shadows'),
+    ('ls',        "Laurion's Song"),
+    ('tob',       'The Outer Brood'),
+    ('sor',       'Shattering of Ro'),
 ]
 
 DATE_BASIS_CHOICES = [

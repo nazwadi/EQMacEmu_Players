@@ -84,6 +84,12 @@ EXPANSION_RELEASES = [
     (date(2019, 12, 18), 'tov'),
     (date(2020, 12, 8), 'cov'),  # launch notes: "Claws of Veeshan is now available"
     (date(2021, 12, 7), 'tol'),
+    # The four below are from their launch-day notes on the EverQuest forums: "Welcome to EverQuest: <name>, the
+    # 29th (30th, 31st, 32nd) expansion for EverQuest!"
+    (date(2022, 12, 6), 'nos'),
+    (date(2023, 12, 5), 'ls'),
+    (date(2024, 12, 3), 'tob'),
+    (date(2025, 12, 2), 'sor'),
 ]
 
 

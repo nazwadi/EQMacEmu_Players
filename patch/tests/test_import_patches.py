@@ -75,6 +75,12 @@ class ArchiveFileTests(SimpleTestCase):
         self.assertEqual(get_expansion(utc(2003, 2, 24)), 'ykesha')
         self.assertEqual(get_expansion(utc(2020, 12, 8)), 'cov')
         self.assertEqual(get_expansion(utc(2022, 1, 19)), 'tol')
+        self.assertEqual(get_expansion(utc(2022, 12, 5)), 'tol')
+        self.assertEqual(get_expansion(utc(2022, 12, 6)), 'nos')
+        self.assertEqual(get_expansion(utc(2023, 12, 5)), 'ls')
+        self.assertEqual(get_expansion(utc(2024, 12, 3)), 'tob')
+        self.assertEqual(get_expansion(utc(2025, 12, 2)), 'sor')
+        self.assertEqual(get_expansion(utc(2026, 12, 1)), 'sor')
 
 
 class MatchingTests(SimpleTestCase):
