@@ -296,7 +296,9 @@ def view_patch_message(request, slug: str):
 
     patches_this_year = PatchMessage.objects.filter(patch_year=patch_message.patch_year)
     # Patch dates are stored as written, so group them by month in UTC rather than the site's time zone.
-    patches_by_month = patches_this_year.annotate(month=TruncMonth('patch_date', tzinfo=dt_timezone.utc)).order_by("month")
+    # Within a month, in date order (and by number on the same day), not in the order they were added
+    patches_by_month = (patches_this_year.annotate(month=TruncMonth('patch_date', tzinfo=dt_timezone.utc))
+                        .order_by("month", "patch_date", "patch_number_this_date"))
     patches_by_month_dict = {}
     for patch in patches_by_month:
         month_key = patch.month.strftime('%B')  # For example, 'January 2025'
