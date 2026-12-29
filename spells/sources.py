@@ -31,7 +31,8 @@ ITEM_TYPE_SPELL = 20  # ItemTypeSpell (common/item_data.h), "spells and tomes": 
 
 # key: (label, tooltip, CSS class from spells/css/spell_sources.css), in display order
 SOURCES = {
-    "scroll": ("Scroll", "Learned from a spell scroll", "spell-source-scroll"),
+    "scroll": ("Scroll", "Learned from a spell scroll that merchants, drops, recipes or quests hand out",
+               "spell-source-scroll"),
     "aa": ("AA", "Cast by an alternate advancement ability", "spell-source-aa"),
     "discipline": ("Discipline", "Used with /discipline", "spell-source-discipline"),
     "ability": ("Ability", "Class ability (Lay on Hands, Harm Touch)", "spell-source-ability"),
@@ -66,12 +67,15 @@ def scroll_items(spell_ids):
     return scrolls
 
 
-def spell_sources(spell_ids):
+def spell_sources(spell_ids, scroll_spell_ids=None):
     """
     Map each spell ID to its source keys, in SOURCES order.
 
     "npc" is only given when no player source applies. Spells with no known
     source (GM, test and quest-scripted spells) map to an empty list.
+
+    "scroll" needs something in the game to hand a scroll out, or a quest to reward one (spells/scroll_eras.py); a
+    scroll item alone isn't enough. scroll_spell_ids: those spells, when the caller already has them.
     """
     spell_ids = sorted(set(spell_ids))
     if not spell_ids:
@@ -79,9 +83,11 @@ def spell_sources(spell_ids):
     marks = ", ".join(["%s"] * len(spell_ids))
     cursor = connections["game_database"].cursor()
 
+    if scroll_spell_ids is None:
+        from spells.scroll_eras import scroll_eras
+        scroll_spell_ids = set(scroll_eras(spell_ids))
     found = {
-        "scroll": _ids(cursor, f"SELECT scrolleffect FROM items WHERE itemtype = {ITEM_TYPE_SPELL} "
-                               f"AND scrolleffect IN ({marks})", spell_ids),
+        "scroll": set(scroll_spell_ids) & set(spell_ids),
         "aa": _ids(cursor, f"SELECT spell_id FROM aa_actions WHERE spell_id IN ({marks}) "
                            f"UNION SELECT spellid FROM altadv_vars WHERE spellid IN ({marks})", spell_ids * 2)
               | (AA_EXTRA_SPELL_IDS & set(spell_ids)),

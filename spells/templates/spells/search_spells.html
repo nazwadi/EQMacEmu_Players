@@ -62,8 +62,12 @@
                                         <a href="/spells/view/{{ spell_result.id }}">{{ spell_result.name }}</a>
                                     </td>
                                     <td>
-                                        {% for label, tooltip, badge_class in spell_result.sources %}
+                                        {% for key, label, tooltip, badge_class in spell_result.sources %}
+                                            {% if key == 'scroll' and spell_result.scroll_era %}{% with era=spell_result.scroll_era %}
+                                            <span class="badge spell-source {{ badge_class }} me-1" title="{{ era.tooltip }}">Scroll{% if era.dated %}{% if era.start_name %} · {{ era.start_name }}{% endif %}{% else %} (quest){% endif %}</span>{% if not era.dated and era.inferred_era_name %}<span class="spell-source-inferred me-1" title="{{ era.tooltip }}">≈ {{ era.inferred_era_name }}</span>{% endif %}
+                                            {% endwith %}{% else %}
                                             <span class="badge spell-source {{ badge_class }} me-1" title="{{ tooltip }}">{{ label }}</span>
+                                            {% endif %}
                                         {% endfor %}
                                     </td>
                                     <td>

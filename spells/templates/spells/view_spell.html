@@ -46,7 +46,7 @@
                         </h3>
                         <span style="font-weight: bold; color: #8aa3ff;">Spell ID:</span>&nbsp;{{ spell_data.id }} <br/>
                         {% if spell_sources %}
-                            <span style="font-weight: bold; color: #8aa3ff;">Source:</span>&nbsp;{% for label, tooltip, badge_class in spell_sources %}<span class="badge spell-source {{ badge_class }} me-1" title="{{ tooltip }}">{{ label }}</span>{% endfor %}<br/>
+                            <span style="font-weight: bold; color: #8aa3ff;">Source:</span>&nbsp;{% for key, label, tooltip, badge_class in spell_sources %}{% if key == 'scroll' and scroll_era %}{% include "spells/includes/scroll_source.html" with era=scroll_era %}{% else %}<span class="badge spell-source {{ badge_class }} me-1" title="{{ tooltip }}">{{ label }}</span>{% endif %}{% endfor %}<br/>
                         {% endif %}
                         <hr/>
                         <h6 class="eq-header">Effects</h6>

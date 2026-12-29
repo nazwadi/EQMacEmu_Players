@@ -9,6 +9,8 @@ from common.expansion import content_filter, expansion_view
 from common.models.spells import SpellsNew
 from common.models.items import Items
 from spells.models import SpellExpansion, SpellPatchHistory
+from spells.quest_rewards import quest_source
+from spells.scroll_eras import scroll_eras
 from spells.sources import PLAYER_SOURCES, SOURCES, spell_sources
 from spells.utils import calc_buff_duration
 from spells.utils import linked_names, prep_spell_data
@@ -71,9 +73,12 @@ def search(request):
             # classesN is the level the class gets the spell at; 255 means it can't use it
             spell_results = spell_results.filter(**{f"classes{class_id}__lt": 255})
         spell_results = list(spell_results)
-        sources = spell_sources(spell.id for spell in spell_results)
+        spell_ids = [spell.id for spell in spell_results]
+        eras = scroll_eras(spell_ids)
+        sources = spell_sources(spell_ids, scroll_spell_ids=set(eras))
         for spell in spell_results:
-            spell.sources = [SOURCES[key] for key in sources[spell.id]]
+            spell.sources = [(key, *SOURCES[key]) for key in sources[spell.id]]
+            spell.scroll_era = eras.get(spell.id)
 
         return render(request=request,
                       template_name="spells/search_spells.html",
@@ -216,7 +221,9 @@ def view_spell(request, spell_id):
                              .only('id', 'Name', 'icon', 'click_effect', 'worn_effect', 'proc_effect', 'focus_effect'))
 
         scrolls = Items.objects.filter(scroll_effect=spell_data.id, scroll_type=7).only('id', 'Name')
-        source_keys = spell_sources([spell_data.id])[spell_data.id]
+        scroll_era = scroll_eras([spell_data.id], detail=True).get(spell_data.id)
+        source_keys = spell_sources([spell_data.id],
+                                    scroll_spell_ids={spell_data.id} if scroll_era else set())[spell_data.id]
 
         # Reagents: up to four (item id, count) slots, looked up in one query
         reagent_slots = [(getattr(spell_data, f'components{n}'), getattr(spell_data, f'component_counts{n}'))
@@ -240,7 +247,9 @@ def view_spell(request, spell_id):
                                "spell_effects": sp_effects,
                                "expansion": expansion,
                                "scrolls": scrolls,
-                               "spell_sources": [SOURCES[key] for key in source_keys],
+                               "spell_sources": [(key, *SOURCES[key]) for key in source_keys],
+                               "scroll_era": scroll_era,
+                               "quest_source": quest_source(),
                                "player_obtainable": any(key in PLAYER_SOURCES for key in source_keys),
                                "components": components,
                                "spell_min_duration": spell_min_duration,

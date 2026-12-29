@@ -72,6 +72,8 @@ This runs the following commands in order — you can also run them individually
 
 **Re-running after game DB updates:** `compute_item_expansions --force` should be re-run whenever the game database receives a significant content update.
 
+**Quest-rewarded spell scrolls:** a spell page's "Scroll (quest)" source comes from `spells/data/quest_scroll_rewards.json`, which is kept in the repository with the quests repository's address and commit it was read from (the site doesn't need the quest scripts itself). After the quests change, run `python manage.py build_quest_scroll_rewards /path/to/quests` and commit the file.
+
 **Adjusting item expansion ranges:** Edit the ranges via the Django admin (*Item Expansion ID Ranges*), then run `python manage.py compute_item_expansions --force` to recompute. Individual item exceptions can be pinned by setting `is_override=True` on the item's *Item Expansion* admin entry.
 
 ### 5. Collect static files

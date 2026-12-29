@@ -1,0 +1,1322 @@
+{
+ "source": {
+  "repository": "https://github.com/EQArchives/quests.git",
+  "commit": "730d6e4b5f5d5c3bb0821631fa5eacafb4e3d3fe",
+  "commit_date": "2026-01-18"
+ },
+ "rewards": {
+  "1119": [
+   "potranquility/Hrelic_Reista.lua"
+  ],
+  "9722": [
+   "fungusgrove/Rebecca_Cabbageleaf.lua"
+  ],
+  "9985": [
+   "freportn/Eestyana_Naestra.lua"
+  ],
+  "12941": [
+   "firiona/Marlyn_McMerin.lua",
+   "timorous/The_Great_Oowomp.lua"
+  ],
+  "12949": [
+   "firiona/Luminare_Pasinia.lua"
+  ],
+  "12954": [
+   "firiona/Shrub_Marwood.lua"
+  ],
+  "12968": [
+   "firiona/Despondo.lua",
+   "overthere/Dyth_X-Teria.lua"
+  ],
+  "15007": [
+   "qeynos/Cassius_Messus.lua"
+  ],
+  "15011": [
+   "erudnext/Jras_Solsier.lua",
+   "erudnext/Leraena_Shelyrak.lua",
+   "qeynos/Daedet_Losaren.lua"
+  ],
+  "15012": [
+   "freportn/Jemoz_Lerkarson.lua"
+  ],
+  "15014": [
+   "erudnext/Lumi_Stergnon.lua",
+   "felwithea/Yeolarn_Bronzeleaf.lua",
+   "rivervale/Beek_Guinders.lua"
+  ],
+  "15015": [
+   "qeynos2/Tyokan_Mekase.lua"
+  ],
+  "15016": [
+   "qeynos2/Tonmerk_Plorsin.lua"
+  ],
+  "15022": [
+   "sro/Rathmana_Allin.lua"
+  ],
+  "15025": [
+   "felwithea/General_Jyleel.lua"
+  ],
+  "15032": [
+   "felwithea/General_Jyleel.lua"
+  ],
+  "15033": [
+   "felwithea/General_Jyleel.lua"
+  ],
+  "15035": [
+   "neriakc/Noxhil_V-Sek.lua",
+   "sro/Rathmana_Allin.lua"
+  ],
+  "15036": [
+   "akanon/Larkon_Theardor.lua",
+   "erudnext/Leraena_Shelyrak.lua",
+   "freporte/Xelha_Nevagon.lua",
+   "halas/Shamus_Felligan.lua",
+   "halas/Waltor_Felligan.lua",
+   "kaladimb/Nultal_Malfoot.lua"
+  ],
+  "15038": [
+   "sro/Rathmana_Allin.lua"
+  ],
+  "15039": [
+   "sro/Rathmana_Allin.lua"
+  ],
+  "15040": [
+   "sharvahl/Spiritist_Ragnar.lua"
+  ],
+  "15041": [
+   "qeytoqrg/Rephas.lua"
+  ],
+  "15042": [
+   "akanon/Larkon_Theardor.lua",
+   "highkeep/Lozani.lua"
+  ],
+  "15050": [
+   "akanon/Larkon_Theardor.lua",
+   "halas/Shamus_Felligan.lua"
+  ],
+  "15051": [
+   "eastkarana/Sir_Morgan.lua"
+  ],
+  "15054": [
+   "erudnint/Raskena_Djor.lua",
+   "highkeep/Lozani.lua"
+  ],
+  "15058": [
+   "akanon/Larkon_Theardor.lua",
+   "akanon/Tergon_Brenclog.lua",
+   "freportw/Tara_Neklene.lua"
+  ],
+  "15075": [
+   "halas/Shamus_Felligan.lua",
+   "halas/Waltor_Felligan.lua"
+  ],
+  "15079": [
+   "halas/Shamus_Felligan.lua"
+  ],
+  "15093": [
+   "akanon/Larkon_Theardor.lua",
+   "grobb/Kaglari.lua",
+   "oggok/Zulort.lua",
+   "shadeweaver/Groo_McManus.lua"
+  ],
+  "15094": [
+   "akanon/Larkon_Theardor.lua"
+  ],
+  "15126": [
+   "qeynos2/Tyokan_Mekase.lua"
+  ],
+  "15200": [
+   "highkeep/Lozani.lua"
+  ],
+  "15201": [
+   "erudnext/Dleria_Mausrel.lua",
+   "erudnext/Lumi_Stergnon.lua",
+   "kaladimb/Gunlok_Jure.lua",
+   "qeynos/Gehna_Solbenya.lua",
+   "rivervale/Beek_Guinders.lua",
+   "sharvahl/Spiritist_Ragnar.lua"
+  ],
+  "15202": [
+   "erudnext/Jras_Solsier.lua"
+  ],
+  "15203": [
+   "erudnext/Dleria_Mausrel.lua",
+   "erudnext/Lumi_Stergnon.lua",
+   "halas/Waltor_Felligan.lua",
+   "highkeep/Lozani.lua",
+   "kaladimb/Nultal_Malfoot.lua"
+  ],
+  "15205": [
+   "akanon/Larkon_Theardor.lua",
+   "erudnext/Dleria_Mausrel.lua",
+   "erudnext/Lumi_Stergnon.lua",
+   "erudnint/Raskena_Djor.lua",
+   "qeytoqrg/Rephas.lua"
+  ],
+  "15207": [
+   "erudnext/Dleria_Mausrel.lua",
+   "erudnext/Lumi_Stergnon.lua",
+   "freportn/Serna_Tasknon.lua",
+   "qeynos/Gehna_Solbenya.lua",
+   "rivervale/Beek_Guinders.lua"
+  ],
+  "15208": [
+   "erudnext/Dleria_Mausrel.lua",
+   "erudnext/Lumi_Stergnon.lua",
+   "qeytoqrg/Rephas.lua",
+   "rivervale/Beek_Guinders.lua"
+  ],
+  "15209": [
+   "erudnext/Dleria_Mausrel.lua",
+   "erudnext/Lumi_Stergnon.lua",
+   "kaladimb/Gunlok_Jure.lua",
+   "paineel/Dzan_Amo.lua"
+  ],
+  "15210": [
+   "erudnext/Lumi_Stergnon.lua",
+   "qeynos/Gehna_Solbenya.lua"
+  ],
+  "15211": [
+   "akanon/Larkon_Theardor.lua",
+   "highkeep/Lozani.lua",
+   "oggok/Marda.lua"
+  ],
+  "15212": [
+   "erudnext/Leraena_Shelyrak.lua",
+   "halas/Shamus_Felligan.lua"
+  ],
+  "15213": [
+   "erudnext/Leraena_Shelyrak.lua",
+   "qrg/Gerael_Woodone.lua"
+  ],
+  "15215": [
+   "kaladimb/Nultal_Malfoot.lua"
+  ],
+  "15216": [
+   "erudnext/Leraena_Shelyrak.lua",
+   "kaladimb/Nultal_Malfoot.lua"
+  ],
+  "15218": [
+   "qeynos/Daedet_Losaren.lua"
+  ],
+  "15219": [
+   "freportn/Jemoz_Lerkarson.lua",
+   "qeynos/Gehna_Solbenya.lua"
+  ],
+  "15221": [
+   "cabwest/Keeper_Bile.lua"
+  ],
+  "15222": [
+   "freportn/Jemoz_Lerkarson.lua",
+   "qrg/Te-Anara.lua"
+  ],
+  "15223": [
+   "kaladimb/Gunlok_Jure.lua"
+  ],
+  "15224": [
+   "halas/Shamus_Felligan.lua",
+   "halas/Waltor_Felligan.lua"
+  ],
+  "15225": [
+   "cabwest/Keeper_Bile.lua",
+   "sharvahl/Elder_Spiritist_Grawleh.lua"
+  ],
+  "15226": [
+   "highkeep/Lozani.lua",
+   "oggok/Marda.lua",
+   "qeynos/Gehna_Solbenya.lua",
+   "qeynos2/Priestess_Caulria.lua"
+  ],
+  "15229": [
+   "cabwest/Keeper_Bile.lua",
+   "freportn/Jemoz_Lerkarson.lua",
+   "kaladimb/Nultal_Malfoot.lua"
+  ],
+  "15230": [
+   "freportn/Jemoz_Lerkarson.lua",
+   "kaladimb/Gunlok_Jure.lua"
+  ],
+  "15235": [
+   "oggok/Grevak.lua",
+   "qcat/Garuc_Anehm.lua"
+  ],
+  "15237": [
+   "qrg/Gerael_Woodone.lua"
+  ],
+  "15239": [
+   "qrg/Gerael_Woodone.lua"
+  ],
+  "15240": [
+   "qrg/Gerael_Woodone.lua"
+  ],
+  "15246": [
+   "akanon/Larkon_Theardor.lua",
+   "highkeep/Lozani.lua"
+  ],
+  "15248": [
+   "qeynos2/Tyokan_Mekase.lua",
+   "qrg/Gerael_Woodone.lua"
+  ],
+  "15252": [
+   "qrg/Gerael_Woodone.lua"
+  ],
+  "15269": [
+   "halas/Waltor_Felligan.lua"
+  ],
+  "15270": [
+   "halas/Shamus_Felligan.lua",
+   "halas/Waltor_Felligan.lua",
+   "oggok/Marda.lua"
+  ],
+  "15271": [
+   "halas/Shamus_Felligan.lua",
+   "halas/Waltor_Felligan.lua"
+  ],
+  "15272": [
+   "grobb/Bregna.lua"
+  ],
+  "15275": [
+   "halas/Shamus_Felligan.lua",
+   "halas/Waltor_Felligan.lua",
+   "sharvahl/Spiritist_Fehril.lua"
+  ],
+  "15276": [
+   "highkeep/Lozani.lua"
+  ],
+  "15279": [
+   "halas/Margyn_McCann.lua",
+   "halas/Shamus_Felligan.lua",
+   "oggok/Marda.lua"
+  ],
+  "15282": [
+   "sharvahl/Spiritist_Fehril.lua"
+  ],
+  "15288": [
+   "akanon/Larkon_Theardor.lua",
+   "erudnint/Raskena_Djor.lua",
+   "qeytoqrg/Neclo_Rheslar.lua"
+  ],
+  "15295": [
+   "eastkarana/Sir_Morgan.lua"
+  ],
+  "15300": [
+   "sro/Rathmana_Allin.lua"
+  ],
+  "15302": [
+   "erudnext/Rarnan_Lapice.lua"
+  ],
+  "15303": [
+   "sro/Rathmana_Allin.lua"
+  ],
+  "15310": [
+   "akanon/Larkon_Theardor.lua",
+   "felwitheb/Niola_Impholder.lua"
+  ],
+  "15311": [
+   "akanon/Larkon_Theardor.lua"
+  ],
+  "15313": [
+   "akanon/Larkon_Theardor.lua",
+   "erudnint/Vasile_Jahnir.lua"
+  ],
+  "15315": [
+   "akanon/Larkon_Theardor.lua",
+   "freportw/Tara_Neklene.lua"
+  ],
+  "15316": [
+   "akanon/Larkon_Theardor.lua",
+   "freportw/Tara_Neklene.lua"
+  ],
+  "15317": [
+   "akanon/Larkon_Theardor.lua",
+   "akanon/Tergon_Brenclog.lua",
+   "freportw/Tara_Neklene.lua"
+  ],
+  "15318": [
+   "akanon/Larkon_Theardor.lua"
+  ],
+  "15322": [
+   "akanon/Larkon_Theardor.lua"
+  ],
+  "15323": [
+   "akanon/Larkon_Theardor.lua"
+  ],
+  "15324": [
+   "akanon/Larkon_Theardor.lua",
+   "eastkarana/Sir_Morgan.lua"
+  ],
+  "15325": [
+   "akanon/Larkon_Theardor.lua"
+  ],
+  "15328": [
+   "sro/Rathmana_Allin.lua"
+  ],
+  "15331": [
+   "akanon/Larkon_Theardor.lua",
+   "cabwest/Keeper_Bile.lua",
+   "freporte/Xelha_Nevagon.lua"
+  ],
+  "15332": [
+   "akanon/Larkon_Theardor.lua",
+   "felwitheb/Niola_Impholder.lua"
+  ],
+  "15338": [
+   "cabwest/Keeper_Bile.lua",
+   "freporte/Xelha_Nevagon.lua",
+   "paineel/Coriante_Verisue.lua"
+  ],
+  "15339": [
+   "cabwest/Keeper_Bile.lua"
+  ],
+  "15340": [
+   "cabwest/Keeper_Bile.lua"
+  ],
+  "15341": [
+   "cabwest/Keeper_Bile.lua"
+  ],
+  "15342": [
+   "cabwest/Keeper_Bile.lua",
+   "paineel/Coriante_Verisue.lua"
+  ],
+  "15343": [
+   "cabwest/Keeper_Bile.lua",
+   "freporte/Netuk_Phenzon.lua",
+   "oggok/Grevak.lua",
+   "qcat/Kurne_Rextula.lua"
+  ],
+  "15344": [
+   "cabwest/Keeper_Bile.lua"
+  ],
+  "15346": [
+   "cabwest/Keeper_Bile.lua"
+  ],
+  "15347": [
+   "cabwest/Keeper_Bile.lua"
+  ],
+  "15348": [
+   "cabwest/Keeper_Bile.lua"
+  ],
+  "15355": [
+   "neriakc/Noxhil_V-Sek.lua",
+   "sro/Rathmana_Allin.lua"
+  ],
+  "15360": [
+   "neriakc/Noxhil_V-Sek.lua"
+  ],
+  "15362": [
+   "neriakc/Noxhil_V-Sek.lua"
+  ],
+  "15363": [
+   "neriakc/Noxhil_V-Sek.lua"
+  ],
+  "15364": [
+   "sro/Rathmana_Allin.lua"
+  ],
+  "15372": [
+   "erudnint/Raskena_Djor.lua"
+  ],
+  "15373": [
+   "erudnint/Raskena_Djor.lua"
+  ],
+  "15374": [
+   "erudnint/Raskena_Djor.lua",
+   "felwitheb/Tarker_Blazetoss.lua"
+  ],
+  "15380": [
+   "akanon/Tobon_Starpyre.lua",
+   "eastkarana/Sir_Morgan.lua",
+   "erudnint/Josper_Kenshed.lua"
+  ],
+  "15397": [
+   "akanon/Larkon_Theardor.lua",
+   "akanon/Tergon_Brenclog.lua"
+  ],
+  "15398": [
+   "akanon/Larkon_Theardor.lua",
+   "akanon/Tergon_Brenclog.lua"
+  ],
+  "15399": [
+   "akanon/Larkon_Theardor.lua",
+   "akanon/Tergon_Brenclog.lua"
+  ],
+  "15400": [
+   "akanon/Larkon_Theardor.lua",
+   "akanon/Tergon_Brenclog.lua"
+  ],
+  "15444": [
+   "cabwest/Keeper_Pain.lua"
+  ],
+  "15445": [
+   "neriakc/Noxhil_V-Sek.lua",
+   "sro/Rathmana_Allin.lua"
+  ],
+  "15477": [
+   "akanon/Tobon_Starpyre.lua"
+  ],
+  "15491": [
+   "cabwest/Keeper_Bile.lua",
+   "freporte/Xelha_Nevagon.lua"
+  ],
+  "15501": [
+   "eastkarana/Sir_Morgan.lua"
+  ],
+  "15502": [
+   "cabwest/Keeper_Bile.lua"
+  ],
+  "15560": [
+   "freportn/Jemoz_Lerkarson.lua",
+   "kaladimb/Nultal_Malfoot.lua"
+  ],
+  "15613": [
+   "akanon/Larkon_Theardor.lua"
+  ],
+  "15623": [
+   "felwithea/General_Jyleel.lua"
+  ],
+  "15656": [
+   "akanon/Tobon_Starpyre.lua"
+  ],
+  "15678": [
+   "soltemple/Romar_Sunto.lua"
+  ],
+  "15691": [
+   "eastkarana/Ganelorn_Oast.lua"
+  ],
+  "15692": [
+   "rathemtn/Kazzel_D-Leryt.lua"
+  ],
+  "15693": [
+   "commons/Simon_Aldicott.lua"
+  ],
+  "15700": [
+   "southkarana/Vhalen_Nostrolo.lua"
+  ],
+  "15703": [
+   "southkarana/Vhalen_Nostrolo.lua"
+  ],
+  "15717": [
+   "southkarana/Vhalen_Nostrolo.lua"
+  ],
+  "15722": [
+   "southkarana/Vhalen_Nostrolo.lua"
+  ],
+  "15851": [
+   "akanon/Larkon_Theardor.lua"
+  ],
+  "16303": [
+   "rivervale/Beek_Guinders.lua"
+  ],
+  "16341": [
+   "poknowledge/Elementalist_Somat.lua"
+  ],
+  "16342": [
+   "poknowledge/Elementalist_Somat.lua"
+  ],
+  "16391": [
+   "poknowledge/Minstrel_Eoweril.lua"
+  ],
+  "16426": [
+   "cabwest/Keeper_Rott.lua"
+  ],
+  "19206": [
+   "firiona/Frist_Furtun.lua",
+   "overthere/Brinaa_Darkpact.lua"
+  ],
+  "19210": [
+   "firiona/Frist_Furtun.lua",
+   "overthere/Brinaa_Darkpact.lua"
+  ],
+  "19215": [
+   "firiona/Gracie_F-Liler.lua",
+   "overthere/Siladdarae_N-Riese.lua"
+  ],
+  "19224": [
+   "firiona/Frist_Furtun.lua",
+   "overthere/Brinaa_Darkpact.lua"
+  ],
+  "19233": [
+   "firiona/Samitha_Lightheart.lua"
+  ],
+  "19235": [
+   "firiona/Samitha_Lightheart.lua"
+  ],
+  "19236": [
+   "firiona/Samitha_Lightheart.lua"
+  ],
+  "19240": [
+   "firiona/Samitha_Lightheart.lua"
+  ],
+  "19266": [
+   "cabeast/Himart_Kichith.lua",
+   "firiona/Alex_McDarnin.lua",
+   "overthere/Bukuku_Wolffeetz.lua"
+  ],
+  "19267": [
+   "cabeast/Himart_Kichith.lua",
+   "firiona/Alex_McDarnin.lua",
+   "overthere/Bukuku_Wolffeetz.lua"
+  ],
+  "19271": [
+   "cabeast/Himart_Kichith.lua",
+   "firiona/Alex_McDarnin.lua",
+   "overthere/Bukuku_Wolffeetz.lua"
+  ],
+  "19274": [
+   "cabeast/Himart_Kichith.lua",
+   "firiona/Alex_McDarnin.lua",
+   "overthere/Bukuku_Wolffeetz.lua"
+  ],
+  "19297": [
+   "cabwest/Izarod_Fristan.lua",
+   "overthere/Vaean_the_Night.lua"
+  ],
+  "19317": [
+   "firiona/Barnal_Flamehand.lua",
+   "overthere/Utandar_Rizndown.lua"
+  ],
+  "19320": [
+   "firiona/Barnal_Flamehand.lua",
+   "overthere/Utandar_Rizndown.lua"
+  ],
+  "19324": [
+   "firiona/Barnal_Flamehand.lua",
+   "overthere/Utandar_Rizndown.lua"
+  ],
+  "19329": [
+   "firiona/Barnal_Flamehand.lua",
+   "overthere/Utandar_Rizndown.lua"
+  ],
+  "19346": [
+   "firiona/Hiptal_Frizzleboth.lua",
+   "overthere/Slicia_J-Singe.lua"
+  ],
+  "19355": [
+   "firiona/Hiptal_Frizzleboth.lua",
+   "overthere/Slicia_J-Singe.lua"
+  ],
+  "19357": [
+   "firiona/Hiptal_Frizzleboth.lua",
+   "overthere/Slicia_J-Singe.lua"
+  ],
+  "19368": [
+   "firiona/Hiptal_Frizzleboth.lua",
+   "overthere/Slicia_J-Singe.lua"
+  ],
+  "19379": [
+   "firiona/Gracie_F-Liler.lua",
+   "overthere/Siladdarae_N-Riese.lua"
+  ],
+  "19381": [
+   "firiona/Gracie_F-Liler.lua",
+   "overthere/Siladdarae_N-Riese.lua"
+  ],
+  "19386": [
+   "firiona/Gracie_F-Liler.lua",
+   "overthere/Siladdarae_N-Riese.lua"
+  ],
+  "19408": [
+   "cabwest/Izarod_Fristan.lua",
+   "overthere/Vaean_the_Night.lua"
+  ],
+  "19409": [
+   "cabwest/Izarod_Fristan.lua",
+   "overthere/Vaean_the_Night.lua"
+  ],
+  "19420": [
+   "firiona/Frist_Furtun.lua",
+   "overthere/Brinaa_Darkpact.lua"
+  ],
+  "19421": [
+   "cabwest/Izarod_Fristan.lua",
+   "overthere/Vaean_the_Night.lua"
+  ],
+  "19436": [
+   "airplane/#Master_of_Elements.lua"
+  ],
+  "19469": [
+   "westwastes/The_Dragon_Sage.lua"
+  ],
+  "19470": [
+   "skyshrine/Lawyla.lua"
+  ],
+  "21626": [
+   "poknowledge/Pathfinder_Viliken.lua"
+  ],
+  "21627": [
+   "poknowledge/Pathfinder_Viliken.lua"
+  ],
+  "21628": [
+   "poknowledge/Pathfinder_Viliken.lua"
+  ],
+  "21629": [
+   "poknowledge/Primalist_Saosith.lua"
+  ],
+  "21630": [
+   "poknowledge/Primalist_Saosith.lua"
+  ],
+  "21631": [
+   "poknowledge/Cavalier_Waut.lua"
+  ],
+  "21632": [
+   "poknowledge/Reaver_Nydlil.lua"
+  ],
+  "21633": [
+   "poknowledge/Reaver_Nydlil.lua"
+  ],
+  "21634": [
+   "poknowledge/Reaver_Nydlil.lua"
+  ],
+  "21635": [
+   "poknowledge/Reaver_Nydlil.lua"
+  ],
+  "21636": [
+   "poknowledge/Minstrel_Eoweril.lua"
+  ],
+  "21637": [
+   "poknowledge/Elementalist_Somat.lua"
+  ],
+  "21638": [
+   "poknowledge/Heretic_Drahur.lua"
+  ],
+  "21639": [
+   "poknowledge/Illusionist_Jerup.lua"
+  ],
+  "21640": [
+   "poknowledge/Heretic_Drahur.lua"
+  ],
+  "21641": [
+   "poknowledge/Elementalist_Somat.lua"
+  ],
+  "21642": [
+   "poknowledge/Elementalist_Somat.lua"
+  ],
+  "21643": [
+   "poknowledge/Elementalist_Somat.lua"
+  ],
+  "21644": [
+   "poknowledge/Elementalist_Somat.lua"
+  ],
+  "21645": [
+   "poknowledge/Elementalist_Somat.lua"
+  ],
+  "21646": [
+   "poknowledge/Elementalist_Somat.lua"
+  ],
+  "21647": [
+   "poknowledge/Vicar_Ceraen.lua"
+  ],
+  "21648": [
+   "poknowledge/Illusionist_Jerup.lua"
+  ],
+  "21649": [
+   "poknowledge/Cavalier_Waut.lua"
+  ],
+  "21650": [
+   "poknowledge/Minstrel_Eoweril.lua"
+  ],
+  "21651": [
+   "poknowledge/Reaver_Nydlil.lua"
+  ],
+  "21652": [
+   "poknowledge/Cavalier_Waut.lua"
+  ],
+  "21653": [
+   "poknowledge/Cavalier_Waut.lua"
+  ],
+  "21654": [
+   "poknowledge/Cavalier_Waut.lua"
+  ],
+  "21655": [
+   "poknowledge/Pathfinder_Viliken.lua"
+  ],
+  "21656": [
+   "poknowledge/Wanderer_Astobin.lua"
+  ],
+  "21657": [
+   "poknowledge/Wanderer_Astobin.lua"
+  ],
+  "21658": [
+   "poknowledge/Wanderer_Astobin.lua"
+  ],
+  "21659": [
+   "poknowledge/Elementalist_Somat.lua",
+   "poknowledge/Wanderer_Astobin.lua"
+  ],
+  "21660": [
+   "poknowledge/Mystic_Abomin.lua"
+  ],
+  "21661": [
+   "poknowledge/Mystic_Abomin.lua"
+  ],
+  "21662": [
+   "poknowledge/Channeler_Olaemos.lua"
+  ],
+  "21663": [
+   "poknowledge/Channeler_Olaemos.lua"
+  ],
+  "21664": [
+   "poknowledge/Illusionist_Jerup.lua"
+  ],
+  "21665": [
+   "poknowledge/Illusionist_Jerup.lua"
+  ],
+  "21666": [
+   "poknowledge/Illusionist_Jerup.lua"
+  ],
+  "21667": [
+   "poknowledge/Illusionist_Jerup.lua"
+  ],
+  "21668": [
+   "poknowledge/Elementalist_Somat.lua"
+  ],
+  "21669": [
+   "poknowledge/Elementalist_Somat.lua"
+  ],
+  "21689": [
+   "poknowledge/Vicar_Ceraen.lua"
+  ],
+  "21690": [
+   "poknowledge/Vicar_Ceraen.lua"
+  ],
+  "26910": [
+   "poknowledge/Mystic_Abomin.lua"
+  ],
+  "26911": [
+   "poknowledge/Mystic_Abomin.lua"
+  ],
+  "26912": [
+   "poknowledge/Mystic_Abomin.lua"
+  ],
+  "26913": [
+   "poknowledge/Mystic_Abomin.lua"
+  ],
+  "26914": [
+   "poknowledge/Mystic_Abomin.lua"
+  ],
+  "26915": [
+   "poknowledge/Mystic_Abomin.lua"
+  ],
+  "26916": [
+   "poknowledge/Mystic_Abomin.lua"
+  ],
+  "26917": [
+   "poknowledge/Mystic_Abomin.lua"
+  ],
+  "26918": [
+   "poknowledge/Mystic_Abomin.lua"
+  ],
+  "26919": [
+   "poknowledge/Mystic_Abomin.lua"
+  ],
+  "26920": [
+   "poknowledge/Reaver_Nydlil.lua"
+  ],
+  "26921": [
+   "poknowledge/Reaver_Nydlil.lua"
+  ],
+  "26922": [
+   "poknowledge/Reaver_Nydlil.lua"
+  ],
+  "26923": [
+   "poknowledge/Reaver_Nydlil.lua"
+  ],
+  "26924": [
+   "poknowledge/Reaver_Nydlil.lua"
+  ],
+  "26925": [
+   "poknowledge/Reaver_Nydlil.lua"
+  ],
+  "26926": [
+   "poknowledge/Reaver_Nydlil.lua"
+  ],
+  "26927": [
+   "poknowledge/Reaver_Nydlil.lua"
+  ],
+  "26928": [
+   "poknowledge/Reaver_Nydlil.lua"
+  ],
+  "26929": [
+   "poknowledge/Pathfinder_Viliken.lua"
+  ],
+  "26930": [
+   "poknowledge/Pathfinder_Viliken.lua"
+  ],
+  "26931": [
+   "poknowledge/Pathfinder_Viliken.lua"
+  ],
+  "26932": [
+   "poknowledge/Pathfinder_Viliken.lua"
+  ],
+  "26933": [
+   "poknowledge/Cavalier_Waut.lua"
+  ],
+  "26934": [
+   "poknowledge/Cavalier_Waut.lua"
+  ],
+  "26935": [
+   "poknowledge/Cavalier_Waut.lua"
+  ],
+  "26936": [
+   "poknowledge/Cavalier_Waut.lua"
+  ],
+  "26937": [
+   "poknowledge/Cavalier_Waut.lua",
+   "poknowledge/Reaver_Nydlil.lua"
+  ],
+  "26938": [
+   "poknowledge/Cavalier_Waut.lua"
+  ],
+  "26939": [
+   "poknowledge/Cavalier_Waut.lua"
+  ],
+  "26940": [
+   "poknowledge/Channeler_Olaemos.lua"
+  ],
+  "26941": [
+   "poknowledge/Cavalier_Waut.lua"
+  ],
+  "26942": [
+   "poknowledge/Channeler_Olaemos.lua"
+  ],
+  "26943": [
+   "poknowledge/Pathfinder_Viliken.lua",
+   "poknowledge/Wanderer_Astobin.lua"
+  ],
+  "26944": [
+   "poknowledge/Channeler_Olaemos.lua",
+   "poknowledge/Illusionist_Jerup.lua"
+  ],
+  "26945": [
+   "poknowledge/Cavalier_Waut.lua",
+   "poknowledge/Heretic_Drahur.lua",
+   "poknowledge/Mystic_Abomin.lua",
+   "poknowledge/Vicar_Ceraen.lua"
+  ],
+  "26946": [
+   "poknowledge/Heretic_Drahur.lua",
+   "poknowledge/Mystic_Abomin.lua",
+   "poknowledge/Vicar_Ceraen.lua"
+  ],
+  "26947": [
+   "poknowledge/Illusionist_Jerup.lua",
+   "poknowledge/Vicar_Ceraen.lua"
+  ],
+  "28413": [
+   "poknowledge/Channeler_Olaemos.lua",
+   "poknowledge/Elementalist_Somat.lua",
+   "poknowledge/Heretic_Drahur.lua",
+   "poknowledge/Illusionist_Jerup.lua"
+  ],
+  "28414": [
+   "poknowledge/Channeler_Olaemos.lua",
+   "poknowledge/Heretic_Drahur.lua"
+  ],
+  "28415": [
+   "poknowledge/Channeler_Olaemos.lua",
+   "poknowledge/Elementalist_Somat.lua",
+   "poknowledge/Heretic_Drahur.lua",
+   "poknowledge/Illusionist_Jerup.lua"
+  ],
+  "28416": [
+   "poknowledge/Heretic_Drahur.lua"
+  ],
+  "28417": [
+   "poknowledge/Heretic_Drahur.lua"
+  ],
+  "28418": [
+   "poknowledge/Heretic_Drahur.lua"
+  ],
+  "28419": [
+   "poknowledge/Heretic_Drahur.lua"
+  ],
+  "28420": [
+   "poknowledge/Heretic_Drahur.lua"
+  ],
+  "28421": [
+   "poknowledge/Heretic_Drahur.lua"
+  ],
+  "28422": [
+   "poknowledge/Heretic_Drahur.lua"
+  ],
+  "28423": [
+   "poknowledge/Heretic_Drahur.lua"
+  ],
+  "28424": [
+   "poknowledge/Heretic_Drahur.lua"
+  ],
+  "28425": [
+   "poknowledge/Heretic_Drahur.lua"
+  ],
+  "28427": [
+   "poknowledge/Heretic_Drahur.lua"
+  ],
+  "28428": [
+   "poknowledge/Elementalist_Somat.lua"
+  ],
+  "28430": [
+   "poknowledge/Elementalist_Somat.lua"
+  ],
+  "28431": [
+   "poknowledge/Elementalist_Somat.lua"
+  ],
+  "28432": [
+   "poknowledge/Elementalist_Somat.lua"
+  ],
+  "28433": [
+   "poknowledge/Elementalist_Somat.lua"
+  ],
+  "28434": [
+   "poknowledge/Elementalist_Somat.lua"
+  ],
+  "28435": [
+   "poknowledge/Elementalist_Somat.lua"
+  ],
+  "28436": [
+   "poknowledge/Elementalist_Somat.lua"
+  ],
+  "28437": [
+   "poknowledge/Channeler_Olaemos.lua"
+  ],
+  "28438": [
+   "poknowledge/Channeler_Olaemos.lua"
+  ],
+  "28440": [
+   "poknowledge/Channeler_Olaemos.lua",
+   "poknowledge/Elementalist_Somat.lua"
+  ],
+  "28441": [
+   "poknowledge/Channeler_Olaemos.lua"
+  ],
+  "28442": [
+   "poknowledge/Channeler_Olaemos.lua"
+  ],
+  "28443": [
+   "poknowledge/Channeler_Olaemos.lua"
+  ],
+  "28444": [
+   "poknowledge/Channeler_Olaemos.lua"
+  ],
+  "28445": [
+   "poknowledge/Channeler_Olaemos.lua"
+  ],
+  "28446": [
+   "poknowledge/Channeler_Olaemos.lua"
+  ],
+  "28447": [
+   "poknowledge/Channeler_Olaemos.lua"
+  ],
+  "28448": [
+   "poknowledge/Channeler_Olaemos.lua"
+  ],
+  "28450": [
+   "poknowledge/Channeler_Olaemos.lua"
+  ],
+  "28452": [
+   "poknowledge/Illusionist_Jerup.lua"
+  ],
+  "28453": [
+   "poknowledge/Illusionist_Jerup.lua"
+  ],
+  "28455": [
+   "poknowledge/Illusionist_Jerup.lua"
+  ],
+  "28457": [
+   "poknowledge/Illusionist_Jerup.lua"
+  ],
+  "28458": [
+   "poknowledge/Illusionist_Jerup.lua"
+  ],
+  "28459": [
+   "poknowledge/Illusionist_Jerup.lua"
+  ],
+  "28460": [
+   "poknowledge/Illusionist_Jerup.lua"
+  ],
+  "28461": [
+   "poknowledge/Illusionist_Jerup.lua"
+  ],
+  "28464": [
+   "poknowledge/Illusionist_Jerup.lua"
+  ],
+  "28465": [
+   "poknowledge/Illusionist_Jerup.lua"
+  ],
+  "28468": [
+   "poknowledge/Illusionist_Jerup.lua"
+  ],
+  "28469": [
+   "poknowledge/Illusionist_Jerup.lua"
+  ],
+  "28470": [
+   "poknowledge/Illusionist_Jerup.lua"
+  ],
+  "28471": [
+   "poknowledge/Minstrel_Eoweril.lua"
+  ],
+  "28472": [
+   "poknowledge/Minstrel_Eoweril.lua"
+  ],
+  "28473": [
+   "poknowledge/Minstrel_Eoweril.lua"
+  ],
+  "28474": [
+   "poknowledge/Minstrel_Eoweril.lua"
+  ],
+  "28475": [
+   "poknowledge/Minstrel_Eoweril.lua"
+  ],
+  "28477": [
+   "poknowledge/Minstrel_Eoweril.lua"
+  ],
+  "28478": [
+   "poknowledge/Minstrel_Eoweril.lua"
+  ],
+  "28479": [
+   "poknowledge/Minstrel_Eoweril.lua"
+  ],
+  "28480": [
+   "poknowledge/Minstrel_Eoweril.lua"
+  ],
+  "28481": [
+   "poknowledge/Minstrel_Eoweril.lua"
+  ],
+  "28482": [
+   "poknowledge/Minstrel_Eoweril.lua"
+  ],
+  "28483": [
+   "poknowledge/Minstrel_Eoweril.lua"
+  ],
+  "28484": [
+   "poknowledge/Minstrel_Eoweril.lua"
+  ],
+  "28485": [
+   "poknowledge/Minstrel_Eoweril.lua"
+  ],
+  "28486": [
+   "poknowledge/Minstrel_Eoweril.lua"
+  ],
+  "28487": [
+   "poknowledge/Mystic_Abomin.lua"
+  ],
+  "28488": [
+   "poknowledge/Mystic_Abomin.lua"
+  ],
+  "28489": [
+   "poknowledge/Mystic_Abomin.lua"
+  ],
+  "28490": [
+   "poknowledge/Mystic_Abomin.lua"
+  ],
+  "28491": [
+   "poknowledge/Mystic_Abomin.lua"
+  ],
+  "28492": [
+   "poknowledge/Mystic_Abomin.lua"
+  ],
+  "28493": [
+   "poknowledge/Mystic_Abomin.lua"
+  ],
+  "28494": [
+   "poknowledge/Mystic_Abomin.lua"
+  ],
+  "28495": [
+   "poknowledge/Mystic_Abomin.lua"
+  ],
+  "28496": [
+   "poknowledge/Mystic_Abomin.lua"
+  ],
+  "28497": [
+   "poknowledge/Elementalist_Somat.lua",
+   "poknowledge/Mystic_Abomin.lua"
+  ],
+  "28498": [
+   "poknowledge/Mystic_Abomin.lua"
+  ],
+  "28499": [
+   "poknowledge/Mystic_Abomin.lua"
+  ],
+  "28524": [
+   "poknowledge/Wanderer_Astobin.lua"
+  ],
+  "28525": [
+   "poknowledge/Wanderer_Astobin.lua"
+  ],
+  "28526": [
+   "poknowledge/Wanderer_Astobin.lua"
+  ],
+  "28527": [
+   "poknowledge/Wanderer_Astobin.lua"
+  ],
+  "28528": [
+   "poknowledge/Wanderer_Astobin.lua"
+  ],
+  "28529": [
+   "poknowledge/Wanderer_Astobin.lua"
+  ],
+  "28530": [
+   "poknowledge/Wanderer_Astobin.lua"
+  ],
+  "28531": [
+   "poknowledge/Mystic_Abomin.lua",
+   "poknowledge/Wanderer_Astobin.lua"
+  ],
+  "28532": [
+   "poknowledge/Wanderer_Astobin.lua"
+  ],
+  "28533": [
+   "poknowledge/Wanderer_Astobin.lua"
+  ],
+  "28534": [
+   "poknowledge/Wanderer_Astobin.lua"
+  ],
+  "28535": [
+   "poknowledge/Wanderer_Astobin.lua"
+  ],
+  "28536": [
+   "poknowledge/Wanderer_Astobin.lua"
+  ],
+  "28537": [
+   "poknowledge/Wanderer_Astobin.lua"
+  ],
+  "28538": [
+   "poknowledge/Wanderer_Astobin.lua"
+  ],
+  "28539": [
+   "poknowledge/Wanderer_Astobin.lua"
+  ],
+  "28540": [
+   "poknowledge/Wanderer_Astobin.lua"
+  ],
+  "28541": [
+   "poknowledge/Wanderer_Astobin.lua"
+  ],
+  "28542": [
+   "poknowledge/Wanderer_Astobin.lua"
+  ],
+  "28543": [
+   "poknowledge/Wanderer_Astobin.lua"
+  ],
+  "28544": [
+   "poknowledge/Primalist_Saosith.lua"
+  ],
+  "28545": [
+   "poknowledge/Primalist_Saosith.lua"
+  ],
+  "28547": [
+   "poknowledge/Primalist_Saosith.lua"
+  ],
+  "28548": [
+   "poknowledge/Primalist_Saosith.lua"
+  ],
+  "28549": [
+   "poknowledge/Primalist_Saosith.lua"
+  ],
+  "28550": [
+   "poknowledge/Primalist_Saosith.lua"
+  ],
+  "28551": [
+   "poknowledge/Primalist_Saosith.lua"
+  ],
+  "28552": [
+   "poknowledge/Primalist_Saosith.lua"
+  ],
+  "28553": [
+   "poknowledge/Primalist_Saosith.lua"
+  ],
+  "28554": [
+   "poknowledge/Primalist_Saosith.lua"
+  ],
+  "28555": [
+   "poknowledge/Vicar_Ceraen.lua"
+  ],
+  "28557": [
+   "poknowledge/Vicar_Ceraen.lua"
+  ],
+  "28558": [
+   "poknowledge/Vicar_Ceraen.lua"
+  ],
+  "28559": [
+   "poknowledge/Heretic_Drahur.lua",
+   "poknowledge/Vicar_Ceraen.lua"
+  ],
+  "28560": [
+   "poknowledge/Vicar_Ceraen.lua"
+  ],
+  "28561": [
+   "poknowledge/Vicar_Ceraen.lua"
+  ],
+  "28562": [
+   "poknowledge/Vicar_Ceraen.lua"
+  ],
+  "28563": [
+   "poknowledge/Vicar_Ceraen.lua"
+  ],
+  "28564": [
+   "poknowledge/Vicar_Ceraen.lua",
+   "poknowledge/Wanderer_Astobin.lua"
+  ],
+  "28565": [
+   "poknowledge/Vicar_Ceraen.lua"
+  ],
+  "28566": [
+   "poknowledge/Vicar_Ceraen.lua"
+  ],
+  "28567": [
+   "poknowledge/Vicar_Ceraen.lua"
+  ],
+  "28568": [
+   "poknowledge/Vicar_Ceraen.lua"
+  ],
+  "28569": [
+   "poknowledge/Vicar_Ceraen.lua"
+  ],
+  "28570": [
+   "poknowledge/Vicar_Ceraen.lua"
+  ],
+  "28571": [
+   "poknowledge/Vicar_Ceraen.lua"
+  ],
+  "28572": [
+   "poknowledge/Vicar_Ceraen.lua"
+  ],
+  "28573": [
+   "poknowledge/Vicar_Ceraen.lua"
+  ],
+  "28643": [
+   "poknowledge/Illusionist_Jerup.lua"
+  ],
+  "28644": [
+   "poknowledge/Illusionist_Jerup.lua"
+  ],
+  "28645": [
+   "poknowledge/Wanderer_Astobin.lua"
+  ],
+  "28646": [
+   "poknowledge/Vicar_Ceraen.lua"
+  ],
+  "29357": [
+   "poknowledge/Elementalist_Somat.lua"
+  ],
+  "29358": [
+   "poknowledge/Elementalist_Somat.lua"
+  ],
+  "29359": [
+   "poknowledge/Elementalist_Somat.lua"
+  ],
+  "29360": [
+   "poknowledge/Elementalist_Somat.lua"
+  ],
+  "29361": [
+   "poknowledge/Elementalist_Somat.lua"
+  ],
+  "29362": [
+   "poknowledge/Elementalist_Somat.lua"
+  ],
+  "29363": [
+   "poknowledge/Elementalist_Somat.lua"
+  ],
+  "32411": [
+   "poknowledge/Elementalist_Somat.lua"
+  ]
+ }
+}

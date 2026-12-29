@@ -82,3 +82,18 @@ document.addEventListener('click', function (event) {
     if ('ResizeObserver' in window) new ResizeObserver(update).observe(navbar);
     else window.addEventListener('resize', update);
 })();
+
+// A spell's Scroll source panel (spells/templates/spells/includes/scroll_source.html) is a <details>: close it on a
+// click outside it or on Escape, as a popover would
+document.addEventListener('click', function (event) {
+    document.querySelectorAll('details.spell-source-detail[open]').forEach(function (detail) {
+        if (!detail.contains(event.target)) detail.removeAttribute('open');
+    });
+});
+document.addEventListener('keydown', function (event) {
+    if (event.key !== 'Escape') return;
+    document.querySelectorAll('details.spell-source-detail[open]').forEach(function (detail) {
+        detail.removeAttribute('open');
+        detail.querySelector('summary').focus();
+    });
+});

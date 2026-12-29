@@ -7,3 +7,29 @@
 .badge.spell-source-item { background-color: #5a5a5a !important; }
 .badge.spell-source-triggered { background-color: #1f7a80 !important; }
 .badge.spell-source-npc { background-color: #a33a3a !important; }
+
+/* The Scroll source on a spell page opens a small panel saying how its era was worked out
+   (spells/templates/spells/includes/scroll_source.html). */
+.spell-source-detail { display: inline-block; position: relative; vertical-align: baseline; }
+.spell-source-detail > summary { cursor: pointer; list-style: none; }
+.spell-source-detail > summary::-webkit-details-marker { display: none; }
+.spell-source-detail > summary:focus-visible { outline: 2px solid var(--accent-color, #fcc721); outline-offset: 2px; }
+.spell-source-panel {
+    position: absolute; top: calc(100% + 6px); left: 0; z-index: 20;
+    width: min(26rem, 80vw); padding: 10px 12px;
+    background: var(--bg-secondary, #2d2d2d); color: var(--text-primary, #ddd);
+    border: 1px solid var(--border-color, #555); border-radius: 6px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+    font-size: 0.85rem; font-weight: normal; line-height: 1.4;
+}
+.spell-source-panel p, .spell-source-panel li { margin: 0 0 6px; font-size: 0.85rem; line-height: 1.4; }
+.spell-source-panel li { margin-bottom: 2px; }
+.spell-source-panel ul { margin: 0 0 6px; padding-left: 1.1rem; }
+.spell-source-panel-title { font-weight: 600; }
+
+/* An era inferred rather than recorded: muted, italic, dotted underline, with "≈" and "inferred" in the text, so it
+   reads as a likely answer and not a fact. */
+.spell-source-inferred {
+    color: var(--text-muted, #9a9a9a); font-style: italic; font-size: 0.85em;
+    text-decoration: underline dotted; text-underline-offset: 3px; cursor: help;
+}

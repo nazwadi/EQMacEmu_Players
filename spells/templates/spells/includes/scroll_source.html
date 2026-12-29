@@ -1,0 +1,45 @@
+{% load npc_filters %}
+{% comment %}
+The Scroll source on a spell page, and how its era was worked out (spells/scroll_eras.py).
+Context: era (a ScrollEra with evidence), quest_source (spells.quest_rewards.quest_source()).
+A dated era is a fact from the game data; a quest's era is inferred from its zone and always shown as inferred:
+muted italic text, a dotted underline, "≈" and the word "inferred".
+{% endcomment %}
+<details class="spell-source-detail">
+    <summary class="badge spell-source spell-source-scroll" aria-label="Scroll source: how this was worked out">
+        Scroll{% if era.dated %}{% if era.start_name %} · {{ era.start_name }}{% endif %}{% else %} (quest){% endif %}
+        <i class="fas fa-info-circle ms-1" aria-hidden="true"></i>
+    </summary>
+    <div class="spell-source-panel">
+        {% if era.dated %}
+            <p class="spell-source-panel-title">{% if era.start_name %}Why {{ era.start_name }}?{% else %}Where the scroll comes from{% endif %}</p>
+            <p>The earliest era a scroll can be had. Each source starts at the latest of its own era, its spawn
+                point's and its zone's expansion, as the game data records them.</p>
+            <ul>
+                {% for e in era.evidence|slice:":6" %}
+                    <li>{{ e.label }}{% if e.name %} {% if e.url %}<a href="{{ e.url }}">{{ e.name|clean_name }}</a>{% else %}{{ e.name|clean_name }}{% endif %}{% endif %}{% if e.zone_name %}, <a href="{% url 'zones:view' e.zone %}">{{ e.zone_name }}</a>{% endif %}:
+                        {% if e.start_name %}from {{ e.start_name }}{% if e.end_name %} to {{ e.end_name }}{% endif %}{% else %}no expansion set{% endif %}</li>
+                {% endfor %}
+                {% if era.evidence|length > 6 %}
+                    <li class="text-muted">and {{ era.evidence|length|add:"-6" }} more</li>
+                {% endif %}
+            </ul>
+        {% else %}
+            <p class="spell-source-panel-title">A quest reward</p>
+            <p>No merchant, drop, recipe or other game table gives this scroll out. A quest script rewards it:</p>
+            <ul>
+                {% for q in era.quests %}
+                    <li>{% if q.zone %}<a href="{% url 'zones:view' q.zone %}">{{ q.zone_name|default:q.zone }}</a>{% else %}No zone (a shared script){% endif %}
+                        <span class="text-muted">({{ q.script }})</span></li>
+                {% endfor %}
+            </ul>
+            <p class="text-muted">The game data doesn't record when a quest became available.
+                {% if era.inferred_era_name %}<span class="spell-source-inferred">≈ {{ era.inferred_era_name }}</span>
+                    is inferred from the quest's zone, not recorded.{% endif %}</p>
+            {% if quest_source.commit %}
+                <p class="text-muted small mb-0">Quest scripts as of commit {{ quest_source.commit|slice:":8" }}{% if quest_source.commit_date %} ({{ quest_source.commit_date }}){% endif %}.</p>
+            {% endif %}
+        {% endif %}
+    </div>
+</details>
+{% if not era.dated and era.inferred_era_name %}<span class="spell-source-inferred me-1" title="Inferred from the quest's zone; the game data doesn't record a quest's era">≈ {{ era.inferred_era_name }}, inferred from {{ era.inferred_zone_name }}</span>{% endif %}
