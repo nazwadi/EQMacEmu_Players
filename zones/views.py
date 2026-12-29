@@ -43,6 +43,14 @@ def view_zone(request, short_name):
                                     WHERE zone=%s""", [[short_name]])
     zone_points = cursor.fetchall()
 
+    # TAKP's zone table gives some names to more than one zone (Plane of Earth, Plane of Time): the zone page says
+    # so, and the adjacent zones list adds the short name to a shared name
+    cursor.execute("""SELECT short_name, zoneidnumber FROM zone WHERE long_name = %s AND short_name <> %s
+                      ORDER BY zoneidnumber""", [zone_data.long_name, zone_data.short_name])
+    same_name_zones = cursor.fetchall()
+    cursor.execute("SELECT long_name FROM zone GROUP BY long_name HAVING COUNT(*) > 1")
+    shared_zone_names = {row[0] for row in cursor.fetchall()}
+
     zone_page_text = ZonePage.objects.filter(short_name=zone_data.short_name).first()
 
     cursor.execute("""SELECT DISTINCT d.id, d.name, d.race, d.class, d.gender, d.level, d.hp, d.MR, d.CR, d.FR, d.DR, d.PR, d.maxlevel, a.min_expansion, a.max_expansion 
@@ -132,6 +140,8 @@ def view_zone(request, short_name):
                   template_name="zones/view_zone.html",
                   context={"zone_data": zone_data,
                            "zone_points": zone_points,
+                           "same_name_zones": same_name_zones,
+                           "shared_zone_names": shared_zone_names,
                            "zone_page_text": zone_page_text,
                            "merchants": merchant_results,
                            "items": items_result,

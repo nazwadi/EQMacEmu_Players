@@ -3,6 +3,14 @@
 <div class="container-fluid">
     <div class="row">
         <h4>{{ zone_data.long_name }}</h4>
+        {% if same_name_zones %}
+            <p class="small text-muted mb-2">
+                The game has {{ same_name_zones|length|add:1 }} zones named {{ zone_data.long_name }}. This page is
+                {{ zone_data.short_name }} (zone {{ zone_data.zone_id_number }});
+                {% if same_name_zones|length == 1 %}the other is{% else %}the others are{% endif %}
+                {% for other in same_name_zones %}<a href="/zones/view/{{ other.0 }}">{{ other.0 }}</a> (zone {{ other.1 }}){% if not forloop.last %}, {% endif %}{% endfor %}.
+            </p>
+        {% endif %}
         <div class="col-12 col-md-8">
             <ul class="list-group list-group-horizontal">
                 <li class="list-group-item" style="background-color:#cedff2; width: 170px;border-top: 1px solid">
@@ -24,7 +32,7 @@
                 <li class="list-group-item" style="background-color:#cedff2; width: 170px;">Adjacent Zones:</li>
                 <li class="list-group-item" style="width:90%;border:0">
                     {% for zone in zone_points %}
-                        <a href="/zones/view/{{ zone.1 }}">{{ zone.2 }}</a>,&nbsp;
+                        <a href="/zones/view/{{ zone.1 }}">{{ zone.2 }}{% if zone.2 in shared_zone_names %} <span class="small text-muted">({{ zone.1 }})</span>{% endif %}</a>,&nbsp;
                     {% empty %}
                         {% if zone_data.short_name == 'oot' %}
                             {# Zone Points are done in oot via quest scripts, so hard code them here #}
@@ -32,7 +40,7 @@
                             <a href="/zones/view/butcher">Butcherblock Mountains</a>
                         {% elif zone_data.short_name == 'growthplane' %}
                             {# Zone Points to Plane of Growth from Wakening Lands are one-way #}
-                            <a href="/zones/view/wakening">Wakening Lands</a>,
+                            <a href="/zones/view/wakening">The Wakening Land</a>,
                         {% endif %}
                     {% endfor %}
                 </li>
