@@ -2,7 +2,7 @@
 {% load static %}
 {% load patch_dates %}
 {% load humanize %}
-{% load markdown_extras %}
+{% load patch_markdown %}
 {% block og_type %}article{% endblock %}
 {% block og_title %}{{ patch_message.title }} — {{ SITE_NAME }}{% endblock %}
 {% block og_description %}{{ patch_message.body_plaintext|truncatechars:160 }}{% endblock %}
@@ -512,7 +512,7 @@
                                  id="markdown-tab-pane"
                                  role="tabpanel" aria-labelledby="markdown-tab">
                                 <article class="patch-content">
-                                    {{ patch_message.body_markdown|render_markdown|safe }}
+                                    {{ patch_message.body_markdown|render_patch_markdown|safe }}
                                 </article>
                             </div>
 

@@ -24,17 +24,24 @@ def _preprocess(text):
     return text.strip()
 
 
+MARKDOWN_EXTRAS = (
+    'task_list',
+    'footnotes',
+    'tables',
+    'fenced-code-blocks',
+    'strike',
+    'header-ids',
+)
+
+
+def markdown_to_html(text, extras=MARKDOWN_EXTRAS):
+    return md.markdown(_preprocess(text), extras=list(extras))
+
+
 @register.filter
 @stringfilter
 def render_markdown(value):
-    return mark_safe(md.markdown(_preprocess(value), extras=[
-        'task_list',
-        'footnotes',
-        'tables',
-        'fenced-code-blocks',
-        'strike',
-        'header-ids',
-    ]))
+    return mark_safe(markdown_to_html(value))
 
 
 @register.filter
