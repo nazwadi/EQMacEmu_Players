@@ -755,6 +755,61 @@ p.text-muted {
     color: var(--accent-color) !important;
 }
 
+/* Site brand (templates/includes/navbar.html): the emblem, then SITE_NAME and SITE_TAGLINE as text, so any name fits */
+.site-brand {
+    align-items: center;
+    gap: 0.7rem;
+    min-height: 80px;
+    text-decoration: none;
+}
+.site-brand-emblem {
+    height: 60px;
+    width: auto;
+    flex: none;
+}
+.site-brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+    min-width: 0;
+}
+.site-brand-name {
+    font: 700 2.35rem/1.1 Georgia, "Times New Roman", serif;
+    letter-spacing: 0.03em;
+    color: #fcc721;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 24ch;
+}
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+    .site-brand-name {
+        background: linear-gradient(180deg, #ffe066 0%, #fcc721 45%, #b8941f 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        -webkit-text-fill-color: transparent;
+        /* A glow that follows the letters; text-shadow would show through the transparent text */
+        filter: drop-shadow(0 0 3px rgba(252, 199, 33, 0.45));
+    }
+}
+@media (forced-colors: active) {
+    .site-brand-name {
+        background: none;
+        color: LinkText;
+        -webkit-text-fill-color: currentColor;
+    }
+}
+.site-brand-tagline {
+    font: 400 0.85rem/1 Georgia, "Times New Roman", serif;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #d6c48c;
+    margin-top: 0.4rem;
+    padding-left: 0.1rem;
+    white-space: nowrap;
+}
+
 /* Dropdown menus */
 .dropdown-menu-light,
 .dropdown-menu {

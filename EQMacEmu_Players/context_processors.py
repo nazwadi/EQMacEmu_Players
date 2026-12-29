@@ -17,10 +17,12 @@ def navigation_context(request):
 
 def site_context(request):
     """
-    The site's name and address (settings.SITE_NAME, settings.SITE_URL) for every template.
+    The site's name, tagline, link-preview image and address (settings.SITE_NAME, SITE_TAGLINE, SITE_OG_IMAGE,
+    SITE_URL) for every template.
 
     Not site_name: Django's login and logout views (the admin login among them) set site_name to the
     request's host.
     """
     from django.conf import settings
-    return {'SITE_NAME': settings.SITE_NAME, 'SITE_URL': settings.SITE_URL}
+    return {'SITE_NAME': settings.SITE_NAME, 'SITE_TAGLINE': settings.SITE_TAGLINE,
+            'SITE_OG_IMAGE': settings.SITE_OG_IMAGE, 'SITE_URL': settings.SITE_URL}

@@ -10,6 +10,8 @@
 {% block og_title %}{{ item.get_clean_name }}{% endblock %}
 {% block og_description %}{{ og_description }}{% endblock %}
 {% block og_image %}{{ request.scheme }}://{{ request.get_host }}{{ item.icon|static_format:'images/items/item_%s.png' }}{% endblock %}
+{% block og_image_size %}{% endblock %}
+{% block twitter_card %}summary{% endblock %}
 {% block extra_meta %}
     <link rel="canonical" href="https://{{ request.get_host }}/items/view/{{ item.id }}">
 {% endblock %}

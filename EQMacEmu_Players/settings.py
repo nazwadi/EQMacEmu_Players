@@ -46,6 +46,10 @@ RAID_SCHEDULER_DISCORD_WEBHOOK_URL = os.environ.get("RAID_SCHEDULER_DISCORD_WEBH
 SITE_URL = os.environ.get("SITE_URL", "http://localhost:8000")
 # The site's name, as citations of its pages give it
 SITE_NAME = os.environ.get("SITE_NAME", "EQ Archives")
+# The line under the name in the navbar brand and the link-preview card; blank for none
+SITE_TAGLINE = os.environ.get("SITE_TAGLINE", "EverQuest database & history")
+# The link-preview card (og:image): a static file path, or a full https:// address. manage.py make_og_card draws one.
+SITE_OG_IMAGE = os.environ.get("SITE_OG_IMAGE", "images/brand/og-card.png")
 # Optional: what "current expansion" means on pages that can show only the game server's content (common/expansion.py).
 # Unset, they come from the game database's rules (Expansion:CurrentExpansion, Character:MaxLevel).
 CURRENT_EXPANSION = int(os.environ["CURRENT_EXPANSION"]) if os.environ.get("CURRENT_EXPANSION") else None
