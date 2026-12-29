@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Headings for categories whose API key doesn't capitalize into the right label
     const CATEGORY_LABELS = {
-        patches: 'Patch Notes',
+        patches: 'Patch History',
     };
 
     let currentPlaceholderIndex = 0;
@@ -753,7 +753,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (results.patches && results.patches.length > 0) {
                 html += `
             <a href="/patch/?q=${encodeURIComponent(currentQuery)}" class="btn btn-outline-secondary btn-sm" target="_blank">
-                More Patch Notes (${results.patches.length}+)
+                More Patch History (${results.patches.length}+)
             </a>
         `;
             }

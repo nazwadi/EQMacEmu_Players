@@ -41,7 +41,7 @@ def collections(patch_years: dict) -> list:
     patch_span = f"{first}–{last}" if first and last and first != last else f"{first or ''}"
     entries = [
         {
-            "name": "Patch Notes", "icon": "fa-scroll", "url": reverse("patch:index"),
+            "name": "Patch History", "icon": "fa-scroll", "url": reverse("patch:index"),
             "count": PatchMessage.objects.count(),
             "blurb": f"Official patch messages and hotfixes, {patch_span}.",
         },
