@@ -340,3 +340,26 @@ class AdminTests(SimpleTestCase):
         self.assertIn(f'href="/patch/view/{SLUG}"', html)
         self.assertIn(reverse('admin:patch_patchmessage_change', args=[3]), html)
         self.assertNotIn('<b>', self.model_admin.evidence_link(report))
+
+
+class CorrectionRateForTests(SimpleTestCase):
+    """Staff can give one account a different number of reports an hour."""
+
+    def _rate(self, per_hour):
+        from unittest import mock
+        from django.test import RequestFactory
+        from patch import corrections
+        request = RequestFactory().post('/x')
+        request.user = mock.Mock(pk=7)
+        with mock.patch.object(corrections.CorrectionRateLimit.objects, 'filter') as filt:
+            filt.return_value.values_list.return_value.first.return_value = per_hour
+            rate = corrections.rate_for('patch.correction', request)
+            filt.assert_called_once_with(user_id=7)
+        return rate
+
+    def test_default_rate(self):
+        self.assertEqual(self._rate(None), '5/h')
+
+    def test_staff_set_rate(self):
+        self.assertEqual(self._rate(50), '50/h')
+        self.assertEqual(self._rate(0), '0/h')

@@ -4,7 +4,7 @@ from django.utils import timezone
 from django.utils.html import format_html
 from django.utils.text import Truncator
 
-from .models import (Comment, CorrectionReport, KnownMissingMessage, PatchDateClaim, PatchMessage, PatchSlugRedirect, PatchSource,
+from .models import (Comment, CorrectionRateLimit, CorrectionReport, KnownMissingMessage, PatchDateClaim, PatchMessage, PatchSlugRedirect, PatchSource,
                      PatchTag, credited_source_field)
 from .utils import next_date_slug, patch_day
 from quests.models import QuestPatchHistory
@@ -212,3 +212,11 @@ admin.site.register(KnownMissingMessage, KnownMissingMessageAdmin)
 admin.site.register(Comment, CommentAdmin)
 admin.site.register(CorrectionReport, CorrectionReportAdmin)
 admin.site.register(PatchTag, PatchTagAdmin)
+
+
+@admin.register(CorrectionRateLimit)
+class CorrectionRateLimitAdmin(admin.ModelAdmin):
+    """Let a trusted account send more correction reports an hour than the usual 5."""
+    list_display = ('user', 'reports_per_hour', 'note')
+    search_fields = ('user__username', 'note')
+    autocomplete_fields = ('user',)

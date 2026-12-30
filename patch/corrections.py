@@ -21,12 +21,12 @@ from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 from django_ratelimit.decorators import ratelimit
 
-from .models import CorrectionReport, PatchMessage
+from .models import CorrectionRateLimit, CorrectionReport, PatchMessage
 from .views import moved_patch
 
 logger = logging.getLogger('eqmacemu.security')
 
-RATE = '5/h'  # reports per account
+RATE = '5/h'  # reports per account, unless staff set another number for it (CorrectionRateLimit)
 RATE_GROUP = 'patch.correction'
 DUPLICATE_WINDOW = timedelta(hours=1)
 
@@ -35,6 +35,13 @@ SENT = 'Thank you. Your report has been sent to the site staff.'
 ALREADY_SENT = 'You have already sent this report. Thank you.'
 LIMITED = ("You have sent several reports in the last hour. Please wait a while before sending another; "
            "your text is still in the form below.")
+
+
+def rate_for(group, request):
+    """The account's reports an hour: the number staff set for it, or RATE."""
+    per_hour = (CorrectionRateLimit.objects.filter(user_id=request.user.pk)
+                .values_list('reports_per_hour', flat=True).first())
+    return f'{per_hour}/h' if per_hour is not None else RATE
 
 
 def rate_limit_key(group, request):
@@ -125,7 +132,7 @@ def _page(request, patch_message, form, status=200):
 
 @login_required(login_url='accounts:login')
 @require_http_methods(['GET', 'POST'])
-@ratelimit(group=RATE_GROUP, key=rate_limit_key, rate=RATE, method='POST', block=False)
+@ratelimit(group=RATE_GROUP, key=rate_limit_key, rate=rate_for, method='POST', block=False)
 def suggest_correction(request, slug: str):
     """
     The correction form for one message. A report sent from the message's page is posted here; once saved,

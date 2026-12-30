@@ -201,6 +201,21 @@ class CorrectionReport(models.Model):
         return f'{self.get_kind_display()}: {self.patch_message}'
 
 
+class CorrectionRateLimit(models.Model):
+    """A higher (or lower) number of correction reports an hour for one account, set by staff."""
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+                                related_name='patch_correction_rate_limit')
+    reports_per_hour = models.PositiveSmallIntegerField(
+        help_text='How many correction reports this account may send in an hour (everyone else: 5).')
+    note = models.CharField(max_length=255, blank=True, default='', help_text='Why, for staff')
+
+    class Meta:
+        verbose_name = 'correction rate limit'
+
+    def __str__(self):
+        return f'{self.user}: {self.reports_per_hour} an hour'
+
+
 class PatchTag(models.Model):
     name = models.CharField(max_length=50, unique=True)
     slug = models.SlugField(max_length=50, unique=True)
