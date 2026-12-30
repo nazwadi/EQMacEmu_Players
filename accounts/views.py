@@ -27,6 +27,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
 from django.db import connections
 from django.shortcuts import redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 
 import secrets
 from django_otp.plugins.otp_totp.models import TOTPDevice
@@ -74,12 +75,28 @@ def server_list(request):
                                "population": population})
 
 
+def safe_next_url(request, url):
+    """url if it is a page on this site (so a link can't send someone elsewhere after logging in), else None."""
+    url = (url or '').strip()
+    if url and url_has_allowed_host_and_scheme(url, allowed_hosts={request.get_host()},
+                                               require_https=request.is_secure()):
+        return url
+    return None
+
+
+def _after_login(request, next_url):
+    """Where to go once logged in: the page the visitor came from, if it is on this site, else their accounts."""
+    return redirect(safe_next_url(request, next_url) or "accounts:list_accounts")
+
+
 @ratelimit(key=_rate_limit_key, rate='10/m', method='POST', block=False)
 def login_request(request):
     if getattr(request, 'limited', False):
         logger.warning('RATE_LIMITED_LOGIN ip=%s', get_client_ip(request))
         messages.error(request, "Too many login attempts. Please try again later.")
-        return render(request=request, template_name="accounts/login.html", context={"login_form": AuthenticationForm()})
+        return render(request=request, template_name="accounts/login.html",
+                      context={"login_form": AuthenticationForm(), "next": safe_next_url(request, request.POST.get('next')) or ''})
+    next_url = safe_next_url(request, request.POST.get('next') or request.GET.get('next')) or ''
     if request.method == "POST":
         form = AuthenticationForm(request, data=request.POST)
         if form.is_valid():
@@ -93,6 +110,7 @@ def login_request(request):
                     # Don't log in yet — store user ID and redirect to MFA verify
                     request.session['mfa_user_id'] = user.id
                     request.session['mfa_timestamp'] = timezone.now().timestamp()
+                    request.session['mfa_next'] = next_url
                     return redirect('accounts:mfa_verify')
                 else:
                     # No MFA set up — log in normally
@@ -101,7 +119,7 @@ def login_request(request):
                     _log_web_login(user, get_client_ip(request))
                     logger.info('LOGIN_SUCCESS user=%s ip=%s', username, get_client_ip(request))
                     messages.success(request, f"Welcome back, {username}!")
-                    return redirect("accounts:list_accounts")
+                    return _after_login(request, next_url)
             else:
                 logger.warning('LOGIN_FAILED user=%s ip=%s', username, get_client_ip(request))
                 messages.error(request, "Invalid username or password.")
@@ -109,7 +127,7 @@ def login_request(request):
             logger.warning('LOGIN_FAILED user=%s ip=%s', form.data.get('username', ''), get_client_ip(request))
             messages.error(request, "Invalid username or password.")
     form = AuthenticationForm()
-    return render(request=request, template_name="accounts/login.html", context={"login_form": form})
+    return render(request=request, template_name="accounts/login.html", context={"login_form": form, "next": next_url})
 
 
 @ratelimit(key=_rate_limit_key, rate='10/m', method='POST', block=False)
@@ -156,13 +174,15 @@ def mfa_verify(request):
             _log_web_login(user, get_client_ip(request))
             logger.info('LOGIN_SUCCESS user=%s ip=%s', user.username, get_client_ip(request))
             messages.success(request, f"Welcome back, {user.username}!")
-            return redirect("accounts:list_accounts")
+            return _after_login(request, request.session.pop('mfa_next', ''))
         else:
             messages.error(request, 'Invalid code. Please try again.')
 
     return render(request, 'accounts/mfa_verify.html', {
         'has_totp': has_totp,
         'has_webauthn': has_webauthn,
+        # The passkey button reads this field, so it returns to the same page
+        'next': safe_next_url(request, request.session.get('mfa_next', '')) or '',
     })
 
 
