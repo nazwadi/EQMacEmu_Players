@@ -130,9 +130,10 @@ def source_filter(value: str) -> str:
     return (value or '').strip()[:100]
 
 
-def search_patches(search_query='', start_date='', end_date='', tag='', sort='date', source='') -> SearchResult:
+def search_patches(search_query='', start_date='', end_date='', tag='', sort='date', source='', copy='') -> SearchResult:
     """
     Patch messages matching a search, a date range, a tag and a source filter, as rows of their main columns.
+    copy, a source's name, keeps the messages that list it as another copy (after the source they credit).
 
     The patch notes page and its filtered exports both use this, so a download always holds what the page
     listed. Rows come newest first, or best match first when sort is 'relevance' and a word was indexed.
@@ -173,6 +174,10 @@ def search_patches(search_query='', start_date='', end_date='', tag='', sort='da
         where_sql += (f" AND (SELECT s.name FROM {sources} s WHERE s.patch_message_id ="
                       f" {PatchMessage._meta.db_table}.id ORDER BY s.position, s.id LIMIT 1) = %s")
         params.append(source_filter(source))
+    if source_filter(copy):
+        where_sql += (f' AND EXISTS (SELECT 1 FROM {sources} s WHERE s.patch_message_id ='
+                      f' {PatchMessage._meta.db_table}.id AND s.position > 0 AND s.name = %s)')
+        params.append(source_filter(copy))
     if sort == 'relevance' and query.fulltext_query:
         order_by = 'relevance DESC, patch_date DESC, patch_number_this_date ASC'
     else:

@@ -98,3 +98,21 @@ class SourceFilterTests(SimpleTestCase):
         self.assertEqual(source_file_part(TRANSLATED), 'translated')
         self.assertEqual(source_file_part("Dolalin's eq-archives"), 'dolalins-eq-archives')
         self.assertEqual(source_file_part(''), '')
+
+    def test_export_file_names_say_which_copy(self):
+        from patch.views import copy_file_part
+        self.assertEqual(copy_file_part('eqic.net'), 'copy-eqicnet')
+        self.assertEqual(copy_file_part("Dolalin's eq-archives"), 'copy-dolalins-eq-archives')
+        self.assertEqual(copy_file_part(''), '')
+
+    def test_copy_filter_is_its_own_sql_condition(self):
+        from unittest import mock
+        from patch import search
+        with mock.patch.object(search, 'connection') as connection:
+            cursor = connection.cursor.return_value.__enter__.return_value
+            cursor.fetchall.return_value, cursor.description = [], []
+            search.search_patches(start_date='2000-01-01', copy='eqic.net')
+            sql, params = cursor.execute.call_args[0]
+        self.assertIn('s.position > 0 AND s.name = %s', sql)
+        self.assertEqual(sql.count('%s'), len(params))
+        self.assertEqual(params[-1], 'eqic.net')

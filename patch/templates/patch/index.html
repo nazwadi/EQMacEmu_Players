@@ -676,9 +676,9 @@
 
                 <div class="tag-filter-strip mb-3" id="tag-filter-strip" role="group" aria-labelledby="tag-filter-label">
                     <span class="tag-filter-label" id="tag-filter-label">Topics (automatic)</span>
-                    <a href="{% url 'patch:index' %}{% if active_source %}?source={{ active_source }}{% endif %}" class="tag-filter-btn {% if not active_tag %}active{% endif %}">All</a>
+                    <a href="{% url 'patch:index' %}{% if source_query %}?{{ source_query }}{% endif %}" class="tag-filter-btn {% if not active_tag %}active{% endif %}">All</a>
                     {% for tag in all_tags %}
-                        <a href="?tag={{ tag.slug }}{% if active_source %}&amp;source={{ active_source }}{% endif %}" class="tag-filter-btn {% if active_tag == tag.slug %}active{% endif %}">{{ tag.name }}</a>
+                        <a href="?tag={{ tag.slug }}{% if source_query %}&amp;{{ source_query }}{% endif %}" class="tag-filter-btn {% if active_tag == tag.slug %}active{% endif %}">{{ tag.name }}</a>
                     {% endfor %}
                     <a href="{% url 'patch:topics' %}" class="tag-filter-how">How topics are assigned</a>
                 </div>
@@ -703,7 +703,10 @@
                     <a href="{% url 'patch:coverage' %}#sources" class="tag-filter-how">About sources</a>
                 </div>
                 {% if active_source and active_source != 'none' and active_source != 'translated' %}
-                    <p class="small mb-3">Showing the messages credited to <strong>{{ active_source }}</strong>, the first place each one's text was found. <a href="{% url 'patch:index' %}{% if active_tag %}?tag={{ active_tag|urlencode }}{% endif %}">Show every source</a></p>
+                    <p class="small mb-3">Showing the messages credited to <strong>{{ active_source }}</strong>, the earliest known copy of each one's text. <a href="{% url 'patch:index' %}{% if active_tag %}?tag={{ active_tag|urlencode }}{% endif %}">Show every source</a></p>
+                {% endif %}
+                {% if active_copy %}
+                    <p class="small mb-3">Showing the messages that list <strong>{{ active_copy }}</strong> as another copy, after the source they credit. <a href="{% url 'patch:index' %}{% if active_tag %}?tag={{ active_tag|urlencode }}{% endif %}">Show every source</a></p>
                 {% endif %}
 
                 <!-- Sticky Year Navigation -->

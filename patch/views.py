@@ -17,7 +17,7 @@ from django.contrib import messages
 from django.db.models.functions import TruncMonth
 
 from .models import (DATE_BASIS_CHOICES, KnownMissingMessage, PatchMessage, PatchSlugRedirect, PatchSource, PatchTag,
-                     EXPANSION_CHOICES, credited_source_field)
+                     SourceProfile, EXPANSION_CHOICES, credited_source_field)
 from .models import Comment
 from datetime import datetime, timedelta, timezone as dt_timezone
 from .forms import CommentForm
@@ -117,7 +117,9 @@ def coverage(request):
     credited = dict(credited_source_counts())
     copies = Counter(name for name, _ in set(PatchSource.objects.filter(position__gt=0)
                                              .values_list('name', 'patch_message_id')))
-    sources = sorted(({'source_name': name, 'n': credited.get(name, 0), 'copies': copies.get(name, 0)}
+    profiles = {p.name: p for p in SourceProfile.objects.all()}
+    sources = sorted(({'source_name': name, 'n': credited.get(name, 0), 'copies': copies.get(name, 0),
+                       'profile': profiles.get(name)}
                       for name in set(credited) | set(copies)),
                      key=lambda row: (-row['n'], -row['copies'], row['source_name']))
     basis = dict(PatchMessage.objects.values_list('date_basis').annotate(n=Count('id')))
@@ -183,15 +185,18 @@ def index(request):
     end_date = request.GET.get('end_date', '')
     tag_filter = request.GET.get('tag', '')
     active_source = source_filter(request.GET.get('source', ''))
+    active_copy = source_filter(request.GET.get('copy', ''))  # messages listing this source as another copy
     sort = 'relevance' if request.GET.get('sort') == 'relevance' else 'date'
     patch_messages = []
 
     all_tags = PatchTag.objects.order_by('name')
     active_tag = tag_filter if tag_filter else ''
-    filter_query = urlencode({k: v for k, v in (('tag', active_tag), ('source', active_source)) if v})
+    filter_query = urlencode({k: v for k, v in (('tag', active_tag), ('source', active_source), ('copy', active_copy)) if v})
+    # The source filters, for links that change only the topic
+    source_query = urlencode({k: v for k, v in (('source', active_source), ('copy', active_copy)) if v})
 
     if search_query or start_date or end_date:
-        found = search_patches(search_query, start_date, end_date, tag_filter, sort, active_source)
+        found = search_patches(search_query, start_date, end_date, tag_filter, sort, active_source, active_copy)
         start_date, end_date = found.start_date, found.end_date
         patch_messages = process_search_results(found.rows, found.query) if found.query else found.rows
         return render(request, 'patch/index.html', {
@@ -204,8 +209,10 @@ def index(request):
             'all_tags': all_tags,
             'active_tag': active_tag,
             'active_source': active_source,
+            'active_copy': active_copy,
             'credited_sources': credited_source_counts(),
             'filter_query': filter_query,
+            'source_query': source_query,
             'date_range': date_range(),
         })
     else:
@@ -223,6 +230,9 @@ def index(request):
                           .exclude(credited_language__isnull=True).exclude(credited_language=''))
         elif active_source:
             patches_qs = patches_qs.annotate(credited=credited_source_field('name')).filter(credited=active_source)
+        if active_copy:
+            patches_qs = patches_qs.filter(id__in=PatchSource.objects.filter(position__gt=0, name=active_copy)
+                                           .values('patch_message_id'))
 
         patches_by_year = patches_qs.values('patch_year', 'title', 'slug', 'patch_date', 'body_plaintext')
 
@@ -270,8 +280,10 @@ def index(request):
             'all_tags': all_tags,
             'active_tag': active_tag,
             'active_source': active_source,
+            'active_copy': active_copy,
             'credited_sources': credited_source_counts(),
             'filter_query': filter_query,
+            'source_query': source_query,
             'date_range': date_range(),
         })
 
@@ -396,7 +408,7 @@ def patch_raw(request, slug: str):
     return response
 
 
-FILTER_PARAMS = ('q', 'start_date', 'end_date', 'tag', 'source', 'sort')
+FILTER_PARAMS = ('q', 'start_date', 'end_date', 'tag', 'source', 'copy', 'sort')
 
 
 def exported_messages(request):
@@ -412,7 +424,8 @@ def exported_messages(request):
     if not any(get.get(p, '').strip() for p in FILTER_PARAMS if p != 'sort'):
         return patches.order_by('patch_date', 'patch_number_this_date'), 'everquest-patches'
     found = search_patches(get.get('q', ''), get.get('start_date', ''), get.get('end_date', ''),
-                           get.get('tag', ''), get.get('sort', 'date'), source_filter(get.get('source', '')))
+                           get.get('tag', ''), get.get('sort', 'date'), source_filter(get.get('source', '')),
+                           source_filter(get.get('copy', '')))
     ids = [row['id'] for row in found.rows]
     if get.get('sort') == 'relevance' and found.query.fulltext_query:
         by_id = patches.in_bulk(ids)
@@ -421,8 +434,14 @@ def exported_messages(request):
         messages_ = list(patches.filter(id__in=ids).order_by('patch_date', 'patch_number_this_date'))
     name = '-'.join(part for part in ('everquest-patches', slugify(get.get('q', ''))[:40],
                                       slugify(get.get('tag', '')),
-                                      source_file_part(source_filter(get.get('source', '')))) if part)
+                                      source_file_part(source_filter(get.get('source', ''))),
+                                      copy_file_part(source_filter(get.get('copy', '')))) if part)
     return messages_, name
+
+
+def copy_file_part(copy: str) -> str:
+    """The part of an export's file name that names its copy filter."""
+    return f'copy-{slugify(copy)[:40]}' if slugify(copy) else ''
 
 
 def source_file_part(source: str) -> str:

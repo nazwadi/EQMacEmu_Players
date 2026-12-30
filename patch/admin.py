@@ -5,7 +5,7 @@ from django.utils.html import format_html
 from django.utils.text import Truncator
 
 from .models import (Comment, CorrectionRateLimit, CorrectionReport, KnownMissingMessage, PatchDateClaim, PatchMessage, PatchSlugRedirect, PatchSource,
-                     PatchTag, credited_source_field)
+                     PatchTag, SourceProfile, credited_source_field)
 from .utils import next_date_slug, patch_day
 from quests.models import QuestPatchHistory
 from npcs.models import NPCPatchHistory
@@ -220,3 +220,10 @@ class CorrectionRateLimitAdmin(admin.ModelAdmin):
     list_display = ('user', 'reports_per_hour', 'note')
     search_fields = ('user__username', 'note')
     autocomplete_fields = ('user',)
+
+
+@admin.register(SourceProfile)
+class SourceProfileAdmin(admin.ModelAdmin):
+    """The descriptions shown in the coverage page's sources table."""
+    list_display = ('name', 'description', 'home_url')
+    search_fields = ('name', 'description')

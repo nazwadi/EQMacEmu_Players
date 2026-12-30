@@ -201,6 +201,22 @@ class CorrectionReport(models.Model):
         return f'{self.get_kind_display()}: {self.patch_message}'
 
 
+class SourceProfile(models.Model):
+    """
+    What one source is, for the sources table on the coverage page. Matched to messages' sources by name, so the
+    name must be exactly the one their sources use.
+    """
+    name = models.CharField(max_length=100, unique=True, help_text="Exactly as the messages' sources name it")
+    description = models.TextField(help_text='One or two plain sentences: what it is, and in what form it was used')
+    home_url = models.URLField(max_length=500, blank=True, default='', help_text='Its main address, if it has one')
+
+    class Meta:
+        ordering = ['name']
+
+    def __str__(self):
+        return self.name
+
+
 class CorrectionRateLimit(models.Model):
     """A higher (or lower) number of correction reports an hour for one account, set by staff."""
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,

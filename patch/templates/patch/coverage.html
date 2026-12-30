@@ -122,12 +122,17 @@
             <h2 id="missing">Known missing messages</h2>
             {% if missing %}
                 <p class="small">
-                    Messages in Dolalin's eq-archives collection that aren't in this one, found by comparing their text
-                    with every message here. Every message on Allakhazam's patch history pages is in this archive. No
-                    other archive has been compared, so there may be others.
+                    Messages other archives have that aren't in this one, found by comparing their text with every
+                    message here. The archives compared are Allakhazam's patch history pages, Dolalin's eq-archives,
+                    the Project 1999 wiki's Patch Notes and Beta Patch Notes pages, the TAKP wiki's Patch Notes page,
+                    eqic.net, eqtrade.com, Tristram's EQ News (tampabay.rr.com), Casters Realm, a thread on the
+                    official message boards, and some of Baldio's pages. Every message on Allakhazam's pages is in this
+                    archive. Some entries are developer posts rather than patch messages, and some are known only in
+                    translation; each entry's note says so. Messages the TAKP wiki gives for the Macintosh edition
+                    alone aren't in this archive yet and aren't listed here. Other archives may have more.
                 </p>
                 <div class="table-scroll"><table class="data-table">
-                    <caption class="visually-hidden">Messages in Dolalin's eq-archives that aren't in this archive</caption>
+                    <caption class="visually-hidden">Messages other archives have that aren't in this archive</caption>
                     <thead><tr><th scope="col">Date</th><th scope="col">Message</th><th scope="col">Source</th></tr></thead>
                     <tbody>
                         {% for item in missing %}
@@ -145,26 +150,35 @@
 
             <h2 id="sources">Where the text came from</h2>
             <p class="small">
-                A message's source is where its text was found: by comparing the text with Allakhazam's patch history
-                pages and Dolalin's eq-archives collection, or from the link stored with the message. Where
-                eq-archives or the patcheq repository the archive was imported from names where a message came from,
-                that original is named. eq-archives gathers messages from other archives, such as Allakhazam, fan sites
-                and the Project 1999 wiki, so it is named as the source only where no earlier one has been found. Other copies of a message's text
-                that are known are listed on its page after the source, with when each was posted where that is
-                known. Pick a source's name to list the messages credited to it. "No source yet" means the site has the
-                message's text, but where it was first published hasn't been identified; it doesn't say anything else
-                about it.
+                Each message is credited to the earliest known copy of its text: the copy with the earliest date, or
+                the one saved earliest by the Internet Archive. The other copies known are listed on the message's page
+                after it, with when each was posted where that is known. The copies were found by comparing the text
+                with the archives named under "Known missing messages", or from the link stored with the message. Where an archive names where
+                a message came from, that original is credited. Allakhazam's pages carry no dates, and the Internet
+                Archive has no copy of them before 2005, so Allakhazam is credited only where no older copy has been
+                found. Dolalin's eq-archives and the Project 1999 wiki gather messages from other archives, so they are
+                credited only where the original isn't known.
             </p>
-            <table class="data-table">
+            <p class="small">
+                Pick a source's name to list the messages credited to it, or its number of other copies to list the
+                messages it has a copy of. "No source yet" means the site has the message's text, but where it was
+                first published hasn't been identified; it doesn't say anything else about it.
+            </p>
+            <div class="table-scroll"><table class="data-table">
                 <caption class="visually-hidden">Messages by source</caption>
-                <thead><tr><th scope="col">Source</th><th scope="col" class="num">Credited as the source</th><th scope="col" class="num">Other copies</th></tr></thead>
+                <thead><tr><th scope="col">Source</th><th scope="col">What it is</th><th scope="col" class="num">Credited as the source</th><th scope="col" class="num">Other copies</th></tr></thead>
                 <tbody>
                     {% for row in sources %}
-                        <tr><td>{% if row.n %}<a href="{% url 'patch:index' %}?source={{ row.source_name|urlencode }}">{{ row.source_name }}</a>{% else %}{{ row.source_name }}{% endif %}</td><td class="num">{{ row.n }}</td><td class="num">{{ row.copies }}</td></tr>
+                        <tr>
+                            <td>{% if row.n %}<a href="{% url 'patch:index' %}?source={{ row.source_name|urlencode }}">{{ row.source_name }}</a>{% else %}{{ row.source_name }}{% endif %}</td>
+                            <td class="small">{% if row.profile %}{{ row.profile.description }}{% if row.profile.home_url %} <a href="{{ row.profile.home_url }}" rel="nofollow noopener" target="_blank">Site</a>{% endif %}{% endif %}</td>
+                            <td class="num">{{ row.n }}</td>
+                            <td class="num">{% if row.copies %}<a href="{% url 'patch:index' %}?copy={{ row.source_name|urlencode }}">{{ row.copies }}</a>{% else %}0{% endif %}</td>
+                        </tr>
                     {% endfor %}
-                    <tr><td><a href="{% url 'patch:index' %}?source=none">No source yet</a></td><td class="num">{{ unsourced }}</td><td></td></tr>
+                    <tr><td><a href="{% url 'patch:index' %}?source=none">No source yet</a></td><td></td><td class="num">{{ unsourced }}</td><td></td></tr>
                 </tbody>
-            </table>
+            </table></div>
             <ul class="small mt-3">
                 <li><a href="{% url 'patch:index' %}?source=translated">{{ translated }} message{{ translated|pluralize }}</a> translated from another language.</li>
                 <li>{{ with_copies }} message{{ with_copies|pluralize }} with other known copies besides the source.</li>
