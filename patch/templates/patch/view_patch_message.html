@@ -3,6 +3,7 @@
 {% load patch_dates %}
 {% load humanize %}
 {% load patch_markdown %}
+{% load patch_corrections %}
 {% block og_type %}article{% endblock %}
 {% block og_title %}{{ patch_message.title }} — {{ SITE_NAME }}{% endblock %}
 {% block og_description %}{{ patch_message.body_plaintext|truncatechars:160 }}{% endblock %}
@@ -571,6 +572,7 @@
                             {% endif %}
                             <p class="mb-0"><a href="{% url 'patch:coverage' %}">About sources and coverage</a></p>
                         </section>
+                        {% correction_form patch_message %}
                     </div>
                 </div>
             </div>
