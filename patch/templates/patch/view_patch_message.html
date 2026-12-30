@@ -556,7 +556,7 @@
                             {% with versions=patch_message.other_versions %}
                                 {% if versions %}
                                     <p class="mb-1">Other versions of this message:
-                                        {% for version in versions %}<a href="{{ version.get_absolute_url }}">{{ version.title }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}
+                                        {% for version in versions %}<a href="{{ version.get_absolute_url }}">{{ version.title }}</a> (<a href="{% url 'patch:compare' slug_a=patch_message.slug slug_b=version.slug %}" aria-label="Compare this message with {{ version.title }}">Compare</a>){% if not forloop.last %}, {% endif %}{% endfor %}
                                     </p>
                                 {% endif %}
                             {% endwith %}

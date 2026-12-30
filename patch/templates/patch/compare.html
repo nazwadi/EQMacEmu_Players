@@ -1,0 +1,96 @@
+{% extends 'patch/base.html' %}
+{% load patch_dates %}
+{% block title %}Compare versions: {{ left.title }} and {{ right.title }} - Patch History - {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}Two versions of an EverQuest patch message side by side, with the words that differ marked.{% endblock %}
+{% block extra_css %}
+<style>
+    .compare-page { max-width: 1400px; }
+    .compare-page .card {
+        background: var(--bg-secondary) !important;
+        border: 2px solid var(--border-color) !important;
+        color: var(--text-primary);
+    }
+    .compare-page h1, .compare-page h2 { color: var(--accent-color); }
+    .compare-page p, .compare-page li, .compare-page dd { color: var(--text-secondary); }
+    .compare-summary { font-size: 1rem; color: var(--text-primary) !important; }
+
+    /* Whether line breaks and spacing count: two links, the current one marked by weight, fill and aria-current */
+    .compare-options { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.25rem; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-tertiary); }
+    .compare-options a { padding: 0.3rem 0.7rem; border-radius: 4px; font-size: 0.85rem; color: var(--text-secondary) !important; text-decoration: none; }
+    .compare-options a:hover, .compare-options a:focus-visible { color: var(--text-primary) !important; text-decoration: underline; }
+    .compare-options a[aria-current="true"] { background: var(--accent-color); color: var(--bg-dark) !important; font-weight: 700; }
+
+    .compare-side-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 0.15rem; }
+    .compare-head h2 { font-size: 1rem; margin: 0 0 0.25rem; }
+    .compare-head dl { margin: 0; font-size: 0.85rem; }
+    .compare-head dt { color: var(--text-muted); font-weight: 600; display: inline; }
+    .compare-head dd { display: inline; margin: 0; }
+    .compare-head dd::after { content: ''; display: block; }
+
+    .compare-text {
+        font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+        font-size: 0.85rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere;
+        background: var(--bg-tertiary); color: var(--text-primary); border: 1px solid var(--border-color);
+        border-radius: 6px; padding: 0.75rem; margin: 0;
+    }
+    /* What is only in one version: struck through in the first, underlined in the second, tinted as well */
+    .compare-text del, .compare-key del {
+        text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: #ff9b9b;
+        background: rgba(235, 98, 99, 0.22); color: var(--text-primary); border-radius: 2px;
+    }
+    .compare-text ins, .compare-key ins {
+        text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: #8cc4ff;
+        background: rgba(51, 140, 237, 0.24); color: var(--text-primary); border-radius: 2px;
+    }
+    .compare-text .spacing { color: var(--accent-color); }
+    .compare-key { font-size: 0.85rem; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="container py-4 compare-page">
+    <div class="card">
+        <div class="card-body">
+            <p class="small mb-2"><a href="{{ left.get_absolute_url }}">&larr; {{ left.title }}</a></p>
+            <h1 class="h4 mb-2">Compare two versions of a message</h1>
+            <p class="compare-summary mb-2">{{ summary }}{% if not keep_spacing and result.same_words and not result.identical %} <a href="{{ keep_link }}">Show the line breaks and spacing that differ</a>{% endif %}</p>
+            <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+                <nav class="compare-options" aria-label="What to compare">
+                    <a href="{{ ignore_link }}"{% if not keep_spacing %} aria-current="true"{% endif %}>Words only</a>
+                    <a href="{{ keep_link }}"{% if keep_spacing %} aria-current="true"{% endif %}>Words, line breaks and spacing</a>
+                </nav>
+                <a href="{{ swap_link }}" class="small">Swap the two versions</a>
+            </div>
+            <p class="compare-key mb-1">
+                <del>Struck through</del>: only in the first version.
+                <ins>Underlined</ins>: only in the second.
+                {% if keep_spacing %}Line breaks (&crarr;), spaces (&middot;) and tabs (&rarr;) that differ are shown as symbols.{% else %}Line wrapping and spacing are ignored, so each text keeps its own line breaks.{% endif %}
+            </p>
+            <p class="small mb-3">The message text is compared; titles and header lines are shown above each text but not compared.</p>
+
+            <div class="row g-3">
+                {% for side in sides %}
+                    <div class="col-lg-6">
+                        <section class="compare-head mb-2" aria-labelledby="{{ side.n }}-title">
+                            <div class="compare-side-label">{{ side.label }}</div>
+                            <h2 id="{{ side.n }}-title"><a href="{{ side.message.get_absolute_url }}">{{ side.message.title }}</a></h2>
+                            <dl>
+                                <dt>Date:</dt> <dd>{{ side.message.patch_date|as_written|date:"F j, Y" }}</dd>
+                                {% if side.message.header %}<dt>Header line:</dt> <dd>{{ side.message.header }}</dd>{% endif %}
+                                <dt>Source:</dt>
+                                <dd>{% with source=side.message.credited_source %}{% if source %}{% if source.url %}<a href="{{ source.url }}" rel="nofollow noopener" target="_blank">{{ source.name }}</a>{% else %}{{ source.name }}{% endif %}{% if source.translated_from %}, translated from {{ source.translated_from }}{% endif %}{% if source.posted %}, posted {{ source.posted }}{% endif %}{% if source.note %}. {{ source.note }}{% endif %}{% else %}No source yet{% endif %}{% endwith %}</dd>
+                            </dl>
+                        </section>
+                        <h3 class="visually-hidden">Text of the {{ side.label|lower }}</h3>
+                        <div class="compare-text">{% for seg in side.segments %}{% if not seg.only %}{{ seg.text }}{% elif side.mark == 'del' %}<del><span class="visually-hidden">[only in the first version: {% if seg.spacing %}line breaks or spacing{% endif %}</span>{% if seg.spacing %}<span class="spacing" aria-hidden="true">{{ seg.text }}</span>{% else %}{{ seg.text }}{% endif %}<span class="visually-hidden">]</span></del>{% else %}<ins><span class="visually-hidden">[only in the second version: {% if seg.spacing %}line breaks or spacing{% endif %}</span>{% if seg.spacing %}<span class="spacing" aria-hidden="true">{{ seg.text }}</span>{% else %}{{ seg.text }}{% endif %}<span class="visually-hidden">]</span></ins>{% endif %}{% empty %}<span class="text-muted">This version has no text.</span>{% endfor %}</div>
+                    </div>
+                {% endfor %}
+            </div>
+            {% if others %}
+                <p class="small mt-3 mb-0">Compare the first version with another version instead:
+                    {% for other in others %}<a href="{{ other.link }}">{{ other.message.title }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}
+                </p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
