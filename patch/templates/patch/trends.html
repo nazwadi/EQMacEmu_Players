@@ -1,0 +1,344 @@
+{% extends 'patch/base.html' %}
+{% block title %}{% if terms %}{% for term in terms %}{{ term.text }}{% if not forloop.last %}, {% endif %}{% endfor %} - {% endif %}Trends - Patch History - {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}How many of the archive's EverQuest patch messages mention a word or phrase in each year, as a count and as a share of that year's messages.{% endblock %}
+{% block extra_css %}
+<style>
+    .trends-page { max-width: 1100px; }
+    .trends-page .card {
+        background: var(--bg-secondary) !important;
+        border: 2px solid var(--border-color) !important;
+        color: var(--text-primary);
+    }
+    .trends-page h1, .trends-page h2 { color: var(--accent-color); }
+    .trends-page h2 { font-size: 1.05rem; margin-top: 2rem; }
+    .trends-page p, .trends-page li { color: var(--text-secondary); }
+    .trends-page .form-control {
+        background-color: var(--bg-tertiary); border: 1px solid var(--border-color); color: var(--text-primary);
+    }
+    .trends-page .form-control:focus {
+        border-color: var(--accent-color); box-shadow: 0 0 0 0.25rem rgba(252, 199, 33, 0.25);
+        background-color: var(--bg-secondary); color: var(--text-primary);
+    }
+    .trends-page .form-label, .trends-page .form-text { color: var(--text-secondary); }
+    .trends-page .btn-primary {
+        background: var(--accent-color); border-color: var(--accent-color); color: var(--bg-dark); font-weight: 700;
+    }
+    .trends-page .btn-primary:hover, .trends-page .btn-primary:focus-visible { background: var(--hover-color); border-color: var(--hover-color); }
+    .trend-notes { border-left: 3px solid var(--accent-color); padding: 0.4rem 0.75rem; background: var(--bg-tertiary); }
+
+    /* Which number the chart plots: two links, the current one marked by weight, fill and aria-current */
+    .trend-measure { display: inline-flex; gap: 0.25rem; padding: 0.25rem; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-tertiary); }
+    .trend-measure a { padding: 0.3rem 0.7rem; border-radius: 4px; font-size: 0.85rem; color: var(--text-secondary) !important; text-decoration: none; }
+    .trend-measure a:hover, .trend-measure a:focus-visible { color: var(--text-primary) !important; text-decoration: underline; }
+    .trend-measure a[aria-current="true"] { background: var(--accent-color); color: var(--bg-dark) !important; font-weight: 700; }
+
+    .trend-legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; list-style: none; padding: 0; margin: 0 0 0.5rem; font-size: 0.85rem; color: var(--text-primary); }
+    .trend-legend li { display: flex; align-items: center; gap: 0.4rem; color: var(--text-primary); }
+    .trend-legend .count { color: var(--text-secondary); }
+    .trend-key { flex: none; }
+    .trend-axis-title { font-size: 0.8rem; color: var(--text-secondary); margin: 0 0 0.25rem; }
+
+    .trend-chart-wrap { position: relative; overflow-x: auto; }
+    .trend-chart { display: block; width: 100%; min-width: 640px; height: auto; background: var(--bg-secondary); }
+    .trend-chart .grid { stroke: #333333; stroke-width: 1; }
+    .trend-chart .baseline { stroke: var(--text-muted); stroke-width: 1; }
+    .trend-chart .tick, .trend-chart .year { fill: var(--text-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+    .trend-chart .end-label { fill: var(--text-secondary); font-size: 13px; }
+    .trend-chart .leader { stroke: var(--text-muted); stroke-width: 1; }
+    .trend-chart .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .trend-chart .mark { stroke: var(--bg-secondary); stroke-width: 2; }
+    .trend-chart .hit { fill: transparent; }
+    .trend-chart .col { fill: transparent; }
+    .trend-chart .crosshair { stroke: var(--text-muted); stroke-width: 1; }
+    .trend-chart a:focus { outline: none; }
+    .trend-chart a:focus-visible .mark, .trend-chart a:hover .mark { stroke: var(--text-primary); }
+    .trend-chart a:focus-visible .hit { stroke: var(--accent-color); stroke-width: 2; }
+
+    .trend-tip {
+        position: absolute; z-index: 3; pointer-events: none; min-width: 12rem; max-width: 20rem;
+        padding: 0.4rem 0.6rem; font-size: 0.8rem; color: var(--text-primary);
+        background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 4px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+    }
+    .trend-tip[hidden] { display: none; }
+    .trend-tip .tip-year { font-weight: 700; }
+    .trend-tip .tip-total { color: var(--text-secondary); }
+    .trend-tip .tip-row { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.2rem; }
+    .trend-tip .tip-term { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .trend-tip .tip-value { margin-left: auto; padding-left: 0.5rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    .table-scroll { overflow-x: auto; }
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table th, .data-table td {
+        padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--border-color); color: var(--text-primary); font-size: 0.9rem;
+    }
+    .data-table thead th { color: var(--text-secondary); font-weight: 600; font-size: 0.8rem; vertical-align: bottom; }
+    .data-table .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .data-table tr.empty-year td, .data-table tr.empty-year th { color: var(--text-muted); }
+    .data-table tfoot td, .data-table tfoot th { font-weight: 600; border-top: 2px solid var(--border-color); }
+</style>
+{% endblock %}
+{% block content %}
+<div class="container py-4 trends-page">
+    <div class="card">
+        <div class="card-body">
+            <p class="small mb-2"><a href="{% url 'patch:index' %}">&larr; Patch History</a></p>
+            <h1 class="h4 mb-3">Trends</h1>
+            <p>
+                How many messages mention a word or phrase in each year, for up to three terms at once.
+            </p>
+
+            <form method="get" action="{% url 'patch:trends' %}" class="row g-2 align-items-end mb-2" aria-describedby="trend-help">
+                {% for input in inputs %}
+                    <div class="col-md-3">
+                        <label for="term-{{ input.n }}" class="form-label small mb-1">Term {{ input.n }}{% if input.n > 1 %} (optional){% endif %}</label>
+                        <input type="text" id="term-{{ input.n }}" name="q" class="form-control" value="{{ input.value }}" maxlength="{{ max_term_length }}">
+                    </div>
+                {% endfor %}
+                <input type="hidden" name="show" value="{{ measure }}">
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100">Show trends</button>
+                </div>
+            </form>
+            <p id="trend-help" class="form-text mb-3">
+                Each box is searched the way the Patch History search works: all words must appear,
+                <code>"feign death"</code> finds the exact phrase and <code>-word</code> leaves out messages with
+                that word. Fill in a second or third box to compare terms.
+            </p>
+
+            {% if notes %}
+                <ul class="trend-notes small list-unstyled" role="status">
+                    {% for note in notes %}<li>{{ note }}</li>{% endfor %}
+                </ul>
+            {% endif %}
+
+            {% if not terms %}
+                <h2>What this shows</h2>
+                <p>
+                    For each year, the number of messages in the archive that match the term, and that number as a
+                    share of all the archive's messages from that year. The archive holds far more messages for some
+                    years than others (see <a href="{% url 'patch:coverage' %}">coverage</a>), so the share is what
+                    the chart plots unless you pick the number instead.
+                </p>
+                <p class="mb-1">Examples:</p>
+                <ul>
+                    {% for example in examples %}<li><a href="{{ example.link }}">{{ example.label }}</a></li>{% endfor %}
+                </ul>
+            {% elif chart %}
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3 mb-2">
+                    <h2 class="mt-0 mb-0" id="trend-chart-title">
+                        {% if measure == 'count' %}Number of messages{% else %}Share of each year's messages{% endif %}
+                        that mention {% if terms|length == 1 %}{{ terms.0.label }}{% else %}each term{% endif %}
+                    </h2>
+                    <nav class="trend-measure" aria-label="What the chart plots">
+                        <a href="{{ share_link }}"{% if measure == 'share' %} aria-current="true"{% endif %}>Share of the year's messages</a>
+                        <a href="{{ count_link }}"{% if measure == 'count' %} aria-current="true"{% endif %}>Number of messages</a>
+                    </nav>
+                </div>
+
+                {% if terms|length > 1 or has_empty_years %}
+                    <ul class="trend-legend" aria-label="Key">
+                        {% if terms|length > 1 %}
+                            {% for term in terms %}
+                                <li>
+                                    <svg class="trend-key" width="34" height="14" viewBox="0 0 34 14" aria-hidden="true">
+                                        <line x1="1" y1="7" x2="33" y2="7" stroke="{{ term.style.color }}" stroke-width="2" stroke-linecap="round"{% if term.style.dash %} stroke-dasharray="{{ term.style.dash }}"{% endif %}/>
+                                        {% if term.style.shape == 'square' %}<path d="M12.5,2.5h9v9h-9z" fill="{{ term.style.color }}"/>{% elif term.style.shape == 'triangle' %}<path d="M17,1L22.5,11L11.5,11z" fill="{{ term.style.color }}"/>{% else %}<circle cx="17" cy="7" r="4.5" fill="{{ term.style.color }}"/>{% endif %}
+                                    </svg>
+                                    <span>{{ term.label }} <span class="count">({{ term.total }} message{{ term.total|pluralize }})</span><span class="visually-hidden">, {{ term.style.pattern }}</span></span>
+                                </li>
+                            {% endfor %}
+                        {% endif %}
+                        {% if has_empty_years %}
+                            <li>
+                                <svg class="trend-key" width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><rect width="20" height="14" fill="url(#trend-hatch)" stroke="#555555"/></svg>
+                                <span>A year the archive has no messages from</span>
+                            </li>
+                        {% endif %}
+                    </ul>
+                {% endif %}
+
+                <p class="trend-axis-title" aria-hidden="true">{% if measure == 'count' %}Messages{% else %}Percent of the year's messages{% endif %}</p>
+                <div class="trend-chart-wrap" id="trend-chart-wrap">
+                    <svg class="trend-chart" viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="group" aria-labelledby="trend-chart-title" aria-describedby="trend-chart-how">
+                        <defs>
+                            <pattern id="trend-hatch" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)">
+                                <line x1="0" y1="0" x2="0" y2="6" stroke="#4a4a4a" stroke-width="2"/>
+                            </pattern>
+                        </defs>
+                        <g aria-hidden="true">
+                            {% for band in chart.empty_bands %}<rect x="{{ band.x }}" y="{{ chart.top }}" width="{{ band.width }}" height="{{ chart.plot_h }}" fill="url(#trend-hatch)"/>{% endfor %}
+                            {% for tick in chart.ticks %}
+                                <line class="{% if tick.baseline %}baseline{% else %}grid{% endif %}" x1="{{ chart.left }}" x2="{{ chart.right_edge }}" y1="{{ tick.y }}" y2="{{ tick.y }}"/>
+                                <text class="tick" x="{{ chart.left|add:'-8' }}" y="{{ tick.y }}" dy="0.32em" text-anchor="end">{{ tick.label }}</text>
+                            {% endfor %}
+                            {% for col in chart.columns %}{% if col.labelled %}<text class="year" x="{{ col.x }}" y="{{ chart.year_label_y }}" text-anchor="middle">{{ col.year }}</text>{% endif %}{% endfor %}
+                            <line class="crosshair" id="trend-crosshair" x1="0" x2="0" y1="{{ chart.top }}" y2="{{ chart.base_y }}" visibility="hidden"/>
+                            {% for col in chart.columns %}<rect class="col" data-year="{{ col.year }}" x="{{ col.left }}" y="{{ chart.top }}" width="{{ col.width }}" height="{{ chart.plot_h }}"/>{% endfor %}
+                        </g>
+                        {% for s in chart.series %}
+                            <g aria-hidden="true">
+                                {% for d in s.paths %}<path class="line" d="{{ d }}" stroke="{{ s.term.style.color }}"{% if s.term.style.dash %} stroke-dasharray="{{ s.term.style.dash }}"{% endif %}/>{% endfor %}
+                                {% if s.end_label %}
+                                    <line class="leader" x1="{{ s.end_label.from_x }}" y1="{{ s.end_label.from_y }}" x2="{{ s.end_label.x|add:'-4' }}" y2="{{ s.end_label.y }}"/>
+                                    <text class="end-label" x="{{ s.end_label.x }}" y="{{ s.end_label.y }}" dy="0.32em">{{ s.end_label.text }}</text>
+                                {% endif %}
+                            </g>
+                        {% endfor %}
+                        {% for s in chart.series %}
+                            <g>
+                                {% for m in s.marks %}<a href="{{ m.link }}" class="trend-mark" data-year="{{ m.year }}" data-x="{{ m.x }}"><title>{{ m.label }}</title><circle class="hit" cx="{{ m.x }}" cy="{{ m.y }}" r="11"/><path class="mark" d="{{ m.path }}" fill="{{ s.term.style.color }}"/></a>{% endfor %}
+                            </g>
+                        {% endfor %}
+                    </svg>
+                    <div class="trend-tip" id="trend-tip" hidden></div>
+                </div>
+                <p class="small mt-2" id="trend-chart-how">
+                    Each mark links to that year's matching messages. A message counts once however many times it
+                    mentions the term. The share is of the messages this archive holds for that year, given in the
+                    table below, not of every message published then; the archive holds far fewer messages for some
+                    years than others (see <a href="{% url 'patch:coverage' %}">coverage</a>).
+                    {% if has_empty_years %}Hatched years have no messages in the archive, so the lines break there.{% endif %}
+                </p>
+
+                <h2 id="trend-table">The same numbers as a table</h2>
+                <ul class="small mb-2">
+                    {% for term in terms %}
+                        <li>{{ term.label }}: {{ term.total }} of the archive's {{ archive_total }} message{{ archive_total|pluralize }}.</li>
+                    {% endfor %}
+                </ul>
+                <div class="table-scroll">
+                    <table class="data-table">
+                        <caption class="visually-hidden">Messages per year that mention each term, and their share of that year's messages</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col" rowspan="2">Year</th>
+                                <th scope="col" rowspan="2" class="num">Messages in the archive</th>
+                                {% for term in terms %}<th scope="colgroup" colspan="2" class="num">{{ term.label }}</th>{% endfor %}
+                            </tr>
+                            <tr>
+                                {% for term in terms %}<th scope="col" class="num">Messages</th><th scope="col" class="num">Share</th>{% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in rows %}
+                                <tr{% if row.empty %} class="empty-year"{% endif %}>
+                                    <th scope="row">{% if row.empty %}{{ row.year }}{% else %}<a href="{{ row.link }}">{{ row.year }}</a>{% endif %}</th>
+                                    <td class="num">{% if row.empty %}None{% else %}{{ row.total }}{% endif %}</td>
+                                    {% for cell in row.cells %}
+                                        {% if row.empty %}
+                                            <td class="num">0</td><td class="num">&ndash;<span class="visually-hidden"> (no messages from this year)</span></td>
+                                        {% else %}
+                                            <td class="num">{% if cell.count %}<a href="{{ cell.link }}">{{ cell.count }}</a>{% else %}0{% endif %}</td>
+                                            <td class="num">{{ cell.share|floatformat:1 }}%</td>
+                                        {% endif %}
+                                    {% endfor %}
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% if has_empty_years %}<p class="small mt-2">&ndash; means the archive has no messages from that year, so there is no share.</p>{% endif %}
+                {{ tooltip_data|json_script:"trend-data" }}
+            {% else %}
+                <p>The archive has no messages yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block inline_js %}
+{% if chart %}
+<script>
+// Hover or focus a year to see every term's numbers for it. Without this script, each mark's title
+// gives its numbers and the table below has them all.
+(function () {
+    const wrap = document.getElementById('trend-chart-wrap');
+    const tip = document.getElementById('trend-tip');
+    const crosshair = document.getElementById('trend-crosshair');
+    const dataEl = document.getElementById('trend-data');
+    if (!wrap || !tip || !dataEl) return;
+    const data = JSON.parse(dataEl.textContent);
+    const svg = wrap.querySelector('svg');
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const SHAPES = {
+        circle: 'M2,7a4.5,4.5 0 1,0 9,0a4.5,4.5 0 1,0 -9,0z',
+        square: 'M2,2.5h9v9h-9z',
+        triangle: 'M6.5,1L12,11L1,11z'
+    };
+
+    function key(term) {
+        const icon = document.createElementNS(SVG_NS, 'svg');
+        icon.setAttribute('width', '13'); icon.setAttribute('height', '14'); icon.setAttribute('aria-hidden', 'true');
+        const path = document.createElementNS(SVG_NS, 'path');
+        path.setAttribute('d', SHAPES[term.shape]); path.setAttribute('fill', term.color);
+        icon.appendChild(path);
+        return icon;
+    }
+
+    function show(year, anchor) {
+        const info = data.years[year];
+        if (!info) return;
+        tip.replaceChildren();
+        const head = document.createElement('div');
+        const y = document.createElement('span'); y.className = 'tip-year'; y.textContent = year;
+        const total = document.createElement('span'); total.className = 'tip-total';
+        total.textContent = info.total ? ' · ' + info.total + ' message' + (info.total === 1 ? '' : 's') + ' in the archive'
+                                       : ' · no messages in the archive';
+        head.append(y, total);
+        tip.appendChild(head);
+        if (info.total) {
+            data.terms.forEach(function (term, i) {
+                const row = document.createElement('div'); row.className = 'tip-row';
+                const name = document.createElement('span'); name.className = 'tip-term'; name.textContent = term.text;
+                const value = document.createElement('span'); value.className = 'tip-value';
+                const cell = info.cells[i];
+                value.textContent = cell[0] + ' (' + cell[1].toFixed(1) + '%)';
+                if (data.terms.length > 1) row.appendChild(key(term));
+                row.append(name, value);
+                tip.appendChild(row);
+            });
+        }
+        tip.hidden = false;
+        // Beside the year, above the plot; flipped to the left near the right edge
+        const box = wrap.getBoundingClientRect();
+        const at = anchor.getBoundingClientRect();
+        const middle = at.left + at.width / 2 - box.left + wrap.scrollLeft;
+        let left = middle + 12;
+        if (left + tip.offsetWidth > wrap.scrollLeft + wrap.clientWidth) left = middle - 12 - tip.offsetWidth;
+        tip.style.left = Math.max(wrap.scrollLeft, left) + 'px';
+        tip.style.top = '4px';
+        const col = svg.querySelector('.col[data-year="' + year + '"]');
+        if (col && crosshair) {
+            const x = parseFloat(col.getAttribute('x')) + parseFloat(col.getAttribute('width')) / 2;
+            crosshair.setAttribute('x1', x); crosshair.setAttribute('x2', x);
+            crosshair.setAttribute('visibility', 'visible');
+        }
+    }
+
+    function hide() {
+        tip.hidden = true;
+        if (crosshair) crosshair.setAttribute('visibility', 'hidden');
+    }
+
+    svg.querySelectorAll('.col').forEach(function (col) {
+        col.addEventListener('pointerenter', function () { show(col.dataset.year, col); });
+    });
+    svg.querySelectorAll('.trend-mark').forEach(function (mark) {
+        // The tooltip replaces the mark's own title while the script runs
+        const title = mark.querySelector('title');
+        if (title) { mark.setAttribute('aria-label', title.textContent); title.remove(); }
+        mark.addEventListener('pointerenter', function () {
+            show(mark.dataset.year, svg.querySelector('.col[data-year="' + mark.dataset.year + '"]'));
+        });
+        mark.addEventListener('focus', function () {
+            show(mark.dataset.year, svg.querySelector('.col[data-year="' + mark.dataset.year + '"]'));
+        });
+        mark.addEventListener('blur', hide);
+    });
+    svg.addEventListener('pointerleave', hide);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
+})();
+</script>
+{% endif %}
+{% endblock %}

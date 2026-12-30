@@ -486,6 +486,7 @@
                     <div id="search-help" class="form-text">
                         All words must appear. <code>"feign death"</code> finds the exact phrase;
                         <code>-word</code> leaves out messages with that word.
+                        <a href="{% url 'patch:trends' %}{% if search_query %}?q={{ search_query|urlencode }}{% endif %}">See how often a term appears each year</a>
                     </div>
                 </div>
                 <div class="col-md-4">

@@ -1,6 +1,7 @@
 from django.urls import path
 
 from . import views
+from . import trends
 from .feeds import LatestPatchesFeed
 
 app_name = "patch"
@@ -8,6 +9,7 @@ urlpatterns = [
     path("", views.index, name="index"),
     path("topics/", views.topics, name="topics"),
     path("coverage/", views.coverage, name="coverage"),
+    path("trends/", trends.trends, name="trends"),
     path("view/<slug:slug>", views.view_patch_message, name="view"),
     path("view/<slug:slug>/raw/", views.patch_raw, name="raw"),
     path("export/json/", views.export_json, name="export_json"),
