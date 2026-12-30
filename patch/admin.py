@@ -1,6 +1,10 @@
 from django.contrib import admin
+from django.urls import reverse
+from django.utils import timezone
+from django.utils.html import format_html
+from django.utils.text import Truncator
 
-from .models import (Comment, KnownMissingMessage, PatchDateClaim, PatchMessage, PatchSlugRedirect, PatchSource,
+from .models import (Comment, CorrectionReport, KnownMissingMessage, PatchDateClaim, PatchMessage, PatchSlugRedirect, PatchSource,
                      PatchTag, credited_source_field)
 from .utils import next_date_slug, patch_day
 from quests.models import QuestPatchHistory
@@ -138,6 +142,66 @@ class CommentAdmin(admin.ModelAdmin):
         queryset.update(active=True)
 
 
+class CorrectionReportAdmin(admin.ModelAdmin):
+    """The queue of visitors' correction reports. What the visitor sent can't be changed here; staff set the
+    status and a note, and who reviewed it and when are recorded."""
+    list_display = ('created_at', 'status', 'kind', 'message_links', 'reporter', 'short_details', 'evidence_link')
+    list_display_links = ('created_at',)
+    list_filter = ('status', 'kind', 'created_at')
+    search_fields = ('details', 'staff_note', 'evidence_url', 'patch_message__title', 'patch_message__slug',
+                     'reporter__username')
+    list_select_related = ('patch_message', 'reporter')
+    date_hierarchy = 'created_at'
+    fields = ('message_links', 'kind', 'details', 'evidence_link', 'reporter', 'created_at',
+              'status', 'staff_note', 'reviewed_by', 'reviewed_at')
+    readonly_fields = ('message_links', 'kind', 'details', 'evidence_link', 'reporter', 'created_at',
+                       'reviewed_by', 'reviewed_at')
+    actions = ['mark_accepted', 'mark_rejected', 'mark_done']
+
+    def has_add_permission(self, request):
+        return False  # reports come from the message pages
+
+    @admin.display(description='message', ordering='patch_message__patch_date')
+    def message_links(self, obj):
+        message = obj.patch_message
+        return format_html('{} (<a href="{}" target="_blank" rel="noopener">page</a>, <a href="{}">edit</a>)',
+                           message.title, message.get_absolute_url(),
+                           reverse('admin:patch_patchmessage_change', args=[message.pk]))
+
+    @admin.display(description='details')
+    def short_details(self, obj):
+        return Truncator(obj.details).chars(80)
+
+    @admin.display(description='evidence')
+    def evidence_link(self, obj):
+        if not obj.evidence_url:
+            return '-'
+        return format_html('<a href="{}" target="_blank" rel="nofollow noopener noreferrer">{}</a>',
+                           obj.evidence_url, Truncator(obj.evidence_url).chars(60))
+
+    def save_model(self, request, obj, form, change):
+        if 'status' in form.changed_data:
+            obj.reviewed_by, obj.reviewed_at = request.user, timezone.now()
+        super().save_model(request, obj, form, change)
+
+    def _mark(self, request, queryset, status):
+        count = queryset.update(status=status, reviewed_by=request.user, reviewed_at=timezone.now())
+        label = dict(CorrectionReport.STATUS_CHOICES)[status].lower()
+        self.message_user(request, f'Marked {count} report{"" if count == 1 else "s"} {label}.')
+
+    @admin.action(description='Mark the selected reports accepted')
+    def mark_accepted(self, request, queryset):
+        self._mark(request, queryset, 'accepted')
+
+    @admin.action(description='Mark the selected reports rejected')
+    def mark_rejected(self, request, queryset):
+        self._mark(request, queryset, 'rejected')
+
+    @admin.action(description='Mark the selected reports done')
+    def mark_done(self, request, queryset):
+        self._mark(request, queryset, 'done')
+
+
 class KnownMissingMessageAdmin(admin.ModelAdmin):
     list_display = ('date', 'description', 'source_name', 'translated_from')
     search_fields = ('description', 'source_name', 'note')
@@ -146,4 +210,5 @@ class KnownMissingMessageAdmin(admin.ModelAdmin):
 admin.site.register(PatchMessage, PatchMessageAdmin)
 admin.site.register(KnownMissingMessage, KnownMissingMessageAdmin)
 admin.site.register(Comment, CommentAdmin)
+admin.site.register(CorrectionReport, CorrectionReportAdmin)
 admin.site.register(PatchTag, PatchTagAdmin)

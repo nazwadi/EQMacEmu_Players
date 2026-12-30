@@ -1,0 +1,56 @@
+{# "Suggest a correction": rendered by {% correction_form patch_message %} (patch/templatetags/patch_corrections.py). #}
+{# On a message's page it is folded away in a <details>, which needs no JavaScript; with page=True it is shown open. #}
+<style>
+    .correction { margin-top: 1rem; font-size: 0.875rem; }
+    .correction summary { cursor: pointer; color: var(--link-color) !important; width: fit-content; }
+    .correction summary:hover, .correction summary:focus-visible { color: var(--text-primary) !important; text-decoration: underline; }
+    .correction p, .correction legend, .correction label { font-size: 0.875rem; }  /* main.css sets every p to 16px */
+    .correction p, .correction .form-text { color: var(--text-secondary) !important; }
+    .correction a { color: #d4b866 !important; text-decoration: underline; }
+    .correction-form { max-width: 40rem; }
+    .correction-form .correction-label { display: block; color: var(--text-primary); font-weight: 600; margin-bottom: 0.25rem; }
+    .correction-form .form-check-label { color: var(--text-secondary); }
+    .correction-form .form-control { font-size: 0.875rem; }  /* main.css sets the colours and borders */
+    .correction-form textarea.form-control { min-height: 7.5rem; resize: vertical; }
+    .correction-form .form-control::placeholder { color: var(--text-muted); }
+    .correction-form .errorlist { list-style: none; padding: 0; margin: 0.25rem 0 0; color: #f88; }
+    .correction-form .form-control[aria-invalid="true"] { border-color: #f88 !important; }
+</style>
+<section class="correction text-start" id="suggest-correction" aria-label="Suggest a correction">
+{% if user.is_authenticated %}
+    {% if not page %}<details{% if form.is_bound %} open{% endif %}>
+        <summary>Suggest a correction</summary>{% endif %}
+        <p class="mt-2 mb-2">{{ intro }}</p>
+        <form method="post" action="{% url 'patch:correction' slug=patch_message.slug %}" class="correction-form">
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="mb-2">{{ form.non_field_errors }}</div>{% endif %}
+            <fieldset class="mb-3"{% if form.kind.errors %} aria-describedby="{{ form.kind.auto_id }}_error"{% endif %}>
+                <legend class="correction-label">{{ form.kind.label }}</legend>
+                {% for choice in form.kind %}
+                    <div class="form-check">
+                        {{ choice.tag }}
+                        <label class="form-check-label" for="{{ choice.id_for_label }}">{{ choice.choice_label }}</label>
+                    </div>
+                {% endfor %}
+                {{ form.kind.errors }}
+            </fieldset>
+            <div class="mb-3">
+                <label class="correction-label" for="{{ form.details.auto_id }}">{{ form.details.label }}</label>
+                {{ form.details }}
+                <div class="form-text" id="{{ form.details.auto_id }}_helptext">{{ form.details.help_text }}</div>
+                {{ form.details.errors }}
+            </div>
+            <div class="mb-3">
+                <label class="correction-label" for="{{ form.evidence_url.auto_id }}">{{ form.evidence_url.label }}</label>
+                {{ form.evidence_url }}
+                <div class="form-text" id="{{ form.evidence_url.auto_id }}_helptext">{{ form.evidence_url.help_text }}</div>
+                {{ form.evidence_url.errors }}
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Send report</button>
+            <p class="mt-2 mb-0">Reports go to the site staff and aren't shown on the page.</p>
+        </form>
+    {% if not page %}</details>{% endif %}
+{% else %}
+    <p class="mb-0">Spotted a mistake? <a href="{% url 'accounts:login' %}?next={{ patch_message.get_absolute_url|urlencode }}">Log in</a> to suggest a correction.</p>
+{% endif %}
+</section>

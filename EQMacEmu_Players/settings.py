@@ -43,6 +43,9 @@ DJANGO_EMAIL_HOST_PASSWORD = os.environ.get("DJANGO_EMAIL_HOST_PASSWORD")
 DJANGO_DEFAULT_FROM_EMAIL = os.environ.get("DJANGO_DEFAULT_FROM_EMAIL")
 PETITION_DISCORD_WEBHOOK_URL = os.environ.get("PETITION_DISCORD_WEBHOOK_URL", "")
 RAID_SCHEDULER_DISCORD_WEBHOOK_URL = os.environ.get("RAID_SCHEDULER_DISCORD_WEBHOOK_URL", "")
+# Optional: addresses (comma-separated) to email when a visitor reports a mistake in a patch message.
+# Empty (the default) sends no email; reports are always kept for review in the admin.
+PATCH_CORRECTIONS_NOTIFY_EMAIL = [a.strip() for a in os.environ.get("PATCH_CORRECTIONS_NOTIFY_EMAIL", "").split(",") if a.strip()]
 SITE_URL = os.environ.get("SITE_URL", "http://localhost:8000")
 # The site's name, as citations of its pages give it
 SITE_NAME = os.environ.get("SITE_NAME", "EQ Archives")

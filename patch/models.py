@@ -160,6 +160,47 @@ class Comment(models.Model):
         return 'Comment {} by {}'.format(self.body, self.username)
 
 
+class CorrectionReport(models.Model):
+    """A visitor's report of a mistake in a message, for staff to review. Never shown on the site."""
+    KIND_CHOICES = [
+        ('source', 'Wrong or missing source'),
+        ('date', 'Wrong date'),
+        ('topic', 'Wrong topic'),
+        ('text', 'Text error: a typo, or text missing or extra compared with a source'),
+        ('other', 'Other'),
+    ]
+    STATUS_CHOICES = [
+        ('new', 'New'),
+        ('accepted', 'Accepted'),
+        ('rejected', 'Rejected'),
+        ('done', 'Done'),
+    ]
+    DETAILS_MAX_LENGTH = 2000
+
+    patch_message = models.ForeignKey(PatchMessage, on_delete=models.CASCADE, related_name='correction_reports')
+    kind = models.CharField(max_length=10, choices=KIND_CHOICES)
+    details = models.TextField(max_length=DETAILS_MAX_LENGTH)
+    evidence_url = models.URLField(max_length=500, blank=True, default='',
+                                   help_text='Where the reporter found the correct information')
+    # Kept when the account is deleted: the report is about the archive, not the account
+    reporter = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL,
+                                 related_name='patch_correction_reports')
+    created_at = models.DateTimeField(auto_now_add=True)
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='new')
+    staff_note = models.TextField(blank=True, default='', help_text='For staff only; never shown to visitors')
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+                                    related_name='reviewed_patch_correction_reports')
+
+    class Meta:
+        ordering = ['-created_at', '-id']
+        indexes = [models.Index(fields=['status', 'created_at'])]
+        verbose_name = 'correction report'
+
+    def __str__(self):
+        return f'{self.get_kind_display()}: {self.patch_message}'
+
+
 class PatchTag(models.Model):
     name = models.CharField(max_length=50, unique=True)
     slug = models.SlugField(max_length=50, unique=True)

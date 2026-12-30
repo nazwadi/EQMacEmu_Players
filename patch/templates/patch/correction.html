@@ -1,0 +1,28 @@
+{% extends 'patch/base.html' %}
+{% load patch_dates %}
+{% load patch_corrections %}
+{% block title %}Suggest a correction: {{ patch_message.title }} - Patch History - {{ SITE_NAME }}{% endblock %}
+{% block extra_meta %}<meta name="robots" content="noindex">{% endblock %}
+{% block extra_css %}
+<style>
+    .correction-page { max-width: 52rem; }
+    .correction-page .card { background: var(--bg-secondary) !important; border: 2px solid var(--border-color) !important; color: var(--text-primary); }
+    .correction-page h1 { color: var(--accent-color); }
+    .correction-page .correction-for { color: var(--text-secondary); font-size: 0.875rem; }
+    .correction-page .correction-for a { color: #d4b866 !important; text-decoration: underline; }
+</style>
+{% endblock %}
+{% block content %}
+    <div class="container correction-page py-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h1 class="h4 mb-1">Suggest a correction</h1>
+                <p class="correction-for mb-0">
+                    For <a href="{{ patch_message.get_absolute_url }}">{{ patch_message.title }}</a>,
+                    <time datetime="{{ patch_message.patch_date|as_written|date:'Y-m-d' }}">{{ patch_message.patch_date|as_written|date:"F j, Y" }}</time>
+                </p>
+                {% correction_form patch_message form=form page=True %}
+            </div>
+        </div>
+    </div>
+{% endblock %}
