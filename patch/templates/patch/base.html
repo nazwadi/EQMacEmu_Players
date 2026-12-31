@@ -3,6 +3,7 @@
 {% block sidebar %}{% endblock %}
 {% block extra_head %}
     <link rel="alternate" type="application/rss+xml" title="EverQuest Patch Archive" href="{% url 'patch:feed' %}">
+    <link rel="alternate" type="application/rss+xml" title="EverQuest Patch Archive: recently added or corrected" href="{% url 'patch:feed_changes' %}">
 {% endblock %}
 {% block extra_js %}
     <script>

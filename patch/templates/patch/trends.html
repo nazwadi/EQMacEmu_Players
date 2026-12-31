@@ -87,6 +87,8 @@
             <p>
                 How many messages mention a word or phrase in each year, for up to three terms at once.
             </p>
+            <p class="small">Counts patch history only: patches, hotfixes and change notices. News, press releases
+                and developer posts are kept as context and aren't counted here.</p>
 
             <form method="get" action="{% url 'patch:trends' %}" class="row g-2 align-items-end mb-2" aria-describedby="trend-help">
                 {% for input in inputs %}
@@ -116,7 +118,7 @@
                 <h2>What this shows</h2>
                 <p>
                     For each year, the number of messages in the archive that match the term, and that number as a
-                    share of all the archive's messages from that year. The archive holds far more messages for some
+                    share of all the archive's patch history messages from that year. The archive holds far more messages for some
                     years than others (see <a href="{% url 'patch:coverage' %}">coverage</a>), so the share is what
                     the chart plots unless you pick the number instead.
                 </p>
@@ -195,7 +197,7 @@
                 </div>
                 <p class="small mt-2" id="trend-chart-how">
                     Each mark links to that year's matching messages. A message counts once however many times it
-                    mentions the term. The share is of the messages this archive holds for that year, given in the
+                    mentions the term. The share is of the patch history messages this archive holds for that year, given in the
                     table below, not of every message published then; the archive holds far fewer messages for some
                     years than others (see <a href="{% url 'patch:coverage' %}">coverage</a>).
                     {% if has_empty_years %}Hatched years have no messages in the archive, so the lines break there.{% endif %}
@@ -204,7 +206,7 @@
                 <h2 id="trend-table">The same numbers as a table</h2>
                 <ul class="small mb-2">
                     {% for term in terms %}
-                        <li>{{ term.label }}: {{ term.total }} of the archive's {{ archive_total }} message{{ archive_total|pluralize }}.</li>
+                        <li>{{ term.label }}: {{ term.total }} of the archive's {{ archive_total }} patch history message{{ archive_total|pluralize }}.</li>
                     {% endfor %}
                 </ul>
                 <div class="table-scroll">

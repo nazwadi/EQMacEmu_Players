@@ -130,15 +130,17 @@ def source_filter(value: str) -> str:
     return (value or '').strip()[:100]
 
 
-def search_patches(search_query='', start_date='', end_date='', tag='', sort='date', source='', copy='') -> SearchResult:
+def search_patches(search_query='', start_date='', end_date='', tag='', sort='date', source='', copy='',
+                   collection=None) -> SearchResult:
     """
     Patch messages matching a search, a date range, a tag and a source filter, as rows of their main columns.
     copy, a source's name, keeps the messages that list it as another copy (after the source they credit).
+    collection, PATCH_HISTORY or CONTEXT, keeps that collection's messages; None keeps both.
 
     The patch notes page and its filtered exports both use this, so a download always holds what the page
     listed. Rows come newest first, or best match first when sort is 'relevance' and a word was indexed.
     """
-    from .models import PatchMessage, PatchSource
+    from .models import PatchMessage, PatchSource, collection_sql
 
     query = parse_query(search_query)
     start, end = _parse_day(start_date), _parse_day(end_date)
@@ -146,6 +148,7 @@ def search_patches(search_query='', start_date='', end_date='', tag='', sort='da
         return SearchResult(query, [], start, end)  # only punctuation was typed: nothing to search for
 
     where_sql, params = query.sql()
+    where_sql += collection_sql(collection)
     relevance_sql, relevance_params = query.relevance_sql()
     if start:
         where_sql += ' AND patch_date >= %s'

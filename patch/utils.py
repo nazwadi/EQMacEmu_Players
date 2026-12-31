@@ -88,6 +88,17 @@ def next_date_slug(day: datetime.date) -> tuple[str, int]:
     return date_slug(day, number), number
 
 
+def source_key(name: str) -> str:
+    """
+    A source page's address part for a source's name: its words in lower case joined by hyphens, with dots,
+    colons and slashes read as breaks between words ("Usenet: alt.games.everquest" is
+    usenet-alt-games-everquest). SourceProfile gives a new profile its key this way, once; the key is stored
+    and never made again from the name, so renaming a source keeps its address.
+    """
+    from django.utils.text import slugify
+    return slugify(re.sub(r'[.:/]', ' ', name or '')) or 'source'
+
+
 # Hosts whose pages a patch message's text is commonly found on, and the source name each gets
 URL_SOURCES = [
     ('forums.daybreakgames.com', 'Daybreak Games forums'),

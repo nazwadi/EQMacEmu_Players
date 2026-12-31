@@ -1,7 +1,12 @@
 {% extends 'patch/base.html' %}
 {% load static %}
 {% load patch_dates %}
+{% load patch_collections %}
 {% load humanize %}
+{% block extra_meta %}
+    {% if noindex %}<meta name="robots" content="noindex,follow">{% endif %}
+    {% if canonical_url %}<link rel="canonical" href="{{ canonical_url }}">{% endif %}
+{% endblock %}
 {% block content %}
 <style>
     /* Dark theme integration */
@@ -464,6 +469,8 @@
         background: var(--bg-secondary);
     }
 
+    .context-label { font-style: italic; }
+
     .tag-filter-btn.active {
         color: var(--bg-dark) !important;
         background: var(--accent-color);
@@ -489,17 +496,25 @@
                         <a href="{% url 'patch:trends' %}{% if search_query %}?q={{ search_query|urlencode }}{% endif %}">See how often a term appears each year</a>
                     </div>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <label for="start_date" class="form-label">From Date</label>
                     <input type="date" class="form-control" id="start_date"
                            name="start_date" value="{{ start_date }}"
                            min="{{ date_range.first }}" max="{{ date_range.last }}">
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <label for="end_date" class="form-label">To Date</label>
                     <input type="date" class="form-control" id="end_date"
                            name="end_date" value="{{ end_date }}"
                            min="{{ date_range.first }}" max="{{ date_range.last }}">
+                </div>
+                <div class="col-md-2">
+                    <label for="scope" class="form-label">Collection</label>
+                    <select class="form-select" id="scope" name="scope" aria-describedby="scope-help">
+                        {% for option in scopes %}
+                            <option value="{{ option.key }}"{% if option.active %} selected{% endif %}>{{ option.label }}</option>
+                        {% endfor %}
+                    </select>
                 </div>
                 <div class="col-md-2">
                     <label for="sort" class="form-label">Sort</label>
@@ -511,6 +526,12 @@
                 <div class="col-md-2">
                     <label class="form-label">&nbsp;</label>
                     <button type="submit" class="btn btn-primary w-100">Search</button>
+                </div>
+                <div class="col-12">
+                    <p id="scope-help" class="form-text mb-0">
+                        Patch history is patches, hotfixes and change notices; context is news, press releases and
+                        developer posts. <span class="scope-rule">{{ collection_rule }}</span>
+                    </p>
                 </div>
             </form>
         </div>
@@ -527,7 +548,7 @@
                             {% if search_query %}<span class="text-muted">"{{ search_query }}"</span>{% endif %}
                         </h5>
                         <div class="quick-stats">
-                            <span><span class="stat-value">{{ patch_messages|length }}</span> patches found</span>
+                            <span><span class="stat-value">{{ patch_messages|length }}</span> {% if scope == 'history' %}patch history messages{% elif scope == 'context' %}context messages{% else %}messages{% endif %} found</span>
                             {% if start_date or end_date %}
                                 <span class="text-muted">
                                     {% if start_date %}from {{ start_date }}{% endif %}
@@ -541,8 +562,8 @@
                             <div class="results-download" role="group" aria-labelledby="results-download-label">
                                 <span class="results-download-label" id="results-download-label">Download these results</span>
                                 <div class="btn-group btn-group-sm">
-                                    <a href="{% url 'patch:export_csv' %}?{{ request.GET.urlencode }}" class="btn btn-outline-secondary" title="Download these results as CSV">CSV</a>
-                                    <a href="{% url 'patch:export_json' %}?{{ request.GET.urlencode }}" class="btn btn-outline-secondary" title="Download these results as JSON">JSON</a>
+                                    <a href="{% url 'patch:export_csv' %}?{{ results_export_query }}" class="btn btn-outline-secondary" title="Download these results as CSV">CSV</a>
+                                    <a href="{% url 'patch:export_json' %}?{{ results_export_query }}" class="btn btn-outline-secondary" title="Download these results as JSON">JSON</a>
                                 </div>
                             </div>
                             <span class="results-divider" aria-hidden="true"></span>
@@ -576,7 +597,7 @@
                                     {% endif %}
                                 </a>
                                 <div class="patch-meta text-muted">
-                                    {{ patch_message.patch_date|as_written|date:"F j, Y" }}
+                                    {{ patch_message.patch_date|as_written|date:"F j, Y" }}{% if patch_message.patch_type|is_context %} &middot; <span class="context-label">{{ patch_message.patch_type|context_label }}</span>{% endif %}
                                 </div>
                                 {% if patch_message.body_plaintext %}
                                     <div class="patch-preview-text text-muted">
@@ -610,7 +631,7 @@
                                 </a>
                             </h6>
                             <div class="text-muted small mb-1">
-                                {{ patch_message.patch_date|as_written|date:"F j, Y" }}
+                                {{ patch_message.patch_date|as_written|date:"F j, Y" }}{% if patch_message.patch_type|is_context %} &middot; <span class="context-label">{{ patch_message.patch_type|context_label }}</span>{% endif %}
                             </div>
                             {% if patch_message.body_plaintext %}
                                 <div class="text-muted small">
@@ -635,9 +656,9 @@
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <div>
-                        <h5 class="mb-1">EverQuest Patch History</h5>
+                        <h5 class="mb-1">{% if scope == 'context' %}Context: news, press releases and developer posts{% elif scope == 'all' %}EverQuest Patch History and context{% else %}EverQuest Patch History{% endif %}</h5>
                         <div class="quick-stats">
-                            <span><span class="stat-value">{{ patches_by_year|length }}</span> patches</span>
+                            <span><span class="stat-value">{{ patches_by_year|length }}</span> {% if scope == 'history' %}patch history messages{% elif scope == 'context' %}context messages{% else %}messages{% endif %}</span>
                             <span><span class="stat-value">{{ years_data|length }}</span> years</span>
                             {% if years_data.0 %}
                                 <span>Latest: <span class="stat-value">{{ years_data.0.patch_year }}</span></span>
@@ -645,14 +666,17 @@
                         </div>
                     </div>
                     <div class="d-flex gap-2 align-items-center flex-wrap">
-                        <a href="{% url 'patch:export_json' %}{% if filter_query %}?{{ filter_query }}{% endif %}" class="btn btn-outline-secondary btn-sm" title="{% if filter_query %}Download the messages listed as JSON{% else %}Download full archive as JSON{% endif %}">
+                        <a href="{% url 'patch:export_json' %}{% if export_query %}?{{ export_query }}{% endif %}" class="btn btn-outline-secondary btn-sm" title="{% if export_query %}Download the messages listed as JSON{% else %}Download full archive as JSON (patch history and context){% endif %}">
                             <i class="bi bi-download"></i> JSON
                         </a>
-                        <a href="{% url 'patch:export_csv' %}{% if filter_query %}?{{ filter_query }}{% endif %}" class="btn btn-outline-secondary btn-sm" title="{% if filter_query %}Download the messages listed as CSV{% else %}Download full archive as CSV{% endif %}">
+                        <a href="{% url 'patch:export_csv' %}{% if export_query %}?{{ export_query }}{% endif %}" class="btn btn-outline-secondary btn-sm" title="{% if export_query %}Download the messages listed as CSV{% else %}Download full archive as CSV (patch history and context){% endif %}">
                             <i class="bi bi-download"></i> CSV
                         </a>
-                        <a href="{% url 'patch:feed' %}" class="btn btn-outline-secondary btn-sm" title="RSS feed">
+                        <a href="{% url 'patch:feed' %}" class="btn btn-outline-secondary btn-sm" title="RSS feed of the latest patch history">
                             <i class="bi bi-rss"></i> RSS
+                        </a>
+                        <a href="{% url 'patch:feed_changes' %}" class="btn btn-outline-secondary btn-sm" title="RSS feed of messages recently added to the archive or with their text corrected">
+                            <i class="bi bi-rss"></i> Added or corrected
                         </a>
                         <a href="{% url 'patch:coverage' %}" class="btn btn-outline-secondary btn-sm" title="Messages per month, gaps, known missing messages and sources">
                             <i class="bi bi-calendar3"></i> Coverage
@@ -674,6 +698,14 @@
                     </div>
                 </div>
 
+                <div class="tag-filter-strip mb-1" role="group" aria-labelledby="scope-filter-label">
+                    <span class="tag-filter-label" id="scope-filter-label">Collection</span>
+                    {% for option in scopes %}
+                        <a href="{% url 'patch:index' %}{% if option.query %}?{{ option.query }}{% endif %}" class="tag-filter-btn {% if option.active %}active{% endif %}"{% if option.active %} aria-current="true"{% endif %}>{{ option.label }}</a>
+                    {% endfor %}
+                </div>
+                <p class="small text-muted mb-3 scope-rule">Patch history is patches, hotfixes and change notices; context is news, press releases and developer posts. {{ collection_rule }}</p>
+
                 <div class="tag-filter-strip mb-3" id="tag-filter-strip" role="group" aria-labelledby="tag-filter-label">
                     <span class="tag-filter-label" id="tag-filter-label">Topics (automatic)</span>
                     <a href="{% url 'patch:index' %}{% if source_query %}?{{ source_query }}{% endif %}" class="tag-filter-btn {% if not active_tag %}active{% endif %}">All</a>
@@ -685,12 +717,13 @@
 
                 <div class="tag-filter-strip mb-3" role="group" aria-labelledby="source-filter-label">
                     <span class="tag-filter-label" id="source-filter-label">Source</span>
-                    <a href="{% url 'patch:index' %}{% if active_tag %}?tag={{ active_tag|urlencode }}{% endif %}" class="tag-filter-btn {% if not active_source %}active{% endif %}">Any</a>
-                    <a href="?source=none{% if active_tag %}&amp;tag={{ active_tag|urlencode }}{% endif %}" class="tag-filter-btn {% if active_source == 'none' %}active{% endif %}">No source yet</a>
-                    <a href="?source=translated{% if active_tag %}&amp;tag={{ active_tag|urlencode }}{% endif %}" class="tag-filter-btn {% if active_source == 'translated' %}active{% endif %}">Translated</a>
+                    <a href="{% url 'patch:index' %}{% if active_tag or scope_query %}?{% endif %}{% if active_tag %}tag={{ active_tag|urlencode }}{% endif %}{% if active_tag and scope_query %}&amp;{% endif %}{{ scope_query }}" class="tag-filter-btn {% if not active_source %}active{% endif %}">Any</a>
+                    <a href="?source=none{% if active_tag %}&amp;tag={{ active_tag|urlencode }}{% endif %}{% if scope_query %}&amp;{{ scope_query }}{% endif %}" class="tag-filter-btn {% if active_source == 'none' %}active{% endif %}">No source yet</a>
+                    <a href="?source=translated{% if active_tag %}&amp;tag={{ active_tag|urlencode }}{% endif %}{% if scope_query %}&amp;{{ scope_query }}{% endif %}" class="tag-filter-btn {% if active_source == 'translated' %}active{% endif %}">Translated</a>
                     {# Any one source: the messages credited to it (their first source) #}
                     <form method="get" action="{% url 'patch:index' %}" class="source-pick d-inline-flex align-items-center gap-1">
                         {% if active_tag %}<input type="hidden" name="tag" value="{{ active_tag }}">{% endif %}
+                        {% if scope != 'history' %}<input type="hidden" name="scope" value="{{ scope }}">{% endif %}
                         <label for="source-pick" class="visually-hidden">Credited to</label>
                         <select id="source-pick" name="source" class="form-select form-select-sm w-auto" onchange="this.form.submit()">
                             <option value=""{% if not active_source or active_source == 'none' or active_source == 'translated' %} selected{% endif %}>Credited to…</option>
@@ -730,7 +763,7 @@
                             <div class="year-group-header card">
                                 <h6 class="year-group-title">{{ year.grouper }}</h6>
                                 <span class="year-patch-count badge bg-secondary">
-                                    {{ year.list|length }} patch{{ year.list|length|pluralize:"es" }}
+                                    {{ year.list|length }} message{{ year.list|length|pluralize }}
                                 </span>
                             </div>
 
@@ -743,7 +776,7 @@
                                                 {{ patch.title }}
                                             </a>
                                             <div class="patch-meta text-muted">
-                                                {{ patch.patch_date|as_written|date:"F j, Y" }}
+                                                {{ patch.patch_date|as_written|date:"F j, Y" }}{% if patch.patch_type|is_context %} &middot; <span class="context-label">{{ patch.patch_type|context_label }}</span>{% endif %}
                                             </div>
                                             {% if patch.body_plaintext %}
                                                 <div class="patch-preview-text text-muted">
@@ -763,7 +796,7 @@
                                             {{ patch.title }}
                                         </a>
                                         <div class="compact-patch-date text-muted">
-                                            {{ patch.patch_date|as_written|date:"M j, Y" }}
+                                            {{ patch.patch_date|as_written|date:"M j, Y" }}{% if patch.patch_type|is_context %} &middot; <span class="context-label">{{ patch.patch_type|context_label }}</span>{% endif %}
                                         </div>
                                     </div>
                                 {% endfor %}
@@ -779,7 +812,7 @@
                             <div class="year-group-header card">
                                 <h6 class="year-group-title">{{ exp.display }}</h6>
                                 <span class="year-patch-count badge bg-secondary">
-                                    {{ exp.count }} patch{{ exp.count|pluralize:"es" }}
+                                    {{ exp.count }} message{{ exp.count|pluralize }}
                                 </span>
                             </div>
                             <div class="year-compact-grid">
@@ -790,7 +823,7 @@
                                             {{ patch.title }}
                                         </a>
                                         <div class="compact-patch-date text-muted">
-                                            {{ patch.patch_date|as_written|date:"M j, Y" }}
+                                            {{ patch.patch_date|as_written|date:"M j, Y" }}{% if patch.patch_type|is_context %} &middot; <span class="context-label">{{ patch.patch_type|context_label }}</span>{% endif %}
                                         </div>
                                     </div>
                                 {% endfor %}
@@ -798,6 +831,35 @@
                         </div>
                     {% endfor %}
                 </div>
+
+                <!-- The whole archive at fixed addresses, one page each, readable without JavaScript -->
+                <nav class="browse-pages mt-4" aria-labelledby="browse-pages-title">
+                    <h6 class="year-group-title" id="browse-pages-title">Browse the whole archive</h6>
+                    <p class="small text-muted mb-2">Each page lists all of its messages, oldest first.
+                        <a href="{% url 'patch:years' %}">All years</a></p>
+                    <div class="tag-filter-strip mb-2" aria-label="Browse by year">
+                        <span class="tag-filter-label">Browse by year</span>
+                        {% for row in browse_years %}
+                            <a href="{% url 'patch:year' year=row.year %}" class="tag-filter-btn">{{ row.year }} ({{ row.count }})</a>
+                        {% endfor %}
+                    </div>
+                    {% if browse_tags %}
+                        <div class="tag-filter-strip mb-2" aria-label="Browse by topic">
+                            <span class="tag-filter-label">By topic</span>
+                            {% for t in browse_tags %}
+                                <a href="{% url 'patch:tag' slug=t.slug %}" class="tag-filter-btn">{{ t.name }} ({{ t.count }})</a>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    {% if browse_sources %}
+                        <div class="tag-filter-strip" aria-label="Browse by source credited">
+                            <span class="tag-filter-label">By source credited</span>
+                            {% for s in browse_sources %}
+                                <a href="{{ s.url }}" class="tag-filter-btn">{{ s.name }} ({{ s.count }})</a>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </nav>
             </div>
         </div>
     {% endif %}

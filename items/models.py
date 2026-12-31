@@ -1,6 +1,7 @@
 from django.db import models
 
 from common.constants import PLAYER_CLASSES
+from patch.models import PATCH_HISTORY_ONLY
 
 PATCH_HISTORY_ROLE_CHOICES = [
     ('introduced', 'Introduced'),
@@ -232,6 +233,7 @@ class ItemPatchHistory(models.Model):
         'patch.PatchMessage',
         on_delete=models.CASCADE,
         related_name='item_history',
+        limit_choices_to=PATCH_HISTORY_ONLY,  # patches, hotfixes and change notices
     )
     role = models.CharField(
         max_length=10,

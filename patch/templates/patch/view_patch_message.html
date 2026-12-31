@@ -4,12 +4,13 @@
 {% load humanize %}
 {% load patch_markdown %}
 {% load patch_corrections %}
+{% load patch_lines %}
 {% block og_type %}article{% endblock %}
 {% block og_title %}{{ patch_message.title }} — {{ SITE_NAME }}{% endblock %}
 {% block og_description %}{{ patch_message.body_plaintext|truncatechars:160 }}{% endblock %}
 {% block extra_meta %}
     <meta property="article:published_time" content="{{ patch_message.patch_date|as_written|date:'c' }}">
-    <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{% url 'patch:view' slug=patch_message.slug %}">
+    <link rel="canonical" href="{{ page_url }}">
 {% endblock %}
 {% block extra_css %}
     <style>
@@ -116,6 +117,48 @@
             color: var(--text-primary) !important;
             border: 1px solid var(--border-color) !important;
         }
+
+        /* Line numbers in the plain text. Each line is a block with the number in a gutter on its left, so a
+           wrapped line continues under its own text, not under the number. The number is drawn from data-line,
+           and generated content is never part of a copied selection. --pl-digits is set on the pre. */
+        .pl-lines { --pl-gutter: calc(var(--pl-digits, 2) * 1ch + 1.6rem); }
+        .pl-line {
+            display: block; position: relative;
+            margin: 0 -1rem; padding: 0 1rem 0 calc(1rem + var(--pl-gutter));
+            scroll-margin-top: calc(var(--navbar-height, 84px) + 1rem);
+        }
+        .pl-lines .pl-num {  /* .pl-lines outranks main.css's .card a */
+            position: absolute; top: 0; left: 1.45rem;
+            width: calc(var(--pl-digits, 2) * 1ch + 0.5rem); padding-right: 0.5rem; text-align: right;
+            color: var(--text-muted) !important; text-decoration: none;
+            user-select: none; -webkit-user-select: none;
+        }
+        .pl-num::before { content: attr(data-line); }
+        .pl-lines .pl-num:hover { color: var(--accent-color) !important; text-decoration: underline; }
+        .pl-num:focus-visible { outline: 2px solid var(--accent-color); outline-offset: -2px; border-radius: 2px; }
+        .pl-line.pl-selected {
+            /* A gold edge on 13% gold over --bg-tertiary: a gradient, not an inset shadow, which Firefox draws
+               with stray lines at fractional row heights */
+            background: linear-gradient(to right, var(--accent-color) 3px, #48412b 3px);
+        }
+        .pl-lines .pl-selected .pl-num { color: var(--accent-color) !important; }
+        .pl-copy {
+            position: absolute; top: 0.1em; left: 0.2rem;
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 1.3em; height: 1.3em; padding: 0;
+            color: var(--text-secondary); background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color); border-radius: 3px; cursor: pointer;
+            user-select: none; -webkit-user-select: none;
+        }
+        .pl-copy:hover, .pl-copy:focus-visible { color: var(--text-primary); border-color: var(--accent-color); }
+        .pl-copy:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 1px; }
+        .pl-copy svg { width: 0.8em; height: 0.8em; }
+        .pl-copy .icon-check { display: none; }
+        .pl-copy.copied { color: #6fcf73; border-color: #6fcf73; }
+        .pl-copy.copied .icon-copy { display: none; }
+        .pl-copy.copied .icon-check { display: inline; }
+        .pl-hint { color: var(--text-secondary); font-size: 0.85rem; }  /* main.css sets every p to 16px */
+        .card .pl-hint a { color: var(--link-color) !important; }
 
         /* Navigation pills styling */
         .nav-pills .nav-link {
@@ -308,9 +351,11 @@
         /* Patch type badges */
         .badge-patch-type { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.04em; padding: 0.25em 0.55em; border-radius: 4px; vertical-align: middle; }
         .badge-patch       { background: rgba(123,113,74,0.25); color: var(--text-secondary); border: 1px solid var(--border-color); }
-        .badge-hotfix      { background: rgba(180,60,40,0.35);  color: #f88; border: 1px solid rgba(180,60,40,0.6); }
-        .badge-press       { background: rgba(46,87,191,0.35);  color: #9ab; border: 1px solid rgba(46,87,191,0.6); }
-        .badge-news        { background: rgba(60,140,90,0.35);  color: #8c8; border: 1px solid rgba(60,140,90,0.6); }
+        .collection-line .collection-name {
+            color: var(--accent-color); font-weight: 600; letter-spacing: 0.02em;
+            border-bottom: 1px dotted currentColor; cursor: help;
+        }
+        .collection-line .collection-name.is-context { color: var(--text-secondary); font-style: italic; }
 
         /* Tag badges */
         .topics-label { font-size: 0.75rem; color: var(--text-secondary); }
@@ -401,10 +446,25 @@
                         <!-- Patch Title -->
                         <header class="text-center mb-4">
                             <h1 class="h4 mb-2">{{ patch_message.title }}</h1>
+                            {# Its collection and type, with what they mean (shown on hover or focus, and read out) #}
+                            <p class="small mb-2 collection-line">
+                                <span class="collection-name{% if patch_message.is_context %} is-context{% endif %}"
+                                      tabindex="0" data-bs-toggle="tooltip" aria-describedby="collection-what"
+                                      title="{{ collection_rule }}">{{ patch_message.collection_label }} &middot; {{ patch_message.get_patch_type_display }}</span>
+                                <span id="collection-what" class="visually-hidden">{{ collection_rule }}</span>
+                            </p>
                             <time datetime="{{ patch_message.patch_date|as_written|date:'Y-m-d' }}"
                                   class="text-muted small d-block mb-2">
                                 {{ patch_message.patch_date|as_written|date:"F d, Y" }}
                             </time>
+                            {% if patch_message.text_corrected_at %}
+                                <p class="text-muted small mb-2 text-corrected">Text last corrected
+                                    <time datetime="{{ patch_message.text_corrected_at|date:'c' }}">{{ patch_message.text_corrected_at|date:"F j, Y" }}</time>.</p>
+                            {% endif %}
+                            <div class="small mb-2">
+                                <a href="{% url 'patch:year' year=patch_message.patch_year %}">All messages from {{ patch_message.patch_year }}</a>
+                                &middot; <a href="{{ timeline_url }}">This date in the timeline</a>
+                            </div>
                             <p class="text-muted small mb-2">
                                 {% if patch_message.date_basis == 'live' %}
                                     Dated the day the change went live.
@@ -429,13 +489,6 @@
                                 {% endif %}
                             {% endwith %}
                             <div class="d-flex gap-2 justify-content-center flex-wrap">
-                                {% if patch_message.patch_type == 'hotfix' %}
-                                    <span class="badge-patch-type badge-hotfix">Hotfix</span>
-                                {% elif patch_message.patch_type == 'press_release' %}
-                                    <span class="badge-patch-type badge-press">Press Release</span>
-                                {% elif patch_message.patch_type == 'news' %}
-                                    <span class="badge-patch-type badge-news">News</span>
-                                {% endif %}
                                 {% if not patch_message.credited_source %}
                                     <a href="{% url 'patch:index' %}?source=none" class="badge-patch-type badge-unsourced" title="Where this text was first published hasn't been identified">No source yet</a>
                                 {% endif %}
@@ -455,7 +508,7 @@
                                     <div class="d-flex gap-2 justify-content-center align-items-center flex-wrap mt-2">
                                         <span class="topics-label">Topics (automatic):</span>
                                         {% for tag in topics %}
-                                            <a class="badge-tag" href="{% url 'patch:index' %}?tag={{ tag.slug|urlencode }}">{{ tag.name }}</a>
+                                            <a class="badge-tag" href="{% url 'patch:tag' slug=tag.slug %}">{{ tag.name }}</a>
                                         {% endfor %}
                                         <a class="topics-how" href="{% url 'patch:topics' %}">How topics are assigned</a>
                                     </div>
@@ -512,6 +565,8 @@
                             <div class="tab-pane fade {% if default_tab == 'markdown' %}show active{% endif %}"
                                  id="markdown-tab-pane"
                                  role="tabpanel" aria-labelledby="markdown-tab">
+                                <p class="pl-hint small mb-2">Line numbers, and links to a single line, are in the
+                                    <a href="#plaintext-tab-pane" class="pl-show-plaintext">Plain Text</a> tab.</p>
                                 <article class="patch-content">
                                     {{ patch_message.body_markdown|render_patch_markdown|safe }}
                                 </article>
@@ -521,14 +576,21 @@
                             <div class="tab-pane fade {% if default_tab == 'plaintext' %}show active{% endif %}"
                                  id="plaintext-tab-pane"
                                  role="tabpanel" aria-labelledby="plaintext-tab">
-                                <div class="d-flex justify-content-end mb-2">
+                                <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                                    <p class="pl-hint small mb-0" id="pl-hint">Select a line number to link to that
+                                        line; shift-select a second to link to the lines between.</p>
                                     <a href="{% url 'patch:raw' slug=patch_message.slug %}"
-                                       class="btn btn-outline-secondary btn-sm"
+                                       class="btn btn-outline-secondary btn-sm flex-shrink-0"
                                        download>
                                         <i class="bi bi-download"></i> Download .txt
                                     </a>
                                 </div>
-                                <pre class="patch-plaintext p-3 bg-light rounded">{{ patch_message.text_as_written }}</pre>
+                                {% with text=patch_message.text_as_written %}
+                                <pre class="patch-plaintext pl-lines p-3 bg-light rounded" id="patch-lines"
+                                     data-page-url="{{ page_url }}" aria-describedby="pl-hint"
+                                     style="--pl-digits: {{ text|line_count|stringformat:'d'|length }}">{{ text|numbered_lines }}</pre>
+                                {% endwith %}
+                                <p class="visually-hidden" role="status" id="pl-status"></p>
                             </div>
                         </div>
 
@@ -539,7 +601,7 @@
                                 {% if source %}
                                     Source:
                                     {% if source.url %}<a href="{{ source.url }}" rel="nofollow noopener" target="_blank">{{ source.name }}</a>{% else %}{{ source.name }}{% endif %}{% if source.translated_from %}, translated from {{ source.translated_from }}{% endif %}{% if source.posted %}, posted {{ source.posted }}{% endif %}.{% if source.note %} {{ source.note }}{% endif %}
-                                    <a href="{% url 'patch:index' %}?source={{ source.name|urlencode }}" class="small">All messages credited to {{ source.name }}</a>
+                                    <a href="{{ credited_source_url }}" class="small">All messages credited to {{ source.name }}</a>
                                 {% else %}
                                     No source yet: the site has this text, but where it was first published hasn't been
                                     identified. <a href="{% url 'patch:index' %}?source=none">Messages with no source yet</a>
@@ -665,7 +727,7 @@
             <!-- Sidebar -->
             <div class="col-xl-3 col-lg-3 col-md-12 order-2 mb-4">
                 <div class="sticky-top" style="top: 1rem;">
-                    <h5 class="mb-3">Patches in {{ patch_message.patch_year }}</h5>
+                    <h5 class="mb-3">{% if patch_message.is_context %}Context{% else %}Patch history{% endif %} in {{ patch_message.patch_year }}</h5>
                     <div class="accordion accordion-flush shadow-sm" id="patchMessageAccordion"
                          style="max-height: calc(100vh - 8rem); overflow-y: auto;">
                         {% for month, patches in patches_by_month.items %}
@@ -729,6 +791,183 @@
             });
         });
     });
+
+    // Links to lines of the plain text: #L5 or #L5-L9. The ids and links are in the HTML; this adds the
+    // highlight, shift-select for a range, the Plain Text tab for a line link, and a copy-link button.
+    (function() {
+        const pre = document.getElementById('patch-lines');
+        if (!pre) return;
+        const lines = pre.querySelectorAll('.pl-line');  // line N is lines[N - 1]
+        const count = lines.length;
+        const pageUrl = pre.dataset.pageUrl;
+        const status = document.getElementById('pl-status');
+        const LINE_HASH = /^#L(\d+)(?:-L?(\d+))?$/;
+        let selected = null;  // [first, last] or null
+        let anchor = null;    // the line a shift-select extends from
+        let current = lines[0] ? lines[0].querySelector('.pl-num') : null;  // the number in the tab order
+
+        function parseHash(hash) {
+            const m = LINE_HASH.exec(hash);
+            if (!m) return null;
+            let first = Number(m[1]), last = m[2] ? Number(m[2]) : first;
+            if (first > last) [first, last] = [last, first];
+            if (first < 1 || first > count) return null;
+            return [first, Math.min(last, count)];
+        }
+        function hashFor(range) {
+            return range[0] === range[1] ? '#L' + range[0] : '#L' + range[0] + '-L' + range[1];
+        }
+        function describe(range) {
+            return range[0] === range[1] ? 'line ' + range[0] : 'lines ' + range[0] + '–' + range[1];
+        }
+        function numberOf(n) { return lines[n - 1].querySelector('.pl-num'); }
+        function makeCurrent(link) {
+            if (current) current.tabIndex = -1;
+            current = link;
+            current.tabIndex = 0;
+        }
+
+        // The copy-link button: one, moved to the line pointed at or focused, or else the first line selected
+        const copyButton = document.createElement('button');
+        copyButton.type = 'button';
+        copyButton.className = 'pl-copy';
+        const icons = document.querySelector('.cite-copy');
+        if (icons) icons.querySelectorAll('svg').forEach(function(svg) { copyButton.append(svg.cloneNode(true)); });
+        else copyButton.textContent = '#';
+
+        // The citations link to the selected lines; their text as the server wrote it is kept to go back to
+        const citeNote = document.createElement('p');
+        citeNote.className = 'cite-note small mb-0';
+        citeNote.hidden = true;
+        const citeStatus = document.getElementById('cite-status');
+        if (citeStatus) citeStatus.before(citeNote);
+        function updateCitations() {
+            ['cite-chicago', 'cite-bibtex'].forEach(function(id) {
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (el.dataset.asWritten === undefined) el.dataset.asWritten = el.textContent;
+                el.textContent = selected ? el.dataset.asWritten.split(pageUrl).join(pageUrl + hashFor(selected))
+                                          : el.dataset.asWritten;
+            });
+            citeNote.hidden = !selected;
+            if (selected) citeNote.textContent = 'The links go to ' + describe(selected) + ', as selected in the plain text.';
+        }
+
+        function select(range) {
+            pre.querySelectorAll('.pl-selected').forEach(function(el) { el.classList.remove('pl-selected'); });
+            selected = range;
+            if (range) for (let n = range[0]; n <= range[1]; n++) lines[n - 1].classList.add('pl-selected');
+            updateCitations();
+            if (copyButton.parentNode) placeCopy(copyButton.parentNode);
+        }
+
+        function showPlainText() {
+            const tab = document.getElementById('plaintext-tab');
+            if (tab && !tab.classList.contains('active') && window.bootstrap) bootstrap.Tab.getOrCreateInstance(tab).show();
+        }
+
+        // Follow the address: a line link opens the Plain Text tab and scrolls to the line, at once on
+        // opening the page (as the browser does for an id) and as the page's CSS has it after that
+        function followHash(behavior) {
+            const range = parseHash(location.hash);
+            if (!range) { if (selected) select(null); return; }
+            showPlainText();
+            select(range);
+            anchor = range[0];
+            makeCurrent(numberOf(range[0]));
+            placeCopy(lines[range[0] - 1]);
+            lines[range[0] - 1].scrollIntoView({block: range[0] === range[1] ? 'center' : 'start', behavior: behavior});
+        }
+        document.addEventListener('DOMContentLoaded', function() { followHash('instant'); });
+        window.addEventListener('hashchange', function() { followHash('auto'); });
+
+        // Selecting a number selects its line, or with Shift the lines from the last one selected. The address
+        // changes in place (no scroll, no new history entry). Ctrl or Cmd still opens the link in a new tab.
+        pre.addEventListener('mousedown', function(e) {
+            if (e.shiftKey && e.target.closest('.pl-num')) e.preventDefault();  // no text selection
+        });
+        pre.addEventListener('click', function(e) {
+            const link = e.target.closest('.pl-num');
+            if (!link || e.ctrlKey || e.metaKey || e.altKey || e.button !== 0) return;
+            e.preventDefault();
+            const n = Number(link.dataset.line);
+            const range = e.shiftKey && anchor ? [Math.min(anchor, n), Math.max(anchor, n)] : [n, n];
+            if (!e.shiftKey || !anchor) anchor = n;
+            history.replaceState(null, '', hashFor(range));
+            select(range);
+            makeCurrent(link);
+            placeCopy(link.parentNode);
+        });
+
+        // One tab stop for all the numbers: Up, Down, Page Up, Page Down, Home and End move between them
+        pre.addEventListener('keydown', function(e) {
+            const link = e.target.closest('.pl-num');
+            if (!link || e.altKey || e.ctrlKey || e.metaKey) return;
+            const n = Number(link.dataset.line);
+            const to = {ArrowDown: n + 1, ArrowUp: n - 1, PageDown: n + 20, PageUp: n - 20, Home: 1, End: count}[e.key];
+            if (to === undefined) return;
+            e.preventDefault();
+            const target = numberOf(Math.max(1, Math.min(count, to)));
+            makeCurrent(target);
+            target.focus();
+        });
+
+        function copyRange(line) {
+            const n = Number(line.id.slice(1));
+            return selected && selected[0] !== selected[1] && n >= selected[0] && n <= selected[1] ? selected : [n, n];
+        }
+        function placeCopy(line) {
+            if (copyButton.parentNode !== line) line.append(copyButton);
+            const label = 'Copy link to ' + describe(copyRange(line));
+            copyButton.setAttribute('aria-label', label);
+            copyButton.title = label;
+        }
+        function restoreCopy() {
+            if (selected) placeCopy(lines[selected[0] - 1]);
+            else copyButton.remove();
+        }
+        let keyboardIn = false;  // whether the keyboard, not a pointer, was used last
+        document.addEventListener('keydown', function() { keyboardIn = true; }, true);
+        document.addEventListener('pointerdown', function() { keyboardIn = false; }, true);
+        pre.addEventListener('mouseover', function(e) {
+            // Not while selecting text, nor while the keyboard is in the numbers: scrolling to a number moves
+            // the lines under a resting pointer, which would take the button away from the focused line
+            const line = e.target.closest('.pl-line');
+            if (!line || e.buttons !== 0 || (keyboardIn && pre.contains(document.activeElement))) return;
+            placeCopy(line);
+        });
+        pre.addEventListener('mouseleave', function() {
+            if (!pre.contains(document.activeElement)) restoreCopy();
+        });
+        pre.addEventListener('focusin', function(e) {
+            if (e.target.classList.contains('pl-num')) placeCopy(e.target.parentNode);
+        });
+        pre.addEventListener('focusout', function(e) {
+            if (!pre.contains(e.relatedTarget) && !pre.matches(':hover')) restoreCopy();
+        });
+        copyButton.addEventListener('click', function() {
+            const range = copyRange(copyButton.parentNode);
+            const failed = function() {
+                status.textContent = 'Copying failed; select the line number and copy the address instead';
+                copyButton.title = status.textContent;
+            };
+            if (!navigator.clipboard) { failed(); return; }  // only on a secure (https) page
+            navigator.clipboard.writeText(pageUrl + hashFor(range)).then(function() {
+                copyButton.classList.add('copied');
+                status.textContent = 'Link to ' + describe(range) + ' copied';
+                setTimeout(function() { copyButton.classList.remove('copied'); }, 2000);
+            }, failed);
+        });
+
+        // The formatted view's pointer to the line numbers
+        document.querySelectorAll('.pl-show-plaintext').forEach(function(link) {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                showPlainText();
+                document.getElementById('plaintext-tab').focus();
+            });
+        });
+    })();
 
     // Scroll the month list (not the page) so the current message shows in it. scrollIntoView would also
     // scroll the page, which on narrow screens, where the list comes after the message, skips the message.

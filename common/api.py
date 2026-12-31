@@ -14,7 +14,7 @@ from common.models.faction import FactionList
 from common.models.tradeskill import TradeskillRecipe
 from common.templatetags.tradeskill_filters import tradeskill_filter
 from npcs.templatetags import npc_filters
-from patch.models import PatchMessage
+from patch.models import PATCH_HISTORY_TYPES_SQL, PatchMessage
 from patch.utils import patch_day, plain_text
 
 def _patch_excerpt(text: str, query: str, width: int = 140) -> str:
@@ -132,11 +132,13 @@ def api_search(request):
         'tradeskill': tradeskill_filter(recipe.tradeskill)
     } for recipe in recipes]
 
-    # Patch notes search, using the same full-text index as the patch notes page, best matches first
+    # Patch notes search, using the same full-text index as the patch notes page, best matches first. Patch
+    # history only, as the patch notes page lists by default: no news, press releases or developer posts
     with connections['default'].cursor() as cursor:
         cursor.execute(
-            """SELECT id FROM patch_patchmessage
+            f"""SELECT id FROM patch_patchmessage
                WHERE MATCH(title, body_plaintext, body_markdown) AGAINST(%s IN NATURAL LANGUAGE MODE)
+                     AND patch_type IN ({PATCH_HISTORY_TYPES_SQL})
                ORDER BY MATCH(title, body_plaintext, body_markdown) AGAINST(%s IN NATURAL LANGUAGE MODE) DESC
                LIMIT 8""",
             [query, query])

@@ -1,6 +1,10 @@
+import re
+
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import OuterRef, Subquery
+from django.utils import timezone
 from django.utils.functional import cached_property
 from django.urls import reverse
 from mdeditor.fields import MDTextField
@@ -8,14 +12,89 @@ from django.template.defaultfilters import truncatewords
 
 from django.contrib.auth.models import User
 
-from .utils import patch_day
+from .utils import patch_day, source_key
 
 PATCH_TYPE_CHOICES = [
     ('patch', 'Patch'),
     ('hotfix', 'Hotfix'),
+    ('change_notice', 'Change notice'),
     ('press_release', 'Press Release'),
     ('news', 'News'),
+    ('developer_post', 'Developer post'),
 ]
+PATCH_TYPE_LABELS = dict(PATCH_TYPE_CHOICES)
+
+# The archive's two collections, read from a message's type. Patch history: official statements of what changed
+# in the game or client. Context: what was said around them. The stored types never change for this; a message's
+# collection is always worked out from its type.
+PATCH_HISTORY = 'patch_history'
+CONTEXT = 'context'
+COLLECTION_CHOICES = [(PATCH_HISTORY, 'Patch history'), (CONTEXT, 'Context')]
+COLLECTION_LABELS = dict(COLLECTION_CHOICES)
+PATCH_HISTORY_TYPES = ('patch', 'hotfix', 'change_notice')
+CONTEXT_TYPES = ('developer_post', 'news', 'press_release')
+COLLECTION_TYPES = {PATCH_HISTORY: PATCH_HISTORY_TYPES, CONTEXT: CONTEXT_TYPES}
+# The types as lists for raw SQL, as in "patch_type IN ({PATCH_HISTORY_TYPES_SQL})". Made from the fixed type
+# names above, never from input, so they are safe to put in a query's text.
+PATCH_HISTORY_TYPES_SQL = ', '.join(f"'{t}'" for t in PATCH_HISTORY_TYPES)
+CONTEXT_TYPES_SQL = ', '.join(f"'{t}'" for t in CONTEXT_TYPES)
+# For a foreign key to the messages that may only name patch history, such as an item's patch history
+PATCH_HISTORY_ONLY = {'patch_type__in': PATCH_HISTORY_TYPES}
+
+# The rule for the two collections, in one line, for the pages and the admin
+COLLECTION_RULE = ('A change notice is an official statement that a change to the game or client was made, or goes '
+                   'live on a stated date, whoever posted it, outside a patch message. Promises or plans ("will '
+                   'change next patch") are context. A developer post is developer commentary (forum post, Q&A, '
+                   'letter) that doesn\'t itself state a change.')
+
+# A message's text: a change to any of these on a saved message records the time in text_corrected_at
+TEXT_FIELDS = ('header', 'body_plaintext', 'body_markdown')
+
+
+def collection_of(patch_type: str) -> str:
+    """The collection of a type: PATCH_HISTORY, or CONTEXT for the context types (and any unknown one)."""
+    return PATCH_HISTORY if patch_type in PATCH_HISTORY_TYPES else CONTEXT
+
+
+def collection_sql(collection: str | None, column: str = 'patch_type') -> str:
+    """
+    A WHERE fragment, starting with AND, limiting a raw query to one collection (PATCH_HISTORY or CONTEXT); ''
+    for both (None). column is the type column as the query names it, such as 'm.patch_type'.
+    """
+    if collection is None:
+        return ''
+    types = {PATCH_HISTORY: PATCH_HISTORY_TYPES_SQL, CONTEXT: CONTEXT_TYPES_SQL}[collection]
+    return f' AND {column} IN ({types})'
+
+
+def mark_text_corrected(messages, when=None) -> int:
+    """
+    For a data migration that corrects messages' text: record the correction on these messages, a queryset of
+    the migration's own historical PatchMessage, by setting text_corrected_at and updated_at to when (now if not
+    given). Returns how many were marked.
+
+    PatchMessage.save() records a correction itself, but a migration's historical model doesn't run the model's
+    own save(), and queryset.update() runs neither it nor auto_now. So a migration that changes header,
+    body_plaintext or body_markdown on messages already on the site calls this on the messages it changed.
+    """
+    when = when or timezone.now()
+    return messages.update(text_corrected_at=when, updated_at=when)
+
+
+class PatchMessageQuerySet(models.QuerySet):
+    def patch_history(self):
+        """Patches, hotfixes and change notices."""
+        return self.filter(patch_type__in=PATCH_HISTORY_TYPES)
+
+    def context(self):
+        """News, press releases and developer posts."""
+        return self.filter(patch_type__in=CONTEXT_TYPES)
+
+    def in_collection(self, collection: str | None):
+        """The messages of one collection (PATCH_HISTORY or CONTEXT), or every message for None."""
+        if collection is None:
+            return self.all()
+        return self.filter(patch_type__in=COLLECTION_TYPES[collection])
 
 EXPANSION_CHOICES = [
     ('classic',   'Classic'),
@@ -72,7 +151,11 @@ class PatchMessage(models.Model):
     patch_year = models.IntegerField(null=False, editable=False,
                                      help_text="The year the patch is from: the year of its patch date, "
                                                "kept in step with that date")
-    patch_type = models.CharField(max_length=20, choices=PATCH_TYPE_CHOICES, default='patch')
+    patch_type = models.CharField(
+        max_length=20, choices=PATCH_TYPE_CHOICES, default='patch',
+        help_text='Patch, hotfix and change notice are patch history; news, press release and developer post are '
+                  'context. ' + COLLECTION_RULE + ' The importer sets only patch, hotfix, press release and news: '
+                  'set change notices and developer posts by hand.')
     expansion = models.CharField(max_length=20, choices=EXPANSION_CHOICES, blank=True, null=True)
     markdown_edited = models.BooleanField(default=False)
     tags = models.ManyToManyField('PatchTag', blank=True, related_name='patches')
@@ -83,6 +166,20 @@ class PatchMessage(models.Model):
                                   help_text='What the date is: the day the change went live, or the day the '
                                             'message was posted')
     slug = models.SlugField(max_length=255, null=False, unique=True)
+    # When the message was added to the site and last changed. Empty on messages added before these were kept:
+    # the times weren't recorded, and none is made up for them.
+    created_at = models.DateTimeField(
+        auto_now_add=True, null=True,
+        help_text='When the message was added to the site; empty if it was added before this was recorded')
+    updated_at = models.DateTimeField(
+        auto_now=True, null=True,
+        help_text='When the message was last changed; empty if it hasn\'t changed since this was recorded')
+    text_corrected_at = models.DateTimeField(
+        null=True, blank=True, editable=False,
+        help_text="When the message's header or text was last corrected. Set when either changes on a message "
+                  "already on the site; a data migration that corrects text sets it with mark_text_corrected().")
+
+    objects = PatchMessageQuerySet.as_manager()
 
     class Meta:
         indexes = [
@@ -96,13 +193,80 @@ class PatchMessage(models.Model):
                                                             'date. Give this one the next number.'),
         ]
 
+    @classmethod
+    def from_db(cls, db, field_names, values):
+        instance = super().from_db(db, field_names, values)
+        instance._saved_text = instance._current_text()  # to tell, on saving, whether the text was corrected
+        return instance
+
+    @staticmethod
+    def _comparable(text) -> str:
+        """Text as compared for a correction: line endings and the space at either end don't count, as the
+        admin's text boxes change them (a browser sends \\r\\n, and the form strips the ends)."""
+        return re.sub(r'\r\n?', '\n', text or '').strip()
+
+    def _current_text(self) -> dict:
+        """The text fields loaded on this instance (a deferred one is left out), as compared."""
+        return {f: self._comparable(self.__dict__[f]) for f in TEXT_FIELDS if f in self.__dict__}
+
+    def text_changed(self, update_fields=None) -> bool:
+        """
+        Whether saving would change the header or text of a message already on the site. Compares with the
+        text as loaded, or as stored when it wasn't loaded; a new message's text is not a correction, and
+        neither is a change only to line endings or to the space at either end.
+        """
+        if self._state.adding or self.pk is None:
+            return False
+        fields = [f for f in TEXT_FIELDS if update_fields is None or f in update_fields]
+        current = {f: v for f, v in self._current_text().items() if f in fields}
+        if not current:
+            return False
+        saved = dict(getattr(self, '_saved_text', {}))
+        unknown = [f for f in current if f not in saved]
+        if unknown:
+            stored = type(self)._base_manager.filter(pk=self.pk).values(*unknown).first() or {}
+            saved.update({f: self._comparable(stored.get(f)) for f in unknown})
+        return any(current[f] != saved[f] for f in current)
+
     def save(self, *args, **kwargs):
         # The year the patch is from, read from its own date (not the day it was saved)
         self.patch_year = patch_day(self.patch_date).year
         update_fields = kwargs.get('update_fields')
         if update_fields is not None and 'patch_date' in update_fields:
-            kwargs['update_fields'] = {*update_fields, 'patch_year'}
+            kwargs['update_fields'] = update_fields = {*update_fields, 'patch_year'}
+        if self.text_changed(update_fields):
+            self.text_corrected_at = timezone.now()
+            if update_fields is not None:
+                kwargs['update_fields'] = {*update_fields, 'text_corrected_at'}
         super().save(*args, **kwargs)
+        self._saved_text = self._current_text()
+
+    def clean(self):
+        super().clean()
+        # Another version of a message is the same kind of message: both patch history, or both context
+        if self.variant_of_id and self.variant_of is not None and self.variant_of.collection != self.collection:
+            raise ValidationError({'variant_of': (
+                f'This message is {self.collection_label.lower()} and that one is '
+                f'{self.variant_of.collection_label.lower()}: another version of a message is in the same '
+                f'collection. Change the type of one of them first.')})
+        if self.pk and self.variants.exclude(patch_type__in=COLLECTION_TYPES[self.collection]).exists():
+            raise ValidationError({'patch_type': (
+                f'Other versions of this message are in the other collection, so this one can\'t be '
+                f'{self.collection_label.lower()}: another version of a message is in the same collection.')})
+
+    @property
+    def collection(self) -> str:
+        """PATCH_HISTORY or CONTEXT, from the type."""
+        return collection_of(self.patch_type)
+
+    @property
+    def collection_label(self) -> str:
+        """'Patch history' or 'Context'."""
+        return COLLECTION_LABELS[self.collection]
+
+    @property
+    def is_context(self) -> bool:
+        return self.collection == CONTEXT
 
     @property
     def short_description(self):
@@ -207,6 +371,10 @@ class SourceProfile(models.Model):
     name must be exactly the one their sources use.
     """
     name = models.CharField(max_length=100, unique=True, help_text="Exactly as the messages' sources name it")
+    key = models.SlugField(
+        max_length=100, unique=True, blank=True,
+        help_text="The source page's address, /patch/source/<key>/. Made from the name when the profile is "
+                  "added, if left blank, and never changed after: renaming the source keeps its address.")
     description = models.TextField(help_text='One or two plain sentences: what it is, and in what form it was used')
     home_url = models.URLField(max_length=500, blank=True, default='', help_text='Its main address, if it has one')
 
@@ -215,6 +383,27 @@ class SourceProfile(models.Model):
 
     def __str__(self):
         return self.name
+
+    def save(self, *args, **kwargs):
+        # The key is made once, when there is none; a saved key is never made again from the name
+        if not self.key:
+            self.key = self.unused_key(source_key(self.name))
+            update_fields = kwargs.get('update_fields')
+            if update_fields is not None:
+                kwargs['update_fields'] = {*update_fields, 'key'}
+        super().save(*args, **kwargs)
+
+    def unused_key(self, key: str) -> str:
+        """key, or if another profile has it, key-2, key-3 and so on: the first no other profile has."""
+        longest = self._meta.get_field('key').max_length
+        key = key[:longest]
+        taken = set(SourceProfile.objects.exclude(pk=self.pk).values_list('key', flat=True))
+        candidate, n = key, 1
+        while candidate in taken:
+            n += 1
+            suffix = f'-{n}'
+            candidate = key[:longest - len(suffix)] + suffix
+        return candidate
 
 
 class CorrectionRateLimit(models.Model):
@@ -295,6 +484,9 @@ class KnownMissingMessage(models.Model):
     """A message known from another archive that isn't on the site yet. Delete it once it is added."""
     date = models.DateField(null=True, blank=True, help_text='Leave empty if the message is undated')
     description = models.CharField(max_length=255, help_text='What it is, such as "Emergency patch"')
+    patch_type = models.CharField(
+        max_length=20, choices=PATCH_TYPE_CHOICES, default='patch',
+        help_text='What it would be on the site, which gives its collection, as for a message. ' + COLLECTION_RULE)
     source_name = models.CharField(max_length=100)
     source_url = models.URLField(max_length=500, blank=True, default='')
     translated_from = models.CharField(max_length=50, blank=True, default='',
@@ -307,6 +499,43 @@ class KnownMissingMessage(models.Model):
 
     def __str__(self):
         return f'{self.date} {self.description}'
+
+    @property
+    def collection(self) -> str:
+        return collection_of(self.patch_type)
+
+
+class PathRedirect(models.Model):
+    """
+    An address on the site that has moved. A request for old_path that would otherwise be a 404 is sent to
+    new_path instead (patch.middleware.PathRedirectMiddleware). For any page of the site; a patch message
+    whose slug changed has a PatchSlugRedirect instead.
+    """
+    old_path = models.CharField(
+        max_length=255, unique=True,
+        help_text="The address that moved: a path from the site's root, such as /patch/old-page/, without the "
+                  "domain or query string")
+    new_path = models.CharField(
+        max_length=500, blank=True,
+        help_text='Where it is now: a path such as /patch/new-page/, or a full address. Blank: the page is '
+                  'gone (410 Gone)')
+    permanent = models.BooleanField(default=True, help_text='Checked: 301, moved for good. Unchecked: 302')
+    note = models.CharField(max_length=255, blank=True, default='', help_text='Why it moved, for staff')
+
+    class Meta:
+        ordering = ['old_path']
+
+    def __str__(self):
+        return f'{self.old_path} → {self.new_path or "(gone)"}'
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        if not self.old_path.startswith('/'):
+            raise ValidationError({'old_path': 'Start the path with /.'})
+        if '?' in self.old_path or '#' in self.old_path:
+            raise ValidationError({'old_path': 'Leave out the query string and fragment: only the path is matched.'})
+        if self.new_path == self.old_path:
+            raise ValidationError({'new_path': 'This is the address that moved.'})
 
 
 class PatchSlugRedirect(models.Model):

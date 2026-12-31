@@ -2,6 +2,7 @@ from django.db import models
 from django.core.validators import MinValueValidator
 from mdeditor.fields import MDTextField
 from common.constants import ZONE_SHORT_TO_LONG
+from patch.models import PATCH_HISTORY_ONLY
 from quests.managers import QuestManager
 
 SERVER_MAX_LEVEL = 60
@@ -440,7 +441,8 @@ ISSUE_REPORT_STATUS_CHOICES = [
 
 class QuestPatchHistory(models.Model):
     quest = models.ForeignKey('Quests', on_delete=models.CASCADE, related_name='patch_history')
-    patch = models.ForeignKey('patch.PatchMessage', on_delete=models.CASCADE, related_name='quest_history')
+    patch = models.ForeignKey('patch.PatchMessage', on_delete=models.CASCADE, related_name='quest_history',
+                              limit_choices_to=PATCH_HISTORY_ONLY)  # patches, hotfixes and change notices
     role = models.CharField(max_length=10, choices=PATCH_HISTORY_ROLE_CHOICES, default='updated')
     notes = models.TextField(blank=True, help_text="Staff note: what changed and how this may differ from P99 wiki or Allakhazam")
 

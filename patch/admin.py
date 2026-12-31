@@ -4,8 +4,9 @@ from django.utils import timezone
 from django.utils.html import format_html
 from django.utils.text import Truncator
 
-from .models import (Comment, CorrectionRateLimit, CorrectionReport, KnownMissingMessage, PatchDateClaim, PatchMessage, PatchSlugRedirect, PatchSource,
-                     PatchTag, SourceProfile, credited_source_field)
+from .models import (COLLECTION_CHOICES, COLLECTION_TYPES, CONTEXT, Comment, CorrectionRateLimit, CorrectionReport,
+                     KnownMissingMessage, PatchDateClaim, PatchMessage, PatchSlugRedirect, PatchSource, PatchTag,
+                     PathRedirect, SourceProfile, credited_source_field)
 from .utils import next_date_slug, patch_day
 from quests.models import QuestPatchHistory
 from npcs.models import NPCPatchHistory
@@ -102,14 +103,42 @@ class CreditedSourceFilter(admin.SimpleListFilter):
         return queryset.filter(credited=value)
 
 
+class CollectionFilter(admin.SimpleListFilter):
+    """Filter by collection: patch history (patches, hotfixes, change notices) or context (the rest)."""
+    title = 'collection'
+    parameter_name = 'collection'
+
+    def lookups(self, request, model_admin):
+        return COLLECTION_CHOICES
+
+    def queryset(self, request, queryset):
+        if self.value() in COLLECTION_TYPES:
+            return queryset.filter(patch_type__in=COLLECTION_TYPES[self.value()])
+        return queryset
+
+
+# The inlines linking items, NPCs, spells, zones and quests to a message: for patch history only
+HISTORY_INLINES = [QuestPatchHistoryInline, NPCPatchHistoryInline, ItemPatchHistoryInline, SpellPatchHistoryInline,
+                   ZonePatchHistoryInline]
+
+
 class PatchMessageAdmin(admin.ModelAdmin):
     list_display = ("title", "patch_date", "patch_type", "expansion", "markdown_edited", "short_description")
-    list_filter = ("patch_type", "expansion", "markdown_edited", "date_basis", CreditedSourceFilter, "patch_year", "tags")
+    list_filter = (CollectionFilter, "patch_type", "expansion", "markdown_edited", "date_basis", CreditedSourceFilter,
+                   "patch_year", "tags")
     search_fields = ["title", "slug", "body_plaintext"]
     raw_id_fields = ("variant_of",)
-    readonly_fields = ("markdown_edited",)
+    readonly_fields = ("markdown_edited", "created_at", "updated_at", "text_corrected_at")
     filter_horizontal = ("tags",)
-    inlines = [PatchSourceInline, PatchDateClaimInline, PatchSlugRedirectInline, QuestPatchHistoryInline, NPCPatchHistoryInline, ItemPatchHistoryInline, SpellPatchHistoryInline, ZonePatchHistoryInline]
+    inlines = [PatchSourceInline, PatchDateClaimInline, PatchSlugRedirectInline, *HISTORY_INLINES]
+
+    def get_inlines(self, request, obj):
+        # A context message names no item's, NPC's, spell's, zone's or quest's history (those are patch history),
+        # unless it already does, which the database check reports
+        if obj is not None and obj.collection == CONTEXT and not any(
+                inline.model.objects.filter(patch=obj).exists() for inline in HISTORY_INLINES):
+            return [inline for inline in self.inlines if inline not in HISTORY_INLINES]
+        return self.inlines
 
     def get_form(self, request, obj=None, **kwargs):
         form = super().get_form(request, obj, **kwargs)
@@ -203,7 +232,8 @@ class CorrectionReportAdmin(admin.ModelAdmin):
 
 
 class KnownMissingMessageAdmin(admin.ModelAdmin):
-    list_display = ('date', 'description', 'source_name', 'translated_from')
+    list_display = ('date', 'description', 'patch_type', 'source_name', 'translated_from')
+    list_filter = ('patch_type',)
     search_fields = ('description', 'source_name', 'note')
 
 
@@ -224,6 +254,18 @@ class CorrectionRateLimitAdmin(admin.ModelAdmin):
 
 @admin.register(SourceProfile)
 class SourceProfileAdmin(admin.ModelAdmin):
-    """The descriptions shown in the coverage page's sources table."""
-    list_display = ('name', 'description', 'home_url')
-    search_fields = ('name', 'description')
+    """The descriptions shown in the coverage page's sources table, and each source page's key."""
+    list_display = ('name', 'key', 'description', 'home_url')
+    search_fields = ('name', 'key', 'description')
+
+    def get_readonly_fields(self, request, obj=None):
+        # A source page's address is set once, when the profile is added (blank: made from the name)
+        return ('key',) if obj is not None and obj.pk else ()
+
+
+@admin.register(PathRedirect)
+class PathRedirectAdmin(admin.ModelAdmin):
+    """Moved addresses: a 404 for old_path redirects to new_path. Patch message slugs use earlier addresses."""
+    list_display = ('old_path', 'new_path', 'permanent', 'note')
+    list_filter = ('permanent',)
+    search_fields = ('old_path', 'new_path', 'note')

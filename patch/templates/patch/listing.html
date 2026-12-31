@@ -1,0 +1,69 @@
+{% extends 'patch/base.html' %}
+{% load patch_dates %}
+{% block title %}{{ heading }} - Patch History - {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}{{ description }}{% endblock %}
+{% block extra_meta %}<link rel="canonical" href="{{ canonical_url }}">{% endblock %}
+{% block content %}
+{% include 'patch/includes/listing_style.html' %}
+<div class="container py-4 listing-page" id="listing">
+    <div class="card">
+        <div class="card-body">
+            <p class="small mb-2">
+                <a href="{% url 'patch:index' %}">&larr; Patch History</a>
+                &middot; <a href="{% url 'patch:years' %}">All years</a>
+                {% if kind == 'tag' %}&middot; <a href="{% url 'patch:topics' %}">All topics</a>{% endif %}
+            </p>
+            <h1 class="h4 mb-2">{{ heading }}</h1>
+            <p class="mb-2"><span class="listing-counts">{{ counts.history }} patch history, {{ counts.context }} context</span>, oldest first.
+                {% if kind == 'tag' %}Topics are assigned automatically from words in each message's text;
+                    see <a href="{% url 'patch:topics' %}">how topics are assigned</a>.{% endif %}
+                {% if kind == 'source' %}Each message is listed under the source credited, the earliest known
+                    copy of its text; see <a href="{% url 'patch:coverage' %}#sources">about sources</a>.{% endif %}
+            </p>
+            {% if counts.context %}
+                <p class="small mb-2 listing-rule">
+                    Patch history is patches, hotfixes and change notices. Context, marked in the list, is news,
+                    press releases and developer posts. <span class="listing-rule-text">{{ collection_rule }}</span>
+                </p>
+                {# Shown by the script below: it only hides rows, and every row stays in the page #}
+                <p class="mb-2"><button type="button" class="btn btn-outline-secondary btn-sm" id="toggle-context"
+                        aria-pressed="false" aria-controls="listing" hidden>Hide context</button></p>
+            {% endif %}
+
+            {% if kind == 'year' %}
+                <nav class="listing-nav small mb-2" aria-label="Other years">
+                    <span>{% if prev_year %}<a href="{% url 'patch:year' year=prev_year %}" rel="prev">&larr; {{ prev_year }}</a>{% endif %}</span>
+                    <span>{% if next_year %}<a href="{% url 'patch:year' year=next_year %}" rel="next">{{ next_year }} &rarr;</a>{% endif %}</span>
+                </nav>
+                {% include 'patch/includes/listing_table.html' with rows=patch_messages caption=heading %}
+            {% else %}
+                {% regroup patch_messages by patch_year as by_year %}
+                {% for group in by_year %}
+                    <h2 id="year-{{ group.grouper }}"><a href="{% url 'patch:year' year=group.grouper %}">{{ group.grouper }}</a>
+                        <span class="small text-muted">({{ group.list|length }})</span></h2>
+                    {% include 'patch/includes/listing_table.html' with rows=group.list caption=group.grouper %}
+                {% empty %}
+                    <p>No messages yet.</p>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block inline_js %}
+{% if counts.context %}
+<script>
+    (function () {
+        var button = document.getElementById('toggle-context');
+        var listing = document.getElementById('listing');
+        if (!button || !listing) { return; }
+        button.hidden = false;
+        button.addEventListener('click', function () {
+            var hide = !listing.classList.contains('hide-context');
+            listing.classList.toggle('hide-context', hide);
+            button.setAttribute('aria-pressed', hide ? 'true' : 'false');
+        });
+    })();
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,32 @@
+<style>
+    .listing-page { max-width: 1000px; }
+    .listing-page .card {
+        background: var(--bg-secondary) !important;
+        border: 2px solid var(--border-color) !important;
+        color: var(--text-primary);
+    }
+    .listing-page h1 { color: var(--accent-color); }
+    .listing-page h2 { color: var(--accent-color); font-size: 1.05rem; margin: 1.5rem 0 0.5rem; }
+    .listing-page p, .listing-page li { color: var(--text-secondary); }
+    .listing-table { width: 100%; border-collapse: collapse; }
+    .listing-table th, .listing-table td {
+        padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--border-color); vertical-align: top;
+        color: var(--text-primary);
+    }
+    .listing-table thead th { color: var(--text-secondary); font-weight: 600; font-size: 0.85rem; }
+    .listing-table td.date, .listing-table td.count { white-space: nowrap; }
+    .listing-table td.count { text-align: right; }
+    .listing-table td.type, .listing-table td.source { color: var(--text-secondary); font-size: 0.9rem; }
+    /* A date's first row, the target of /patch/year/<year>/#d-<date>: clear of the fixed navbar, and marked */
+    .listing-table tr[id] { scroll-margin-top: calc(var(--navbar-height, 84px) + 1rem); }
+    .listing-table tr:target td { background: var(--bg-tertiary); }
+    .listing-table tr:target td:first-child {
+        background: linear-gradient(to right, var(--accent-color) 3px, var(--bg-tertiary) 3px);
+    }
+    .listing-nav { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    /* Context (news, press releases, developer posts): in the same table, muted and labelled */
+    .listing-table tr.is-context td { color: var(--text-secondary); }
+    .listing-table tr.is-context td:first-child { box-shadow: inset 3px 0 0 var(--border-color); }
+    .listing-table .context-label { font-style: italic; }
+    .listing-page.hide-context tr.is-context { display: none; }
+</style>

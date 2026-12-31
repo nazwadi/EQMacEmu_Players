@@ -1,0 +1,39 @@
+{% extends 'patch/base.html' %}
+{% block title %}Patch messages by year - Patch History - {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}Every year of EverQuest patch messages in the archive, with how many messages each has.{% endblock %}
+{% block extra_meta %}<link rel="canonical" href="{{ canonical_url }}">{% endblock %}
+{% block content %}
+{% include 'patch/includes/listing_style.html' %}
+<div class="container py-4 listing-page">
+    <div class="card">
+        <div class="card-body">
+            <p class="small mb-2"><a href="{% url 'patch:index' %}">&larr; Patch History</a></p>
+            <h1 class="h4 mb-3">Patch messages by year</h1>
+            <p>Each year's page lists all of its messages on one page, in date order: patch history (patches,
+                hotfixes and change notices) and the context kept with it (news, press releases and developer
+                posts), marked.</p>
+            <table class="listing-table mt-3">
+                <caption class="visually-hidden">Years and how many messages each has</caption>
+                <thead>
+                    <tr><th scope="col">Year</th><th scope="col" class="count">Patch history</th><th scope="col" class="count">Context</th><th scope="col" class="count">Messages</th></tr>
+                </thead>
+                <tbody>
+                    {% for row in years %}
+                        <tr>
+                            <th scope="row"><a href="{% url 'patch:year' year=row.year %}">{{ row.year }}</a></th>
+                            <td class="count">{{ row.history }}</td>
+                            <td class="count">{{ row.context }}</td>
+                            <td class="count">{{ row.count }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="4">No messages yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <p class="small mt-3 mb-0">{{ total }} messages in all: {{ history }} patch history, {{ context }} context.
+                Also by <a href="{% url 'patch:topics' %}">topic</a> and by
+                <a href="{% url 'patch:coverage' %}#sources">source</a>.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

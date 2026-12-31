@@ -52,7 +52,7 @@
                 <tbody>
                     {% for topic in topics %}
                         <tr>
-                            <th scope="row"><a href="{% url 'patch:index' %}?tag={{ topic.slug|urlencode }}">{{ topic.name }}</a></th>
+                            <th scope="row">{% if topic.has_page %}<a href="{% url 'patch:tag' slug=topic.slug %}">{{ topic.name }}</a>{% else %}{{ topic.name }}{% endif %}</th>
                             <td>{% for word in topic.keywords %}<span class="keyword">{{ word }}</span>{% endfor %}</td>
                             <td class="count">{{ topic.count }}</td>
                         </tr>

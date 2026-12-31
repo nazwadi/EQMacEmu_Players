@@ -40,6 +40,13 @@ _NEWS_RE = re.compile(r'news bit|terrorist attack|follow.up|news story', re.IGNO
 
 
 def classify_patch_type(title: str) -> str:
+    """
+    A first guess at a new message's type from its title: hotfix, press release, news or (otherwise) patch.
+
+    It never gives change_notice or developer_post. Whether a message is one of those depends on what its text
+    states (see COLLECTION_RULE in patch/models.py), which a title can't show, so they are set by hand in the
+    admin after reading the message. A message guessed as news or press release is context, and isn't tagged.
+    """
     if _HOTFIX_RE.search(title):
         return 'hotfix'
     if _PRESS_RE.search(title):

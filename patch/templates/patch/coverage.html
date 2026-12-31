@@ -47,14 +47,20 @@
             <p class="small mb-2"><a href="{% url 'patch:index' %}">&larr; Patch History</a></p>
             <h1 class="h4 mb-3">Coverage and sources</h1>
             <p>
-                The archive holds {{ total }} messages{% if first_day %}, from {{ first_day|date:"F j, Y" }} to
-                {{ last_day|date:"F j, Y" }}{% endif %}. This page shows how many there are each month, the longer gaps
-                between them, messages found in another archive that aren't in this one, and where the text came from.
+                The archive holds {{ total }} patch history messages (patches, hotfixes and change
+                notices){% if first_day %}, from {{ first_day|date:"F j, Y" }} to
+                {{ last_day|date:"F j, Y" }}{% endif %}, and {{ context_total }} context message{{ context_total|pluralize }}
+                (news, press releases and developer posts), counted apart. This page shows how many patch history
+                messages there are each month, the longer gaps between them, messages found in another archive that
+                aren't in this one, and where the text came from.
             </p>
+            <p class="small">{{ collection_rule }}</p>
             <p class="small"><a href="{% url 'patch:trends' %}">Trends</a> shows how many messages mention a word or phrase each year, as a number and as a share of that year's messages.</p>
 
-            <h2 id="per-month">Messages per month</h2>
-            <p class="small">Each number links to that month's messages. A blank cell is a month with none.<span class="d-md-none"> Scroll the table sideways to see every month.</span></p>
+            <h2 id="per-month">Patch history per month</h2>
+            <p class="small">Each number links to that month's patch history messages. A blank cell is a month with
+                none. The last column counts each year's context messages, which aren't in the months or the
+                gaps.<span class="d-md-none"> Scroll the table sideways to see every month.</span></p>
             <div class="grid-key mb-2" aria-hidden="true">
                 <span><span class="swatch lvl-0"></span>None</span>
                 <span><span class="swatch lvl-1"></span>Fewest</span>
@@ -64,19 +70,20 @@
             </div>
             <div class="month-grid-wrap">
                 <table class="month-grid">
-                    <caption class="visually-hidden">Patch messages per month, by year</caption>
+                    <caption class="visually-hidden">Patch history messages per month, by year, and each year's context messages</caption>
                     <thead>
                         <tr>
                             <th scope="col">Year</th>
                             {% for name in month_names %}<th scope="col">{{ name }}</th>{% endfor %}
                             <th scope="col" class="total">Total</th>
+                            <th scope="col" class="total">Context</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% spaceless %}
                         {% for row in grid %}
                             <tr>
-                                <th scope="row">{{ row.year }}</th>
+                                <th scope="row">{% if row.has_page %}<a href="{% url 'patch:year' year=row.year %}">{{ row.year }}</a>{% else %}{{ row.year }}{% endif %}</th>
                                 {% for m in row.months %}
                                     <td>
                                         {% if m.count %}
@@ -88,6 +95,7 @@
                                     </td>
                                 {% endfor %}
                                 <td class="total">{{ row.total }}</td>
+                                <td class="total">{% if row.context %}<a href="{% url 'patch:index' %}?scope=context&amp;start_date={{ row.start|date:'Y-m-d' }}&amp;end_date={{ row.end|date:'Y-m-d' }}" title="{{ row.year }}: {{ row.context }} context message{{ row.context|pluralize }}">{{ row.context }}</a>{% else %}0{% endif %}</td>
                             </tr>
                         {% endfor %}
                         {% endspaceless %}
@@ -98,8 +106,9 @@
             <h2 id="gaps">Gaps longer than five weeks</h2>
             {% if gaps %}
                 <p class="small">
-                    Stretches of more than {{ gap_days }} days with no message in this archive. A gap alone doesn't show
-                    whether no messages were posted then or whether they haven't been found.
+                    Stretches of more than {{ gap_days }} days with no patch history message in this archive (context
+                    messages don't close a gap). A gap alone doesn't show whether no messages were posted then or
+                    whether they haven't been found. "Known missing" counts the missing patch history listed below.
                 </p>
                 <div class="table-scroll"><table class="data-table">
                     <caption class="visually-hidden">Gaps between messages longer than {{ gap_days }} days</caption>
@@ -120,35 +129,30 @@
             {% endif %}
 
             <h2 id="missing">Known missing messages</h2>
-            {% if missing %}
+            {% if missing or missing_context %}
                 <p class="small">
                     Messages other archives have that aren't in this one, found by comparing their text with every
                     message here. The archives compared are Allakhazam's patch history pages, Dolalin's eq-archives,
                     the Project 1999 wiki's Patch Notes and Beta Patch Notes pages, the TAKP wiki's Patch Notes page,
                     eqic.net, eqtrade.com, Tristram's EQ News (tampabay.rr.com), Casters Realm, a thread on the
                     official message boards, and some of Baldio's pages. Every message on Allakhazam's pages is in this
-                    archive. Some entries are developer posts rather than patch messages, and some are known only in
-                    translation; each entry's note says so. Messages the TAKP wiki gives for the Macintosh edition
+                    archive. Missing patch history and missing context (news and developer posts) are listed
+                    apart, and some entries are known only in translation; each entry's note says so. Messages the TAKP wiki gives for the Macintosh edition
                     alone aren't in this archive yet and aren't listed here. Other archives may have more.
                 </p>
-                <div class="table-scroll"><table class="data-table">
-                    <caption class="visually-hidden">Messages other archives have that aren't in this archive</caption>
-                    <thead><tr><th scope="col">Date</th><th scope="col">Message</th><th scope="col">Source</th></tr></thead>
-                    <tbody>
-                        {% for item in missing %}
-                            <tr>
-                                <td style="white-space: nowrap;">{% if item.date %}{{ item.date|date:"F j, Y" }}{% else %}Undated{% endif %}</td>
-                                <td>{{ item.description }}{% if item.translated_from %} <span class="small">(translated from {{ item.translated_from }})</span>{% endif %}{% if item.note %}<div class="small text-secondary">{{ item.note }}</div>{% endif %}</td>
-                                <td>{% if item.source_url %}<a href="{{ item.source_url }}" rel="nofollow noopener" target="_blank">{{ item.source_name }}</a>{% else %}{{ item.source_name }}{% endif %}</td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table></div>
+                <h3 class="h6 mt-3" id="missing-history">Patch history ({{ missing|length }})</h3>
+                {% include 'patch/includes/missing_table.html' with entries=missing caption="Patch history messages other archives have that aren't in this archive" %}
+                <h3 class="h6 mt-3" id="missing-context">Context ({{ missing_context|length }})</h3>
+                {% include 'patch/includes/missing_table.html' with entries=missing_context caption="Context messages other archives have that aren't in this archive" %}
             {% else %}
                 <p class="small">None known.</p>
             {% endif %}
 
             <h2 id="sources">Where the text came from</h2>
+            <p class="small">
+                The counts in this section and the next are of all {{ all_total }} messages, patch history and context
+                together, as each source's page lists both.
+            </p>
             <p class="small">
                 Each message is credited to the earliest known copy of its text: the copy with the earliest date, or
                 the one saved earliest by the Internet Archive. The other copies known are listed on the message's page
@@ -170,7 +174,7 @@
                 <tbody>
                     {% for row in sources %}
                         <tr>
-                            <td>{% if row.n %}<a href="{% url 'patch:index' %}?source={{ row.source_name|urlencode }}">{{ row.source_name }}</a>{% else %}{{ row.source_name }}{% endif %}</td>
+                            <td>{% if row.key %}<a href="{% url 'patch:source' key=row.key %}">{{ row.source_name }}</a>{% elif row.n %}<a href="{% url 'patch:index' %}?source={{ row.source_name|urlencode }}">{{ row.source_name }}</a>{% else %}{{ row.source_name }}{% endif %}</td>
                             <td class="small">{% if row.profile %}{{ row.profile.description }}{% if row.profile.home_url %} <a href="{{ row.profile.home_url }}" rel="nofollow noopener" target="_blank">Site</a>{% endif %}{% endif %}</td>
                             <td class="num">{{ row.n }}</td>
                             <td class="num">{% if row.copies %}<a href="{% url 'patch:index' %}?copy={{ row.source_name|urlencode }}">{{ row.copies }}</a>{% else %}0{% endif %}</td>

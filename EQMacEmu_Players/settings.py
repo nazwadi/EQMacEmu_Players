@@ -95,6 +95,7 @@ INSTALLED_APPS = [
     'django.contrib.humanize',
     'django.contrib.sessions',
     'django.contrib.messages',
+    'django.contrib.sitemaps',  # for /sitemap.xml's template; its addresses come from SITE_URL, not the Sites framework
     'django.contrib.staticfiles',
     'django_gravatar',
     'django_jsonform',
@@ -154,6 +155,8 @@ MIDDLEWARE = [
     # 404 for the pages of game server tools that GAME_SERVER_TOOLS turns off
     'EQMacEmu_Players.middleware.GameServerToolsMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    # Last, so it sees a view's 404 first: moved addresses listed in PathRedirect redirect to their new ones
+    'patch.middleware.PathRedirectMiddleware',
 ]
 
 CACHES = {

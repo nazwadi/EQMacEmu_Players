@@ -30,6 +30,9 @@ from django.conf.urls.static import static
 from django.contrib.staticfiles.urls import staticfiles_urlpatterns
 from quests.views import NPCLookupView
 from django.http import HttpResponse
+from django.contrib.sitemaps.views import sitemap
+from django.urls import reverse
+from patch.sitemaps import SITEMAPS, sitemap_index
 
 admin.site.site_header = "EQMacEmu Accounts Administration"
 
@@ -40,6 +43,8 @@ def robots_txt(request):
         # Add any directories you want to disallow:
         # "Disallow: /admin/",
         # "Disallow: /api/",
+        # The sitemap's address is the site's own (SITE_URL), as are the addresses it lists
+        f"Sitemap: {settings.SITE_URL.rstrip('/')}{reverse('sitemap')}",
     ]
     return HttpResponse("\n".join(lines), content_type="text/plain")
 
@@ -74,6 +79,9 @@ urlpatterns = [
     path("raids/", include("raid_scheduler.urls")),
     path("petitions/", include("petitions.urls")),
     path('robots.txt', robots_txt),
+    # The sitemap index, and a sitemap file for each of its sections (sitemap-messages.xml and so on)
+    path('sitemap.xml', sitemap_index, name='sitemap'),
+    path('sitemap-<slug:section>.xml', sitemap, {'sitemaps': SITEMAPS}, name='sitemap-section'),
     # Old AllaClone links (/allaclone/item.php?id=..., etc.): this site replaces it, so send them to the home page
     re_path(r"^allaclone(?:/.*)?$", RedirectView.as_view(pattern_name="home", permanent=True), name="allaclone_redirect"),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

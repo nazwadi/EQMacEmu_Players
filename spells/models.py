@@ -1,5 +1,7 @@
 from django.db import models
 
+from patch.models import PATCH_HISTORY_ONLY
+
 PATCH_HISTORY_ROLE_CHOICES = [
     ('introduced', 'Introduced'),
     ('updated', 'Updated'),
@@ -53,6 +55,7 @@ class SpellPatchHistory(models.Model):
         'patch.PatchMessage',
         on_delete=models.CASCADE,
         related_name='spell_history',
+        limit_choices_to=PATCH_HISTORY_ONLY,  # patches, hotfixes and change notices
     )
     role = models.CharField(
         max_length=10,

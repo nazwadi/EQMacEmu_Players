@@ -1,9 +1,10 @@
 import csv
 import json
 from collections import OrderedDict
-from django.http import HttpResponse, StreamingHttpResponse
+from django.http import HttpResponse, HttpResponsePermanentRedirect, StreamingHttpResponse
 from django.http import Http404
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.db import connection
 from django.db.models import Q
 from django.utils.html import escape
@@ -16,12 +17,14 @@ from django.db.models import Count, Max, Min
 from django.contrib import messages
 from django.db.models.functions import TruncMonth
 
-from .models import (DATE_BASIS_CHOICES, KnownMissingMessage, PatchMessage, PatchSlugRedirect, PatchSource, PatchTag,
-                     SourceProfile, EXPANSION_CHOICES, credited_source_field)
+from .models import (COLLECTION_RULE, CONTEXT, DATE_BASIS_CHOICES, PATCH_HISTORY, KnownMissingMessage, PatchMessage,
+                     PatchSlugRedirect, PatchSource, PatchTag, SourceProfile, EXPANSION_CHOICES, collection_of,
+                     credited_source_field)
 from .models import Comment
 from datetime import datetime, timedelta, timezone as dt_timezone
 from .forms import CommentForm
-from .citation import citations
+from .citation import citations, page_url, site_url
+from .listing import date_anchor, listed_sources, listed_tags, listed_years, source_link, source_page_keys
 from .search import NO_SOURCE, TRANSLATED, search_patches, source_filter
 from .tagging import PATCH_TAGS, tag_keywords
 from .utils import patch_day
@@ -75,22 +78,58 @@ def topics(request):
     keywords = tag_keywords()
     counts = dict(PatchTag.objects.annotate(n=Count('patches')).values_list('slug', 'n'))
     return render(request, 'patch/topics.html', {
-        'topics': [{'slug': slug, 'name': name, 'keywords': keywords.get(slug, []), 'count': counts.get(slug, 0)}
+        # has_page: whether the topic's tag exists, so its page at /patch/tag/<slug>/ does
+        'topics': [{'slug': slug, 'name': name, 'keywords': keywords.get(slug, []), 'count': counts.get(slug, 0),
+                    'has_page': slug in counts}
                    for slug, name in PATCH_TAGS],
         'total': PatchMessage.objects.count(),
     })
+
+
+# The patch notes page's scope parameter: which collection it lists and searches. Patch history unless asked.
+SCOPES = {'history': PATCH_HISTORY, 'context': CONTEXT, 'all': None}
+SCOPE_CHOICES = [('history', 'Patch history'), ('context', 'Context'), ('all', 'Both')]
+DEFAULT_SCOPE = 'history'
+# An export's collection parameter: both collections unless asked, as exports always were
+EXPORT_COLLECTIONS = {'history': PATCH_HISTORY, 'context': CONTEXT}
+EXPORT_NAMES = {None: 'everquest-patches', PATCH_HISTORY: 'everquest-patch-history', CONTEXT: 'everquest-context'}
+
+
+def join_queries(*queries: str) -> str:
+    """Query strings joined with &, leaving out the empty ones."""
+    return '&'.join(q for q in queries if q)
+
+
+def read_scope(value: str) -> str:
+    """The scope an address asks for: 'history', 'context' or 'all'; patch history for anything else."""
+    return value if value in SCOPES else DEFAULT_SCOPE
+
+
+def export_collection(value: str) -> str | None:
+    """The collection an export asks for: PATCH_HISTORY, CONTEXT, or None (both) for anything else."""
+    return EXPORT_COLLECTIONS.get((value or '').strip())
 
 
 GAP_DAYS = 35  # a gap longer than five weeks between messages is listed on the coverage page
 
 
 def coverage(request):
-    """The coverage page: messages per month, long gaps, messages known to be missing, and the sources."""
+    """
+    The coverage page: messages per month, long gaps, messages known to be missing, and the sources.
+
+    The months, the gaps and the counts with them are of patch history (patches, hotfixes and change notices);
+    context (news, press releases and developer posts) is counted beside them, apart, and missing context is
+    listed apart from missing patch history. The sources and dates sections count every message, as the source
+    pages list both collections.
+    """
     import calendar
     from collections import Counter
     from datetime import date
 
-    days = sorted(patch_day(d) for d in PatchMessage.objects.values_list('patch_date', flat=True))
+    dated = [(patch_day(d), collection_of(t)) for d, t in PatchMessage.objects.values_list('patch_date', 'patch_type')]
+    days = sorted(day for day, collection in dated if collection == PATCH_HISTORY)
+    context_years = Counter(day.year for day, collection in dated if collection == CONTEXT)
+    all_years = [day.year for day, _ in dated]
     counts = Counter((d.year, d.month) for d in days)
     peak = max(counts.values(), default=0)
 
@@ -99,27 +138,33 @@ def coverage(request):
         return 0 if not n else min(4, 1 + (4 * (n - 1)) // peak)
 
     grid = []
-    for year in range(days[0].year, days[-1].year + 1) if days else []:
+    year_pages = {row['year'] for row in listed_years()}  # the years with a page of their own
+    for year in range(min(all_years), max(all_years) + 1) if all_years else []:
         months = []
         for month in range(1, 13):
             n = counts.get((year, month), 0)
             months.append({'month': month, 'name': calendar.month_name[month], 'count': n, 'level': level(n),
                            'start': date(year, month, 1),
                            'end': date(year, month, calendar.monthrange(year, month)[1])})
-        grid.append({'year': year, 'months': months, 'total': sum(m['count'] for m in months)})
+        grid.append({'year': year, 'months': months, 'total': sum(m['count'] for m in months),
+                     'context': context_years.get(year, 0), 'has_page': year in year_pages,
+                     'start': date(year, 1, 1), 'end': date(year, 12, 31)})
     missing = list(KnownMissingMessage.objects.all())
+    missing_history = [m for m in missing if m.collection == PATCH_HISTORY]
     gaps = [{'after': a, 'before': b, 'days': (b - a).days,
-             'missing': sum(1 for m in missing if m.date and a < m.date < b)}
+             'missing': sum(1 for m in missing_history if m.date and a < m.date < b)}
             for a, b in zip(days, days[1:]) if (b - a).days > GAP_DAYS]
 
     total = len(days)
+    all_total = len(dated)
     # Each source, with how many messages credit it and how many more it has a copy of.
     credited = dict(credited_source_counts())
     copies = Counter(name for name, _ in set(PatchSource.objects.filter(position__gt=0)
                                              .values_list('name', 'patch_message_id')))
     profiles = {p.name: p for p in SourceProfile.objects.all()}
+    pages = {row['name']: row['key'] for row in listed_sources()}  # the sources with a page of their own
     sources = sorted(({'source_name': name, 'n': credited.get(name, 0), 'copies': copies.get(name, 0),
-                       'profile': profiles.get(name)}
+                       'profile': profiles.get(name), 'key': pages.get(name)}
                       for name in set(credited) | set(copies)),
                      key=lambda row: (-row['n'], -row['copies'], row['source_name']))
     basis = dict(PatchMessage.objects.values_list('date_basis').annotate(n=Count('id')))
@@ -128,12 +173,16 @@ def coverage(request):
         'month_names': [calendar.month_abbr[m] for m in range(1, 13)],
         'gaps': gaps,
         'gap_days': GAP_DAYS,
-        'missing': missing,
+        'missing': missing_history,
+        'missing_context': [m for m in missing if m.collection == CONTEXT],
         'total': total,
+        'context_total': all_total - total,
+        'all_total': all_total,
+        'collection_rule': COLLECTION_RULE,
         'first_day': days[0] if days else None,
         'last_day': days[-1] if days else None,
         'sources': sources,
-        'unsourced': total - sum(credited.values()),
+        'unsourced': all_total - sum(credited.values()),
         'basis': [{'key': key, 'label': label, 'count': basis.get(key, 0)} for key, label in DATE_BASIS_CHOICES],
         'translated': (PatchMessage.objects.annotate(credited_language=credited_source_field('translated_from'))
                        .exclude(credited_language__isnull=True).exclude(credited_language='').count()),
@@ -143,10 +192,13 @@ def coverage(request):
     })
 
 
-def credited_source_counts():
-    """(name, number of messages credited to it) for each source credited on a message, most messages first."""
+def credited_source_counts(collection: str | None = None):
+    """
+    (name, number of messages credited to it) for each source credited on a message, most messages first: of one
+    collection (PATCH_HISTORY or CONTEXT), or of both for None.
+    """
     from collections import Counter
-    credited = Counter(PatchMessage.objects.annotate(credited=credited_source_field('name'))
+    credited = Counter(PatchMessage.objects.in_collection(collection).annotate(credited=credited_source_field('name'))
                        .exclude(credited__isnull=True).values_list('credited', flat=True))
     return sorted(credited.items(), key=lambda item: (-item[1], item[0].lower()))
 
@@ -187,17 +239,33 @@ def index(request):
     active_source = source_filter(request.GET.get('source', ''))
     active_copy = source_filter(request.GET.get('copy', ''))  # messages listing this source as another copy
     sort = 'relevance' if request.GET.get('sort') == 'relevance' else 'date'
+    scope = read_scope(request.GET.get('scope', ''))
+    collection = SCOPES[scope]
     patch_messages = []
 
     all_tags = PatchTag.objects.order_by('name')
     active_tag = tag_filter if tag_filter else ''
+    # The scope, for links that change a filter: only when it isn't patch history, so the plain page stays plain
+    scope_query = urlencode({'scope': scope}) if scope != DEFAULT_SCOPE else ''
     filter_query = urlencode({k: v for k, v in (('tag', active_tag), ('source', active_source), ('copy', active_copy)) if v})
-    # The source filters, for links that change only the topic
-    source_query = urlencode({k: v for k, v in (('source', active_source), ('copy', active_copy)) if v})
+    # The source filters and the scope, for links that change only the topic
+    source_query = join_queries(urlencode({k: v for k, v in (('source', active_source), ('copy', active_copy)) if v}),
+                                scope_query)
+    scopes = [{'key': key, 'label': label, 'active': key == scope,
+               # the same filters, in this scope
+               'query': join_queries(filter_query, urlencode({'scope': key}) if key != DEFAULT_SCOPE else '')}
+              for key, label in SCOPE_CHOICES]
+    scope_context = {'scope': scope, 'scopes': scopes, 'scope_query': scope_query, 'collection_rule': COLLECTION_RULE}
 
     if search_query or start_date or end_date:
-        found = search_patches(search_query, start_date, end_date, tag_filter, sort, active_source, active_copy)
+        found = search_patches(search_query, start_date, end_date, tag_filter, sort, active_source, active_copy,
+                               collection)
         start_date, end_date = found.start_date, found.end_date
+        # The download holds these results: the same search, of the same collection
+        results_query = request.GET.copy()
+        results_query.pop('scope', None)
+        if collection:
+            results_query['collection'] = scope
         patch_messages = process_search_results(found.rows, found.query) if found.query else found.rows
         return render(request, 'patch/index.html', {
             'patch_messages': patch_messages,
@@ -210,15 +278,18 @@ def index(request):
             'active_tag': active_tag,
             'active_source': active_source,
             'active_copy': active_copy,
-            'credited_sources': credited_source_counts(),
+            'credited_sources': credited_source_counts(collection),
             'filter_query': filter_query,
             'source_query': source_query,
+            'results_export_query': results_query.urlencode(),
             'date_range': date_range(),
+            'noindex': True,
+            **scope_context,
         })
     else:
         # Get patches grouped by year
         patches_qs = (
-            PatchMessage.objects
+            PatchMessage.objects.in_collection(collection)
             .order_by('-patch_year', '-patch_date', '-patch_number_this_date')
         )
         if tag_filter:
@@ -234,7 +305,7 @@ def index(request):
             patches_qs = patches_qs.filter(id__in=PatchSource.objects.filter(position__gt=0, name=active_copy)
                                            .values('patch_message_id'))
 
-        patches_by_year = patches_qs.values('patch_year', 'title', 'slug', 'patch_date', 'body_plaintext')
+        patches_by_year = patches_qs.values('patch_year', 'title', 'slug', 'patch_date', 'body_plaintext', 'patch_type')
 
         # Group patches by year and count patches per year
         years_data = (
@@ -248,7 +319,7 @@ def index(request):
         patches_for_expansion = (
             patches_qs
             .order_by('patch_date', 'patch_number_this_date')
-            .values('expansion', 'title', 'slug', 'patch_date')
+            .values('expansion', 'title', 'slug', 'patch_date', 'patch_type')
         )
 
         expansion_display = dict(EXPANSION_CHOICES)
@@ -270,21 +341,36 @@ def index(request):
             if exp in patches_by_expansion_raw
         ]
 
+        # The downloads hold what the page lists: these messages, of the scope's collection. With no filter
+        # and the default scope they are the whole archive, both collections, as the buttons say
+        export_query = (join_queries(filter_query, urlencode({'collection': scope}) if collection else '')
+                        if filter_query or scope != DEFAULT_SCOPE else '')
+
         # Return browse template
+        variant = is_index_variant(request)
         return render(request, 'patch/index.html', {
             'patches_by_year': patches_by_year,
             'years_data': years_data,
             'patches_by_expansion': patches_by_expansion,
+            # The listing pages at fixed addresses, so a crawler starting here reaches every message
+            'browse_years': listed_years(),
+            'browse_tags': listed_tags(),
+            'browse_sources': [{**row, 'url': source_link(row['name'], row['key'])} for row in listed_sources()],
             'is_search': False,
             'sort': sort,
             'all_tags': all_tags,
             'active_tag': active_tag,
             'active_source': active_source,
             'active_copy': active_copy,
-            'credited_sources': credited_source_counts(),
+            'credited_sources': credited_source_counts(collection),
             'filter_query': filter_query,
             'source_query': source_query,
+            'export_query': export_query,
             'date_range': date_range(),
+            # A filtered list isn't indexed; the plain /patch/ (even with other parameters) is the canonical one
+            'noindex': variant,
+            'canonical_url': None if variant else site_url(reverse('patch:index')),
+            **scope_context,
         })
 
 
@@ -307,17 +393,19 @@ def view_patch_message(request, slug: str):
     patch_message = PatchMessage.objects.filter(slug=slug).prefetch_related('sources', 'date_claims').first()
     if patch_message is None:
         return moved_patch(slug, 'patch:view')
-    next_patch = PatchMessage.objects.filter(
+    # Previous, next and the year's list are of the message's own collection: patch history, or context
+    same_collection = PatchMessage.objects.in_collection(patch_message.collection)
+    next_patch = same_collection.filter(
         Q(patch_date=patch_message.patch_date, patch_number_this_date__gt=patch_message.patch_number_this_date) |
         Q(patch_date__gt=patch_message.patch_date)
     ).order_by("patch_date", "patch_number_this_date").first()
-    prev_patch = PatchMessage.objects.filter(
+    prev_patch = same_collection.filter(
         Q(patch_date=patch_message.patch_date, patch_number_this_date__lt=patch_message.patch_number_this_date) |
         Q(patch_date__lt=patch_message.patch_date)
     ).order_by("-patch_date", "-patch_number_this_date").first()
     comments = Comment.objects.filter(patch_message=patch_message).filter(active=True)
 
-    patches_this_year = PatchMessage.objects.filter(patch_year=patch_message.patch_year)
+    patches_this_year = same_collection.filter(patch_year=patch_message.patch_year)
     # Patch dates are stored as written, so group them by month in UTC rather than the site's time zone.
     # Within a month, in date order (and by number on the same day), not in the order they were added
     patches_by_month = (patches_this_year.annotate(month=TruncMonth('patch_date', tzinfo=dt_timezone.utc))
@@ -374,6 +462,11 @@ def view_patch_message(request, slug: str):
     else:
         comment_form = CommentForm()
 
+    # The source credited's page, or the search filter for it if it has none
+    credited = patch_message.credited_source
+    credited_source_url = (source_link(credited.name, source_page_keys([credited.name]).get(credited.name))
+                           if credited else None)
+
     return render(request=request,
                   context={
                       "patch_message": patch_message,
@@ -391,12 +484,29 @@ def view_patch_message(request, slug: str):
                       "spell_history": spell_history,
                       "zone_history": zone_history,
                       "citation": citations(patch_message),
+                      "collection_rule": COLLECTION_RULE,
+                      "page_url": page_url(patch_message),
+                      "credited_source_url": credited_source_url,
+                      # This message's date on its year's page
+                      "timeline_url": (reverse('patch:year', kwargs={'year': patch_message.patch_year}) + '#'
+                                       + date_anchor(patch_day(patch_message.patch_date))),
                   },
                   template_name="patch/view_patch_message.html")
 
 
+def view_with_slash(request, slug: str):
+    """/patch/view/<slug>/: a permanent redirect to the message's address, which has no slash, with the query."""
+    location = reverse('patch:view', kwargs={'slug': slug})
+    query = request.META.get('QUERY_STRING', '')
+    return HttpResponsePermanentRedirect(f'{location}?{query}' if query else location)
+
+
 def patch_raw(request, slug: str):
-    """The message as written (header box and text) as a downloadable .txt file."""
+    """
+    The message as written (header box and text) as plain text, shown in the browser (the message page's
+    Download button saves it as <slug>.txt). A Link header names the message's page as the canonical address,
+    so a search engine or archive reading this text knows the page it belongs to.
+    """
     patch_message = PatchMessage.objects.filter(slug=slug).first()
     if patch_message is None:
         return moved_patch(slug, 'patch:raw')
@@ -404,11 +514,20 @@ def patch_raw(request, slug: str):
         patch_message.text_as_written,
         content_type='text/plain; charset=utf-8',
     )
-    response['Content-Disposition'] = f'attachment; filename="{slug}.txt"'
+    response['Content-Disposition'] = f'inline; filename="{slug}.txt"'
+    response['Link'] = f'<{page_url(patch_message)}>; rel="canonical"'
     return response
 
 
 FILTER_PARAMS = ('q', 'start_date', 'end_date', 'tag', 'source', 'copy', 'sort')
+# The parameters that make /patch/ a search or filtered list rather than the archive's front page: those pages
+# are not indexed (the links on them are followed), and only the plain /patch/ names itself as canonical
+INDEX_VARIANT_PARAMS = FILTER_PARAMS + ('page', 'scope')
+
+
+def is_index_variant(request) -> bool:
+    """Whether this request for /patch/ has a search, filter, sort or page parameter, even an empty one."""
+    return any(param in request.GET for param in INDEX_VARIANT_PARAMS)
 
 
 def exported_messages(request):
@@ -417,22 +536,26 @@ def exported_messages(request):
 
     With no search, dates or tag in the address, that is the whole archive, oldest first. Otherwise it is
     what the patch notes page lists for the same address: oldest first, or best match first when sorted
-    that way.
+    that way. Either way it holds both collections, unless collection=history or collection=context asks for
+    one, and then its file name says which (everquest-patch-history-..., everquest-context-...).
     """
     get = request.GET
-    patches = PatchMessage.objects.select_related('variant_of').prefetch_related('tags', 'date_claims', 'sources')
+    collection = export_collection(get.get('collection', ''))
+    base = EXPORT_NAMES[collection]
+    patches = (PatchMessage.objects.in_collection(collection).select_related('variant_of')
+               .prefetch_related('tags', 'date_claims', 'sources'))
     if not any(get.get(p, '').strip() for p in FILTER_PARAMS if p != 'sort'):
-        return patches.order_by('patch_date', 'patch_number_this_date'), 'everquest-patches'
+        return patches.order_by('patch_date', 'patch_number_this_date'), base
     found = search_patches(get.get('q', ''), get.get('start_date', ''), get.get('end_date', ''),
                            get.get('tag', ''), get.get('sort', 'date'), source_filter(get.get('source', '')),
-                           source_filter(get.get('copy', '')))
+                           source_filter(get.get('copy', '')), collection)
     ids = [row['id'] for row in found.rows]
     if get.get('sort') == 'relevance' and found.query.fulltext_query:
         by_id = patches.in_bulk(ids)
         messages_ = [by_id[i] for i in ids if i in by_id]
     else:
         messages_ = list(patches.filter(id__in=ids).order_by('patch_date', 'patch_number_this_date'))
-    name = '-'.join(part for part in ('everquest-patches', slugify(get.get('q', ''))[:40],
+    name = '-'.join(part for part in (base, slugify(get.get('q', ''))[:40],
                                       slugify(get.get('tag', '')),
                                       source_file_part(source_filter(get.get('source', ''))),
                                       copy_file_part(source_filter(get.get('copy', '')))) if part)
@@ -492,6 +615,7 @@ def export_json(request):
                                  'source_url': c.source_url, 'note': c.note} for c in pm.date_claims.all()],
                 'variant_of': pm.variant_of.slug if pm.variant_of else None,
                 'url': request.build_absolute_uri(pm.get_absolute_url()),
+                'collection': pm.collection,
             }
             if i > 0:
                 yield ',\n'
@@ -520,7 +644,7 @@ def export_csv(request):
             'title', 'header', 'slug', 'patch_date', 'patch_year',
             'patch_type', 'expansion', 'tags', 'body_plaintext', 'source_notes',
             'source_name', 'source_url', 'translated_from', 'other_sources', 'date_basis', 'other_dates',
-            'variant_of', 'url',
+            'variant_of', 'url', 'collection',  # new columns go at the end, so older readers still work
         ])
         for pm in patches:
             yield writer.writerow([
@@ -542,6 +666,7 @@ def export_csv(request):
                 '|'.join(f'{c.claimed_date.isoformat()} {c.source_name}' for c in pm.date_claims.all()),
                 pm.variant_of.slug if pm.variant_of else '',
                 request.build_absolute_uri(pm.get_absolute_url()),
+                pm.collection,
             ])
 
     response = StreamingHttpResponse(

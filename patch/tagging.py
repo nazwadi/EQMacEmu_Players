@@ -6,6 +6,10 @@ these patterns. Migration 0018 added Bug Fixes where the corrected rule (fix, co
 first one (fixed?, corrected?, which missed "fix" and "correct") did not. The importer tags the messages it adds, and the tag_patches command tags any message
 left without tags. Tags are only ever added, so tags an admin removed by hand on a tagged message stay
 removed.
+
+Only patch history is tagged (patches, hotfixes and change notices): a topic says what a change was about, and
+context (news, press releases and developer posts) states no change. Context messages tagged before this rule
+keep their tags.
 """
 import re
 
@@ -42,14 +46,16 @@ def tag_slugs_for(text: str) -> list[str]:
 
 
 def autotag(messages) -> int:
-    """Add the matching tags to each message; returns how many tag links were added."""
-    from patch.models import PatchTag
+    """Add the matching tags to each patch history message, skipping context; returns how many tag links were added."""
+    from patch.models import PATCH_HISTORY, PatchTag, collection_of
 
     tags = {}
     for slug, name in PATCH_TAGS:
         tags[slug], _ = PatchTag.objects.get_or_create(slug=slug, defaults={'name': name})
     added = 0
     for message in messages:
+        if collection_of(message.patch_type) != PATCH_HISTORY:
+            continue
         slugs = tag_slugs_for(message.body_plaintext)
         if slugs:
             message.tags.add(*(tags[slug] for slug in slugs))

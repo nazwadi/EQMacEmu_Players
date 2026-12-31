@@ -4,6 +4,9 @@ The trends page: how many patch messages mention a term in each year, for up to 
 A term is searched exactly as the patch notes page searches it (parse_query and its SQL conditions), so
 quoted phrases and -word mean the same thing on both pages. Each year's count is also given as a share of
 the messages the archive holds for that year, since the archive is much thinner in some years than others.
+
+Only patch history is counted (patches, hotfixes and change notices), both the matches and each year's total, so
+a share is always of the same messages its count is from.
 """
 import math
 from dataclasses import dataclass, field
@@ -14,6 +17,7 @@ from django.db.models import Count
 from django.shortcuts import render
 from django.urls import reverse
 
+from .models import PATCH_HISTORY, collection_sql
 from .search import ParsedQuery, parse_query
 
 MAX_TERMS = 3
@@ -82,11 +86,19 @@ def read_terms(values: list[str]) -> tuple[list[Term], list[str]]:
     return terms, notes
 
 
-def year_counts(query: ParsedQuery) -> dict[int, int]:
-    """How many messages match the query in each year: the patch notes page's conditions, grouped by year."""
+# The messages the page counts: the same for the matches and the totals, so the shares are right
+COUNTED = PATCH_HISTORY
+
+
+def year_counts(query: ParsedQuery, collection: str | None = COUNTED) -> dict[int, int]:
+    """
+    How many messages of the collection match the query in each year: the patch notes page's conditions, grouped
+    by year.
+    """
     from .models import PatchMessage
 
     where_sql, params = query.sql()
+    where_sql += collection_sql(collection)
     with connection.cursor() as cursor:
         cursor.execute(
             f'SELECT patch_year, COUNT(*) FROM {PatchMessage._meta.db_table} WHERE 1=1{where_sql} GROUP BY patch_year',
@@ -95,11 +107,12 @@ def year_counts(query: ParsedQuery) -> dict[int, int]:
         return {year: n for year, n in cursor.fetchall()}
 
 
-def archive_totals() -> dict[int, int]:
-    """How many messages the archive holds for each year."""
+def archive_totals(collection: str | None = COUNTED) -> dict[int, int]:
+    """How many messages of the collection the archive holds for each year."""
     from .models import PatchMessage
 
-    return dict(PatchMessage.objects.values_list('patch_year').annotate(n=Count('id')).order_by())
+    return dict(PatchMessage.objects.in_collection(collection).values_list('patch_year')
+                .annotate(n=Count('id')).order_by())
 
 
 def share(matches: int, total: int) -> float | None:
@@ -286,8 +299,8 @@ def trends(request):
     measure = request.GET.get('show') if request.GET.get('show') in MEASURES else 'share'
     terms, notes = read_terms(values)
     for term in terms:
-        term.counts = year_counts(term.query)
-    totals = archive_totals() if terms else {}
+        term.counts = year_counts(term.query, COUNTED)
+    totals = archive_totals(COUNTED) if terms else {}
     rows = build_rows(terms, totals)
     kept = [t.text for t in terms]
     inputs = (kept + [''] * MAX_TERMS)[:MAX_TERMS]

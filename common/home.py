@@ -1,4 +1,9 @@
-"""Data for the archive homepage: collection sizes, this week's patch history and patch notes per year."""
+"""
+Data for the archive homepage: collection sizes, this week's patch history and patch notes per year.
+
+The patch figures are of patch history only (patches, hotfixes and change notices), not the context kept with it
+(news, press releases and developer posts).
+"""
 import datetime
 import math
 
@@ -42,8 +47,8 @@ def collections(patch_years: dict) -> list:
     entries = [
         {
             "name": "Patch History", "icon": "fa-scroll", "url": reverse("patch:index"),
-            "count": PatchMessage.objects.count(),
-            "blurb": f"Official patch messages and hotfixes, {patch_span}.",
+            "count": PatchMessage.objects.patch_history().count(),
+            "blurb": f"Official patch messages, hotfixes and change notices, {patch_span}.",
         },
         {
             "name": "Items", "icon": "fa-shield-alt", "url": reverse("items:search"),
@@ -109,7 +114,7 @@ def this_week_in_history(today: datetime.date) -> tuple:
              whether every patch shown falls inside the window.
     """
     patches = []
-    for patch in PatchMessage.objects.only("title", "slug", "patch_date", "patch_type", "body_plaintext"):
+    for patch in PatchMessage.objects.patch_history().only("title", "slug", "patch_date", "patch_type", "body_plaintext"):
         day = patch_day(patch.patch_date)
         patches.append((_days_apart(day, today), day, patch))
     patches.sort(key=lambda entry: (entry[0], entry[1]))
@@ -138,7 +143,8 @@ def patch_notes_by_year() -> dict:
     The axis runs from 0 to the busiest year rounded up to a multiple of 10, with a tick at the halfway point;
     each year's "percent" is its bar height on that axis.
     """
-    years = list(PatchMessage.objects.values("patch_year").annotate(count=Count("id")).order_by("patch_year"))
+    years = list(PatchMessage.objects.patch_history().values("patch_year").annotate(count=Count("id"))
+                 .order_by("patch_year"))
     busiest = max((year["count"] for year in years), default=0)
     axis_max = math.ceil(busiest / 10) * 10 if busiest else 0
     for year in years:
@@ -152,7 +158,7 @@ def patch_notes_by_year() -> dict:
 
 def homepage_context(today: datetime.date) -> dict:
     """Everything the homepage template needs."""
-    patch_years = PatchMessage.objects.aggregate(Min("patch_year"), Max("patch_year"))
+    patch_years = PatchMessage.objects.patch_history().aggregate(Min("patch_year"), Max("patch_year"))
     history, history_in_window = this_week_in_history(today)
     return {
         "search_examples": SEARCH_EXAMPLES,

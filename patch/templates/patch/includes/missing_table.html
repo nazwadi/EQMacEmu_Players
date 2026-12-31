@@ -1,0 +1,14 @@
+{% if entries %}<div class="table-scroll"><table class="data-table">
+    <caption class="visually-hidden">{{ caption }}</caption>
+    <thead><tr><th scope="col">Date</th><th scope="col">Message</th><th scope="col">Type</th><th scope="col">Source</th></tr></thead>
+    <tbody>
+        {% for item in entries %}
+            <tr>
+                <td style="white-space: nowrap;">{% if item.date %}{{ item.date|date:"F j, Y" }}{% else %}Undated{% endif %}</td>
+                <td>{{ item.description }}{% if item.translated_from %} <span class="small">(translated from {{ item.translated_from }})</span>{% endif %}{% if item.note %}<div class="small text-secondary">{{ item.note }}</div>{% endif %}</td>
+                <td class="small">{{ item.get_patch_type_display }}</td>
+                <td>{% if item.source_url %}<a href="{{ item.source_url }}" rel="nofollow noopener" target="_blank">{{ item.source_name }}</a>{% else %}{{ item.source_name }}{% endif %}</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table></div>{% else %}<p class="small">None known.</p>{% endif %}
