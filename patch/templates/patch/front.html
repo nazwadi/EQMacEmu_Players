@@ -1,0 +1,90 @@
+{% extends 'patch/base.html' %}
+{% load humanize %}
+{% block title %}EverQuest Patch Archive - {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}EverQuest's patch messages, hotfixes and change notices, with the news, press releases and developer posts around them: by year, topic and source, with where each text was found.{% endblock %}
+{% block extra_meta %}<link rel="canonical" href="{{ canonical_url }}">{% endblock %}
+{% block content %}
+{# The archive's front page: search, then the ways in. Every message is listed on its year's page, not here. #}
+{% include 'patch/includes/index_style.html' %}
+{% include 'patch/includes/listing_style.html' %}
+<div class="container py-4 listing-page front-page">
+    {% include 'patch/includes/search_form.html' %}
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <section class="card h-100" aria-labelledby="front-years">
+                <div class="card-body">
+                    <h2 class="h5" id="front-years">By year</h2>
+                    <p class="small">Each year's page lists all of its messages, in date order: patch history
+                        (patches, hotfixes and change notices) with the context kept beside it (news, press releases
+                        and developer posts), marked.</p>
+                    <table class="listing-table counts-table">
+                        <caption class="visually-hidden">Years and how many messages each has</caption>
+                        <thead>
+                            <tr><th scope="col">Year</th><th scope="col" class="count">Patch history</th><th scope="col" class="count">Context</th><th scope="col" class="count">Messages</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for row in years %}
+                                <tr>
+                                    <th scope="row"><a href="{% url 'patch:year' year=row.year %}">{{ row.year }}</a></th>
+                                    <td class="count">{{ row.history }}</td>
+                                    <td class="count">{{ row.context }}</td>
+                                    <td class="count">{{ row.count }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr><td colspan="4">No messages yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    <p class="small mt-2 mb-0">{{ total|intcomma }} messages in all: {{ history|intcomma }} patch
+                        history, {{ context|intcomma }} context.</p>
+                </div>
+            </section>
+        </div>
+        <div class="col-lg-5">
+            <section class="card mb-4" aria-labelledby="front-topics">
+                <div class="card-body">
+                    <h2 class="h5" id="front-topics">By topic</h2>
+                    <ul class="list-inline mb-2">
+                        {% for tag in browse_tags %}
+                            <li class="list-inline-item"><a href="{% url 'patch:tag' slug=tag.slug %}">{{ tag.name }}</a> <span class="small text-muted">({{ tag.count }})</span></li>
+                        {% endfor %}
+                    </ul>
+                    <p class="small mb-0"><a href="{% url 'patch:topics' %}">How topics are assigned</a></p>
+                </div>
+            </section>
+            <section class="card mb-4" aria-labelledby="front-sources">
+                <div class="card-body">
+                    <h2 class="h5" id="front-sources">By source</h2>
+                    <p class="small">The source credited on a message is the earliest copy of its text found.</p>
+                    <ul class="list-unstyled mb-2">
+                        {% for row in browse_sources %}
+                            <li><a href="{{ row.url }}">{{ row.name }}</a> <span class="small text-muted">({{ row.count }})</span></li>
+                        {% endfor %}
+                    </ul>
+                    <p class="small mb-0"><a href="{% url 'patch:coverage' %}">Sources and coverage</a></p>
+                </div>
+            </section>
+            <section class="card" aria-labelledby="front-more">
+                <div class="card-body">
+                    <h2 class="h5" id="front-more">More</h2>
+                    <ul class="mb-0">
+                        <li><a href="{% url 'patch:coverage' %}">Coverage</a>: messages per month, gaps and messages known to be missing</li>
+                        <li><a href="{% url 'patch:trends' %}">Trends</a>: how often a word or phrase appears, year by year</li>
+                        <li><a href="{% url 'patch:feed' %}">RSS feed</a> of the latest patch history, and of <a href="{% url 'patch:feed_changes' %}">messages added or corrected</a></li>
+                        <li>Download everything: <a download href="{% url 'patch:export_json' %}">JSON</a> or <a download href="{% url 'patch:export_csv' %}">CSV</a></li>
+                    </ul>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <section class="card mt-4" aria-labelledby="front-latest">
+        <div class="card-body">
+            <h2 class="h5" id="front-latest">The latest {{ latest|length }} messages</h2>
+            <p class="small">The most recent dates in the archive, newest first.</p>
+            {% include 'patch/includes/listing_table.html' with rows=latest caption="The latest messages, newest first" %}
+        </div>
+    </section>
+</div>
+{% endblock %}

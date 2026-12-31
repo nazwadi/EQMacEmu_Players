@@ -29,19 +29,33 @@
     .listing-table tr.is-context td:first-child { box-shadow: inset 3px 0 0 var(--border-color); }
     .listing-table .context-label { font-style: italic; }
     .listing-page.hide-context tr.is-context { display: none; }
+    /* Month headings on a year's page, and the row of months to jump by */
+    .listing-page h2.month-heading { scroll-margin-top: calc(var(--navbar-height, 84px) + 1rem); }
+    .month-jump { line-height: 1.9; }
+    /* EverQuest's release, between the last message dated before it and the first after */
+    .listing-table tr.release-mark td {
+        background: var(--bg-tertiary); border-top: 2px solid var(--accent-color);
+        border-bottom: 2px solid var(--accent-color); color: var(--text-primary); padding: 0.6rem 0.75rem;
+    }
+    .listing-table tr.release-mark strong { color: var(--accent-color); }
+    .listing-table .release-source { display: block; font-size: 0.85rem; color: var(--text-secondary); }
+    /* A jump to the release day's first row shows the release line above it too */
+    .listing-table tr.release-mark + tr[id] { scroll-margin-top: calc(var(--navbar-height, 84px) + 7rem); }
+    @media (max-width: 575.98px) { .listing-table tr.release-mark + tr[id] { scroll-margin-top: calc(var(--navbar-height, 84px) + 11rem); } }
     /* Phones: four columns don't fit (the table ran off the screen and cut off the Source column), so each row
-       becomes a block: the title, then date, type and source in a muted line. The markup stays a table */
+       becomes a block: the title, then date, type and source in a muted line. The markup stays a table. Tables of counts (by year) fit, so
+       they stay tables */
     @media (max-width: 575.98px) {
-        .listing-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-        .listing-table tr { display: flex; flex-wrap: wrap; column-gap: 0.5rem; padding: 0.5rem 0.25rem;
+        .listing-table:not(.counts-table) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+        .listing-table:not(.counts-table) tr { display: flex; flex-wrap: wrap; column-gap: 0.5rem; padding: 0.5rem 0.25rem;
                             border-bottom: 1px solid var(--border-color); }
-        .listing-table th, .listing-table td { display: block; padding: 0; border-bottom: 0; }
-        .listing-table td:nth-child(2) { order: -1; flex: 0 0 100%; margin-bottom: 0.15rem; }
-        .listing-table td.date, .listing-table td.type, .listing-table td.source { font-size: 0.8rem;
+        .listing-table:not(.counts-table) th, .listing-table:not(.counts-table) td { display: block; padding: 0; border-bottom: 0; }
+        .listing-table:not(.counts-table) td:nth-child(2) { order: -1; flex: 0 0 100%; margin-bottom: 0.15rem; }
+        .listing-table:not(.counts-table) td.date, .listing-table:not(.counts-table) td.type, .listing-table:not(.counts-table) td.source { font-size: 0.8rem;
                                                                                     color: var(--text-secondary); }
-        .listing-table td.type::before, .listing-table td.source::before { content: "·"; margin-right: 0.5rem; }
-        .listing-table td.source { overflow-wrap: anywhere; }
-        .listing-table tr.is-context td:first-child { box-shadow: none; }
-        .listing-table tr.is-context { box-shadow: inset 3px 0 0 var(--border-color); padding-left: 0.6rem; }
+        .listing-table:not(.counts-table) td.type::before, .listing-table:not(.counts-table) td.source::before { content: "·"; margin-right: 0.5rem; }
+        .listing-table:not(.counts-table) td.source { overflow-wrap: anywhere; }
+        .listing-table:not(.counts-table) tr.is-context td:first-child { box-shadow: none; }
+        .listing-table:not(.counts-table) tr.is-context { box-shadow: inset 3px 0 0 var(--border-color); padding-left: 0.6rem; }
     }
 </style>

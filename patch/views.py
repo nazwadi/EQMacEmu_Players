@@ -25,7 +25,8 @@ from .models import Comment
 from datetime import datetime, timedelta, timezone as dt_timezone
 from .forms import CommentForm
 from .citation import citations, page_url, site_url
-from .listing import date_anchor, listed_sources, listed_tags, listed_years, source_link, source_page_keys
+from .listing import (date_anchor, listed_messages, listed_sources, listed_tags, listed_years, message_rows,
+                      source_link, source_page_keys)
 from .search import NO_SOURCE, TRANSLATED, search_patches, source_filter
 from .tagging import PATCH_TAGS, tag_keywords
 from .utils import patch_day
@@ -293,6 +294,11 @@ def index(request):
             'noindex': True,
             **scope_context,
         })
+    elif not is_index_variant(request):
+        return front_page(request, {
+            'is_search': False, 'sort': sort, 'all_tags': all_tags, 'active_tag': '', 'active_source': '',
+            'active_copy': '', 'date_range': date_range(), **scope_context,
+        })
     else:
         # Get patches grouped by year
         patches_qs = (
@@ -378,6 +384,32 @@ def index(request):
             'canonical_url': None if variant else site_url(reverse('patch:index')),
             **scope_context,
         })
+
+
+LATEST_ON_FRONT_PAGE = 20
+
+
+def front_page(request, form_context: dict):
+    """
+    /patch/ with no search or filter: the archive's front page. The search form, every year with its counts, the
+    latest messages, the topics and sources, and the rest of the archive's pages. Every message is reached through
+    the year, topic and source pages at their fixed addresses; this page no longer lists them all.
+    """
+    latest_ids = list(listed_messages().reverse().values_list('pk', flat=True)[:LATEST_ON_FRONT_PAGE])
+    latest = message_rows(PatchMessage.objects.filter(pk__in=latest_ids)
+                          .order_by('-patch_date', '-patch_number_this_date'))
+    years = listed_years()
+    return render(request, 'patch/front.html', {
+        **form_context,
+        'years': years,
+        'total': sum(row['count'] for row in years),
+        'history': sum(row['history'] for row in years),
+        'context': sum(row['context'] for row in years),
+        'latest': latest,
+        'browse_tags': listed_tags(),
+        'browse_sources': [{**row, 'url': source_link(row['name'], row['key'])} for row in listed_sources()],
+        'canonical_url': site_url(reverse('patch:index')),
+    })
 
 
 def view_patch_message(request, slug: str):

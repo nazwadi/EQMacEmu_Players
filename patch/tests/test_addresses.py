@@ -144,6 +144,8 @@ class IndexViewTests(SimpleTestCase):
             mock.patch.object(views, 'credited_source_counts', return_value=[]),
             mock.patch.object(views, 'date_range', return_value={'first': '', 'last': ''}),
             mock.patch.object(views, 'search_patches'),
+            mock.patch.object(views, 'listed_messages'),
+            mock.patch.object(views, 'message_rows', return_value=[]),
             mock.patch.object(views, 'render', return_value=HttpResponse()),
         ]
         for patcher in patchers:
@@ -155,7 +157,7 @@ class IndexViewTests(SimpleTestCase):
 
     def test_the_plain_page_is_its_own_canonical(self):
         context = self.context()
-        self.assertFalse(context['noindex'])
+        self.assertEqual(views.render.call_args.args[1], 'patch/front.html')
         self.assertEqual(context['canonical_url'], SITE + '/patch/')
 
     def test_other_parameters_keep_the_canonical(self):

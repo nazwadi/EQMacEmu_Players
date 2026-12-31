@@ -180,11 +180,42 @@ def row(slug, patch_type='patch'):
 
 @override_settings(SITE_URL=SITE + '/')
 class ListingTests(SimpleTestCase):
-    def year_page(self, rows):
+    def year_page(self, rows, mark=None):
         with mock.patch.object(listing, 'listed_years', return_value=[{'year': 1999, 'count': len(rows)}]), \
                 mock.patch.object(listing, 'listed_messages'), \
+                mock.patch.object(listing, 'release_mark', return_value=mark), \
                 mock.patch.object(listing, 'message_rows', return_value=list(rows)):
             return listing.year(request('/patch/year/1999/'), 1999).content.decode()
+
+    def mark(self):
+        return {**listing.RELEASE, 'source': SimpleNamespace(slug='2007-03-14-1', title='March 14, 2007')}
+
+    def test_months_have_headings_with_ids(self):
+        html = self.year_page([row('1999-03-01-1'), row('1999-03-20-1'), row('1999-04-02-1')])
+        self.assertIn('<h2 id="m-1999-03" class="month-heading">March 1999', html)
+        self.assertIn('<h2 id="m-1999-04" class="month-heading">April 1999', html)
+        self.assertIn('<a href="#m-1999-04">April 1999</a>', html)
+
+    def test_the_release_line_sits_above_the_first_message_on_or_after_it(self):
+        html = self.year_page([row('1999-03-11-1'), row('1999-03-16-1'), row('1999-03-20-1')], self.mark())
+        self.assertEqual(html.count('class="release-mark"'), 1)
+        self.assertLess(html.index('Message 1999-03-11-1'), html.index('class="release-mark"'))
+        self.assertLess(html.index('class="release-mark"'), html.index('Message 1999-03-16-1'))
+        self.assertIn("March 16, 1999: EverQuest's release.", html)
+        self.assertIn('Messages above this line are dated before it.', html)
+        self.assertIn('On March 16, 2007, EverQuest will celebrate its 8th Anniversary.', html)
+        self.assertIn('href="/patch/view/2007-03-14-1"', html)
+        self.assertNotIn('beta', html.lower())  # only the dates are known to be before release
+
+    def test_no_release_line_unless_the_release_falls_among_the_rows(self):
+        self.assertNotIn('class="release-mark"', self.year_page([row('1999-04-01-1'), row('1999-05-01-1')], self.mark()))
+        self.assertNotIn('class="release-mark"', self.year_page([row('1999-03-11-1'), row('1999-03-16-1')]))  # no source
+
+    def test_the_release_mark_needs_its_source_on_the_site(self):
+        with mock.patch.object(listing.PatchMessage, 'objects') as objects:
+            objects.filter.return_value.only.return_value.first.return_value = None
+            self.assertIsNone(listing.release_mark())
+            objects.filter.assert_called_once_with(slug='2007-03-14-1')
 
     def test_one_table_with_both_collections_and_their_counts(self):
         html = self.year_page([row('1999-03-01-1'), row('1999-03-02-1', 'developer_post'),
@@ -212,7 +243,8 @@ class ListingTests(SimpleTestCase):
 
     def test_the_years_page_gives_both_counts(self):
         with mock.patch.object(listing, 'listed_years', return_value=[
-                {'year': 1999, 'count': 3, 'history': 2, 'context': 1}]):
+                {'year': 1999, 'count': 3, 'history': 2, 'context': 1}]), \
+                mock.patch.object(listing, 'release_mark', return_value=None):
             html = listing.years(request('/patch/year/')).content.decode()
         self.assertIn('3 messages in all: 2 patch history, 1 context.', html)
 
@@ -305,6 +337,8 @@ class IndexTests(SimpleTestCase):
             mock.patch.object(views, 'credited_source_counts', return_value=[]),
             mock.patch.object(views, 'date_range', return_value={'first': '', 'last': ''}),
             mock.patch.object(views, 'search_patches'),
+            mock.patch.object(views, 'listed_messages'),
+            mock.patch.object(views, 'message_rows', return_value=[]),
             mock.patch.object(views, 'render', return_value=HttpResponse()),
         ]
         for patcher in patchers:
@@ -314,13 +348,19 @@ class IndexTests(SimpleTestCase):
         views.index(request(f'/patch/?{query}'))
         return views.render.call_args.args[2]
 
-    def test_the_list_is_patch_history_by_default(self):
+    def test_the_front_page_lists_only_the_latest(self):
         context = self.context()
+        self.assertEqual(views.render.call_args.args[1], 'patch/front.html')
+        views.PatchMessage.objects.in_collection.assert_not_called()  # no longer every message
+        views.listed_messages.return_value.reverse.return_value.values_list.return_value.__getitem__\
+            .assert_called_once_with(slice(None, views.LATEST_ON_FRONT_PAGE))
+        self.assertEqual(context['scope'], 'history')
+
+    def test_a_filtered_list_is_patch_history_by_default(self):
+        context = self.context('tag=spells')
         views.PatchMessage.objects.in_collection.assert_called_once_with(PATCH_HISTORY)
         views.credited_source_counts.assert_called_once_with(PATCH_HISTORY)
         self.assertEqual(context['scope'], 'history')
-        self.assertFalse(context['noindex'])
-        self.assertEqual(context['export_query'], 'collection=history')  # what the page lists, not both collections
 
     def test_the_other_scopes(self):
         context = self.context('scope=context')
@@ -354,10 +394,10 @@ class IndexTests(SimpleTestCase):
 
     def test_the_template_has_the_selector_and_the_rule(self):
         from django.template.loader import get_template
-        source = get_template('patch/index.html').template.source
+        source = get_template('patch/includes/search_form.html').template.source
         self.assertIn('<select class="form-select" id="scope" name="scope"', source)
         self.assertIn('{{ collection_rule }}', source)
-        self.assertIn('aria-labelledby="scope-filter-label"', source)
+        self.assertIn('aria-labelledby="scope-filter-label"', get_template('patch/index.html').template.source)
 
 
 class MessagePageTests(SimpleTestCase):

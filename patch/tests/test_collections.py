@@ -438,3 +438,19 @@ class ReclassifyMigrationTests(SimpleTestCase):
     def test_it_runs_after_the_history_links_are_limited(self):
         self.assertIn(('patch', '0075_collections_and_timestamps'), reclassify.Migration.dependencies)
         self.assertIn(('items', '0007_patch_history_only'), reclassify.Migration.dependencies)
+
+
+class BanNoticeTests(SimpleTestCase):
+    """Migration 0078: the October 29, 1999 ban notice is news, by the collection rule."""
+
+    def test_it_moves_the_ban_notice_to_news_only(self):
+        ban = importlib.import_module('patch.migrations.0078_ban_notice_is_news')
+        self.assertEqual(ban.MOVES, [('1999-10-29-1', 'patch', '4254298e4e0b', 'news')])
+        self.assertIs(ban.reclassify, reclassify)  # 0076's guarded move
+
+    def test_the_fingerprint_is_of_the_text_as_it_is(self):
+        text = ('Today several people were banned for using "Hack" programs and attempting to cheat in EverQuest. '
+                'This sort of activity will not be tolerated in EverQuest. We won\'t have mercy on people who try and '
+                'cheat. There will be no exceptions. When you are caught, you will be banned on the first offense.'
+                '\r\n\r\n- The EverQuest Team')
+        self.assertEqual(reclassify.fingerprint(text), '4254298e4e0b')

@@ -1,5 +1,5 @@
 {% extends 'patch/base.html' %}
-{% block title %}How topics are assigned - Patch History - {{ SITE_NAME }}{% endblock %}
+{% block title %}How topics are assigned - Patch Archive - {{ SITE_NAME }}{% endblock %}
 {% block meta_description %}How the patch notes' topic tags are assigned automatically, and the words each topic looks for.{% endblock %}
 {% block content %}
 <style>
@@ -28,7 +28,7 @@
 <div class="container py-4 topics-page">
     <div class="card">
         <div class="card-body">
-            <p class="small mb-2"><a href="{% url 'patch:index' %}">&larr; Patch History</a></p>
+            <p class="small mb-2"><a href="{% url 'patch:index' %}">&larr; Patch Archive</a></p>
             <h1 class="h4 mb-3">How topics are assigned</h1>
             <p>
                 Topics are assigned automatically, not by a person reading each message. A message gets a topic

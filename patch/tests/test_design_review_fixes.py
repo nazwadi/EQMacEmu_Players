@@ -62,12 +62,12 @@ class TemplateTests(SimpleTestCase):
         self.assertIn('{% block title %}', self.read('index.html'))
 
     def test_the_search_form_keeps_the_topic_and_source_filters(self):
-        index = self.read('index.html')
+        index = self.read('includes/search_form.html')
         for name in ('tag', 'source', 'copy'):
             self.assertIn(f'<input type="hidden" name="{name}"', index)
 
     def test_the_source_filter_waits_for_its_button(self):
-        index = self.read('index.html')
+        index = self.read('includes/search_form.html')
         self.assertNotIn('onchange="this.form.submit()"', index)
 
     def test_without_javascript_only_one_browse_view_shows(self):

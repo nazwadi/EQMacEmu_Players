@@ -1,5 +1,5 @@
 {% extends 'patch/base.html' %}
-{% block title %}Patch messages by year - Patch History - {{ SITE_NAME }}{% endblock %}
+{% block title %}Patch messages by year - Patch Archive - {{ SITE_NAME }}{% endblock %}
 {% block meta_description %}Every year of EverQuest patch messages in the archive, with how many messages each has.{% endblock %}
 {% block extra_meta %}<link rel="canonical" href="{{ canonical_url }}">{% endblock %}
 {% block content %}
@@ -7,12 +7,19 @@
 <div class="container py-4 listing-page">
     <div class="card">
         <div class="card-body">
-            <p class="small mb-2"><a href="{% url 'patch:index' %}">&larr; Patch History</a></p>
+            <p class="small mb-2"><a href="{% url 'patch:index' %}">&larr; Patch Archive</a></p>
             <h1 class="h4 mb-3">Patch messages by year</h1>
             <p>Each year's page lists all of its messages on one page, in date order: patch history (patches,
                 hotfixes and change notices) and the context kept with it (news, press releases and developer
                 posts), marked.</p>
-            <table class="listing-table mt-3">
+            {% if release %}
+                <p class="small">EverQuest was released on {{ release.day|date:"F j, Y" }}, and
+                    {{ release.before }} messages are dated before then; the
+                    <a href="{% url 'patch:year' year=release.day.year %}">{{ release.day.year }} page</a> marks the
+                    date. The date: &ldquo;{{ release.source_quote }}&rdquo;
+                    (<a href="{% url 'patch:view' slug=release.source.slug %}">{{ release.source.title }}</a>)</p>
+            {% endif %}
+            <table class="listing-table counts-table mt-3">
                 <caption class="visually-hidden">Years and how many messages each has</caption>
                 <thead>
                     <tr><th scope="col">Year</th><th scope="col" class="count">Patch history</th><th scope="col" class="count">Context</th><th scope="col" class="count">Messages</th></tr>

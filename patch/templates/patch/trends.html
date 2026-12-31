@@ -1,5 +1,5 @@
 {% extends 'patch/base.html' %}
-{% block title %}{% if terms %}{% for term in terms %}{{ term.text }}{% if not forloop.last %}, {% endif %}{% endfor %} - {% endif %}Trends - Patch History - {{ SITE_NAME }}{% endblock %}
+{% block title %}{% if terms %}{% for term in terms %}{{ term.text }}{% if not forloop.last %}, {% endif %}{% endfor %} - {% endif %}Trends - Patch Archive - {{ SITE_NAME }}{% endblock %}
 {% block meta_description %}How many of the archive's EverQuest patch messages mention a word or phrase in each year, as a count and as a share of that year's messages.{% endblock %}
 {% block extra_css %}
 <style>
@@ -82,7 +82,7 @@
 <div class="container py-4 trends-page">
     <div class="card">
         <div class="card-body">
-            <p class="small mb-2"><a href="{% url 'patch:index' %}">&larr; Patch History</a></p>
+            <p class="small mb-2"><a href="{% url 'patch:index' %}">&larr; Patch Archive</a></p>
             <h1 class="h4 mb-3">Trends</h1>
             <p>
                 How many messages mention a word or phrase in each year, for up to three terms at once.
@@ -103,7 +103,7 @@
                 </div>
             </form>
             <p id="trend-help" class="form-text mb-3">
-                Each box is searched the way the Patch History search works: all words must appear,
+                Each box is searched the way the patch archive's search works: all words must appear,
                 <code>"feign death"</code> finds the exact phrase and <code>-word</code> leaves out messages with
                 that word. Fill in a second or third box to compare terms.
             </p>

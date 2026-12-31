@@ -1,5 +1,5 @@
 {% extends 'patch/base.html' %}
-{% block title %}Coverage and sources - Patch History - {{ SITE_NAME }}{% endblock %}
+{% block title %}Coverage and sources - Patch Archive - {{ SITE_NAME }}{% endblock %}
 {% block meta_description %}How much of EverQuest's patch history the archive holds: messages per month, long gaps, messages known to be missing, and where the text came from.{% endblock %}
 {% block content %}
 <style>
@@ -44,7 +44,7 @@
 <div class="container py-4 coverage-page">
     <div class="card">
         <div class="card-body">
-            <p class="small mb-2"><a href="{% url 'patch:index' %}">&larr; Patch History</a></p>
+            <p class="small mb-2"><a href="{% url 'patch:index' %}">&larr; Patch Archive</a></p>
             <h1 class="h4 mb-3">Coverage and sources</h1>
             <p>
                 The archive holds {{ total }} patch history messages (patches, hotfixes and change
@@ -87,7 +87,8 @@
                                 {% for m in row.months %}
                                     <td>
                                         {% if m.count %}
-                                            <a class="lvl-{{ m.level }}" href="{% url 'patch:index' %}?start_date={{ m.start|date:'Y-m-d' }}&amp;end_date={{ m.end|date:'Y-m-d' }}"
+                                            {# The month on its year's page (a fixed address), not a search #}
+                                            <a class="lvl-{{ m.level }}" href="{% if row.has_page %}{% url 'patch:year' year=row.year %}#m-{{ m.start|date:'Y-m' }}{% else %}{% url 'patch:index' %}?start_date={{ m.start|date:'Y-m-d' }}&amp;end_date={{ m.end|date:'Y-m-d' }}{% endif %}"
                                                title="{{ m.name }} {{ row.year }}: {{ m.count }} message{{ m.count|pluralize }}">{{ m.count }}</a>
                                         {% else %}
                                             <span class="lvl-0"><span class="visually-hidden">none</span></span>

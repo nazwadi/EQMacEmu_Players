@@ -1,0 +1,485 @@
+{# The search page's styles, shared by the front page (patch/front.html) and the search page (patch/index.html) #}
+<style>
+    /* Dark theme integration */
+    .container.py-4 {
+        background-color: var(--bg-primary);
+    }
+
+    /* Cards styling to match dark theme */
+    .card {
+        background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%) !important;
+        border: 2px solid var(--border-color) !important;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+        border-radius: 8px !important;
+    }
+
+    .card-title {
+        color: var(--accent-color) !important;
+        font-weight: bold !important;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5) !important;
+    }
+
+    .card-body {
+        background: transparent !important;
+        color: var(--text-primary) !important;
+    }
+
+    /* Form elements */
+    .form-control {
+        background-color: var(--bg-tertiary) !important;
+        border: 1px solid var(--border-color) !important;
+        color: var(--text-primary) !important;
+        border-radius: 6px !important;
+    }
+
+    .form-control:focus {
+        background-color: var(--bg-secondary) !important;
+        border-color: var(--accent-color) !important;
+        color: var(--text-primary) !important;
+        box-shadow: 0 0 0 0.25rem rgba(252, 199, 33, 0.25) !important;
+    }
+
+    .form-control::placeholder {
+        color: var(--text-muted) !important;
+    }
+
+    .form-label {
+        color: var(--text-secondary) !important;
+        font-weight: 500 !important;
+    }
+
+    /* Buttons */
+    .btn-primary {
+        background: linear-gradient(135deg, var(--accent-color) 0%, #d4a928 100%) !important;
+        border: 2px solid var(--accent-color) !important;
+        color: var(--bg-dark) !important;
+        font-weight: bold !important;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
+        border-radius: 6px !important;
+        transition: all 0.3s ease !important;
+    }
+
+    .btn-primary:hover {
+        background: linear-gradient(135deg, #d4a928 0%, var(--hover-color) 100%) !important;
+        border-color: #d4a928 !important;
+        transform: translateY(-1px) !important;
+        box-shadow: 0 4px 15px rgba(252, 199, 33, 0.4) !important;
+    }
+
+    .btn-outline-primary {
+        color: var(--accent-color) !important;
+        border-color: var(--accent-color) !important;
+        background-color: transparent !important;
+        border-radius: 4px !important;
+        font-weight: 500 !important;
+        transition: all 0.2s ease !important;
+    }
+
+    .btn-outline-primary:hover {
+        background-color: var(--accent-color) !important;
+        border-color: var(--accent-color) !important;
+        color: var(--bg-dark) !important;
+        font-weight: bold !important;
+    }
+
+    .btn-outline-primary.active {
+        background-color: var(--accent-color) !important;
+        border-color: var(--accent-color) !important;
+        color: var(--bg-dark) !important;
+        font-weight: bold !important;
+    }
+
+    .btn-outline-secondary {
+        color: var(--text-secondary) !important;
+        border-color: var(--border-color) !important;
+        background-color: transparent !important;
+        border-radius: 4px !important;
+    }
+
+    /* Search results: downloads grouped in their own box, kept apart from clearing the search */
+    .results-actions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .results-download {
+        display: flex; align-items: center; gap: 0.5rem;
+        padding: 0.3rem 0.3rem 0.3rem 0.75rem;
+        border: 1px solid var(--border-color); border-radius: 6px; background-color: var(--bg-tertiary);
+    }
+    .results-download-label { font-size: 0.8rem; color: var(--text-secondary); }
+    .results-divider { width: 1px; align-self: stretch; background-color: var(--border-color); }
+    .results-clear { color: var(--link-color) !important; background: transparent; border: 0; padding-left: 0; padding-right: 0; }
+    .results-clear:hover, .results-clear:focus-visible { color: var(--text-primary) !important; text-decoration: underline; }
+    .btn-outline-secondary:hover {
+        background-color: var(--border-color) !important;
+        border-color: var(--border-color) !important;
+        color: var(--text-primary) !important;
+        font-weight: bold !important;
+    }
+
+    /* Badges */
+    .badge.bg-secondary {
+        background: linear-gradient(135deg, var(--bg-content) 0%, var(--bg-tertiary) 100%) !important;
+        color: var(--text-primary) !important;
+        border: 1px solid var(--border-color) !important;
+        font-weight: bold !important;
+    }
+
+    /* Text colors */
+    .text-muted {
+        color: var(--text-muted) !important;
+    }
+
+    .text-decoration-none {
+        color: #d4b866 !important;
+        transition: all 0.2s ease !important;
+    }
+
+    .text-decoration-none:hover {
+        color: var(--accent-color) !important;
+        text-shadow: 0 0 8px rgba(252, 199, 33, 0.5) !important;
+    }
+
+    /* Border utilities */
+    .border-bottom {
+        border-bottom-color: var(--border-light) !important;
+    }
+
+    /* Improved Patch Database Layout */
+    .patch-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+
+    .patch-card-content {
+        height: fit-content;
+        transition: all 0.3s ease;
+    }
+
+    .patch-card-content:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.8) !important;
+        border-color: var(--accent-brown-primary) !important;
+    }
+
+    .patch-title-link {
+        font-size: 0.9rem;
+        font-weight: 600;
+        line-height: 1.3;
+        display: block;
+        margin-bottom: 0.5rem;
+        transition: all 0.2s ease;
+    }
+
+    .patch-meta {
+        font-size: 0.8rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .patch-preview-text {
+        font-size: 0.75rem;
+        line-height: 1.4;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    /* A search excerpt is already cut around its match, so show all of it: clamping hid the match */
+    .patch-preview-text.search-excerpt {
+        display: block;
+        overflow: visible;
+    }
+
+    /* Unified View Toggle */
+    .view-controls {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+    }
+
+    .view-selector {
+        display: flex;
+        gap: 0.25rem;
+        background: var(--bg-tertiary);
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        padding: 0.25rem;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .view-option {
+        padding: 0.5rem 0.75rem;
+        border-radius: 4px;
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+    }
+
+    .view-option.active {
+        background: var(--accent-color) !important;
+        color: var(--bg-dark) !important;
+        font-weight: bold !important;
+    }
+
+    /* Sticky Year Navigation */
+    /* The year bar sticks just under the navbar and is one row that scrolls sideways, so it stays short on every
+       width (wrapped, it took over half a phone screen). The year headers stick just under it: both offsets come
+       from the measured heights (--navbar-height from base.js, --year-nav-height from the script below) */
+    .year-nav-sticky {
+        position: sticky;
+        top: var(--navbar-height, 84px);
+        z-index: 100;
+        padding: 0.5rem 1rem;
+        margin: -1rem -1rem 1rem -1rem;
+        border-radius: 6px;
+        background: var(--bg-tertiary) !important;
+        border: 1px solid var(--border-color) !important;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4) !important;
+    }
+
+    .year-nav-list {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 0.5rem;
+        overflow-x: auto;
+        scrollbar-width: thin;
+        padding-bottom: 0.25rem;
+    }
+
+    .year-nav-btn {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+
+    .year-nav-btn {
+        padding: 0.4rem 0.8rem;
+        border-radius: 4px;
+        font-size: 0.8rem;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        position: relative;
+        color: var(--accent-color) !important;
+        border: 1px solid var(--accent-color) !important;
+        background: transparent !important;
+    }
+
+    .year-nav-btn:hover {
+        background-color: var(--accent-color) !important;
+        color: var(--bg-dark) !important;
+    }
+
+    .year-nav-btn.active {
+        background-color: var(--accent-color) !important;
+        color: var(--bg-dark) !important;
+        font-weight: bold !important;
+    }
+
+    .year-nav-btn.active::after {
+        content: '';
+        position: absolute;
+        bottom: -2px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80%;
+        height: 2px;
+        background: var(--accent-color);
+        border-radius: 1px;
+    }
+
+    /* Improved Year Sections */
+    .year-group {
+        margin-bottom: 2rem;
+        scroll-margin-top: calc(var(--navbar-height, 84px) + var(--year-nav-height, 56px) + 0.5rem);
+    }
+
+    /* A card reached with Tab scrolls into view below both sticky bars, not behind them */
+    #browse-cards .patch-card-content,
+    #browse-cards .compact-patch-item {
+        scroll-margin-top: calc(var(--navbar-height, 84px) + var(--year-nav-height, 56px) + 4rem);
+    }
+
+    .year-group-header {
+        padding: 0.75rem 1rem;
+        margin-bottom: 1rem;
+        border-radius: 6px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: sticky;
+        top: calc(var(--navbar-height, 84px) + var(--year-nav-height, 56px));
+        z-index: 99;
+        background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--accent-brown-light) 100%) !important;
+        border: 1px solid var(--border-color) !important;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4) !important;
+    }
+
+    .year-group-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin: 0;
+        color: var(--accent-color) !important;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5) !important;
+    }
+
+    .year-patch-count {
+        padding: 0.25rem 0.5rem;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        background: rgba(123, 113, 74, 0.3) !important;
+        border: 1px solid var(--border-color) !important;
+        color: var(--text-primary) !important;
+    }
+
+    /* Compact layout for year view */
+    .year-compact-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 0.75rem;
+    }
+
+    .compact-patch-item {
+        padding: 0.75rem;
+        border-radius: 4px;
+        border-left: 3px solid var(--accent-brown-primary);
+        transition: all 0.2s ease;
+        position: relative;
+        background: var(--bg-content) !important;
+        border: 1px solid var(--border-light) !important;
+    }
+
+    .compact-patch-item:hover {
+        transform: translateX(3px);
+        background: var(--accent-brown-light) !important;
+        border-color: var(--border-color) !important;
+    }
+
+    .compact-patch-title {
+        font-size: 0.85rem;
+        font-weight: 500;
+        display: block;
+        margin-bottom: 0.25rem;
+        line-height: 1.3;
+        color: #d4b866 !important;
+        transition: all 0.2s ease;
+    }
+
+    .compact-patch-title:hover {
+        color: var(--accent-color) !important;
+    }
+
+    .compact-patch-date {
+        font-size: 0.75rem;
+        opacity: 0.8;
+        color: var(--text-secondary) !important;
+    }
+
+    /* Search highlighting */
+    mark, .highlight, .highlighted {
+        background-color: var(--accent-color) !important;
+        color: var(--bg-dark) !important;
+        padding: 0.1em 0.2em !important;
+        border-radius: 2px !important;
+        font-weight: bold !important;
+    }
+
+    /* Alternative highlighting patterns Django might use */
+    span[style*="background"],
+    .search-highlight,
+    em.highlight {
+        background-color: var(--accent-color) !important;
+        color: var(--bg-dark) !important;
+        padding: 0.1em 0.2em !important;
+        border-radius: 2px !important;
+        font-weight: bold !important;
+        font-style: normal !important;
+        text-shadow: none !important;
+    }
+
+    /* Simplified stats */
+    .quick-stats {
+        display: flex;
+        gap: 1.5rem;
+        align-items: center;
+        font-size: 0.9rem;
+        opacity: 0.8;
+        color: var(--text-secondary) !important;
+    }
+
+    .stat-value {
+        font-weight: 600;
+        color: var(--accent-color) !important;
+    }
+
+    /* Mobile responsive */
+    @media (max-width: 768px) {
+        .patch-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .year-compact-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .view-controls {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 0.75rem;
+        }
+
+        .quick-stats {
+            flex-direction: column;
+            gap: 0.5rem;
+            align-items: flex-start;
+        }
+    }
+
+    /* Hide elements based on current view */
+    .view-grid .compact-only { display: none; }
+    .view-compact .grid-only { display: none; }
+
+    /* Tag filter strip */
+    .tag-filter-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        align-items: center;
+    }
+
+    .tag-filter-label { font-size: 0.8rem; color: var(--text-secondary); margin-right: 0.25rem; }
+    .tag-filter-how { font-size: 0.8rem; color: var(--link-color) !important; margin-left: 0.5rem; }
+    .tag-filter-how:hover, .tag-filter-how:focus-visible { color: var(--text-primary) !important; }
+
+    .tag-filter-btn {
+        display: inline-block;
+        padding: 0.3rem 0.7rem;
+        border-radius: 4px;
+        font-size: 0.8rem;
+        font-weight: 500;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        color: var(--text-secondary) !important;
+        border: 1px solid var(--border-color);
+        background: var(--bg-tertiary);
+    }
+
+    .tag-filter-btn:hover {
+        color: var(--accent-color) !important;
+        border-color: var(--accent-color);
+        background: var(--bg-secondary);
+    }
+
+    .context-label { font-style: italic; }
+
+    .tag-filter-btn.active {
+        color: var(--bg-dark) !important;
+        background: var(--accent-color);
+        border-color: var(--accent-color);
+        font-weight: 700;
+    }
+</style>

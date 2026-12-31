@@ -25,12 +25,10 @@
     text-decoration-color: currentColor;
 }
 
-/* Headings: every page title the same, in the site's serif and gold, and section headings gold */
+/* Headings: page titles and section headings gold. Titles keep the site's display typeface (Menuetto, from main.css)
+   by the owner's choice */
 .container h1, .container .card-body h1 {
-    font-family: Georgia, 'Times New Roman', serif;
-    letter-spacing: normal;
     color: var(--accent-color) !important;
-    font-weight: 600;
 }
 
 .patch-index-title {

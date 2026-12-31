@@ -12,6 +12,7 @@ added, and never changed after). A source credited on a message with no profile 
 the search page's ?source= filter instead, and sources_without_pages() names it (manage.py check --database
 default reports it too).
 """
+import datetime
 from collections import Counter
 from urllib.parse import urlencode
 
@@ -79,6 +80,56 @@ def mark_dates(rows):
     return rows
 
 
+def month_anchor(day) -> str:
+    """The id of a month's heading on its year's page: m-1999-10."""
+    return f'm-{day:%Y-%m}'
+
+
+def group_by_month(rows) -> list:
+    """[{'anchor', 'name', 'rows'}, ...]: a year's rows (in date order) under their months, for month headings."""
+    months = []
+    for row in rows:
+        day = patch_day(row.patch_date)
+        anchor = month_anchor(day)
+        if not months or months[-1]['anchor'] != anchor:
+            months.append({'anchor': anchor, 'name': f'{day:%B} {day.year}', 'rows': []})
+        months[-1]['rows'].append(row)
+    return months
+
+
+# EverQuest's release, marked on its year's page so messages dated before it aren't read as live patches. The date
+# comes from a message in the archive, quoted beside the mark: it is shown only while that message is on the site
+# (an operator's database without it shows no mark, rather than an unsourced claim). Messages before the date aren't
+# labelled beta: only their dates are known to be before release.
+RELEASE = {
+    'day': datetime.date(1999, 3, 16),
+    'source_slug': '2007-03-14-1',
+    'source_quote': 'On March 16, 2007, EverQuest will celebrate its 8th Anniversary.',
+}
+
+
+def release_mark():
+    """RELEASE with its source message (as 'source'), or None if that message isn't on the site."""
+    source = PatchMessage.objects.filter(slug=RELEASE['source_slug']).only('slug', 'title').first()
+    return {**RELEASE, 'source': source} if source else None
+
+
+def mark_release(rows, mark):
+    """Mark the first row dated on or after the release (row.release_mark), when the release falls among these rows
+    (there are rows before it): the listing shows the release line just above that row."""
+    if not mark:
+        return rows
+    before = False
+    for row in rows:
+        row.release_mark = None
+        on_or_after = patch_day(row.patch_date) >= mark['day']
+        if on_or_after and before:
+            row.release_mark = mark
+            break
+        before = before or not on_or_after
+    return rows
+
+
 # ---------------------------------------------------------------------------
 # What the pages list
 # ---------------------------------------------------------------------------
@@ -129,9 +180,15 @@ def sources_without_pages() -> list:
 def years(request):
     """Every year with its number of messages, each linking to its year's page."""
     rows = listed_years()
+    mark = release_mark()
+    if mark:
+        mark['before'] = listed_messages().filter(
+            patch_date__lt=datetime.datetime.combine(mark['day'], datetime.time(0), tzinfo=datetime.timezone.utc)
+        ).count()
     return render(request, 'patch/years.html', {
         'years': rows, 'total': sum(r['count'] for r in rows), 'history': sum(r['history'] for r in rows),
         'context': sum(r['context'] for r in rows), 'canonical_url': site_url(reverse('patch:years')),
+        'release': mark,
     })
 
 
@@ -149,12 +206,14 @@ def year(request, year: int):
     if year not in known:
         raise Http404('No patch messages are listed for this year.')
     at = known.index(year)
+    rows = mark_release(mark_dates(message_rows(listed_messages().filter(patch_year=year))), release_mark())
     return listing_page(request, {
         'kind': 'year',
         'heading': f'Patch messages from {year}',
         'description': f'Every EverQuest patch message from {year} in the archive, with the news, press releases '
                        f'and developer posts kept as context, in date order.',
-        'patch_messages': mark_dates(message_rows(listed_messages().filter(patch_year=year))),
+        'patch_messages': rows,
+        'months': group_by_month(rows),
         'year': year,
         'prev_year': known[at - 1] if at > 0 else None,
         'next_year': known[at + 1] if at + 1 < len(known) else None,

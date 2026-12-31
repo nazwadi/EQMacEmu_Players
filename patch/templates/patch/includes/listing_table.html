@@ -5,6 +5,15 @@
     </thead>
     <tbody>
         {% for m in rows %}
+            {% if m.release_mark %}
+                {# The release line: the date and the message it comes from, quoted #}
+                <tr class="release-mark"><td colspan="4">
+                    <strong>{{ m.release_mark.day|date:"F j, Y" }}: EverQuest's release.</strong>
+                    Messages above this line are dated before it.
+                    <span class="release-source">The date: &ldquo;{{ m.release_mark.source_quote }}&rdquo;
+                        (<a href="{% url 'patch:view' slug=m.release_mark.source.slug %}">{{ m.release_mark.source.title }}</a>)</span>
+                </td></tr>
+            {% endif %}
             {% with in_context=m.patch_type|is_context %}
             <tr{% if m.anchor %} id="{{ m.anchor }}"{% endif %}{% if in_context %} class="is-context"{% endif %}>
                 <td class="date"><time datetime="{{ m.patch_date|as_written|date:'Y-m-d' }}">{{ m.patch_date|as_written|date:"M j, Y" }}</time></td>

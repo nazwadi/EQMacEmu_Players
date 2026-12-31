@@ -183,7 +183,8 @@ class YearsPageTests(SimpleTestCase):
     def test_lists_every_year_with_its_count(self):
         with mock.patch.object(listing, 'listed_years',
                                return_value=[{'year': 1999, 'count': 3, 'history': 3, 'context': 0},
-                                             {'year': 2001, 'count': 2, 'history': 1, 'context': 1}]):
+                                             {'year': 2001, 'count': 2, 'history': 1, 'context': 1}]), \
+                mock.patch.object(listing, 'release_mark', return_value=None):
             response = get(listing.years, '/patch/year/')
         html = response.content.decode()
         self.assertEqual(response.status_code, 200)
@@ -200,6 +201,7 @@ class YearPageTests(SimpleTestCase):
     def get(self, year, rows=()):
         with mock.patch.object(listing, 'listed_years', return_value=self.YEARS), \
                 mock.patch.object(listing, 'listed_messages') as listed, \
+                mock.patch.object(listing, 'release_mark', return_value=None), \
                 mock.patch.object(listing, 'message_rows', return_value=list(rows)) as message_rows:
             response = get(listing.year, f'/patch/year/{year}/', year)
         return response, listed, message_rows
@@ -236,7 +238,7 @@ class YearPageTests(SimpleTestCase):
         html = self.get(2001, rows)[0].content.decode()
         ids = re.findall(r'<tr id="([^"]+)">', html)
         self.assertEqual(ids, ['d-2001-03-01', 'd-2001-03-05', 'd-2001-04-01'])
-        self.assertEqual(html.count('<tr>'), 1 + 2)  # the heading's row and the dates' second messages
+        self.assertEqual(html.count('<tr>'), 2 + 2)  # each month's heading row (two months) and the dates' second messages
 
     def test_links_to_the_years_before_and_after_with_messages(self):
         html = self.get(2001, [row('2001-03-01-1')])[0].content.decode()

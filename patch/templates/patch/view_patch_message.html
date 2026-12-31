@@ -6,7 +6,7 @@
 {% load patch_corrections %}
 {% load patch_lines %}
 {% block og_type %}article{% endblock %}
-{% block title %}{{ patch_message.title }} - Patch History - {{ SITE_NAME }}{% endblock %}
+{% block title %}{{ patch_message.title }} - Patch Archive - {{ SITE_NAME }}{% endblock %}
 {% block og_title %}{{ patch_message.title }} — {{ SITE_NAME }}{% endblock %}
 {% block og_description %}{{ patch_message.body_plaintext|truncatechars:160 }}{% endblock %}
 {% block extra_meta %}
@@ -378,7 +378,10 @@
         .exp-other     { background: rgba(60,60,80,0.35);  color: #aac;    border: 1px solid #446; }
 
         /* Source notes footnote */
-        .provenance { border-top: 1px solid var(--border-light); margin-top: 1.5rem; padding-top: 0.75rem; }
+        .provenance { border-top: 1px solid var(--border-light); margin-top: 1.5rem; padding-top: 0.75rem;
+                      scroll-margin-top: calc(var(--navbar-height, 84px) + 1rem); }
+        #provenance-heading { scroll-margin-top: calc(var(--navbar-height, 84px) + 1rem); }
+        .provenance-summary strong { color: var(--text-primary); font-weight: 600; }
         .provenance h2 { color: var(--text-primary); font-size: 0.85rem; }
         .provenance p { font-size: 0.85rem; }  /* main.css sets every p to 16px */
         .card .provenance a, .card .other-dates a { color: #d4b866 !important; text-decoration: underline; }
@@ -491,10 +494,21 @@
                                     </div>
                                 {% endif %}
                             {% endwith %}
+                            {# Where the text comes from, in one line; the full list of copies and the notes are below #}
+                            {% with source=patch_message.credited_source copies=patch_message.other_sources|length %}
+                                <p class="small mb-2 provenance-summary">
+                                    {% if source %}
+                                        Source (earliest known copy): <strong>{{ source.name }}</strong>{% if source.translated_from %}, translated from {{ source.translated_from }}{% endif %}
+                                    {% else %}
+                                        <a href="{% url 'patch:index' %}?source=none" class="badge-patch-type badge-unsourced">No source yet</a>:
+                                        where this text was first published hasn't been identified
+                                    {% endif %}
+                                    {% if copies %}&middot; {{ copies }} other cop{{ copies|pluralize:"y,ies" }}{% endif %}
+                                    {% if patch_message.source_notes and patch_message.source_notes != source.url %}&middot; notes{% endif %}
+                                    &middot; <a href="#provenance-heading">Sources and notes</a>
+                                </p>
+                            {% endwith %}
                             <div class="d-flex gap-2 justify-content-center flex-wrap">
-                                {% if not patch_message.credited_source %}
-                                    <a href="{% url 'patch:index' %}?source=none" class="badge-patch-type badge-unsourced" title="Where this text was first published hasn't been identified">No source yet</a>
-                                {% endif %}
                                 {% if patch_message.translated_from %}
                                     <span class="badge-patch-type badge-translated">Translated from {{ patch_message.translated_from }}</span>
                                 {% endif %}
@@ -598,11 +612,11 @@
                         </div>
 
                         <section class="provenance" aria-labelledby="provenance-heading">
-                            <h2 class="h6 mb-1" id="provenance-heading">Source</h2>
+                            <h2 class="h6 mb-1" id="provenance-heading">Sources and notes</h2>
                             <p class="mb-1">
                                 {% with source=patch_message.credited_source %}
                                 {% if source %}
-                                    Source:
+                                    Source (earliest known copy):
                                     {% if source.url %}<a href="{{ source.url }}" rel="nofollow noopener" target="_blank">{{ source.name }}</a>{% else %}{{ source.name }}{% endif %}{% if source.translated_from %}, translated from {{ source.translated_from }}{% endif %}{% if source.posted %}, posted {{ source.posted }}{% endif %}.{% if source.note %} {{ source.note }}{% endif %}
                                     <a href="{{ credited_source_url }}" class="small">All messages credited to {{ source.name }}</a>
                                 {% else %}
