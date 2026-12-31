@@ -18,7 +18,7 @@
     .listing-table td.count { text-align: right; }
     .listing-table td.type, .listing-table td.source { color: var(--text-secondary); font-size: 0.9rem; }
     /* A date's first row, the target of /patch/year/<year>/#d-<date>: clear of the fixed navbar, and marked */
-    .listing-table tr[id] { scroll-margin-top: calc(var(--navbar-height, 84px) + 1rem); }
+    .listing-table tr[id] { scroll-margin-top: 0.5rem; }
     .listing-table tr:target td { background: var(--bg-tertiary); }
     .listing-table tr:target td:first-child {
         background: linear-gradient(to right, var(--accent-color) 3px, var(--bg-tertiary) 3px);
@@ -30,7 +30,7 @@
     .listing-table .context-label { font-style: italic; }
     .listing-page.hide-context tr.is-context { display: none; }
     /* Month headings on a year's page, and the row of months to jump by */
-    .listing-page h2.month-heading { scroll-margin-top: calc(var(--navbar-height, 84px) + 1rem); }
+    .listing-page h2.month-heading { scroll-margin-top: 0.5rem; }
     .month-jump { line-height: 1.9; }
     /* EverQuest's release, between the last message dated before it and the first after */
     .listing-table tr.release-mark td {
@@ -40,8 +40,13 @@
     .listing-table tr.release-mark strong { color: var(--accent-color); }
     .listing-table .release-source { display: block; font-size: 0.85rem; color: var(--text-secondary); }
     /* A jump to the release day's first row shows the release line above it too */
-    .listing-table tr.release-mark + tr[id] { scroll-margin-top: calc(var(--navbar-height, 84px) + 7rem); }
-    @media (max-width: 575.98px) { .listing-table tr.release-mark + tr[id] { scroll-margin-top: calc(var(--navbar-height, 84px) + 11rem); } }
+    .listing-table tr.release-mark + tr[id] { scroll-margin-top: 6.5rem; }
+    /* The narrowest phones: tables of counts keep their columns, with less padding, so the page doesn't
+       scroll sideways (WCAG 1.4.10) */
+    @media (max-width: 399.98px) {
+        .listing-table.counts-table th, .listing-table.counts-table td { padding: 0.5rem 0.35rem; }
+    }
+    @media (max-width: 575.98px) { .listing-table tr.release-mark + tr[id] { scroll-margin-top: 10.5rem; } }
     /* Phones: four columns don't fit (the table ran off the screen and cut off the Source column), so each row
        becomes a block: the title, then date, type and source in a muted line. The markup stays a table. Tables of counts (by year) fit, so
        they stay tables */

@@ -1,5 +1,6 @@
 """Fixes for the bugs the December 30, 2026 design review found (docs/design-review/round-1.md)."""
 import datetime
+import importlib
 import inspect
 import re
 from pathlib import Path
@@ -21,7 +22,9 @@ class SiteSearchColumnsTests(SimpleTestCase):
         source = inspect.getsource(common.api)
         self.assertEqual(FULLTEXT_COLUMNS, 'title, body_plaintext')
         self.assertNotIn('body_markdown) AGAINST', source)
-        self.assertIn('MATCH({FULLTEXT_COLUMNS})', source)
+        # Since round 2 (B12) it matches as the patch archive's search does, whose MATCH uses those columns
+        self.assertIn('parse_query(query)', source)
+        self.assertIn('MATCH({FULLTEXT_COLUMNS})', inspect.getsource(importlib.import_module('patch.search')))
 
 
 class SearchExcerptTests(SimpleTestCase):

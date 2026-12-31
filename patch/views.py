@@ -224,7 +224,26 @@ def date_range():
     }
 
 
-# Create your views here.
+def results_heading(search_query: str, scope: str, source: str, copy: str, topic_name: str) -> str:
+    """The results page's heading and title when it has no search words: what the list is, as "Patch history
+    messages with no source yet" ('' when there are words, which head the page themselves)."""
+    if search_query:
+        return ''
+    noun = {'history': 'Patch history messages', 'context': 'Context messages'}.get(scope, 'Messages')
+    parts = []
+    if topic_name:
+        parts.append(f'on {topic_name}')
+    if source == NO_SOURCE:
+        parts.append('with no source yet')
+    elif source == TRANSLATED:
+        parts.append('translated from another language')
+    elif source:
+        parts.append(f'with the earliest copy found at {source}')
+    if copy:
+        parts.append(f'with another copy at {copy}')
+    return ' '.join([noun] + parts) if parts else ''
+
+
 def index(request):
     """
     Show patch index
@@ -234,9 +253,10 @@ def index(request):
     :param request:
     :return: HttpResponse
     """
-    search_query = request.GET.get('q', '')
-    start_date = request.GET.get('start_date', '')
-    end_date = request.GET.get('end_date', '')
+    # Blank words (a space) are no search: they'd otherwise list the whole collection as a search for them
+    search_query = request.GET.get('q', '').strip()
+    start_date = request.GET.get('start_date', '').strip()
+    end_date = request.GET.get('end_date', '').strip()
     tag_filter = current_topic_slug(request.GET.get('tag', ''))  # an old slug (before 0079) reads as its new one
     active_source = source_filter(request.GET.get('source', ''))
     active_copy = source_filter(request.GET.get('copy', ''))  # messages listing this source as another copy
@@ -262,7 +282,9 @@ def index(request):
 
     # A list by topic or by source, with no search, is the topic's or source's own page at its fixed address
     browsing = not (search_query or start_date or end_date or active_copy) and scope != 'context'
-    if browsing and tag_filter and not active_source:
+    # Only a topic that exists has a page to go to; any other is said so on the results page
+    known_tag = not tag_filter or any(t.slug == tag_filter for t in all_tags)
+    if browsing and tag_filter and known_tag and not active_source:
         return redirect('patch:topic', slug=tag_filter, permanent=True)
     if browsing and active_source and not tag_filter and active_source not in (NO_SOURCE, TRANSLATED):
         key = source_page_keys([active_source]).get(active_source)
@@ -274,7 +296,7 @@ def index(request):
         'active_copy': active_copy, 'credited_sources': credited_source_counts(collection),
         'date_range': date_range(), **scope_context,
     }
-    if not any(request.GET.get(name) for name in ('q', 'start_date', 'end_date', 'tag', 'source', 'copy')) \
+    if not (search_query or start_date or end_date or any(request.GET.get(name) for name in ('tag', 'source', 'copy'))) \
             and scope == DEFAULT_SCOPE:
         return front_page(request, form_context)
 
@@ -294,6 +316,10 @@ def index(request):
         **form_context,
         'patch_messages': patch_messages,
         'search_query': search_query,
+        'results_heading': results_heading(search_query, scope, active_source, active_copy, active_tag_name),
+        'unknown_tag': '' if known_tag else tag_filter,
+        'reversed_range': bool(start_date and end_date and isinstance(start_date, datetime)
+                               and isinstance(end_date, datetime) and start_date > end_date),
         'start_date': start_date.strftime('%Y-%m-%d') if isinstance(start_date, datetime) else '',
         'end_date': end_date.strftime('%Y-%m-%d') if isinstance(end_date, datetime) else '',
         'is_search': True,
@@ -451,7 +477,10 @@ def view_patch_message(request, slug: str):
                       # The messages this one refers to, and those that refer to it, with the words as evidence
                       "references_made": list(patch_message.references_made.all()),
                       "references_received": list(patch_message.references_received.all()),
+                      # Each note with the copy it's about (none for the message's own note), so the
+                      # citation box can say whose note it is and list a note pinned to several ranges once
                       "line_notes_data": [{'first': n.first_line, 'last': n.last_line, 'lines': n.lines_label,
+                                           'id': n.note_id, 'copy': n.source.name if n.source_id else '',
                                            'text': n.note_text} for n in line_notes],
                       "collection_rule": COLLECTION_RULE,
                       "page_url": page_url(patch_message),
@@ -465,6 +494,12 @@ def view_patch_message(request, slug: str):
 
 def view_with_slash(request, slug: str):
     """/patch/view/<slug>/: a permanent redirect to the message's address, which has no slash, with the query."""
+    if not PatchMessage.objects.filter(slug=slug).exists():
+        # No message here: the old address's own redirect (or a 404), never a permanent redirect to nothing
+        earlier = PatchSlugRedirect.objects.select_related('patch_message').filter(old_slug=slug).first()
+        if earlier is None:
+            raise Http404('No patch message has this address.')
+        slug = earlier.patch_message.slug
     location = reverse('patch:view', kwargs={'slug': slug})
     query = request.META.get('QUERY_STRING', '')
     return HttpResponsePermanentRedirect(f'{location}?{query}' if query else location)

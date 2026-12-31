@@ -126,13 +126,14 @@
         .pl-line {
             display: block; position: relative;
             margin: 0 -1rem; padding: 0 1rem 0 calc(1rem + var(--pl-gutter));
-            scroll-margin-top: calc(var(--navbar-height, 84px) + 1rem);
+            scroll-margin-top: 0.5rem;
         }
         .pl-lines .pl-num {  /* .pl-lines outranks main.css's .card a */
             position: absolute; top: 0; left: 1.45rem;
             width: calc(var(--pl-digits, 2) * 1ch + 0.5rem); padding-right: 0.5rem; text-align: right;
             color: var(--text-muted) !important; text-decoration: none;
             user-select: none; -webkit-user-select: none;
+            white-space: nowrap;  /* a two-digit number stays on one row when a reader widens the text spacing */
         }
         .pl-num::before { content: attr(data-line); }
         /* A note about lines: a dagger just after the first line's number, linked to the note */
@@ -299,6 +300,11 @@
         .list-group-item.active time {
             color: var(--bg-dark) !important;
         }
+        /* The "posted" / "went live" tag on the current message: dark on the gold, like the item's own text */
+        .list-group-item.active .date-basis {
+            color: var(--bg-dark) !important;
+            border-color: var(--bg-dark);
+        }
 
         /* Sidebar heading */
         .col-xl-3 h5 {
@@ -389,9 +395,11 @@
 
         /* Source notes footnote */
         .provenance { border-top: 1px solid var(--border-light); margin-top: 1.5rem; padding-top: 0.75rem;
-                      scroll-margin-top: calc(var(--navbar-height, 84px) + 1rem); }
-        #provenance-heading { scroll-margin-top: calc(var(--navbar-height, 84px) + 1rem); }
+                      scroll-margin-top: 0.5rem; }
+        #provenance-heading { scroll-margin-top: 0.5rem; }
         .provenance-summary strong { color: var(--text-primary); font-weight: 600; }
+        /* Its links are underlined: colour alone doesn't set them apart from the text around them */
+        .provenance-summary a { text-decoration: underline; text-underline-offset: 0.15em; }
         .provenance h2 { color: var(--text-primary); font-size: 0.85rem; }
         .provenance p { font-size: 0.85rem; }  /* main.css sets every p to 16px */
         .card .provenance a, .card .other-dates a { color: #d4b866 !important; text-decoration: underline; }
@@ -471,7 +479,7 @@
                             </p>
                             <time datetime="{{ patch_message.patch_date|as_written|date:'Y-m-d' }}"
                                   class="text-muted small d-block mb-2">
-                                {{ patch_message.patch_date|as_written|date:"F d, Y" }}{% with time=patch_message.header|header_time %}{% if time %} &middot; header says {{ time }}{% endif %}{% endwith %}
+                                {{ patch_message.patch_date|as_written|date:"F j, Y" }}{% with time=patch_message.header|header_time %}{% if time %} &middot; header says {{ time }}{% endif %}{% endwith %}
                             </time>
                             {% if patch_message.text_corrected_at %}
                                 <p class="text-muted small mb-2 text-corrected">Text last corrected
@@ -510,7 +518,7 @@
                                     {% if source %}
                                         Earliest copy found: <strong>{{ source.name }}</strong>{% if source.translated_from %}, translated from {{ source.translated_from }}{% endif %}
                                     {% else %}
-                                        <a href="{% url 'patch:index' %}?source=none" class="badge-patch-type badge-unsourced">No source yet</a>:
+                                        <a href="{% url 'patch:index' %}?source=none{% if patch_message.is_context %}&amp;scope=context{% endif %}" class="badge-patch-type badge-unsourced">No source yet</a>:
                                         where this text was first published hasn't been identified
                                     {% endif %}
                                     {% if copies %}&middot; {{ copies }} other cop{{ copies|pluralize:"y,ies" }}{% endif %}
@@ -632,7 +640,7 @@
                                     <a href="{{ credited_source_url }}" class="small">All messages credited to {{ source.name }}</a>
                                 {% else %}
                                     No source yet: the site has this text, but where it was first published hasn't been
-                                    identified. <a href="{% url 'patch:index' %}?source=none">Messages with no source yet</a>
+                                    identified. <a href="{% url 'patch:index' %}?source=none{% if patch_message.is_context %}&amp;scope=context{% endif %}">Messages with no source yet</a>
                                 {% endif %}
                                 {% endwith %}
                             </p>
@@ -803,7 +811,7 @@
                                                 <a href="{% url 'patch:view' slug=patch.slug %}"
                                                    class="list-group-item list-group-item-action {% if patch.slug == patch_message.slug %}active{% endif %}">
                                                     <span class="d-block small fw-medium">{{ patch.title|truncatechars:48 }}</span>
-                                                    <time datetime="{{ patch.patch_date|as_written|date:'c' }}" class="d-block small text-muted">
+                                                    <time datetime="{{ patch.patch_date|written_iso }}" class="d-block small text-muted">
                                                         {{ patch.patch_date|as_written|date:"M j, Y" }}{% with time=patch.header|header_time %}{% if time %} &middot; header says {{ time }}{% endif %}{% endwith %}{% date_basis_mark patch.date_basis %}
                                                     </time>
                                                 </a>
@@ -904,24 +912,60 @@
         citeLineNotes.className = 'cite-line-notes mt-2';
         citeLineNotes.hidden = true;
         if (citeStatus) citeStatus.before(citeLineNotes);
+        function listOf(items) {  // "a", "a and b", "a, b and c"
+            return items.length < 3 ? items.join(' and ') : items.slice(0, -1).join(', ') + ' and ' + items[items.length - 1];
+        }
+        function listOfLines(labels) {  // ['line 13', 'line 18'] → 'lines 13 and 18'
+            if (labels.length < 2) return labels.join('');
+            return 'lines ' + listOf(labels.map(function(l) { return l.replace(/^lines? /, ''); }));
+        }
+        // The notes on lines among those selected: one entry per note however many of its ranges are selected,
+        // and one entry for copies whose notes say the same thing
+        function notedLines(range) {
+            const byNote = new Map();
+            lineNotes.forEach(function(n) {
+                if (n.first > range[1] || n.last < range[0]) return;
+                if (!byNote.has(n.id)) byNote.set(n.id, {lines: [], copies: n.copy ? [n.copy] : [], text: n.text});
+                const entry = byNote.get(n.id);
+                if (entry.lines.indexOf(n.lines) < 0) entry.lines.push(n.lines);
+            });
+            const merged = [];
+            byNote.forEach(function(entry) {
+                const same = merged.find(function(m) {
+                    return m.text === entry.text && m.lines.join() === entry.lines.join() && m.copies.length && entry.copies.length;
+                });
+                if (same) same.copies = same.copies.concat(entry.copies);
+                else merged.push(entry);
+            });
+            return merged;
+        }
         function updateCitations() {
+            const noted = selected ? notedLines(selected) : [];
+            // The copied citation says the archive has a note on those lines; the note itself stays on the page
+            const notedLabels = [];
+            noted.forEach(function(n) { n.lines.forEach(function(l) { if (notedLabels.indexOf(l) < 0) notedLabels.push(l); }); });
+            const pointer = notedLabels.length
+                ? "see the archive's note" + (noted.length > 1 ? 's' : '') + ' on ' + listOfLines(notedLabels) : '';
             ['cite-chicago', 'cite-bibtex'].forEach(function(id) {
                 const el = document.getElementById(id);
                 if (!el) return;
                 if (el.dataset.asWritten === undefined) el.dataset.asWritten = el.textContent;
-                el.textContent = selected ? el.dataset.asWritten.split(pageUrl).join(pageUrl + hashFor(selected))
-                                          : el.dataset.asWritten;
+                let text = selected ? el.dataset.asWritten.split(pageUrl).join(pageUrl + hashFor(selected))
+                                    : el.dataset.asWritten;
+                if (pointer && id === 'cite-chicago') text += ' ' + pointer.charAt(0).toUpperCase() + pointer.slice(1) + '.';
+                if (pointer && id === 'cite-bibtex') text = text.replace(/\},\n\}$/, '; ' + pointer + '},\n}');
+                el.textContent = text;
             });
             citeNote.hidden = !selected;
             if (selected) citeNote.textContent = 'The links go to ' + describe(selected) + ', as selected in the plain text.';
-            // The notes about lines among those selected, so a citation of them carries the caveat
+            // The notes themselves, with whose copy each is about
             citeLineNotes.replaceChildren();
-            const noted = selected ? lineNotes.filter(function(n) { return n.first <= selected[1] && n.last >= selected[0]; }) : [];
             citeLineNotes.hidden = !noted.length;
             noted.forEach(function(n) {
                 const p = document.createElement('p');
                 p.className = 'small mb-1';
-                p.textContent = 'A note on ' + n.lines + ': ' + n.text;
+                const whose = n.copies.length ? ' (about the cop' + (n.copies.length > 1 ? 'ies' : 'y') + ' at ' + listOf(n.copies) + ')' : '';
+                p.textContent = 'A note on ' + listOfLines(n.lines) + whose + ': ' + n.text;
                 citeLineNotes.append(p);
             });
         }

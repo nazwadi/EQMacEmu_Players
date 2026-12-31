@@ -40,8 +40,9 @@
 
     <!-- App-specific head content -->
     {% block extra_head %}{% endblock %}
-    {# Without JavaScript the menu button can't open the menu, so show the menu open and drop the button #}
-    <noscript><style>#navbarText { display: block !important; } .navbar-toggler { display: none !important; }</style></noscript>
+    {% comment %}Without JavaScript the menu button can't open the menu, so on narrow screens (where the menu folds)
+       show it open, drop the button, and let the navbar scroll away: a sticky open menu would cover the page{% endcomment %}
+    <noscript><style>@media (max-width: 991.98px) { #navbarText { display: block !important; } .navbar-toggler { display: none !important; } .navbar { position: static !important; } html { scroll-padding-top: 0.5rem !important; } }</style></noscript>
 
     <!-- Page progress bar -->
     <style>

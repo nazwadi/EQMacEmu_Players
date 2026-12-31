@@ -41,7 +41,7 @@ class SearchTests(SimpleTestCase):
 
     def test_one_collection(self):
         sql, params = executed_sql(search, lambda: search.search_patches('lich', collection=PATCH_HISTORY))
-        self.assertIn("AND patch_type IN ('patch', 'hotfix', 'change_notice')", sql)
+        self.assertIn("patch_type IN ('patch', 'hotfix', 'change_notice')", sql)
         self.assertEqual(sql.count('%s'), len(params))
         sql, _ = executed_sql(search, lambda: search.search_patches(start_date='2000-01-01', collection=CONTEXT))
         self.assertIn("AND patch_type IN ('developer_post', 'news', 'press_release')", sql)
@@ -77,7 +77,7 @@ class SiteSearchTests(SimpleTestCase):
             patches.objects.only.return_value.in_bulk.return_value = {}
             api.api_search(request('/api/search/?q=lich'))
         sql = cursor.execute.call_args[0][0]
-        self.assertIn("AND patch_type IN ('patch', 'hotfix', 'change_notice')", sql)
+        self.assertIn("patch_type IN ('patch', 'hotfix', 'change_notice')", sql)
 
 
 class HomeTests(SimpleTestCase):

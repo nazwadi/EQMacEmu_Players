@@ -3,25 +3,27 @@
 {% load patch_dates %}
 {% load patch_collections %}
 {% load humanize %}
-{% block title %}{% if search_query %}“{{ search_query }}” - {% endif %}Search results - Patch Archive - {{ SITE_NAME }}{% endblock %}
+{% block title %}{% if search_query %}“{{ search_query }}” - Search results{% elif results_heading %}{{ results_heading }}{% else %}Search results{% endif %} - Patch Archive - {{ SITE_NAME }}{% endblock %}
 {% block extra_meta %}
     {% if noindex %}<meta name="robots" content="noindex,follow">{% endif %}
     {% if canonical_url %}<link rel="canonical" href="{{ canonical_url }}">{% endif %}
 {% endblock %}
 {% block content %}
 {% include 'patch/includes/index_style.html' %}
+{% include 'patch/includes/listing_style.html' %}
 
-<div class="container py-4">
+{# The same frame as the front page, so the search form stays put when a search is made #}
+<div class="container py-4 listing-page">
     {% include 'patch/includes/search_form.html' %}
 
         <!-- Search Results: a search, or a list refined by topic, source, copy or collection -->
         <div class="card mb-4">
             <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="results-header mb-3">
                     <div>
                         <h2 class="h5 mb-1">
-                            Search Results
-                            {% if search_query %}<span class="text-muted">"{{ search_query }}"</span>{% endif %}
+                            {% if results_heading %}{{ results_heading }}{% else %}Search Results
+                            {% if search_query %}<span class="text-muted">"{{ search_query }}"</span>{% endif %}{% endif %}
                         </h2>
                         <div class="quick-stats">
                             <span><span class="stat-value">{{ patch_messages|length }}</span> {% if scope == 'history' %}patch history messages{% elif scope == 'context' %}context messages{% else %}messages{% endif %} found</span>
@@ -48,6 +50,8 @@
                     </div>
                 </div>
 
+                {% if reversed_range %}<p class="small mb-2" role="status">The From date is after the To date, so no message can be in the range.</p>{% endif %}
+                {% if unknown_tag %}<p class="small mb-2" role="status">There's no topic “{{ unknown_tag }}”. <a href="{% url 'patch:topics' %}">See the topics</a>.</p>{% endif %}
                 {% include 'patch/includes/date_basis_legend.html' %}
                 <div class="view-controls">
                     <div class="view-selector">

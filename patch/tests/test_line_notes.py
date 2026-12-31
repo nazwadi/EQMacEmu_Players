@@ -90,7 +90,9 @@ class PageTests(SimpleTestCase):
         self.assertIn('{{ line_notes_data|json_script:"line-notes-data" }}', source)
         self.assertIn('id="note-message"', source)
         self.assertIn('<li id="note-source-{{ copy.position }}">', source)
-        self.assertIn("'A note on ' + n.lines + ': ' + n.text", source)
+        self.assertIn("'A note on ' + listOfLines(n.lines) + whose + ': ' + n.text", source)
+        # Round 2 B2: the copied citation itself says there's a note on the lines
+        self.assertIn("see the archive's note", source)
 
     def test_the_links_after_a_note(self):
         from django.template.loader import render_to_string

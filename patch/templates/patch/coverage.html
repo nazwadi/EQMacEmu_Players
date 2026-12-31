@@ -58,8 +58,8 @@
             <p class="small"><a href="{% url 'patch:trends' %}">Trends</a> shows how many messages mention a word or phrase each year, as a number and as a share of that year's messages.</p>
 
             <h2 id="per-month">Patch history per month</h2>
-            <p class="small">Each number links to that month's patch history messages. A blank cell is a month with
-                none. The last column counts each year's context messages, which aren't in the months or the
+            <p class="small">Each number counts that month's patch history messages and links to that month on its
+                year's page, which lists the month's context messages too. A blank cell is a month with none. The last column counts each year's context messages, which aren't in the months or the
                 gaps.<span class="d-md-none"> Scroll the table sideways to see every month.</span></p>
             <div class="grid-key mb-2" aria-hidden="true">
                 <span><span class="swatch lvl-0"></span>None</span>
@@ -175,17 +175,17 @@
                 <tbody>
                     {% for row in sources %}
                         <tr>
-                            <td>{% if row.key %}<a href="{% url 'patch:source' key=row.key %}">{{ row.source_name }}</a>{% elif row.n %}<a href="{% url 'patch:index' %}?source={{ row.source_name|urlencode }}">{{ row.source_name }}</a>{% else %}{{ row.source_name }}{% endif %}</td>
+                            <td>{% if row.key %}<a href="{% url 'patch:source' key=row.key %}">{{ row.source_name }}</a>{% elif row.n %}<a href="{% url 'patch:index' %}?source={{ row.source_name|urlencode }}&amp;scope=all">{{ row.source_name }}</a>{% else %}{{ row.source_name }}{% endif %}</td>
                             <td class="small">{% if row.profile %}{{ row.profile.description }}{% if row.profile.home_url %} <a href="{{ row.profile.home_url }}" rel="nofollow noopener" target="_blank">Site</a>{% endif %}{% endif %}</td>
                             <td class="num">{{ row.n }}</td>
-                            <td class="num">{% if row.copies %}<a href="{% url 'patch:index' %}?copy={{ row.source_name|urlencode }}">{{ row.copies }}</a>{% else %}0{% endif %}</td>
+                            <td class="num">{% if row.copies %}<a href="{% url 'patch:index' %}?copy={{ row.source_name|urlencode }}&amp;scope=all">{{ row.copies }}</a>{% else %}0{% endif %}</td>
                         </tr>
                     {% endfor %}
-                    <tr><td><a href="{% url 'patch:index' %}?source=none">No source yet</a></td><td></td><td class="num">{{ unsourced }}</td><td></td></tr>
+                    <tr><td><a href="{% url 'patch:index' %}?source=none&amp;scope=all">No source yet</a></td><td></td><td class="num">{{ unsourced }}</td><td></td></tr>
                 </tbody>
             </table></div>
             <ul class="small mt-3">
-                <li><a href="{% url 'patch:index' %}?source=translated">{{ translated }} message{{ translated|pluralize }}</a> translated from another language.</li>
+                <li><a href="{% url 'patch:index' %}?source=translated&amp;scope=all">{{ translated }} message{{ translated|pluralize }}</a> translated from another language.</li>
                 <li>{{ with_copies }} message{{ with_copies|pluralize }} with other known copies besides the source.</li>
                 <li>{{ with_versions }} message{{ with_versions|pluralize }} linked as another version of a message.</li>
             </ul>

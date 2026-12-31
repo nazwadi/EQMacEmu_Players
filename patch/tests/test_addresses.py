@@ -12,7 +12,7 @@ from django.contrib import admin
 from django.contrib.auth.models import AnonymousUser
 from django.core.exceptions import ValidationError
 from django.db import DatabaseError
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse
 from django.template.loader import get_template
 from django.test import RequestFactory, SimpleTestCase, override_settings
 
@@ -124,6 +124,11 @@ class RawTextTests(SimpleTestCase):
 
 
 class TrailingSlashTests(SimpleTestCase):
+    def setUp(self):
+        self.messages = self.enterContext(mock.patch.object(views, 'PatchMessage'))
+        self.messages.objects.filter.return_value.exists.return_value = True
+        self.moved = self.enterContext(mock.patch.object(views, 'PatchSlugRedirect'))
+
     def test_redirects_to_the_address_without_it(self):
         response = views.view_with_slash(request(f'/patch/view/{SLUG}/'), SLUG)
         self.assertEqual((response.status_code, response['Location']), (301, f'/patch/view/{SLUG}'))
@@ -131,6 +136,20 @@ class TrailingSlashTests(SimpleTestCase):
     def test_keeps_the_query_string(self):
         response = views.view_with_slash(request(f'/patch/view/{SLUG}/?highlight=mana&x=1'), SLUG)
         self.assertEqual(response['Location'], f'/patch/view/{SLUG}?highlight=mana&x=1')
+
+    def test_an_address_with_no_message_is_not_found(self):
+        # Round 2 B14: /patch/view/1999-10-28/ gave a permanent redirect to /patch/view/1999-10-28, a 404
+        self.messages.objects.filter.return_value.exists.return_value = False
+        self.moved.objects.select_related.return_value.filter.return_value.first.return_value = None
+        with self.assertRaises(Http404):
+            views.view_with_slash(request('/patch/view/1999-10-28/'), '1999-10-28')
+
+    def test_an_old_address_goes_to_the_message_it_became(self):
+        self.messages.objects.filter.return_value.exists.return_value = False
+        earlier = self.moved.objects.select_related.return_value.filter.return_value.first.return_value
+        earlier.patch_message.slug = SLUG
+        response = views.view_with_slash(request('/patch/view/old-slug/'), 'old-slug')
+        self.assertEqual((response.status_code, response['Location']), (301, f'/patch/view/{SLUG}'))
 
 
 @override_settings(SITE_URL=SITE + '/')
@@ -178,10 +197,28 @@ class IndexViewTests(SimpleTestCase):
             self.context(query)
             self.assertEqual(views.render.call_args.args[1], 'patch/front.html', query)
 
+    def topics(self, *slugs):
+        views.PatchTag.objects.order_by.return_value = [SimpleNamespace(slug=slug, name=slug.title()) for slug in slugs]
+
     def test_a_topic_alone_goes_to_its_page(self):
+        self.topics('bug-fixes', 'spells')
         for query, slug in [('tag=spells', 'spells'), ('tag=bugfix', 'bug-fixes'), ('tag=spells&scope=all', 'spells')]:
             response = views.index(request(f'/patch/?{query}'))
             self.assertEqual((response.status_code, response['Location']), (301, f'/patch/topic/{slug}/'), query)
+
+    def test_an_unknown_topic_is_said_so_not_redirected(self):
+        # Round 2 B14: ?tag=nonexistent was a permanent redirect to /patch/topic/nonexistent/, a 404
+        self.topics('spells')
+        response = views.index(request('/patch/?tag=nonexistent'))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.context('tag=nonexistent')['unknown_tag'], 'nonexistent')
+
+    def test_blank_words_are_no_search(self):
+        # Round 2 B13: a query of spaces listed the whole collection as a search
+        self.context('q=+++')
+        self.assertEqual(views.render.call_args.args[1], 'patch/front.html')
+        views.search_patches.return_value = SimpleNamespace(rows=[], query=None, start_date=None, end_date=None)
+        self.assertEqual(self.context('q=+lich+&scope=all')['search_query'], 'lich')
 
     def test_a_source_alone_goes_to_its_page_if_it_has_one(self):
         with mock.patch.object(views, 'source_page_keys', return_value={'eqic.net': 'eqic-net'}):

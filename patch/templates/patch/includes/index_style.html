@@ -97,6 +97,11 @@
     }
 
     /* Search results: downloads grouped in their own box, kept apart from clearing the search */
+    /* The heading and the actions share a row when there's room, and wrap when there isn't */
+    .results-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem 1rem; }
+    .results-header > div:first-child { flex: 1 1 16rem; min-width: 0; }
+    @media (max-width: 575.98px) { .results-header > div:first-child { flex-basis: 100%; } }
+    .listing-page .results-header h2 { margin-top: 0; }
     .results-actions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
     .results-download {
         display: flex; align-items: center; gap: 0.5rem;

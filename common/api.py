@@ -14,7 +14,7 @@ from common.models.faction import FactionList
 from common.models.tradeskill import TradeskillRecipe
 from common.templatetags.tradeskill_filters import tradeskill_filter
 from npcs.templatetags import npc_filters
-from patch.search import FULLTEXT_COLUMNS
+from patch.search import parse_query
 from patch.models import PATCH_HISTORY_TYPES_SQL, PatchMessage
 from patch.utils import patch_day, plain_text
 
@@ -133,18 +133,22 @@ def api_search(request):
         'tradeskill': tradeskill_filter(recipe.tradeskill)
     } for recipe in recipes]
 
-    # Patch notes search, using the same full-text index and columns as the patch notes page (a column the index
-    # doesn't cover fails every search), best matches first. Patch history only, as the patch notes page lists by
-    # default: no news, press releases or developer posts
-    with connections['default'].cursor() as cursor:
-        cursor.execute(
-            f"""SELECT id FROM patch_patchmessage
-               WHERE MATCH({FULLTEXT_COLUMNS}) AGAINST(%s IN NATURAL LANGUAGE MODE)
-                     AND patch_type IN ({PATCH_HISTORY_TYPES_SQL})
-               ORDER BY MATCH({FULLTEXT_COLUMNS}) AGAINST(%s IN NATURAL LANGUAGE MODE) DESC
-               LIMIT 8""",
-            [query, query])
-        patch_ids = [row[0] for row in cursor.fetchall()]
+    # Patch notes search: the patch archive's own matching (every word must appear, phrases in quotes, -word
+    # excluded), so the navbar finds what the archive's search finds, best matches first. Patch history only,
+    # as the archive's search lists by default: no news, press releases or developer posts
+    parsed = parse_query(query)
+    patch_ids = []
+    if parsed:
+        where_sql, where_params = parsed.sql()
+        relevance_sql, relevance_params = parsed.relevance_sql()
+        with connections['default'].cursor() as cursor:
+            cursor.execute(
+                f"""SELECT id FROM patch_patchmessage
+                   WHERE patch_type IN ({PATCH_HISTORY_TYPES_SQL}){where_sql}
+                   ORDER BY {relevance_sql} DESC, patch_date DESC
+                   LIMIT 8""",
+                where_params + relevance_params)
+            patch_ids = [row[0] for row in cursor.fetchall()]
     patches = PatchMessage.objects.only('title', 'slug', 'patch_date', 'body_plaintext').in_bulk(patch_ids)
     results['patches'] = [_patch_result(patches[i], query) for i in patch_ids if i in patches]
 

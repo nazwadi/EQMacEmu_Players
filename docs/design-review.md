@@ -56,7 +56,7 @@ listing pages' `listing-page` frame) and the results page is 1320 px (a plain Bo
 1. **Defects in features added since round 1** (line notes, the coverage page's links, the header summary, the
    counts tables). The most important is that a copied citation of noted lines leaves out the note, which can
    contradict the page. Section 4.1 lists 18 numbered bugs (16 objective defects, and two the Devil's Advocate reclassified as
-   improvements). They await the owner's approval; none is fixed yet.
+   improvements). The owner approved all 18, and they're fixed (section 4.1).
 2. **The search-results page is the one list still on the old design.** It has no oldest-first sort, a card grid
    unlike every other list, every result rendered twice, and pages up to 2.4 MB.
 3. **Smaller wayfinding gaps:** the header summary doesn't mention other versions or linked messages; Previous and
@@ -102,8 +102,8 @@ pairs. They are real, but a count of agreeing reviewers isn't a measure of how o
 ## 3. Findings by specialist discipline
 
 Status gives the consolidated item each finding belongs to (section 4). Every finding's evidence, location, user
-impact and full recommendation is in its appendix. Nothing is fixed yet: bugs await the owner's approval, and design
-issues await the owner's choice.
+impact and full recommendation is in its appendix. The bugs (B) are fixed; the design issues (C) await the owner's
+choice.
 
 ### 3.1 HCI / usability research (HCI-)
 
@@ -242,31 +242,31 @@ issues await the owner's choice.
 
 ## 4. Consolidated and deduplicated findings
 
-### 4.1 Bugs (proposed; awaiting the owner's approval)
+### 4.1 Bugs (approved and fixed December 31, 2026)
 
 The lead reproduced each bug by request, code reading or browser measurement, except where noted. "DA" is the Devil's
 Advocate's verdict ([appendix](design-review/round-2/devils-advocate.md), DA-1 to DA-16 and DA-32, DA-41).
 
 | Bug | Defect | Severity | Reported by | DA verdict | Classification | Status |
 |---|---|---|---|---|---|---|
-| B1 | Front page 1000 px wide, results page 1320 px at 1440 px; the form jumps on the first search (owner-reported) | Medium | HCI-2, UXA-1, VIS-1, A11Y-17, PRD-11, FE-1 | Accept, modified fix: `index.html` doesn't load `listing_style.html`, so adding the `listing-page` class alone does nothing; include the stylesheet too | Objective defect | Awaiting approval |
-| B2 | A copied citation of noted lines leaves out the line note, so it can credit a copy the note says lacks the line (1999-10-28-1, lines 13–15) | High | HCI-1, PRD-1 | Modify: append a short pointer ("see the archive's note on line 14"), not the note's text, which can run to 40-word quotations and URLs. Only 1 of 28 notes is affected on the dev copy | Objective defect (verified-accuracy rule) | Awaiting approval |
-| B3 | In the citation box, a copy's note doesn't name the copy ("Lacks the line…"), and the same note repeats | Medium | HCI-3, PRD-1 | Accept, widened: a note pinned to several ranges also repeats when a selection spans them (5 messages) | Objective defect | Awaiting approval |
-| B4 | Coverage page links open fewer messages than its counts (No source yet 132 → 131, Translated 31 → 28, Dolalin's 320 → 309); the links lack `scope=all` | Medium | UXA-4 | Accept | Objective defect | Awaiting approval |
-| B5 | The "posted"/"went live" tag is invisible on the highlighted sidebar item (#ccc on gold, 1.02:1) | Medium | VIS-2, HCI-14 | Accept, Low (the information is also elsewhere) | Objective defect | Awaiting approval |
-| B6 | The header summary's "Sources and notes" link is marked by colour alone (1.94:1 against the text; round 1's B15 again) | Medium | VIS-3 | Accept, Low–Medium | Objective defect | Awaiting approval |
-| B7 | `/patch/`, `/patch/year/`, `/patch/topics/` and search results scroll sideways at 320 px (344, 344, 384, 326 px wide; round 1's B23 again, from new tables) | Medium | A11Y-2, FE-3 | Accept (FE-3's fix) | Objective defect (WCAG 1.4.10) | Awaiting approval |
-| B8 | Tabbing backwards can hide the focused element under the sticky navbar (nothing sets `scroll-padding-top`) | High | A11Y-1 | Modify, Medium: the proposed `scroll-padding-top` adds to the existing `scroll-margin-top` rules (October 1999's heading would land at 192 px instead of 100); reduce those in the same change | Objective defect (WCAG 2.4.11) | Awaiting approval |
-| B9 | Without JavaScript, the menu is forced open inside the sticky navbar: 336 px of a 320 px phone screen, hiding every anchor target | Medium | FE-4 | Accept | Objective defect | Awaiting approval |
-| B10 | The sidebar's machine-readable dates add a midnight time the message never gave (`date:'c'`) | Medium | FE-5, PRD-14 | Accept, Low | Objective defect | Awaiting approval |
-| B11 | The message date line zero-pads the day ("November 03, 1999") | Low | PRD-12 | Accept, Low | Objective defect | Awaiting approval |
-| B12 | The navbar's site search matches messages with any one of the words typed (`NATURAL LANGUAGE MODE`), unlike the archive's search; "october 28 1999" returns 8 wrong messages | Medium | PRD-4 | Modify: an improvement, not a defect; worth doing by reusing the patch app's search | Evidence-supported improvement | Awaiting approval |
-| B13 | A space-only query returns the whole collection (932 cards) | Medium | FE-2, FE-10 | Modify, Low: invalid dates can't be typed into the form's date inputs, so only the blank query is reachable | Objective defect (blank query) | Awaiting approval |
-| B14 | A date-shaped address (`/patch/view/1999-10-28/`) and an unknown topic (`?tag=nonexistent`) each give a permanent redirect to a 404 | Low | PRD-7, FE-10 | Accept, with the topic case added | Objective defect | Awaiting approval |
-| B15 | Results pages filtered only by topic, source or copy are titled and headed just "Search results" | Medium | A11Y-4, VIS-13 | Modify: an improvement, Low, and not a regression; the "Searching only" line was removed on purpose when Topic and Source became visible selects | Evidence-supported improvement | Awaiting approval |
-| B16 | Under user text-spacing overrides, two-digit line numbers split and overlap (the gutter is exactly digits × 1ch) | Medium | A11Y-3 | Accept; reproduced by the DA (not by the lead). Try `white-space: nowrap` before widening the gutter | Objective defect (WCAG 1.4.12) | Awaiting approval |
-| B17 | On phones, the results heading is squeezed into an 89 px column, four lines tall | Medium | VIS-5 | Added by the DA (DA-41) | Objective defect | Awaiting approval |
-| B18 | The coverage page's caption says its cells count patch history, while its links now show both collections | Low | HCI-12 | Added by the DA (DA-32); the heading-count change HCI-12 also proposed is rejected | Objective defect | Awaiting approval |
+| B1 | Front page 1000 px wide, results page 1320 px at 1440 px; the form jumps on the first search (owner-reported) | Medium | HCI-2, UXA-1, VIS-1, A11Y-17, PRD-11, FE-1 | Accept, modified fix: `index.html` doesn't load `listing_style.html`, so adding the `listing-page` class alone does nothing; include the stylesheet too | Objective defect | Fixed |
+| B2 | A copied citation of noted lines leaves out the line note, so it can credit a copy the note says lacks the line (1999-10-28-1, lines 13–15) | High | HCI-1, PRD-1 | Modify: append a short pointer ("see the archive's note on line 14"), not the note's text, which can run to 40-word quotations and URLs. Only 1 of 28 notes is affected on the dev copy | Objective defect (verified-accuracy rule) | Fixed |
+| B3 | In the citation box, a copy's note doesn't name the copy ("Lacks the line…"), and the same note repeats | Medium | HCI-3, PRD-1 | Accept, widened: a note pinned to several ranges also repeats when a selection spans them (5 messages) | Objective defect | Fixed |
+| B4 | Coverage page links open fewer messages than its counts (No source yet 132 → 131, Translated 31 → 28, Dolalin's 320 → 309); the links lack `scope=all` | Medium | UXA-4 | Accept | Objective defect | Fixed |
+| B5 | The "posted"/"went live" tag is invisible on the highlighted sidebar item (#ccc on gold, 1.02:1) | Medium | VIS-2, HCI-14 | Accept, Low (the information is also elsewhere) | Objective defect | Fixed |
+| B6 | The header summary's "Sources and notes" link is marked by colour alone (1.94:1 against the text; round 1's B15 again) | Medium | VIS-3 | Accept, Low–Medium | Objective defect | Fixed |
+| B7 | `/patch/`, `/patch/year/`, `/patch/topics/` and search results scroll sideways at 320 px (344, 344, 384, 326 px wide; round 1's B23 again, from new tables) | Medium | A11Y-2, FE-3 | Accept (FE-3's fix) | Objective defect (WCAG 1.4.10) | Fixed |
+| B8 | Tabbing backwards can hide the focused element under the sticky navbar (nothing sets `scroll-padding-top`) | High | A11Y-1 | Modify, Medium: the proposed `scroll-padding-top` adds to the existing `scroll-margin-top` rules (October 1999's heading would land at 192 px instead of 100); reduce those in the same change | Objective defect (WCAG 2.4.11) | Fixed |
+| B9 | Without JavaScript, the menu is forced open inside the sticky navbar: 336 px of a 320 px phone screen, hiding every anchor target | Medium | FE-4 | Accept | Objective defect | Fixed |
+| B10 | The sidebar's machine-readable dates add a midnight time the message never gave (`date:'c'`) | Medium | FE-5, PRD-14 | Accept, Low | Objective defect | Fixed |
+| B11 | The message date line zero-pads the day ("November 03, 1999") | Low | PRD-12 | Accept, Low | Objective defect | Fixed |
+| B12 | The navbar's site search matches messages with any one of the words typed (`NATURAL LANGUAGE MODE`), unlike the archive's search; "october 28 1999" returns 8 wrong messages | Medium | PRD-4 | Modify: an improvement, not a defect; worth doing by reusing the patch app's search | Evidence-supported improvement | Fixed |
+| B13 | A space-only query returns the whole collection (932 cards) | Medium | FE-2, FE-10 | Modify, Low: invalid dates can't be typed into the form's date inputs, so only the blank query is reachable | Objective defect (blank query) | Fixed |
+| B14 | A date-shaped address (`/patch/view/1999-10-28/`) and an unknown topic (`?tag=nonexistent`) each give a permanent redirect to a 404 | Low | PRD-7, FE-10 | Accept, with the topic case added | Objective defect | Fixed |
+| B15 | Results pages filtered only by topic, source or copy are titled and headed just "Search results" | Medium | A11Y-4, VIS-13 | Modify: an improvement, Low, and not a regression; the "Searching only" line was removed on purpose when Topic and Source became visible selects | Evidence-supported improvement | Fixed |
+| B16 | Under user text-spacing overrides, two-digit line numbers split and overlap (the gutter is exactly digits × 1ch) | Medium | A11Y-3 | Accept; reproduced by the DA (not by the lead). Try `white-space: nowrap` before widening the gutter | Objective defect (WCAG 1.4.12) | Fixed |
+| B17 | On phones, the results heading is squeezed into an 89 px column, four lines tall | Medium | VIS-5 | Added by the DA (DA-41) | Objective defect | Fixed |
+| B18 | The coverage page's caption says its cells count patch history, while its links now show both collections | Low | HCI-12 | Added by the DA (DA-32); the heading-count change HCI-12 also proposed is rejected | Objective defect | Fixed |
 
 Not counted as a bug: "No patches found" appears twice in the results template, once in each view; only one view
 shows at a time.
@@ -347,7 +347,7 @@ Each disagreement is stated with both positions. The lead's recommendation follo
 
 ## 6. Prioritized recommendations
 
-Bugs (section 4.1) come first, subject to approval. Nothing below is decided yet; each item is a proposal for the
+Bugs (section 4.1) came first and are fixed. Nothing below is decided yet; each item is a proposal for the
 owner.
 
 | Priority | Recommendation | Items | Kind | DA verdict |
@@ -378,7 +378,7 @@ definition from listing pages (C19), changing the CSRF setup before checking pro
 
 ## 7. Quick wins
 
-Each is a one-line or few-line change. Bugs need approval first.
+Each is a one-line or few-line change. The bugs listed here are fixed.
 - B1 (include `listing_style.html` and use `listing-page` in `index.html`).
 - B5, B6, B10, B11, B13 (strip the query), B17.
 - B4 (add `scope=all` to the coverage links) and B18 (the caption).
@@ -410,17 +410,17 @@ draws no focus rings.
 | Criterion | Level | Finding | Item | Status |
 |---|---|---|---|---|
 | 1.3.1 Info and Relationships | A | Cards view has no headings or list markup (A11Y-8); sidebar heading order and landmark (A11Y-12) | C15, C1 | Open; resolved by C1's list if built |
-| 1.4.3 Contrast (Minimum) | AA | Rotating search placeholder 3.63:1 (A11Y-11); "posted" tag 1.02:1 (B5) | C15, B5 | Awaiting approval |
-| 1.4.10 Reflow | AA | Four pages scroll sideways at 320 px (A11Y-2) | B7 | Awaiting approval |
+| 1.4.3 Contrast (Minimum) | AA | Rotating search placeholder 3.63:1 (A11Y-11); "posted" tag 1.02:1 (B5) | C15, B5 | Fixed |
+| 1.4.10 Reflow | AA | Four pages scroll sideways at 320 px (A11Y-2) | B7 | Fixed |
 | 1.4.11 Non-text Contrast | AA | Coverage grid focus ring 1.58:1 on two colour levels (A11Y-13) | C15 | Open |
-| 1.4.12 Text Spacing | AA | Line numbers overlap (A11Y-3) | B16 | Awaiting approval; reproduced by the DA |
+| 1.4.12 Text Spacing | AA | Line numbers overlap (A11Y-3) | B16 | Fixed |
 | 1.4.13 Content on Hover or Focus | AA | The collection tooltip closes when the pointer moves onto it (A11Y-7) | C15, C20 | Open |
 | 2.1.1 Keyboard | A | Note dagger unreachable by keyboard (A11Y-6); an indirect route exists | C8 | Open; DA: no `tabindex` |
 | 2.1.4 Character Key Shortcuts | A | "/" opens the site search from anywhere (A11Y-10) | C15 | Open since round 1 |
 | 2.2.2 Pause, Stop, Hide | A | Rotating placeholder (A11Y-11) | C15 | Open |
-| 2.4.2 Page Titled / 2.4.6 Headings and Labels | A / AA | Filtered results titled "Search results" (A11Y-4) | B15 | Awaiting approval (improvement) |
+| 2.4.2 Page Titled / 2.4.6 Headings and Labels | A / AA | Filtered results titled "Search results" (A11Y-4) | B15 | Fixed |
 | 2.4.7 Focus Visible | AA | Coverage ring (A11Y-13); clipped sidebar ring (A11Y-12) | C15 | Open; unverified rendering |
-| 2.4.11 Focus Not Obscured (Minimum) | AA | Focus hidden under the sticky navbar (A11Y-1) | B8 | Awaiting approval |
+| 2.4.11 Focus Not Obscured (Minimum) | AA | Focus hidden under the sticky navbar (A11Y-1) | B8 | Fixed |
 | 2.5.8 Target Size (Minimum) | AA | Home year bars 10 px wide on phones (A11Y-9); copy-link button and front-page lists marginal (A11Y-15) | C15 | Open |
 | 4.1.2 Name, Role, Value | A | Search window option roles (A11Y-11); selection state and view toggle state not exposed (A11Y-5, A11Y-8) | C15, C8 | Open; unverified |
 | 4.1.3 Status Messages | AA | Line selection silent (A11Y-5); "Hide context" silent (A11Y-14) | C8, C9 | Open; unverified |
@@ -434,7 +434,7 @@ for an NVDA/Firefox and VoiceOver/Safari pass; it hasn't happened yet.
 
 Each phase only after the owner approves it.
 
-1. **Phase 1, bugs.** B1–B18 as approved, using the DA's corrected fixes (B1 stylesheet include; B2 pointer, not
+1. **Phase 1, bugs.** B1–B18, done December 31, 2026, using the DA's corrected fixes (B1 stylesheet include; B2 pointer, not
    note text; B8 scroll offsets reduced together; B16 `nowrap` first). Tests and a browser check at 1440, 390 and
    320 px.
 2. **Phase 2, search.** C1 (oldest first, render once as a list) and C2 (hints). Measure page sizes on production

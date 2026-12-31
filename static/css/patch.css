@@ -73,3 +73,7 @@
     color: var(--text-secondary); border: 1px solid var(--border-color); border-radius: 3px; white-space: nowrap;
 }
 .date-basis-legend .date-basis { margin-left: 0; }
+
+/* Whatever the browser scrolls into view (a focused link, an anchor) stops below the sticky navbar
+   (WCAG 2.4.11). Elements that need more room add only the extra with scroll-margin-top. */
+html { scroll-padding-top: calc(var(--navbar-height, 84px) + 0.5rem); }
