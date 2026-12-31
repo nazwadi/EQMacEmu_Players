@@ -111,3 +111,14 @@ class PageTests(SimpleTestCase):
     def test_no_formatted_tab(self):
         self.assertNotIn('markdown-tab', self.page)
         self.assertNotIn('?view=formatted', self.page)
+
+    def test_wide_screens_put_the_sections_beside_the_text(self):
+        self.assertIn('<div class="text-and-sections{% if sections|length >= 3 %} has-sections{% endif %}">', self.page)
+        wide = self.page[self.page.index('@media (min-width: 1800px)'):]
+        wide = wide[:wide.index('/* Plain text styling */')]
+        self.assertIn('position: sticky', wide)
+        # The hint sits over the text's column, so the sections and the text start level
+        self.assertIn('.text-and-sections.has-sections #patch-text { display: contents; }', wide)
+        self.assertIn('.text-and-sections.has-sections .pl-toolbar { grid-row: 1; }', wide)
+        self.assertIn('.patch-plaintext.pl-lines { font-size: 16px; }', wide)
+        self.assertIn('.message-page.container-fluid.no-sections { max-width: 1456px; }', wide)

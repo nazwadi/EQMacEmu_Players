@@ -321,17 +321,23 @@ Each disagreement is stated with both positions. The lead's recommendation follo
 3. **Header length versus header content.** *More in the summary* (C3). *Fewer header lines* (VIS-11: eight centred
    lines already, and no text in the first phone screen). Both are right about their part. **Recommendation:** add
    C3's items only when they apply (seven messages), and leave the header otherwise.
+   **Decided December 31, 2026: left as it is.**
 4. **Next and Previous across collections.** *Combined* (HCI-7): follow the year page's order. *One collection but
    labelled* (UXA-6, PRD-8): consistent with the sidebar. **Recommendation:** label them now; the model is the
    owner's call.
+   **Decided December 31, 2026: left as it is** (one collection, labelled with dates).
 5. **"Hide context" counts.** *Recompute* (HCI-11, A11Y-14). *Keep the server's counts and add a status line* (FE-11,
    DA-25). **Recommendation:** the status line.
+   **Decided December 31, 2026: left as it is.**
 6. **Folding the search form on phones.** *Results page only* (UXA-15). *Front page too* (PRD-15, FE-6, HCI-13).
    **Recommendation:** wait for the phone share from production logs.
+   **Decided December 31, 2026: left as it is** until the phone share is known.
 7. **Search's default collection.** Round 1 kept "Patch history"; UXA-3 notes that every fixed list shows both.
    **Recommendation:** keep the default and add the context hint (C2), which removes most of the cost.
+   **Decided December 31, 2026: left as it is** ("Patch history").
 8. **The "(2)" in citation titles (PRD-10).** *Drop it* (it isn't in the original). *Keep it* (it's the cited page's
    title and tells versions apart). Owner's call.
+   **Decided December 31, 2026: kept.**
 9. **Formatted tab:** keep or retire (deferred). The evidence is in C11.
    **Decided December 31, 2026: retired.** A Formatted tab was built and reviewed, but the part that helped most
    was the overview, and that works on the text itself. So the page shows the text once, as published, with:
@@ -344,6 +350,7 @@ Each disagreement is stated with both positions. The lead's recommendation follo
    - **Kept from the build:** `body_markdown` changes don't count as text corrections. The column stays, unshown.
 10. **A bare-date address `/patch/view/YYYY-MM-DD` redirecting to the year page** (PRD-7, optional). Convenient, but
     it invites citing an address that isn't the message's identity. **Recommendation:** fix B14's 404 only.
+    **Decided December 31, 2026: not added.**
 
 **Weak or challenged evidence** (from DA's checks):
 - The "consensus" on B1, B2 and C3 was partly produced by the brief (section 2).

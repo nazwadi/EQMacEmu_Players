@@ -62,6 +62,30 @@
 
         .message-sections li { break-inside: avoid; padding: 0.1rem 0; }
 
+        /* Wide screens: the sections in a column beside the text that stays in view as the text scrolls, and
+           the text a little larger (the same characters a line, read from a desk) */
+        @media (min-width: 1800px) {
+            /* the text box about 93 characters wide, with or without the sections beside it */
+            .message-page.container-fluid { max-width: 1680px; }
+            .message-page.container-fluid.no-sections { max-width: 1456px; }
+            .message-page > .row > .message-main { flex: 0 0 auto; width: calc(100% - 23rem); }
+            .message-page > .row > .message-side { flex: 0 0 auto; width: 23rem; }
+            .text-and-sections.has-sections {
+                display: grid; grid-template-columns: 14rem minmax(0, 1fr); column-gap: 1.5rem; align-items: start;
+            }
+            /* The hint and download link sit over the text's column, so the sections and the text start level */
+            .text-and-sections.has-sections { margin-top: 1rem; }
+            .text-and-sections.has-sections #patch-text { display: contents; }
+            .text-and-sections.has-sections #patch-text > * { grid-column: 2; }
+            .text-and-sections.has-sections .pl-toolbar { grid-row: 1; }
+            .text-and-sections.has-sections .message-sections {
+                grid-column: 1; grid-row: 2; position: sticky; top: 100px; margin: 0;
+                max-height: calc(100vh - 120px); overflow-y: auto;
+            }
+            .text-and-sections.has-sections .message-sections ol { columns: auto; }
+            .patch-plaintext.pl-lines { font-size: 16px; }
+        }
+
         /* Plain text styling */
         .message-page { max-width: 1400px; margin-inline: auto; }
         /* Phones: less padding around the text, so its lines aren't 16-26 characters wide */
@@ -378,10 +402,10 @@
 {% endblock %}
 {% block content %}
     {# Capped on wide screens (the text ran to 175 characters a line at 2560 px); at 1440 px and below nothing changes #}
-    <div class="container-fluid py-4 message-page">
+    <div class="container-fluid py-4 message-page{% if sections|length < 3 %} no-sections{% endif %}">
         <div class="row justify-content-center">
             <!-- Main Content Column -->
-            <div class="col-xl-8 col-lg-9 col-md-12 mb-4 order-1">
+            <div class="col-xl-8 col-lg-9 col-md-12 mb-4 order-1 message-main">
                 <div class="card shadow-sm">
                     <!-- Navigation Bar -->
                     <div class="card-header bg-transparent border-0 py-3">
@@ -529,7 +553,9 @@
                             </details>
                         </header>
 
-                        {# The message's sections, each linked to the line that heads it #}
+                        {# The message's sections, each linked to the line that heads it: above the text, or on #}
+                        {# wide screens in a column beside it that stays in view #}
+                        <div class="text-and-sections{% if sections|length >= 3 %} has-sections{% endif %}">
                         {% if sections|length >= 3 %}
                         <nav class="message-sections" aria-labelledby="sections-heading">
                             <h2 class="sections-heading" id="sections-heading">Sections</h2>
@@ -544,7 +570,7 @@
 
                         <!-- The text as published -->
                         <div class="mt-3" id="patch-text">
-                                <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                                <div class="pl-toolbar d-flex justify-content-between align-items-center gap-2 mb-2">
                                     <p class="pl-hint small mb-0" id="pl-hint">Select a line number to link to that
                                         line; shift-select a second to link to the lines between.</p>
                                     <a href="{% url 'patch:raw' slug=patch_message.slug %}"
@@ -560,6 +586,7 @@
                                 {{ line_notes_data|json_script:"line-notes-data" }}
                                 {% endwith %}
                                 <p class="visually-hidden" role="status" id="pl-status"></p>
+                        </div>
                         </div>
 
                         <section class="provenance" aria-labelledby="provenance-heading">
@@ -718,7 +745,7 @@
             {% endif %}
 
             <!-- Sidebar -->
-            <div class="col-xl-3 col-lg-3 col-md-12 order-2 mb-4">
+            <div class="col-xl-3 col-lg-3 col-md-12 order-2 mb-4 message-side">
                 <div class="sticky-top year-sidebar-sticky">
                     <h5 class="mb-3">{% if patch_message.is_context %}Context{% else %}Patch history{% endif %} in {{ patch_message.patch_year }}</h5>
                     <div class="accordion accordion-flush shadow-sm" id="patchMessageAccordion"
