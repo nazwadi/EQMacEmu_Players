@@ -1,4 +1,4 @@
-"""Fixes for the bugs the December 30, 2026 design review found (docs/design-review.md)."""
+"""Fixes for the bugs the December 30, 2026 design review found (docs/design-review/round-1.md)."""
 import datetime
 import inspect
 import re
