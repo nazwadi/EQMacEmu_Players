@@ -313,8 +313,11 @@ Each disagreement is stated with both positions. The lead's recommendation follo
    rendering once halves the page (`?q=fixed` goes from 1.42 MB to 698 KB, 78 KB gzipped). Paging breaks Ctrl-F and
    printing, and the panel accepts 682-row fixed lists on one page. **Recommendation:** render once first and
    measure on production; decide on paging afterwards.
+   **Decided December 31, 2026: no paging for now.**
 2. **Cards view: keep it as an option or drop it.** *Drop* (FE-2): one markup and no toggle problems. *Keep* (VIS-6):
    a list by default with cards as an alternative. **Recommendation:** owner's call; dropping is simpler.
+   **Decided December 31, 2026: dropped.** Results are one list, with no layout toggle. The owner's guide for the
+   interface: simple and calm, without too much to look at.
 3. **Header length versus header content.** *More in the summary* (C3). *Fewer header lines* (VIS-11: eight centred
    lines already, and no text in the first phone screen). Both are right about their part. **Recommendation:** add
    C3's items only when they apply (seven messages), and leave the header otherwise.

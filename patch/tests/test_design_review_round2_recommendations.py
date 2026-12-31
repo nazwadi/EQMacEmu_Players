@@ -66,7 +66,9 @@ class ResultsTests(IndexMocks):
         page = source('patch/index.html')
         self.assertEqual(page.count('{% for patch_message in patch_messages %}'), 1)
         self.assertIn('<ol class="result-list" id="search-results">', page)
-        self.assertIn("classList.toggle('as-cards'", page)
+        # Then the owner's decision 2: Cards dropped, one layout
+        self.assertNotIn('as-cards', page)
+        self.assertNotIn('data-view="cards"', page)
         self.assertNotIn('search-results-cards', page)
 
     def test_both_collections_with_nothing_else_points_to_the_year_index(self):

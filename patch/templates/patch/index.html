@@ -68,16 +68,7 @@
                         (news, press releases and developer posts) match{{ in_context|pluralize:"es," }} too.</p>
                 {% endif %}
                 {% include 'patch/includes/date_basis_legend.html' %}
-                {% if patch_messages %}
-                <div class="view-controls">
-                    <div class="view-selector" role="group" aria-label="Show the results as">
-                        <button type="button" class="view-option active" data-view="list" aria-pressed="true">List</button>
-                        <button type="button" class="view-option" data-view="cards" aria-pressed="false">Cards</button>
-                    </div>
-                </div>
-                {% endif %}
-
-                {# The results, once: a list like the archive's other lists; the Cards button only lays it out as a grid #}
+                {# The results: a list like the archive's other lists #}
                 <ol class="result-list" id="search-results">
                     {% for patch_message in patch_messages %}
                         <li class="result{% if patch_message.patch_type|is_context %} is-context{% endif %}">
@@ -104,16 +95,4 @@
         </div>
 </div>
 
-<script>
-// The results as a list or as cards: the same list, laid out another way
-document.querySelectorAll('.view-option[data-view]').forEach(function(button) {
-    button.addEventListener('click', function() {
-        document.getElementById('search-results').classList.toggle('as-cards', button.dataset.view === 'cards');
-        document.querySelectorAll('.view-option[data-view]').forEach(function(other) {
-            other.classList.toggle('active', other === button);
-            other.setAttribute('aria-pressed', other === button ? 'true' : 'false');
-        });
-    });
-});
-</script>
 {% endblock %}

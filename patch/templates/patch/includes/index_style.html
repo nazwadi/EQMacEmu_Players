@@ -148,7 +148,7 @@
     }
 
     /* The results: a list like the year, topic and source pages' rows, the title first, then date, type and
-       source in a muted line, then the excerpt. "Cards" lays the same list out as a grid. */
+       source in a muted line, then the excerpt. */
     .result-list { list-style: none; margin: 1rem 0 0; padding: 0; }
     .result-list .result { padding: 0.6rem 0.25rem; border-bottom: 1px solid var(--border-color); }
     .result-list .result.is-context { box-shadow: inset 3px 0 0 var(--border-color); padding-left: 0.75rem; }
@@ -158,48 +158,6 @@
     .result-meta .context-label { font-style: italic; }
     .listing-page .result-excerpt { font-size: 0.85rem; line-height: 1.45; margin: 0.3rem 0 0; color: var(--text-secondary); }
     .result-list .result-none { padding: 1.5rem 0.25rem; color: var(--text-secondary); }
-    .result-list.as-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
-    .result-list.as-cards .result {
-        border: 2px solid var(--border-color); border-radius: 6px; padding: 0.75rem; background: var(--bg-tertiary);
-    }
-    .result-list.as-cards .result.is-context { box-shadow: inset 3px 0 0 var(--border-color); }
-    .result-list.as-cards .result-none { grid-column: 1 / -1; }
-
-    /* Unified View Toggle */
-    .view-controls {
-        display: flex;
-        align-items: center;
-        gap: 1rem;
-        margin-bottom: 1.5rem;
-        flex-wrap: wrap;
-    }
-
-    .view-selector {
-        display: flex;
-        gap: 0.25rem;
-        background: var(--bg-tertiary);
-        border: 1px solid var(--border-color);
-        border-radius: 6px;
-        padding: 0.25rem;
-        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
-    }
-
-    .view-option {
-        padding: 0.5rem 0.75rem;
-        border-radius: 4px;
-        border: none;
-        background: transparent;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        font-size: 0.9rem;
-        color: var(--text-secondary);
-    }
-
-    .view-option.active {
-        background: var(--accent-color) !important;
-        color: var(--bg-dark) !important;
-        font-weight: bold !important;
-    }
 
     /* Search highlighting */
     mark, .highlight, .highlighted {
