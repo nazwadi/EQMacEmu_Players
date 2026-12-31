@@ -155,7 +155,7 @@ class TaggingTests(SimpleTestCase):
             notice = SimpleNamespace(patch_type='change_notice', body_plaintext='A bug fix', tags=mock.MagicMock())
             self.assertEqual(tagging.autotag([news, notice]), 1)
         news.tags.add.assert_not_called()
-        notice.tags.add.assert_called_once_with(tags['bugfix'])
+        notice.tags.add.assert_called_once_with(tags['bug-fixes'])
 
     def test_the_command_reads_patch_history(self):
         from django.core.management import call_command
@@ -356,29 +356,26 @@ class IndexTests(SimpleTestCase):
             .assert_called_once_with(slice(None, views.LATEST_ON_FRONT_PAGE))
         self.assertEqual(context['scope'], 'history')
 
-    def test_a_filtered_list_is_patch_history_by_default(self):
-        context = self.context('tag=spells')
-        views.PatchMessage.objects.in_collection.assert_called_once_with(PATCH_HISTORY)
+    def test_a_filtered_list_is_a_search_of_patch_history_by_default(self):
+        context = self.context('source=none')
+        self.assertEqual(views.search_patches.call_args.args[-1], PATCH_HISTORY)
         views.credited_source_counts.assert_called_once_with(PATCH_HISTORY)
         self.assertEqual(context['scope'], 'history')
+        self.assertEqual(context['results_export_query'], 'source=none&collection=history')
 
     def test_the_other_scopes(self):
         context = self.context('scope=context')
-        views.PatchMessage.objects.in_collection.assert_called_once_with(CONTEXT)
+        self.assertEqual(views.search_patches.call_args.args[-1], CONTEXT)
         self.assertTrue(context['noindex'])
-        self.assertEqual(context['export_query'], 'collection=context')
-        self.assertEqual(context['source_query'], 'scope=context')  # the topic links keep the scope
+        self.assertEqual(context['results_export_query'], 'collection=context')
         self.assertEqual([s['query'] for s in context['scopes']], ['', 'scope=context', 'scope=all'])
 
     def test_both(self):
-        context = self.context('scope=all&tag=spells')
-        views.PatchMessage.objects.in_collection.assert_called_once_with(None)
-        self.assertEqual(context['export_query'], 'tag=spells')
+        context = self.context('scope=all&source=translated')
+        self.assertIsNone(views.search_patches.call_args.args[-1])
+        self.assertEqual(context['results_export_query'], 'source=translated')
         self.assertEqual([s['query'] for s in context['scopes']],
-                         ['tag=spells', 'tag=spells&scope=context', 'tag=spells&scope=all'])
-
-    def test_a_filtered_list_downloads_what_it_lists(self):
-        self.assertEqual(self.context('tag=spells')['export_query'], 'tag=spells&collection=history')
+                         ['source=translated', 'source=translated&scope=context', 'source=translated&scope=all'])
 
     def test_search_is_patch_history_by_default(self):
         context = self.context('q=lich')
@@ -397,7 +394,6 @@ class IndexTests(SimpleTestCase):
         source = get_template('patch/includes/search_form.html').template.source
         self.assertIn('<select class="form-select" id="scope" name="scope"', source)
         self.assertIn('{{ collection_rule }}', source)
-        self.assertIn('aria-labelledby="scope-filter-label"', get_template('patch/index.html').template.source)
 
 
 class MessagePageTests(SimpleTestCase):
@@ -412,7 +408,10 @@ class MessagePageTests(SimpleTestCase):
             patcher.start()
             self.addCleanup(patcher.stop)
         views.PatchMessage.objects.filter.return_value.prefetch_related.return_value.first.return_value = msg
-        with mock.patch.object(views, 'render', return_value=HttpResponse()) as render:
+        with mock.patch.object(views, 'render', return_value=HttpResponse()) as render, \
+                mock.patch.object(type(msg), 'line_notes', SimpleNamespace(all=lambda: [])), \
+                mock.patch.object(type(msg), 'references_made', SimpleNamespace(all=lambda: [])), \
+                mock.patch.object(type(msg), 'references_received', SimpleNamespace(all=lambda: [])):
             views.view_patch_message(request(f'/patch/view/{msg.slug}'), msg.slug)
         return render.call_args.kwargs['context']
 

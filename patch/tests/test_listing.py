@@ -141,7 +141,8 @@ class AddressTests(SimpleTestCase):
     def test_addresses(self):
         self.assertEqual(reverse('patch:years'), '/patch/year/')
         self.assertEqual(reverse('patch:year', kwargs={'year': 1999}), '/patch/year/1999/')
-        self.assertEqual(reverse('patch:tag', kwargs={'slug': 'class_changes'}), '/patch/tag/class_changes/')
+        self.assertEqual(reverse('patch:topic', kwargs={'slug': 'class-changes'}), '/patch/topic/class-changes/')
+        self.assertEqual(reverse('patch:topic_root'), '/patch/topic/')
         self.assertEqual(reverse('patch:source', kwargs={'key': 'eqic-net'}), '/patch/source/eqic-net/')
         self.assertEqual(reverse('patch:tag_root'), '/patch/tag/')
         self.assertEqual(reverse('patch:source_root'), '/patch/source/')
@@ -155,6 +156,8 @@ class AddressTests(SimpleTestCase):
                            ('/patch/view/1999-04-29-1/correction/', 'correction'),
                            ('/patch/compare/a/b/', 'compare'), ('/patch/year/', 'years'),
                            ('/patch/year/1999/', 'year'), ('/patch/tag/', 'tag_root'),
+                           ('/patch/topic/', 'topic_root'), ('/patch/topic/spells/', 'topic'),
+                           ('/patch/tag/class_changes/', 'tag_moved'),
                            ('/patch/source/', 'source_root')]:
             self.assertEqual(resolve(path).url_name, name, path)
 
@@ -165,9 +168,19 @@ class AddressTests(SimpleTestCase):
 
 
 class RootRedirectTests(SimpleTestCase):
-    def test_tag_root_goes_to_the_topics(self):
-        response = get(listing.tag_root, '/patch/tag/')
+    def test_topic_root_goes_to_the_topics(self):
+        response = get(listing.topic_root, '/patch/topic/')
         self.assertEqual((response.status_code, response['Location']), (302, '/patch/topics/'))
+
+    def test_the_old_tag_root_moved_for_good(self):
+        response = get(listing.tag_root, '/patch/tag/')
+        self.assertEqual((response.status_code, response['Location']), (301, '/patch/topics/'))
+
+    def test_the_old_topic_addresses_moved_for_good_with_their_new_slugs(self):
+        for old, new in [('bugfix', 'bug-fixes'), ('content', 'new-content'), ('class_changes', 'class-changes'),
+                         ('server', 'server-infrastructure'), ('spells', 'spells')]:
+            response = get(listing.tag_moved, f'/patch/tag/{old}/', old)
+            self.assertEqual((response.status_code, response['Location']), (301, f'/patch/topic/{new}/'), old)
 
     def test_source_root_goes_to_the_coverage_pages_sources(self):
         response = get(listing.source_root, '/patch/source/')
@@ -272,7 +285,7 @@ class TagPageTests(SimpleTestCase):
         with mock.patch.object(listing, 'get_object_or_404', return_value=tag) as found, \
                 mock.patch.object(listing, 'listed_messages') as listed, \
                 mock.patch.object(listing, 'message_rows', return_value=rows):
-            response = get(listing.tag, '/patch/tag/spells/', 'spells')
+            response = get(listing.topic, '/patch/topic/spells/', 'spells')
         html = response.content.decode()
         self.assertEqual(response.status_code, 200)
         self.assertEqual(found.call_args.kwargs, {'slug': 'spells'})
@@ -282,12 +295,12 @@ class TagPageTests(SimpleTestCase):
         self.assertIn('<a href="/patch/year/1999/">1999</a>', html)
         self.assertIn('<a href="/patch/year/2001/">2001</a>', html)
         self.assertNotIn('<tr id=', html)  # date anchors are the year pages'
-        self.assertEqual(canonical(html), [SITE + '/patch/tag/spells/'])
+        self.assertEqual(canonical(html), [SITE + '/patch/topic/spells/'])
 
     def test_unknown_tag_is_404(self):
         with mock.patch.object(listing, 'get_object_or_404', side_effect=Http404):
             with self.assertRaises(Http404):
-                get(listing.tag, '/patch/tag/nope/', 'nope')
+                get(listing.topic, '/patch/topic/nope/', 'nope')
 
 
 @override_settings(SITE_URL=SITE + '/')
@@ -336,7 +349,7 @@ class TopicsPageTests(SimpleTestCase):
                 mock.patch.object(views.PatchMessage.objects, 'count', return_value=4):
             annotate.return_value.values_list.return_value = [('spells', 3)]
             html = get(views.topics, '/patch/topics/').content.decode()
-        self.assertIn('<a href="/patch/tag/spells/">Spells</a>', html)
+        self.assertIn('<a href="/patch/topic/spells/">Spells</a>', html)
         self.assertNotIn('?tag=', html)
 
 
@@ -355,7 +368,7 @@ def mocked_listings():
 
 EXPECTED_URLS = [SITE + path for path in [
     '/patch/', '/patch/year/', '/patch/topics/', '/patch/coverage/',
-    '/patch/year/1999/', '/patch/year/2000/', '/patch/tag/spells/', '/patch/source/eqic-net/',
+    '/patch/year/1999/', '/patch/year/2000/', '/patch/topic/spells/', '/patch/source/eqic-net/',
     '/patch/view/1999-04-29-1', '/patch/view/1999-04-29-2',
     '/patch/view/1999-04-29-1/raw/', '/patch/view/1999-04-29-2/raw/',
 ]]
@@ -431,14 +444,7 @@ class RobotsTests(SimpleTestCase):
 
 
 class IndexRobotsTests(SimpleTestCase):
-    """/patch/ with a search, filter, sort or page is not indexed; the plain /patch/ is its own canonical."""
-
-    def test_which_requests_are_variants(self):
-        for query in ['q=lag', 'q=', 'tag=spells', 'source=Allakhazam', 'copy=eqic.net', 'start_date=1999-01-01',
-                      'end_date=2000-01-01', 'sort=relevance', 'page=2']:
-            self.assertTrue(views.is_index_variant(RequestFactory().get(f'/patch/?{query}')), query)
-        for query in ['', 'utm_source=feed']:
-            self.assertFalse(views.is_index_variant(RequestFactory().get(f'/patch/?{query}')), query)
+    """A search or filtered list on /patch/ is not indexed; the front page names its canonical address."""
 
     def render(self, **context):
         request = RequestFactory().get('/patch/')

@@ -1,7 +1,7 @@
 {% load patch_dates patch_collections %}<table class="listing-table">
     <caption class="visually-hidden">{{ caption }}</caption>
     <thead>
-        <tr><th scope="col">Date</th><th scope="col">Title</th><th scope="col">Type</th><th scope="col">Source</th></tr>
+        <tr><th scope="col">Date</th><th scope="col">Title</th><th scope="col">Type</th><th scope="col">Earliest copy found</th></tr>
     </thead>
     <tbody>
         {% for m in rows %}
@@ -16,7 +16,7 @@
             {% endif %}
             {% with in_context=m.patch_type|is_context %}
             <tr{% if m.anchor %} id="{{ m.anchor }}"{% endif %}{% if in_context %} class="is-context"{% endif %}>
-                <td class="date"><time datetime="{{ m.patch_date|as_written|date:'Y-m-d' }}">{{ m.patch_date|as_written|date:"M j, Y" }}</time></td>
+                <td class="date"><time datetime="{{ m.patch_date|as_written|date:'Y-m-d' }}">{{ m.patch_date|as_written|date:"M j, Y" }}</time>{% date_basis_mark m.date_basis %}</td>
                 <td><a href="{% url 'patch:view' slug=m.slug %}">{{ m.title }}</a></td>
                 <td class="type">{% if in_context %}<span class="context-label">{{ m.patch_type|context_label }}</span>{% else %}{{ m.get_patch_type_display }}{% endif %}</td>
                 <td class="source">{% if m.credited_url %}<a href="{{ m.credited_url }}">{{ m.credited_name }}</a>{% else %}No source yet{% endif %}</td>

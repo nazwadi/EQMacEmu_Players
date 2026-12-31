@@ -65,3 +65,33 @@ def check_collections(app_configs=None, databases=None, **kwargs):
                     hint='Change its type to patch, hotfix or change notice if it states a change, or remove the '
                          'links.', obj=slug, id='patch.W003')
             for slug in history]
+
+
+@register(Tags.database)
+def check_line_notes(app_configs=None, databases=None, **kwargs):
+    """A warning for each note about lines whose lines no longer hold its words, as after a text correction."""
+    if not databases or 'default' not in databases:
+        return []
+    from .models import PatchLineNote
+    try:
+        notes = list(PatchLineNote.objects.select_related('patch_message', 'source'))
+    except DatabaseError:  # not migrated yet: nothing to check
+        return []
+    return [Warning(f'{note}: {note.problem()}.', hint='Correct its lines or words in the admin, or delete it.',
+                    obj=note.patch_message.slug, id='patch.W004')
+            for note in notes if note.problem()]
+
+
+@register(Tags.database)
+def check_references(app_configs=None, databases=None, **kwargs):
+    """A warning for each reference between messages whose lines no longer hold its words."""
+    if not databases or 'default' not in databases:
+        return []
+    from .models import PatchReference
+    try:
+        references = list(PatchReference.objects.select_related('from_message', 'to_message'))
+    except DatabaseError:  # not migrated yet: nothing to check
+        return []
+    return [Warning(f'{ref}: {ref.problem()}.', hint='Correct its lines or words in the admin, or delete it.',
+                    obj=ref.from_message.slug, id='patch.W005')
+            for ref in references if ref.problem()]

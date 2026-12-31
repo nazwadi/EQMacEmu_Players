@@ -4,9 +4,7 @@
         <div class="card-body">
             <h1 class="card-title text-center mb-3 patch-index-title">EverQuest Patch Archive</h1>
             <form method="GET" action="{% url 'patch:index' %}" class="row g-3">
-                {# A search keeps the topic and source filters in force; they are listed below with a way to drop each #}
-                {% if active_tag %}<input type="hidden" name="tag" value="{{ active_tag }}">{% endif %}
-                {% if active_source %}<input type="hidden" name="source" value="{{ active_source }}">{% endif %}
+                {# A search keeps the copy filter (from the coverage page's sources table) in force; it is named below with a way to drop it #}
                 {% if active_copy %}<input type="hidden" name="copy" value="{{ active_copy }}">{% endif %}
                 <div class="col-12">
                     <label for="patch-search-q" class="form-label">Search patch messages</label>
@@ -32,7 +30,27 @@
                            name="end_date" value="{{ end_date }}"
                            min="{{ date_range.first }}" max="{{ date_range.last }}">
                 </div>
-                <div class="col-sm-6 col-lg-2">
+                <div class="col-sm-6 col-lg-3">
+                    <label for="tag" class="form-label">Topic</label>
+                    <select class="form-select" id="tag" name="tag">
+                        <option value="">Any topic</option>
+                        {% for tag in all_tags %}
+                            <option value="{{ tag.slug }}"{% if active_tag == tag.slug %} selected{% endif %}>{{ tag.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <label for="source" class="form-label">Source</label>
+                    <select class="form-select source-select" id="source" name="source">
+                        <option value="">Any source</option>
+                        <option value="none"{% if active_source == 'none' %} selected{% endif %}>No source yet</option>
+                        <option value="translated"{% if active_source == 'translated' %} selected{% endif %}>Translated</option>
+                        {% for name, count in credited_sources %}
+                            <option value="{{ name }}"{% if active_source == name %} selected{% endif %}>Credited to {{ name }} ({{ count }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-sm-6 col-lg-4">
                     <label for="scope" class="form-label">Collection</label>
                     <select class="form-select" id="scope" name="scope" aria-describedby="scope-help">
                         {% for option in scopes %}
@@ -40,26 +58,21 @@
                         {% endfor %}
                     </select>
                 </div>
-                <div class="col-sm-6 col-lg-2">
+                <div class="col-sm-6 col-lg-4">
                     <label for="sort" class="form-label">Sort</label>
                     <select class="form-select" id="sort" name="sort">
                         <option value="date"{% if sort != 'relevance' %} selected{% endif %}>Newest first</option>
                         <option value="relevance"{% if sort == 'relevance' %} selected{% endif %}>Best match</option>
                     </select>
                 </div>
-                <div class="col-12 col-lg-2 d-flex align-items-end">
+                <div class="col-12 col-lg-4 d-flex align-items-end">
                     <button type="submit" class="btn btn-primary w-100">Search</button>
                 </div>
-                {% if active_tag or active_source or active_copy %}
+                {% if active_copy %}
                     <div class="col-12">
-                        <p class="form-text mb-0 active-filters">Searching only:
-                            {% if active_tag %}<span class="active-filter">topic <strong>{{ active_tag_name|default:active_tag }}</strong></span>{% endif %}
-                            {% if active_source == 'none' %}<span class="active-filter">messages with <strong>no source yet</strong></span>
-                            {% elif active_source == 'translated' %}<span class="active-filter"><strong>translated</strong> messages</span>
-                            {% elif active_source %}<span class="active-filter">credited to <strong>{{ active_source }}</strong></span>{% endif %}
-                            {% if active_copy %}<span class="active-filter">with a copy at <strong>{{ active_copy }}</strong></span>{% endif %}
-                            <a href="{% url 'patch:index' %}?{{ clear_filters_query }}">Search without these filters</a>
-                        </p>
+                        <p class="form-text mb-0 active-filters">Searching only messages with a copy at
+                            <strong>{{ active_copy }}</strong>.
+                            <a href="{% url 'patch:index' %}?{{ clear_filters_query }}">Search without this filter</a></p>
                     </div>
                 {% endif %}
                 <div class="col-12">

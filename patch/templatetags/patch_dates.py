@@ -9,6 +9,7 @@ December 7. Pass patch dates through |as_written before |date:
     {{ patch.patch_date|as_written|date:"M j, Y" }}
 """
 import datetime
+import re
 
 from django import template
 
@@ -33,3 +34,30 @@ def written_iso(value):
     if value.time() == datetime.time(0, 0):
         return value.date().isoformat()
     return value.strftime('%Y-%m-%dT%H:%M')
+
+
+# A time as a header writes it: 7:00am, 3:00 pm, 7pm, 9:00 p.m. PST, Noon
+_HEADER_TIME = re.compile(r'\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?)(?:\s+(?:[ECMP][SD]T))?|\bnoon\b|\bmidnight\b',
+                          re.IGNORECASE)
+
+
+@register.filter
+def header_time(header):
+    """
+    The time the message's header gives, as it writes it ('7:00am', 'Noon'), or '' if it gives none. Lists show
+    this, not the stored time reformatted (07:00), which reads as more exact than the message is.
+    """
+    found = _HEADER_TIME.search(header or '')
+    return found.group(0) if found else ''
+
+
+# What a message's date is, for the mark beside it in lists: only when it's known (date_basis)
+BASIS_MARKS = {'posted': ('posted', 'Dated the day the message was posted'),
+               'live': ('went live', 'Dated the day the change went live')}
+
+
+@register.inclusion_tag('patch/includes/date_basis_mark.html')
+def date_basis_mark(basis):
+    """A small mark saying whether the date is the day the message was posted or the day the change went live."""
+    mark = BASIS_MARKS.get(basis)
+    return {'label': mark[0], 'title': mark[1]} if mark else {}

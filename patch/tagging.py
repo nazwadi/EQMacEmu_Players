@@ -14,29 +14,45 @@ keep their tags.
 import re
 
 PATCH_TAGS = [
-    ('bugfix',        'Bug Fixes'),
-    ('content',       'New Content'),
-    ('class_changes', 'Class Changes'),
+    ('bug-fixes',     'Bug Fixes'),
+    ('new-content',   'New Content'),
+    ('class-changes', 'Class Changes'),
     ('spells',        'Spells'),
     ('items',         'Items'),
     ('zones',         'Zones'),
     ('tradeskills',   'Tradeskills'),
     ('pvp',           'PvP'),
     ('ui',            'UI'),
-    ('server',        'Server Infrastructure'),
+    ('server-infrastructure', 'Server Infrastructure'),
 ]
 
+# Topics whose slug (the name in their address, /patch/topic/<slug>/) changed in migration 0079 so it matches the
+# topic's label, by old slug. The old addresses (/patch/tag/<old>/) and ?tag=<old> links still work: they redirect
+# or are read as the new slug. Migrations before 0079 use the old slugs.
+RENAMED_TOPICS = {
+    'bugfix': 'bug-fixes',
+    'content': 'new-content',
+    'class_changes': 'class-changes',
+    'server': 'server-infrastructure',
+}
+
+
+def current_topic_slug(slug: str) -> str:
+    """A topic's slug now: the new one for a slug renamed in 0079, else slug as given."""
+    return RENAMED_TOPICS.get(slug, slug)
+
+
 TAG_PATTERNS = {
-    'bugfix':        re.compile(r'\b(bug|fix|fixed|correct|corrected|crash)\b', re.IGNORECASE),
-    'content':       re.compile(r'\b(new zone|new spell|new item|new quest|new npc|new area)\b', re.IGNORECASE),
-    'class_changes': re.compile(r'\b(warrior|monk|paladin|shadow knight|druid|cleric|shaman|bard|rogue|wizard|magician|enchanter|necromancer|ranger|beastlord|berserker)\b', re.IGNORECASE),
+    'bug-fixes':     re.compile(r'\b(bug|fix|fixed|correct|corrected|crash)\b', re.IGNORECASE),
+    'new-content':   re.compile(r'\b(new zone|new spell|new item|new quest|new npc|new area)\b', re.IGNORECASE),
+    'class-changes': re.compile(r'\b(warrior|monk|paladin|shadow knight|druid|cleric|shaman|bard|rogue|wizard|magician|enchanter|necromancer|ranger|beastlord|berserker)\b', re.IGNORECASE),
     'spells':        re.compile(r'\b(spell|resist|mana)\b', re.IGNORECASE),
     'items':         re.compile(r'\b(item|loot|weapon|armor|container)\b', re.IGNORECASE),
     'zones':         re.compile(r'\b(zone|dungeon|instance)\b', re.IGNORECASE),
     'tradeskills':   re.compile(r'\b(tradeskill|smithing|tailoring|pottery|brewing|fletching|baking|jewelry|research)\b', re.IGNORECASE),
     'pvp':           re.compile(r'\b(pvp|player vs player)\b', re.IGNORECASE),
     'ui':            re.compile(r'\b(interface|ui|hotkey|chat command)\b', re.IGNORECASE),
-    'server':        re.compile(r'\b(server|downtime|maintenance|restart)\b', re.IGNORECASE),
+    'server-infrastructure': re.compile(r'\b(server|downtime|maintenance|restart)\b', re.IGNORECASE),
 }
 
 

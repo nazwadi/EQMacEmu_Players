@@ -6,7 +6,7 @@ from django.utils.text import Truncator
 
 from .models import (COLLECTION_CHOICES, COLLECTION_TYPES, CONTEXT, Comment, CorrectionRateLimit, CorrectionReport,
                      KnownMissingMessage, PatchDateClaim, PatchMessage, PatchSlugRedirect, PatchSource, PatchTag,
-                     PathRedirect, SourceProfile, credited_source_field)
+                     PathRedirect, PatchLineNote, PatchReference, SourceProfile, credited_source_field)
 from .utils import next_date_slug, patch_day
 from quests.models import QuestPatchHistory
 from npcs.models import NPCPatchHistory
@@ -82,6 +82,32 @@ class PatchSourceInline(admin.TabularInline):
     verbose_name_plural = 'Sources (the first is credited: put the earliest copy found first)'
 
 
+class PatchLineNoteInline(admin.TabularInline):
+    model = PatchLineNote
+    extra = 0
+    fields = ('first_line', 'last_line', 'quote', 'source')
+    verbose_name = 'note about lines'
+    verbose_name_plural = "Notes about lines (the note is the source's, or the message's notes if no source is chosen)"
+
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        # Only this message's sources
+        if db_field.name == 'source':
+            object_id = request.resolver_match.kwargs.get('object_id')
+            kwargs['queryset'] = PatchSource.objects.filter(patch_message_id=object_id) if object_id \
+                else PatchSource.objects.none()
+        return super().formfield_for_foreignkey(db_field, request, **kwargs)
+
+
+class PatchReferenceInline(admin.TabularInline):
+    model = PatchReference
+    fk_name = 'from_message'
+    extra = 0
+    fields = ('first_line', 'last_line', 'quote', 'to_message')
+    raw_id_fields = ('to_message',)
+    verbose_name = 'reference to another message'
+    verbose_name_plural = 'References to other messages (the lines whose words refer to it, and the words)'
+
+
 class CreditedSourceFilter(admin.SimpleListFilter):
     """Filter by the source credited, or show only messages with no source yet."""
     title = 'source'
@@ -130,7 +156,8 @@ class PatchMessageAdmin(admin.ModelAdmin):
     raw_id_fields = ("variant_of",)
     readonly_fields = ("markdown_edited", "created_at", "updated_at", "text_corrected_at")
     filter_horizontal = ("tags",)
-    inlines = [PatchSourceInline, PatchDateClaimInline, PatchSlugRedirectInline, *HISTORY_INLINES]
+    inlines = [PatchSourceInline, PatchLineNoteInline, PatchReferenceInline, PatchDateClaimInline,
+               PatchSlugRedirectInline, *HISTORY_INLINES]
 
     def get_inlines(self, request, obj):
         # A context message names no item's, NPC's, spell's, zone's or quest's history (those are patch history),

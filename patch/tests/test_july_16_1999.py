@@ -4,7 +4,7 @@ import importlib
 from django.test import SimpleTestCase
 
 from patch.models import PatchSource
-from patch.tagging import PATCH_TAGS, tag_slugs_for
+from patch.tagging import PATCH_TAGS, current_topic_slug, tag_slugs_for
 from patch.utils import date_slug, title_from_header
 
 
@@ -21,8 +21,9 @@ class AddedMessageTests(SimpleTestCase):
         self.assertEqual(fields['title'], title_from_header(fields['header'], day))
         self.assertEqual(fields['patch_year'], day.year)
         self.assertEqual(fields['body_plaintext'], text)
-        self.assertEqual(sorted(module.TAGS), sorted(tag_slugs_for(text)))
-        self.assertTrue(set(module.TAGS) <= {slug for slug, _ in PATCH_TAGS})
+        tags = [current_topic_slug(t) for t in module.TAGS]  # stored with the slugs before 0079
+        self.assertEqual(sorted(tags), sorted(tag_slugs_for(text)))
+        self.assertTrue(set(tags) <= {slug for slug, _ in PATCH_TAGS})
         for name, url, language, posted, note in module.SOURCES:
             self.assertTrue(name and url.startswith('http'))
             for field, value in (('name', name), ('url', url), ('posted', posted), ('note', note)):

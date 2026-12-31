@@ -190,7 +190,7 @@ def search_patches(search_query='', start_date='', end_date='', tag='', sort='da
         cursor.execute(
             f"""
             SELECT id, title, body_plaintext, patch_date, patch_year,
-                   patch_number_this_date, slug, patch_type, expansion,
+                   patch_number_this_date, slug, patch_type, expansion, date_basis,
                    {relevance_sql} AS relevance
             FROM {PatchMessage._meta.db_table}
             WHERE 1=1{where_sql}

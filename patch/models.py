@@ -457,6 +457,115 @@ class PatchSource(models.Model):
         return self.name
 
 
+class PatchLineNote(models.Model):
+    """
+    A note that is about particular lines of the message's text, as the plain-text view numbers them: it points to
+    the note (the message's notes, or one source's note) and to the lines, with words from the first line that
+    show the lines are the ones meant. The page marks the lines with a dagger linked to the note, links the note to
+    the lines, and says so in the citation box when the lines selected include them. The note's own text isn't
+    copied here.
+    """
+    patch_message = models.ForeignKey(PatchMessage, on_delete=models.CASCADE, related_name='line_notes')
+    first_line = models.PositiveIntegerField(help_text='The first line the note is about, as the plain text numbers it')
+    last_line = models.PositiveIntegerField(help_text='The last line it is about: the same as the first for one line')
+    quote = models.CharField(max_length=255, help_text='Words on the first line, as written there, that show it is '
+                                                       'the line meant')
+    source = models.ForeignKey(PatchSource, null=True, blank=True, on_delete=models.CASCADE,
+                               related_name='line_notes',
+                               help_text="The source whose note this is; empty for the message's own notes")
+
+    class Meta:
+        ordering = ['first_line', 'last_line', 'id']
+
+    def __str__(self):
+        return f'{self.patch_message.slug} {self.lines_label}'
+
+    @property
+    def lines_label(self) -> str:
+        """'line 14' or 'lines 105–117'."""
+        if self.first_line == self.last_line:
+            return f'line {self.first_line}'
+        return f'lines {self.first_line}–{self.last_line}'
+
+    @property
+    def lines_hash(self) -> str:
+        """The plain text's link to the lines: #L14 or #L105-L117."""
+        if self.first_line == self.last_line:
+            return f'#L{self.first_line}'
+        return f'#L{self.first_line}-L{self.last_line}'
+
+    @property
+    def note_id(self) -> str:
+        """The id of the note on the message's page: note-message, or note-source-<position>."""
+        return f'note-source-{self.source.position}' if self.source_id else 'note-message'
+
+    @property
+    def note_text(self) -> str:
+        return self.source.note if self.source_id else self.patch_message.source_notes
+
+    def problem(self) -> str:
+        """Why the note's lines don't hold up against the text now ('' if they do): for a check after a correction."""
+        from .templatetags.patch_lines import text_lines
+        lines = text_lines(self.patch_message.text_as_written)
+        if not 1 <= self.first_line <= self.last_line <= len(lines):
+            return f'{self.lines_label} is not within the text\'s {len(lines)} lines'
+        if ' '.join(self.quote.split()) not in ' '.join(lines[self.first_line - 1].split()):
+            return f'line {self.first_line} no longer has "{self.quote}"'
+        if not self.note_text:
+            return 'the note it points to is empty'
+        return ''
+
+
+class PatchReference(models.Model):
+    """
+    One message referring to another, with the evidence: the lines of the referring message that do it and words
+    from them, as written (for example "The Feign Death changes which were mentioned on November 16th are now live."
+    in a December 1, 1999 message, referring to the November 16 notice). Only references the words make plain are
+    recorded. Both messages' pages show it, each linking to the other and to the lines.
+    """
+    from_message = models.ForeignKey(PatchMessage, on_delete=models.CASCADE, related_name='references_made',
+                                     help_text='The message whose words refer to the other')
+    first_line = models.PositiveIntegerField(help_text='The first line of the words, as the plain text numbers it')
+    last_line = models.PositiveIntegerField(help_text='The last line of the words: the same as the first for one')
+    quote = models.CharField(max_length=500, help_text='The words, as written, from the first line on (line breaks '
+                                                       'as spaces)')
+    to_message = models.ForeignKey(PatchMessage, on_delete=models.CASCADE, related_name='references_received',
+                                   help_text='The message they refer to')
+
+    class Meta:
+        ordering = ['first_line', 'id']
+        constraints = [models.UniqueConstraint(fields=['from_message', 'first_line', 'to_message'],
+                                               name='patch_reference_once')]
+
+    def __str__(self):
+        return f'{self.from_message.slug} {self.lines_label} → {self.to_message.slug}'
+
+    @property
+    def lines_label(self) -> str:
+        if self.first_line == self.last_line:
+            return f'line {self.first_line}'
+        return f'lines {self.first_line}–{self.last_line}'
+
+    @property
+    def lines_hash(self) -> str:
+        if self.first_line == self.last_line:
+            return f'#L{self.first_line}'
+        return f'#L{self.first_line}-L{self.last_line}'
+
+    def problem(self) -> str:
+        """Why the reference doesn't hold up against the text now ('' if it does)."""
+        from .templatetags.patch_lines import text_lines
+        if self.from_message_id == self.to_message_id:
+            return 'it refers to its own message'
+        lines = text_lines(self.from_message.text_as_written)
+        if not 1 <= self.first_line <= self.last_line <= len(lines):
+            return f'{self.lines_label} is not within the text\'s {len(lines)} lines'
+        words = ' '.join(' '.join(lines[self.first_line - 1:self.last_line]).split())
+        if ' '.join(self.quote.split()) not in words:
+            return f'{self.lines_label} no longer have "{self.quote}"'
+        return ''
+
+
 def credited_source_field(field: str):
     """A subquery for one field of each message's credited source, for annotating a PatchMessage queryset."""
     return Subquery(PatchSource.objects.filter(patch_message=OuterRef('pk'))

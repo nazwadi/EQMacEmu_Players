@@ -47,7 +47,7 @@
                     <h2 class="h5" id="front-topics">By topic</h2>
                     <ul class="list-inline mb-2">
                         {% for tag in browse_tags %}
-                            <li class="list-inline-item"><a href="{% url 'patch:tag' slug=tag.slug %}">{{ tag.name }}</a> <span class="small text-muted">({{ tag.count }})</span></li>
+                            <li class="list-inline-item"><a href="{% url 'patch:topic' slug=tag.slug %}">{{ tag.name }}</a> <span class="small text-muted">({{ tag.count }})</span></li>
                         {% endfor %}
                     </ul>
                     <p class="small mb-0"><a href="{% url 'patch:topics' %}">How topics are assigned</a></p>
@@ -82,7 +82,8 @@
     <section class="card mt-4" aria-labelledby="front-latest">
         <div class="card-body">
             <h2 class="h5" id="front-latest">The latest {{ latest|length }} messages</h2>
-            <p class="small">The most recent dates in the archive, newest first.</p>
+            <p class="small mb-1">The most recent dates in the archive, newest first.</p>
+            <div class="mb-2">{% include 'patch/includes/date_basis_legend.html' %}</div>
             {% include 'patch/includes/listing_table.html' with rows=latest caption="The latest messages, newest first" %}
         </div>
     </section>

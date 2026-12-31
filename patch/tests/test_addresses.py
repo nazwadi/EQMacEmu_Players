@@ -34,6 +34,8 @@ def message(credited=None):
         patch_date=datetime.datetime(1999, 10, 28, 23, 30, tzinfo=datetime.timezone.utc),
         credited_source=credited, markdown_edited=False, text_as_written='Line one\nLine two',
         get_absolute_url=lambda: f'/patch/view/{SLUG}', patch_type='patch', collection='patch_history',
+        line_notes=SimpleNamespace(all=lambda: []), references_made=SimpleNamespace(all=lambda: []),
+        references_received=SimpleNamespace(all=lambda: []),
     )
 
 
@@ -89,7 +91,7 @@ class MessagePageTests(SimpleTestCase):
 
     def test_the_templates_links(self):
         source = get_template('patch/view_patch_message.html').template.source
-        self.assertIn('<a class="badge-tag" href="{% url \'patch:tag\' slug=tag.slug %}">', source)
+        self.assertIn('<a class="badge-tag" href="{% url \'patch:topic\' slug=tag.slug %}">', source)
         self.assertNotIn('?tag=', source)
         self.assertIn('<a href="{{ credited_source_url }}" class="small">All messages credited to', source)
         self.assertNotIn('?source={{', source)
@@ -135,7 +137,7 @@ class TrailingSlashTests(SimpleTestCase):
 class IndexViewTests(SimpleTestCase):
     """The browse page's robots meta and canonical address, its queries mocked."""
 
-    def context(self, query=''):
+    def setUp(self):
         patchers = [mock.patch.object(views, name) for name in ('PatchMessage', 'PatchTag', 'PatchSource')] + [
             mock.patch.object(views, 'listed_years', return_value=[]),
             mock.patch.object(views, 'listed_tags', return_value=[]),
@@ -152,6 +154,8 @@ class IndexViewTests(SimpleTestCase):
             patcher.start()
             self.addCleanup(patcher.stop)
         views.search_patches.return_value = SimpleNamespace(start_date='', end_date='', rows=[], query=None)
+
+    def context(self, query=''):
         views.index(request(f'/patch/?{query}'))
         return views.render.call_args.args[2]
 
@@ -164,10 +168,32 @@ class IndexViewTests(SimpleTestCase):
         self.assertEqual(self.context('utm_source=feed')['canonical_url'], SITE + '/patch/')
 
     def test_a_filtered_list_is_not_indexed(self):
-        for query in ['tag=spells', 'source=eqic.net', 'sort=date', 'page=2']:
+        for query in ['source=none', 'copy=eqic.net', 'tag=spells&source=translated', 'scope=context']:
             context = self.context(query)
             self.assertTrue(context['noindex'], query)
-            self.assertIsNone(context['canonical_url'], query)
+            self.assertNotIn('canonical_url', context, query)
+
+    def test_sort_or_page_alone_is_the_front_page(self):
+        for query in ['sort=date', 'page=2', 'utm_source=feed']:
+            self.context(query)
+            self.assertEqual(views.render.call_args.args[1], 'patch/front.html', query)
+
+    def test_a_topic_alone_goes_to_its_page(self):
+        for query, slug in [('tag=spells', 'spells'), ('tag=bugfix', 'bug-fixes'), ('tag=spells&scope=all', 'spells')]:
+            response = views.index(request(f'/patch/?{query}'))
+            self.assertEqual((response.status_code, response['Location']), (301, f'/patch/topic/{slug}/'), query)
+
+    def test_a_source_alone_goes_to_its_page_if_it_has_one(self):
+        with mock.patch.object(views, 'source_page_keys', return_value={'eqic.net': 'eqic-net'}):
+            response = views.index(request('/patch/?source=eqic.net'))
+        self.assertEqual((response.status_code, response['Location']), (301, '/patch/source/eqic-net/'))
+        with mock.patch.object(views, 'source_page_keys', return_value={}):
+            self.context('source=A+new+site')
+        self.assertEqual(views.render.call_args.args[1], 'patch/index.html')
+
+    def test_a_topic_in_a_search_stays_a_refinement(self):
+        self.context('q=lich&tag=bugfix')
+        self.assertEqual(views.search_patches.call_args.args[3], 'bug-fixes')  # the old slug is read as the new one
 
     def test_a_search_is_not_indexed(self):
         context = self.context('q=lag')

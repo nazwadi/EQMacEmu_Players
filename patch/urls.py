@@ -26,8 +26,11 @@ urlpatterns = [
     # Listing pages at fixed addresses, for crawlers and archives
     path("year/", listing.years, name="years"),
     path("year/<int:year>/", listing.year, name="year"),
+    path("topic/", listing.topic_root, name="topic_root"),
+    path("topic/<slug:slug>/", listing.topic, name="topic"),
+    # The topic pages' first addresses, before 0079: they redirect for good
     path("tag/", listing.tag_root, name="tag_root"),
-    path("tag/<slug:slug>/", listing.tag, name="tag"),
+    path("tag/<slug:slug>/", listing.tag_moved, name="tag_moved"),
     path("source/", listing.source_root, name="source_root"),
     path("source/<slug:key>/", listing.source, name="source"),
 ]

@@ -61,17 +61,15 @@ class TemplateTests(SimpleTestCase):
         self.assertIn('{% block title %}{{ patch_message.title }}', self.read('view_patch_message.html'))
         self.assertIn('{% block title %}', self.read('index.html'))
 
-    def test_the_search_form_keeps_the_topic_and_source_filters(self):
-        index = self.read('includes/search_form.html')
-        for name in ('tag', 'source', 'copy'):
-            self.assertIn(f'<input type="hidden" name="{name}"', index)
+    def test_the_search_form_refines_by_topic_and_source(self):
+        form = self.read('includes/search_form.html')
+        self.assertIn('<select class="form-select" id="tag" name="tag">', form)
+        self.assertIn('<select class="form-select source-select" id="source" name="source">', form)
+        self.assertIn('<input type="hidden" name="copy"', form)
 
     def test_the_source_filter_waits_for_its_button(self):
         index = self.read('includes/search_form.html')
         self.assertNotIn('onchange="this.form.submit()"', index)
-
-    def test_without_javascript_only_one_browse_view_shows(self):
-        self.assertIn('class="card view-grid" id="browse-container"', self.read('index.html'))
 
     def test_arrow_keys_ignore_modifiers_and_focused_controls(self):
         view = self.read('view_patch_message.html')

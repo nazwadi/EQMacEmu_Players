@@ -1,6 +1,5 @@
 import csv
 import json
-from collections import OrderedDict
 from django.http import HttpResponse, HttpResponsePermanentRedirect, StreamingHttpResponse
 from django.http import Http404
 from django.shortcuts import redirect, render
@@ -28,10 +27,9 @@ from .citation import citations, page_url, site_url
 from .listing import (date_anchor, listed_messages, listed_sources, listed_tags, listed_years, message_rows,
                       source_link, source_page_keys)
 from .search import NO_SOURCE, TRANSLATED, search_patches, source_filter
-from .tagging import PATCH_TAGS, tag_keywords
+from .tagging import PATCH_TAGS, current_topic_slug, tag_keywords
 from .utils import patch_day
 
-EXPANSION_ORDER = [exp for exp, _ in EXPANSION_CHOICES]
 
 
 def highlight_text(text, highlighter):
@@ -82,7 +80,7 @@ def topics(request):
     keywords = tag_keywords()
     counts = dict(PatchTag.objects.annotate(n=Count('patches')).values_list('slug', 'n'))
     return render(request, 'patch/topics.html', {
-        # has_page: whether the topic's tag exists, so its page at /patch/tag/<slug>/ does
+        # has_page: whether the topic's tag exists, so its page at /patch/topic/<slug>/ does
         'topics': [{'slug': slug, 'name': name, 'keywords': keywords.get(slug, []), 'count': counts.get(slug, 0),
                     'has_page': slug in counts}
                    for slug, name in PATCH_TAGS],
@@ -239,7 +237,7 @@ def index(request):
     search_query = request.GET.get('q', '')
     start_date = request.GET.get('start_date', '')
     end_date = request.GET.get('end_date', '')
-    tag_filter = request.GET.get('tag', '')
+    tag_filter = current_topic_slug(request.GET.get('tag', ''))  # an old slug (before 0079) reads as its new one
     active_source = source_filter(request.GET.get('source', ''))
     active_copy = source_filter(request.GET.get('copy', ''))  # messages listing this source as another copy
     sort = 'relevance' if request.GET.get('sort') == 'relevance' else 'date'
@@ -252,138 +250,56 @@ def index(request):
     # The scope, for links that change a filter: only when it isn't patch history, so the plain page stays plain
     scope_query = urlencode({'scope': scope}) if scope != DEFAULT_SCOPE else ''
     filter_query = urlencode({k: v for k, v in (('tag', active_tag), ('source', active_source), ('copy', active_copy)) if v})
-    # The source filters and the scope, for links that change only the topic
-    source_query = join_queries(urlencode({k: v for k, v in (('source', active_source), ('copy', active_copy)) if v}),
-                                scope_query)
     scopes = [{'key': key, 'label': label, 'active': key == scope,
                # the same filters, in this scope
                'query': join_queries(filter_query, urlencode({'scope': key}) if key != DEFAULT_SCOPE else '')}
               for key, label in SCOPE_CHOICES]
-    # The search form's way to drop the topic and source filters, keeping the search itself
-    clear_filters_query = urlencode([(k, v) for k, v in request.GET.items() if k not in ('tag', 'source', 'copy') and v])
+    # The search form's way to drop the copy filter (its only hidden one), keeping the rest of the search
+    clear_filters_query = urlencode([(k, v) for k, v in request.GET.items() if k != 'copy' and v])
     active_tag_name = next((t.name for t in all_tags if t.slug == active_tag), '') if active_tag else ''
     scope_context = {'scope': scope, 'scopes': scopes, 'scope_query': scope_query, 'collection_rule': COLLECTION_RULE,
                      'clear_filters_query': clear_filters_query, 'active_tag_name': active_tag_name}
 
-    if search_query or start_date or end_date:
-        found = search_patches(search_query, start_date, end_date, tag_filter, sort, active_source, active_copy,
-                               collection)
-        start_date, end_date = found.start_date, found.end_date
-        # The download holds these results: the same search, of the same collection
-        results_query = request.GET.copy()
-        results_query.pop('scope', None)
-        if collection:
-            results_query['collection'] = scope
-        patch_messages = process_search_results(found.rows, found.query) if found.query else found.rows
-        return render(request, 'patch/index.html', {
-            'patch_messages': patch_messages,
-            'search_query': search_query,
-            'start_date': start_date.strftime('%Y-%m-%d') if isinstance(start_date, datetime) else '',
-            'end_date': end_date.strftime('%Y-%m-%d') if isinstance(end_date, datetime) else '',
-            'is_search': True,
-            'sort': sort,
-            'all_tags': all_tags,
-            'active_tag': active_tag,
-            'active_source': active_source,
-            'active_copy': active_copy,
-            'credited_sources': credited_source_counts(collection),
-            'filter_query': filter_query,
-            'source_query': source_query,
-            'results_export_query': results_query.urlencode(),
-            'date_range': date_range(),
-            'noindex': True,
-            **scope_context,
-        })
-    elif not is_index_variant(request):
-        return front_page(request, {
-            'is_search': False, 'sort': sort, 'all_tags': all_tags, 'active_tag': '', 'active_source': '',
-            'active_copy': '', 'date_range': date_range(), **scope_context,
-        })
-    else:
-        # Get patches grouped by year
-        patches_qs = (
-            PatchMessage.objects.in_collection(collection)
-            .order_by('-patch_year', '-patch_date', '-patch_number_this_date')
-        )
-        if tag_filter:
-            patches_qs = patches_qs.filter(tags__slug=tag_filter)
-        if active_source == NO_SOURCE:
-            patches_qs = patches_qs.filter(sources__isnull=True)
-        elif active_source == TRANSLATED:
-            patches_qs = (patches_qs.annotate(credited_language=credited_source_field('translated_from'))
-                          .exclude(credited_language__isnull=True).exclude(credited_language=''))
-        elif active_source:
-            patches_qs = patches_qs.annotate(credited=credited_source_field('name')).filter(credited=active_source)
-        if active_copy:
-            patches_qs = patches_qs.filter(id__in=PatchSource.objects.filter(position__gt=0, name=active_copy)
-                                           .values('patch_message_id'))
+    # A list by topic or by source, with no search, is the topic's or source's own page at its fixed address
+    browsing = not (search_query or start_date or end_date or active_copy) and scope != 'context'
+    if browsing and tag_filter and not active_source:
+        return redirect('patch:topic', slug=tag_filter, permanent=True)
+    if browsing and active_source and not tag_filter and active_source not in (NO_SOURCE, TRANSLATED):
+        key = source_page_keys([active_source]).get(active_source)
+        if key:
+            return redirect('patch:source', key=key, permanent=True)
 
-        patches_by_year = patches_qs.values('patch_year', 'title', 'slug', 'patch_date', 'body_plaintext', 'patch_type')
+    form_context = {
+        'sort': sort, 'all_tags': all_tags, 'active_tag': active_tag, 'active_source': active_source,
+        'active_copy': active_copy, 'credited_sources': credited_source_counts(collection),
+        'date_range': date_range(), **scope_context,
+    }
+    if not any(request.GET.get(name) for name in ('q', 'start_date', 'end_date', 'tag', 'source', 'copy')) \
+            and scope == DEFAULT_SCOPE:
+        return front_page(request, form_context)
 
-        # Group patches by year and count patches per year
-        years_data = (
-            patches_qs
-            .values('patch_year')
-            .annotate(count=Count('id'))
-            .order_by('-patch_year')
-        )
-
-        # Expansion-grouped data
-        patches_for_expansion = (
-            patches_qs
-            .order_by('patch_date', 'patch_number_this_date')
-            .values('expansion', 'title', 'slug', 'patch_date', 'patch_type')
-        )
-
-        expansion_display = dict(EXPANSION_CHOICES)
-        patches_by_expansion_raw = OrderedDict()
-        for patch in patches_for_expansion:
-            exp = patch['expansion'] or 'unknown'
-            if exp not in patches_by_expansion_raw:
-                patches_by_expansion_raw[exp] = []
-            patches_by_expansion_raw[exp].append(patch)
-
-        patches_by_expansion = [
-            {
-                'key': exp,
-                'display': expansion_display.get(exp, exp),
-                'patches': patches_by_expansion_raw[exp],
-                'count': len(patches_by_expansion_raw[exp]),
-            }
-            for exp in EXPANSION_ORDER
-            if exp in patches_by_expansion_raw
-        ]
-
-        # The downloads hold what the page lists: these messages, of the scope's collection (patch history by
-        # default, as the page lists), both collections only when the page shows both
-        export_query = join_queries(filter_query, urlencode({'collection': scope}) if collection else '')
-
-        # Return browse template
-        variant = is_index_variant(request)
-        return render(request, 'patch/index.html', {
-            'patches_by_year': patches_by_year,
-            'years_data': years_data,
-            'patches_by_expansion': patches_by_expansion,
-            # The listing pages at fixed addresses, so a crawler starting here reaches every message
-            'browse_years': listed_years(),
-            'browse_tags': listed_tags(),
-            'browse_sources': [{**row, 'url': source_link(row['name'], row['key'])} for row in listed_sources()],
-            'is_search': False,
-            'sort': sort,
-            'all_tags': all_tags,
-            'active_tag': active_tag,
-            'active_source': active_source,
-            'active_copy': active_copy,
-            'credited_sources': credited_source_counts(collection),
-            'filter_query': filter_query,
-            'source_query': source_query,
-            'export_query': export_query,
-            'date_range': date_range(),
-            # A filtered list isn't indexed; the plain /patch/ (even with other parameters) is the canonical one
-            'noindex': variant,
-            'canonical_url': None if variant else site_url(reverse('patch:index')),
-            **scope_context,
-        })
+    # A search: words, dates, a topic, a source, a copy or a collection, any of them, as refinements of one list
+    found = search_patches(search_query, start_date, end_date, tag_filter, sort, active_source, active_copy,
+                           collection)
+    start_date, end_date = found.start_date, found.end_date
+    # The download holds these results: the same search, of the same collection
+    results_query = request.GET.copy()
+    results_query.pop('scope', None)
+    if tag_filter:
+        results_query['tag'] = tag_filter
+    if collection:
+        results_query['collection'] = scope
+    patch_messages = process_search_results(found.rows, found.query) if found.query else found.rows
+    return render(request, 'patch/index.html', {
+        **form_context,
+        'patch_messages': patch_messages,
+        'search_query': search_query,
+        'start_date': start_date.strftime('%Y-%m-%d') if isinstance(start_date, datetime) else '',
+        'end_date': end_date.strftime('%Y-%m-%d') if isinstance(end_date, datetime) else '',
+        'is_search': True,
+        'results_export_query': results_query.urlencode(),
+        'noindex': True,
+    })
 
 
 LATEST_ON_FRONT_PAGE = 20
@@ -401,6 +317,7 @@ def front_page(request, form_context: dict):
     years = listed_years()
     return render(request, 'patch/front.html', {
         **form_context,
+        'is_search': False,
         'years': years,
         'total': sum(row['count'] for row in years),
         'history': sum(row['history'] for row in years),
@@ -428,7 +345,9 @@ def view_patch_message(request, slug: str):
     from spells.models import SpellPatchHistory
     from zones.models import ZonePatchHistory
 
-    patch_message = PatchMessage.objects.filter(slug=slug).prefetch_related('sources', 'date_claims').first()
+    patch_message = (PatchMessage.objects.filter(slug=slug)
+                     .prefetch_related('sources', 'date_claims', 'line_notes__source', 'references_made__to_message',
+                                       'references_received__from_message').first())
     if patch_message is None:
         return moved_patch(slug, 'patch:view')
     # Previous, next and the year's list are of the message's own collection: patch history, or context
@@ -505,6 +424,10 @@ def view_patch_message(request, slug: str):
     credited_source_url = (source_link(credited.name, source_page_keys([credited.name]).get(credited.name))
                            if credited else None)
 
+    line_notes = list(patch_message.line_notes.all())
+    for note in line_notes:
+        note.patch_message = patch_message  # its message's notes, without another query
+
     return render(request=request,
                   context={
                       "patch_message": patch_message,
@@ -522,6 +445,14 @@ def view_patch_message(request, slug: str):
                       "spell_history": spell_history,
                       "zone_history": zone_history,
                       "citation": citations(patch_message),
+                      # Notes about particular lines: marked on the lines, linked from the notes, and named in
+                      # the citation box when the lines selected include them
+                      "line_notes": line_notes,
+                      # The messages this one refers to, and those that refer to it, with the words as evidence
+                      "references_made": list(patch_message.references_made.all()),
+                      "references_received": list(patch_message.references_received.all()),
+                      "line_notes_data": [{'first': n.first_line, 'last': n.last_line, 'lines': n.lines_label,
+                                           'text': n.note_text} for n in line_notes],
                       "collection_rule": COLLECTION_RULE,
                       "page_url": page_url(patch_message),
                       "credited_source_url": credited_source_url,
@@ -560,9 +491,6 @@ def patch_raw(request, slug: str):
 FILTER_PARAMS = ('q', 'start_date', 'end_date', 'tag', 'source', 'copy', 'sort')
 # The parameters that make /patch/ a search or filtered list rather than the archive's front page: those pages
 # are not indexed (the links on them are followed), and only the plain /patch/ names itself as canonical
-INDEX_VARIANT_PARAMS = FILTER_PARAMS + ('page', 'scope')
-
-
 def is_index_variant(request) -> bool:
     """Whether this request for /patch/ has a search, filter, sort or page parameter, even an empty one."""
     return any(param in request.GET for param in INDEX_VARIANT_PARAMS)
@@ -585,7 +513,7 @@ def exported_messages(request):
     if not any(get.get(p, '').strip() for p in FILTER_PARAMS if p != 'sort'):
         return patches.order_by('patch_date', 'patch_number_this_date'), base
     found = search_patches(get.get('q', ''), get.get('start_date', ''), get.get('end_date', ''),
-                           get.get('tag', ''), get.get('sort', 'date'), source_filter(get.get('source', '')),
+                           current_topic_slug(get.get('tag', '')), get.get('sort', 'date'), source_filter(get.get('source', '')),
                            source_filter(get.get('copy', '')), collection)
     ids = [row['id'] for row in found.rows]
     if get.get('sort') == 'relevance' and found.query.fulltext_query:
@@ -594,7 +522,7 @@ def exported_messages(request):
     else:
         messages_ = list(patches.filter(id__in=ids).order_by('patch_date', 'patch_number_this_date'))
     name = '-'.join(part for part in (base, slugify(get.get('q', ''))[:40],
-                                      slugify(get.get('tag', '')),
+                                      slugify(current_topic_slug(get.get('tag', ''))),
                                       source_file_part(source_filter(get.get('source', ''))),
                                       copy_file_part(source_filter(get.get('copy', '')))) if part)
     return messages_, name

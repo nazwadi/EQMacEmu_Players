@@ -4,7 +4,8 @@ The plain-text view of a patch message, numbered line by line so one change can 
 Line N here is line N of the .txt download (the same text_as_written): lines end at CRLF, LF or a lone CR, and a
 newline at the very end doesn't start another line, as in a text editor or str.splitlines. Each line is a span with
 the id L<N> holding a link to #L<N>; the number is drawn by CSS from the link's data-line, so copying the text with
-the mouse never copies the numbers. The text keeps its newlines, so the pre's text is the message as written.
+the mouse never copies the numbers. The text keeps its newlines, so the pre's text is the message as written. A
+line that a note about lines starts on has a dagger after its number, drawn the same way, linked to the note.
 """
 import re
 
@@ -27,9 +28,27 @@ def text_lines(text: str | None) -> list[str]:
     return lines
 
 
+def note_mark(notes) -> str:
+    """
+    The dagger after a line's number for the notes about lines that start on it: a link to the first note, drawn
+    by CSS from data-mark so it's never copied with the text. Its name says which lines and how many notes.
+    """
+    first = notes[0]
+    count = f'{len(notes)} notes' if len(notes) > 1 else 'A note'
+    label = escape(f'{count} on {first.lines_label}')
+    return (f'<a class="pl-note" href="#{first.note_id}" data-mark="\u2020" aria-label="{label}"'
+            f' title="{label}" tabindex="-1"></a>')
+
+
 @register.filter
-def numbered_lines(text):
-    """The text's lines as HTML for inside a <pre>, each with an id and a link to itself."""
+def numbered_lines(text, line_notes=None):
+    """
+    The text's lines as HTML for inside a <pre>, each with an id and a link to itself. A line that notes about
+    lines (PatchLineNote, as a list) start on gets a dagger linked to the note.
+    """
+    starting = {}
+    for note in line_notes or []:
+        starting.setdefault(note.first_line, []).append(note)
     lines = text_lines(text)
     ends_with_newline = bool(text) and text.endswith(('\n', '\r'))
     html = []
@@ -38,7 +57,8 @@ def numbered_lines(text):
         # Only the first number is in the tab order; the page's script moves it (a roving tabindex)
         tabindex = '' if number == 1 else ' tabindex="-1"'
         html.append(f'<span class="pl-line" id="L{number}"><a class="pl-num" href="#L{number}" data-line="{number}"'
-                    f' aria-label="Line {number}"{tabindex}></a>{escape(line)}{newline}</span>')
+                    f' aria-label="Line {number}"{tabindex}></a>'
+                    f'{note_mark(starting[number]) if number in starting else ""}{escape(line)}{newline}</span>')
     return mark_safe(''.join(html))
 
 

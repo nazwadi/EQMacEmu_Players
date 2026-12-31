@@ -7,7 +7,7 @@ from django.test import SimpleTestCase
 
 from patch.management.commands.import_patches import classify_patch_type, get_expansion
 from patch.models import EXPANSION_CHOICES, PatchMessage, PatchSource
-from patch.tagging import PATCH_TAGS, tag_slugs_for
+from patch.tagging import PATCH_TAGS, current_topic_slug, tag_slugs_for
 
 m = importlib.import_module('patch.migrations.0039_add_56_forum_threads')
 m34 = importlib.import_module('patch.migrations.0034_forum_posting_times_and_current_links')
@@ -70,5 +70,6 @@ class ForumThreadsAddedTests(SimpleTestCase):
     def test_tags(self):
         valid = {slug for slug, _ in PATCH_TAGS}
         for x in m.MESSAGES:
-            self.assertEqual(x['tags'], tag_slugs_for(x['text']), x['slug'])
-            self.assertLessEqual(set(x['tags']), valid)
+            tags = [current_topic_slug(t) for t in x['tags']]  # stored with the slugs before 0079
+            self.assertEqual(tags, tag_slugs_for(x['text']), x['slug'])
+            self.assertLessEqual(set(tags), valid)

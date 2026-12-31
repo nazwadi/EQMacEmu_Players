@@ -66,3 +66,10 @@
     max-width: 100%;
     flex: 0 1 auto;
 }
+
+/* What a date is, when that's known: a small tag beside it in lists ("posted" or "went live"), with its key */
+.date-basis {
+    display: inline-block; margin-left: 0.35rem; padding: 0 0.3rem; font-size: 0.72rem; line-height: 1.35;
+    color: var(--text-secondary); border: 1px solid var(--border-color); border-radius: 3px; white-space: nowrap;
+}
+.date-basis-legend .date-basis { margin-left: 0; }

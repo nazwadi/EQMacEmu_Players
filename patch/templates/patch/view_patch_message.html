@@ -135,6 +135,16 @@
             user-select: none; -webkit-user-select: none;
         }
         .pl-num::before { content: attr(data-line); }
+        /* A note about lines: a dagger just after the first line's number, linked to the note */
+        .pl-lines .pl-note {
+            position: absolute; top: 0; left: calc(var(--pl-digits, 2) * 1ch + 1.95rem); width: 0.65rem;
+            color: var(--accent-color) !important; text-decoration: none; font-weight: 700;
+            user-select: none; -webkit-user-select: none;
+        }
+        .pl-note::before { content: attr(data-mark); }
+        .pl-lines .pl-note:hover { text-decoration: underline; }
+        .line-note-links a { white-space: nowrap; }
+        .cite-line-notes { color: var(--text-primary); border-left: 3px solid var(--accent-color); padding-left: 0.5rem; }
         .pl-lines .pl-num:hover { color: var(--accent-color) !important; text-decoration: underline; }
         .pl-num:focus-visible { outline: 2px solid var(--accent-color); outline-offset: -2px; border-radius: 2px; }
         .pl-line.pl-selected {
@@ -461,7 +471,7 @@
                             </p>
                             <time datetime="{{ patch_message.patch_date|as_written|date:'Y-m-d' }}"
                                   class="text-muted small d-block mb-2">
-                                {{ patch_message.patch_date|as_written|date:"F d, Y" }}
+                                {{ patch_message.patch_date|as_written|date:"F d, Y" }}{% with time=patch_message.header|header_time %}{% if time %} &middot; header says {{ time }}{% endif %}{% endwith %}
                             </time>
                             {% if patch_message.text_corrected_at %}
                                 <p class="text-muted small mb-2 text-corrected">Text last corrected
@@ -498,7 +508,7 @@
                             {% with source=patch_message.credited_source copies=patch_message.other_sources|length %}
                                 <p class="small mb-2 provenance-summary">
                                     {% if source %}
-                                        Source (earliest known copy): <strong>{{ source.name }}</strong>{% if source.translated_from %}, translated from {{ source.translated_from }}{% endif %}
+                                        Earliest copy found: <strong>{{ source.name }}</strong>{% if source.translated_from %}, translated from {{ source.translated_from }}{% endif %}
                                     {% else %}
                                         <a href="{% url 'patch:index' %}?source=none" class="badge-patch-type badge-unsourced">No source yet</a>:
                                         where this text was first published hasn't been identified
@@ -525,7 +535,7 @@
                                     <div class="d-flex gap-2 justify-content-center align-items-center flex-wrap mt-2">
                                         <span class="topics-label">Topics (automatic):</span>
                                         {% for tag in topics %}
-                                            <a class="badge-tag" href="{% url 'patch:tag' slug=tag.slug %}">{{ tag.name }}</a>
+                                            <a class="badge-tag" href="{% url 'patch:topic' slug=tag.slug %}">{{ tag.name }}</a>
                                         {% endfor %}
                                         <a class="topics-how" href="{% url 'patch:topics' %}">How topics are assigned</a>
                                     </div>
@@ -605,7 +615,8 @@
                                 {% with text=patch_message.text_as_written %}
                                 <pre class="patch-plaintext pl-lines p-3 bg-light rounded" id="patch-lines"
                                      data-page-url="{{ page_url }}" aria-describedby="pl-hint"
-                                     style="--pl-digits: {{ text|line_count|stringformat:'d'|length }}">{{ text|numbered_lines }}</pre>
+                                     style="--pl-digits: {{ text|line_count|stringformat:'d'|length }}">{{ text|numbered_lines:line_notes }}</pre>
+                                {{ line_notes_data|json_script:"line-notes-data" }}
                                 {% endwith %}
                                 <p class="visually-hidden" role="status" id="pl-status"></p>
                             </div>
@@ -616,8 +627,8 @@
                             <p class="mb-1">
                                 {% with source=patch_message.credited_source %}
                                 {% if source %}
-                                    Source (earliest known copy):
-                                    {% if source.url %}<a href="{{ source.url }}" rel="nofollow noopener" target="_blank">{{ source.name }}</a>{% else %}{{ source.name }}{% endif %}{% if source.translated_from %}, translated from {{ source.translated_from }}{% endif %}{% if source.posted %}, posted {{ source.posted }}{% endif %}.{% if source.note %} {{ source.note }}{% endif %}
+                                    <span id="note-source-{{ source.position }}">Earliest copy found:
+                                    {% if source.url %}<a href="{{ source.url }}" rel="nofollow noopener" target="_blank">{{ source.name }}</a>{% else %}{{ source.name }}{% endif %}{% if source.translated_from %}, translated from {{ source.translated_from }}{% endif %}{% if source.posted %}, posted {{ source.posted }}{% endif %}.{% if source.note %} {{ source.note }}{% include 'patch/includes/line_note_links.html' with note_source=source %}{% endif %}</span>
                                     <a href="{{ credited_source_url }}" class="small">All messages credited to {{ source.name }}</a>
                                 {% else %}
                                     No source yet: the site has this text, but where it was first published hasn't been
@@ -629,7 +640,7 @@
                                 <p class="mb-0">Also found in:</p>
                                 <ul class="other-sources mb-1">
                                     {% for copy in patch_message.other_sources %}
-                                        <li>{% if copy.url %}<a href="{{ copy.url }}" rel="nofollow noopener" target="_blank">{{ copy.name }}</a>{% else %}{{ copy.name }}{% endif %}{% if copy.translated_from %}, in {{ copy.translated_from }}{% endif %}{% if copy.posted %}, posted {{ copy.posted }}{% endif %}{% if copy.note %}. {{ copy.note }}{% endif %}</li>
+                                        <li id="note-source-{{ copy.position }}">{% if copy.url %}<a href="{{ copy.url }}" rel="nofollow noopener" target="_blank">{{ copy.name }}</a>{% else %}{{ copy.name }}{% endif %}{% if copy.translated_from %}, in {{ copy.translated_from }}{% endif %}{% if copy.posted %}, posted {{ copy.posted }}{% endif %}{% if copy.note %}. {{ copy.note }}{% include 'patch/includes/line_note_links.html' with note_source=copy %}{% endif %}</li>
                                     {% endfor %}
                                 </ul>
                             {% endif %}
@@ -641,16 +652,41 @@
                                 {% endif %}
                             {% endwith %}
                             {% if patch_message.source_notes and patch_message.source_notes != patch_message.credited_source.url %}
-                                <p class="mb-0">Notes:
+                                <p class="mb-0" id="note-message">Notes:
                                     {% if patch_message.source_notes|slice:":4" == "http" %}
                                         <a href="{{ patch_message.source_notes }}" rel="nofollow noopener" target="_blank">{{ patch_message.source_notes }}</a>
                                     {% else %}
                                         {{ patch_message.source_notes }}
                                     {% endif %}
-                                </p>
+                                {% include 'patch/includes/line_note_links.html' with note_source=None %}</p>
                             {% endif %}
                             <p class="mb-0"><a href="{% url 'patch:coverage' %}">About sources and coverage</a></p>
                         </section>
+                        {% if references_made or references_received %}
+                            {# Messages linked by their own words: the words are the evidence, so they're quoted #}
+                            <section class="provenance message-references" aria-labelledby="references-heading">
+                                <h2 class="h6 mb-1" id="references-heading">Linked messages</h2>
+                                {% if references_made %}
+                                    <p class="mb-0">This message refers to:</p>
+                                    <ul class="other-sources mb-1">
+                                        {% for ref in references_made %}
+                                            <li><a href="{{ ref.to_message.get_absolute_url }}">{{ ref.to_message.title }}</a>:
+                                                &ldquo;{{ ref.quote }}&rdquo; (<a href="{{ ref.lines_hash }}">{{ ref.lines_label|capfirst }}</a>)</li>
+                                        {% endfor %}
+                                    </ul>
+                                {% endif %}
+                                {% if references_received %}
+                                    <p class="mb-0">Referred to by:</p>
+                                    <ul class="other-sources mb-1">
+                                        {% for ref in references_received %}
+                                            <li><a href="{{ ref.from_message.get_absolute_url }}">{{ ref.from_message.title }}</a>,
+                                                <a href="{{ ref.from_message.get_absolute_url }}{{ ref.lines_hash }}">{{ ref.lines_label }}</a>:
+                                                &ldquo;{{ ref.quote }}&rdquo;</li>
+                                        {% endfor %}
+                                    </ul>
+                                {% endif %}
+                            </section>
+                        {% endif %}
                         {% correction_form patch_message %}
                     </div>
                 </div>
@@ -768,7 +804,7 @@
                                                    class="list-group-item list-group-item-action {% if patch.slug == patch_message.slug %}active{% endif %}">
                                                     <span class="d-block small fw-medium">{{ patch.title|truncatechars:48 }}</span>
                                                     <time datetime="{{ patch.patch_date|as_written|date:'c' }}" class="d-block small text-muted">
-                                                        {{ patch.patch_date|as_written|date:"M j, Y" }}{% if patch.patch_date|as_written|date:"H:i" != "00:00" %} {{ patch.patch_date|as_written|date:"H:i" }}{% endif %}
+                                                        {{ patch.patch_date|as_written|date:"M j, Y" }}{% with time=patch.header|header_time %}{% if time %} &middot; header says {{ time }}{% endif %}{% endwith %}{% date_basis_mark patch.date_basis %}
                                                     </time>
                                                 </a>
                                             {% endfor %}
@@ -862,6 +898,12 @@
         citeNote.hidden = true;
         const citeStatus = document.getElementById('cite-status');
         if (citeStatus) citeStatus.before(citeNote);
+        const lineNotesData = document.getElementById('line-notes-data');
+        const lineNotes = lineNotesData ? JSON.parse(lineNotesData.textContent) : [];
+        const citeLineNotes = document.createElement('div');
+        citeLineNotes.className = 'cite-line-notes mt-2';
+        citeLineNotes.hidden = true;
+        if (citeStatus) citeStatus.before(citeLineNotes);
         function updateCitations() {
             ['cite-chicago', 'cite-bibtex'].forEach(function(id) {
                 const el = document.getElementById(id);
@@ -872,6 +914,16 @@
             });
             citeNote.hidden = !selected;
             if (selected) citeNote.textContent = 'The links go to ' + describe(selected) + ', as selected in the plain text.';
+            // The notes about lines among those selected, so a citation of them carries the caveat
+            citeLineNotes.replaceChildren();
+            const noted = selected ? lineNotes.filter(function(n) { return n.first <= selected[1] && n.last >= selected[0]; }) : [];
+            citeLineNotes.hidden = !noted.length;
+            noted.forEach(function(n) {
+                const p = document.createElement('p');
+                p.className = 'small mb-1';
+                p.textContent = 'A note on ' + n.lines + ': ' + n.text;
+                citeLineNotes.append(p);
+            });
         }
 
         function select(range) {

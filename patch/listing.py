@@ -23,6 +23,7 @@ from django.urls import reverse
 from .citation import site_url
 from .models import CONTEXT, COLLECTION_RULE, PATCH_HISTORY, PatchMessage, PatchTag, SourceProfile, collection_of, \
     credited_source_field
+from .tagging import current_topic_slug
 from .utils import patch_day
 
 
@@ -221,7 +222,7 @@ def year(request, year: int):
     })
 
 
-def tag(request, slug: str):
+def topic(request, slug: str):
     """Every message with one topic tag, oldest first, under a heading for each year."""
     patch_tag = get_object_or_404(PatchTag, slug=slug)
     return listing_page(request, {
@@ -231,7 +232,7 @@ def tag(request, slug: str):
                        f'context messages that have it, in date order.',
         'patch_messages': message_rows(listed_messages().filter(tags=patch_tag)),
         'tag': patch_tag,
-        'canonical_url': site_url(reverse('patch:tag', kwargs={'slug': patch_tag.slug})),
+        'canonical_url': site_url(reverse('patch:topic', kwargs={'slug': patch_tag.slug})),
     })
 
 
@@ -256,9 +257,19 @@ def source(request, key: str):
     })
 
 
-def tag_root(request):
-    """/patch/tag/ has no page of its own: the topics page lists every topic."""
+def topic_root(request):
+    """/patch/topic/ has no page of its own: the topics page lists every topic."""
     return redirect('patch:topics')
+
+
+def tag_root(request):
+    """/patch/tag/, the topics' first address: moved for good to the topics page."""
+    return redirect('patch:topics', permanent=True)
+
+
+def tag_moved(request, slug: str):
+    """/patch/tag/<slug>/, a topic's first address: moved for good to /patch/topic/<slug>/, with its new slug."""
+    return redirect('patch:topic', slug=current_topic_slug(slug), permanent=True)
 
 
 def source_root(request):

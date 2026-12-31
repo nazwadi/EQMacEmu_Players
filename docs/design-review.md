@@ -467,7 +467,20 @@ Ordered by research value for the stated audience (emulator developers and histo
 - **Pre-launch messages (C22-adjacent): decided.** The 1999 page marks EverQuest's release (March 16, 1999) between
   the last message dated before it and the first after, citing 2007-03-14-1; the year index has a one-line note.
   Messages before it aren't labelled beta.
-- **Rec 2 (topic slugs): explanation requested; open.**
+- **Rec 2 (topic slugs): approved, built on dev (migration 0079).** Topics are at `/patch/topic/<slug>/`, with
+  `bug-fixes`, `new-content`, `class-changes` and `server-infrastructure`; `/patch/tag/<old>/` and `?tag=<old>`
+  redirect or are read as the new slug.
+- **Rec 4 / C2 (one address per list): approved, built on dev.** `/patch/?tag=X` and `/patch/?source=Y` with no
+  search redirect (301) to the topic or source page; every other filter is a search refinement on one results page,
+  with Topic and Source in the search form. The three browse views and the sticky year bar are gone.
+- **Recs 6 (line notes) and 12 ("Earliest copy found"): approved, built on dev (migration 0080).** 28 notes are
+  pinned to their lines (a dagger in the gutter, "Line N" links after the note, the note named in the citation box
+  when the selection includes the lines); each is checked by `manage.py check --database default` (W004).
+- **Recs 10 and 11 (date reliability): approved, built on dev (migration 0081).** Lists mark the date "posted" or
+  "went live" where known, with a key; times show as the header writes them ("header says 7:00am"); messages
+  referring to others are linked with the words as evidence (the first: 1999-12-01-1 lines 9-10 to 1999-11-16-1).
+- **1999-11-01-1 (Kunark press release typed patch): left as a patch.** The owner's rule: don't disagree with
+  convention; the P99 wiki lists it among the patch notes.
 
 | Priority | Recommendation | Issues | Value | Cost |
 |---|---|---|---|---|

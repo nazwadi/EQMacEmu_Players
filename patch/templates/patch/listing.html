@@ -29,6 +29,7 @@
                 <p class="mb-2"><button type="button" class="btn btn-outline-secondary btn-sm" id="toggle-context"
                         aria-pressed="false" aria-controls="listing" hidden>Hide context</button></p>
             {% endif %}
+            <div class="mb-2">{% include 'patch/includes/date_basis_legend.html' %}</div>
 
             {% if kind == 'year' %}
                 <nav class="listing-nav small mb-2" aria-label="Other years">

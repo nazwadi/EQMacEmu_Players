@@ -50,7 +50,7 @@ class TagsSitemap(SiteURLSitemap):
         return [tag.slug for tag in listed_tags()]
 
     def location(self, item):
-        return reverse('patch:tag', kwargs={'slug': item})
+        return reverse('patch:topic', kwargs={'slug': item})
 
 
 class SourcesSitemap(SiteURLSitemap):
