@@ -3,7 +3,7 @@
     <div class="card mb-4">
         <div class="card-body">
             <h1 class="card-title text-center mb-3 patch-index-title">EverQuest Patch Archive</h1>
-            <form method="GET" action="{% url 'patch:index' %}" class="row g-3">
+            <form method="GET" action="{% url 'patch:index' %}" class="row g-3" id="patch-search-form">
                 {# A search keeps the copy filter (from the coverage page's sources table) in force; it is named below with a way to drop it #}
                 {% if active_copy %}<input type="hidden" name="copy" value="{{ active_copy }}">{% endif %}
                 <div class="col-12">
@@ -45,8 +45,8 @@
                         <option value="">Any source</option>
                         <option value="none"{% if active_source == 'none' %} selected{% endif %}>No source yet</option>
                         <option value="translated"{% if active_source == 'translated' %} selected{% endif %}>Translated</option>
-                        {% for name, count in credited_sources %}
-                            <option value="{{ name }}"{% if active_source == name %} selected{% endif %}>Credited to {{ name }} ({{ count }})</option>
+                        {% for name in credited_sources %}
+                            <option value="{{ name }}"{% if active_source == name %} selected{% endif %}>Credited to {{ name }}</option>
                         {% endfor %}
                     </select>
                 </div>
@@ -60,8 +60,10 @@
                 </div>
                 <div class="col-sm-6 col-lg-4">
                     <label for="sort" class="form-label">Sort</label>
-                    <select class="form-select" id="sort" name="sort">
-                        <option value="date"{% if sort != 'relevance' %} selected{% endif %}>Newest first</option>
+                    {# Unless the reader picked an order, none is sent, so the order follows the search: newest first with words, oldest first without #}
+                    <select class="form-select" id="sort" name="sort"{% if not sort_explicit %} data-default-order="{{ sort }}"{% endif %}>
+                        <option value="oldest"{% if sort == 'oldest' %} selected{% endif %}>Oldest first</option>
+                        <option value="date"{% if sort == 'date' %} selected{% endif %}>Newest first</option>
                         <option value="relevance"{% if sort == 'relevance' %} selected{% endif %}>Best match</option>
                     </select>
                 </div>
@@ -84,3 +86,16 @@
             </form>
         </div>
     </div>
+<script>
+// The order the page chose (not the reader) isn't sent with the next search, so words get newest first and a list
+// without words gets oldest first. Without JavaScript the shown order is sent, which is a fine order too.
+(function() {
+    const form = document.getElementById('patch-search-form');
+    const sort = document.getElementById('sort');
+    if (!form || !sort || sort.dataset.defaultOrder === undefined) return;
+    form.addEventListener('submit', function() {
+        if (sort.value === sort.dataset.defaultOrder) sort.disabled = true;
+    });
+    window.addEventListener('pageshow', function() { sort.disabled = false; });  // back to this page
+})();
+</script>

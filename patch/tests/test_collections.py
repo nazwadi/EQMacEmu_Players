@@ -221,12 +221,18 @@ class TextCorrectedTests(SimpleTestCase):
         self.save(message)
         self.assertEqual(message.text_corrected_at, self.NOW)
 
-    def test_the_header_and_markdown_count_too(self):
-        for field in ('header', 'body_markdown'):
-            message = self.saved()
-            setattr(message, field, 'Changed')
-            self.save(message)
-            self.assertEqual(message.text_corrected_at, self.NOW, field)
+    def test_the_header_counts_too(self):
+        message = self.saved()
+        message.header = 'Changed'
+        self.save(message)
+        self.assertEqual(message.text_corrected_at, self.NOW)
+
+    def test_formatting_the_text_is_not_a_correction(self):
+        # The Formatted view is the archive's presentation of the text, not the text
+        message = self.saved()
+        message.body_markdown = '### Changed'
+        self.save(message)
+        self.assertIsNone(message.text_corrected_at)
 
     def test_saving_with_no_change_records_nothing(self):
         message = self.saved()
@@ -279,7 +285,7 @@ class TextCorrectedTests(SimpleTestCase):
         names = [f.attname for f in PatchMessage._meta.concrete_fields]
         values = [{'id': 3, 'header': 'H', 'body_plaintext': None}.get(n) for n in names]
         message = PatchMessage.from_db('default', names, values)
-        self.assertEqual(message._saved_text, {'header': 'H', 'body_plaintext': '', 'body_markdown': ''})
+        self.assertEqual(message._saved_text, {'header': 'H', 'body_plaintext': ''})
 
     def test_the_helper_for_data_migrations(self):
         messages = mock.MagicMock()

@@ -107,6 +107,10 @@
                         {% endfor %}
                     </ol>
                 </div>
+                {# The same years as a row of links: the bars are about 10 px wide on a phone, too narrow to tap reliably (WCAG 2.5.8) #}
+                <nav class="home-year-links" aria-label="Patch notes by year">
+                    {% for year in patch_years.years %}<a href="{% url 'patch:year' year=year.patch_year %}">{{ year.patch_year }}</a>{% if not forloop.last %} <span aria-hidden="true">&middot;</span> {% endif %}{% endfor %}
+                </nav>
             </section>
         </div>
     </div>

@@ -14,6 +14,11 @@
                 {% if kind == 'tag' %}&middot; <a href="{% url 'patch:topics' %}">All topics</a>{% endif %}
             </p>
             <h1 class="h4 mb-2">{{ heading }}</h1>
+            {% if profile %}
+                {# What the source is, from its profile (the coverage page's "What it is") #}
+                <p class="mb-2 source-about">{{ profile.description }}{% if profile.home_url %}
+                    <a href="{{ profile.home_url }}" rel="nofollow noopener" target="_blank">Its site</a>{% endif %}</p>
+            {% endif %}
             <p class="mb-2"><span class="listing-counts">{{ counts.history }} patch history, {{ counts.context }} context</span>, oldest first.
                 {% if kind == 'tag' %}Topics are assigned automatically from words in each message's text;
                     see <a href="{% url 'patch:topics' %}">how topics are assigned</a>.{% endif %}
@@ -27,9 +32,13 @@
                 </p>
                 {# Shown by the script below: it only hides rows, and every row stays in the page #}
                 <p class="mb-2"><button type="button" class="btn btn-outline-secondary btn-sm" id="toggle-context"
-                        aria-pressed="false" aria-controls="listing" hidden>Hide context</button></p>
+                        aria-controls="listing" hidden>Hide context</button>
+                    <span class="small ms-2" id="context-status" role="status"></span></p>
             {% endif %}
             <div class="mb-2">{% include 'patch/includes/date_basis_legend.html' %}</div>
+            <p class="small mb-2 listing-download">Download this list:
+                <a download href="{% url 'patch:export_csv' %}?{{ export_query }}">CSV</a> &middot;
+                <a download href="{% url 'patch:export_json' %}?{{ export_query }}">JSON</a></p>
 
             {% if kind == 'year' %}
                 <nav class="listing-nav small mb-2" aria-label="Other years">
@@ -46,6 +55,11 @@
                     {% include 'patch/includes/listing_table.html' with rows=month.rows caption=month.name %}
                 {% endfor %}
             {% else %}
+                {% if listed_years|length > 1 %}
+                    <nav class="month-jump small mb-3" aria-label="Years">
+                        {% for y in listed_years %}<a href="#year-{{ y }}">{{ y }}</a>{% if not forloop.last %} <span aria-hidden="true">&middot;</span> {% endif %}{% endfor %}
+                    </nav>
+                {% endif %}
                 {% regroup patch_messages by patch_year as by_year %}
                 {% for group in by_year %}
                     <h2 id="year-{{ group.grouper }}"><a href="{% url 'patch:year' year=group.grouper %}">{{ group.grouper }}</a>
@@ -66,11 +80,28 @@
         var button = document.getElementById('toggle-context');
         var listing = document.getElementById('listing');
         if (!button || !listing) { return; }
+        var status = document.getElementById('context-status');
+        var contextRows = listing.querySelectorAll('tr.is-context').length;
+        // A month or year whose messages are all context goes too, heading and all, rather than staying empty
+        listing.querySelectorAll('table.listing-table').forEach(function (table) {
+            var rows = table.querySelectorAll('tbody tr:not(.release-mark)');
+            var context = table.querySelectorAll('tbody tr.is-context');
+            if (rows.length && rows.length === context.length) {
+                table.classList.add('all-context');
+                var heading = table.previousElementSibling;
+                if (heading && heading.tagName === 'H2') { heading.classList.add('all-context'); }
+            }
+        });
         button.hidden = false;
         button.addEventListener('click', function () {
             var hide = !listing.classList.contains('hide-context');
             listing.classList.toggle('hide-context', hide);
-            button.setAttribute('aria-pressed', hide ? 'true' : 'false');
+            // The label says what a press does next, so it isn't also marked pressed (that would read "Show context, pressed")
+            button.classList.toggle('active', hide);
+            button.textContent = hide ? 'Show context' : 'Hide context';
+            // The counts above are the page's; this says what's hidden
+            status.textContent = hide ? contextRows + ' context message' + (contextRows === 1 ? ' is' : 's are') +
+                ' hidden; the counts above include them.' : '';
         });
     })();
 </script>

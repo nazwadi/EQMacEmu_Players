@@ -194,9 +194,13 @@ def years(request):
 
 
 def listing_page(request, context: dict):
-    """A listing page: one table of its messages, both collections, with how many of each it has."""
+    """A listing page: one table of its messages, both collections, with how many of each it has, the years it
+    covers (to jump by, on topic and source pages), and its download links' query (the export takes the same filter)."""
+    rows = context['patch_messages']
     return render(request, 'patch/listing.html', {
-        **context, 'counts': collection_counts(context['patch_messages']), 'collection_rule': COLLECTION_RULE,
+        **context, 'counts': collection_counts(rows), 'collection_rule': COLLECTION_RULE,
+        'listed_years': sorted({row.patch_year for row in rows if getattr(row, 'patch_year', None)}),
+        'export_query': urlencode(context['export_filter']),
     })
 
 
@@ -219,6 +223,7 @@ def year(request, year: int):
         'prev_year': known[at - 1] if at > 0 else None,
         'next_year': known[at + 1] if at + 1 < len(known) else None,
         'canonical_url': site_url(reverse('patch:year', kwargs={'year': year})),
+        'export_filter': {'start_date': f'{year}-01-01', 'end_date': f'{year}-12-31'},
     })
 
 
@@ -233,6 +238,7 @@ def topic(request, slug: str):
         'patch_messages': message_rows(listed_messages().filter(tags=patch_tag)),
         'tag': patch_tag,
         'canonical_url': site_url(reverse('patch:topic', kwargs={'slug': patch_tag.slug})),
+        'export_filter': {'tag': patch_tag.slug},
     })
 
 
@@ -253,7 +259,9 @@ def source(request, key: str):
                        f'copy of its text, with the context messages credited to it, in date order.',
         'patch_messages': messages,
         'source_name': name,
+        'profile': profile,  # what the source is, and its site
         'canonical_url': site_url(reverse('patch:source', kwargs={'key': profile.key})),
+        'export_filter': {'source': name},
     })
 
 

@@ -503,3 +503,12 @@
         display: inline;
     }
 }
+
+/* The years as a row of links under the chart, each easy to tap */
+.home-year-links {
+    margin-top: 0.75rem;
+    font-size: 0.85rem;
+    line-height: 2;
+    color: var(--text-secondary);
+}
+.home-year-links a { display: inline-block; padding: 0 0.15rem; }

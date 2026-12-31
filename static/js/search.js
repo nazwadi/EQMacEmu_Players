@@ -308,7 +308,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Open modal with keyboard shortcuts
     document.addEventListener('keydown', function (e) {
-        if (e.key === '/' && !['INPUT', 'TEXTAREA'].includes(e.target.tagName)) {
+        // "/" alone only when nothing has focus (WCAG 2.1.4): from a link, a line number or a control it's left to
+        // the browser (Firefox's quick find). Ctrl+/ (Cmd+/) works from anywhere.
+        const nothingFocused = e.target === document.body || e.target === document.documentElement;
+        if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && nothingFocused) {
             e.preventDefault();
             searchModal.show();
         }
@@ -754,10 +757,13 @@ document.addEventListener('DOMContentLoaded', function () {
         `;
             }
 
+            // The search API returns at most 8 patch messages (common/api.py): "+" only when there may be more.
+            // In this tab, like the patch archive's other links.
+            const PATCH_RESULTS_LIMIT = 8;
             if (results.patches && results.patches.length > 0) {
                 html += `
-            <a href="/patch/?q=${encodeURIComponent(currentQuery)}" class="btn btn-outline-secondary btn-sm" target="_blank">
-                More Patch History (${results.patches.length}+)
+            <a href="/patch/?q=${encodeURIComponent(currentQuery)}" class="btn btn-outline-secondary btn-sm">
+                ${results.patches.length >= PATCH_RESULTS_LIMIT ? `More Patch History (${results.patches.length}+)` : 'Patch History search'}
             </a>
         `;
             }

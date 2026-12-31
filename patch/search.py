@@ -138,7 +138,8 @@ def search_patches(search_query='', start_date='', end_date='', tag='', sort='da
     collection, PATCH_HISTORY or CONTEXT, keeps that collection's messages; None keeps both.
 
     The patch notes page and its filtered exports both use this, so a download always holds what the page
-    listed. Rows come newest first, or best match first when sort is 'relevance' and a word was indexed.
+    listed. Rows come newest first; oldest first when sort is 'oldest'; best match first when sort is
+    'relevance' and a word was indexed. Each row has its credited source's name (source_name; None if none).
     """
     from .models import PatchMessage, PatchSource, collection_sql
 
@@ -183,6 +184,8 @@ def search_patches(search_query='', start_date='', end_date='', tag='', sort='da
         params.append(source_filter(copy))
     if sort == 'relevance' and query.fulltext_query:
         order_by = 'relevance DESC, patch_date DESC, patch_number_this_date ASC'
+    elif sort == 'oldest':
+        order_by = 'patch_date ASC, patch_number_this_date ASC'
     else:
         order_by = 'patch_year DESC, patch_date DESC, patch_number_this_date ASC'
 
@@ -191,6 +194,8 @@ def search_patches(search_query='', start_date='', end_date='', tag='', sort='da
             f"""
             SELECT id, title, body_plaintext, patch_date, patch_year,
                    patch_number_this_date, slug, patch_type, expansion, date_basis,
+                   (SELECT s.name FROM {sources} s WHERE s.patch_message_id = {PatchMessage._meta.db_table}.id
+                    ORDER BY s.position, s.id LIMIT 1) AS source_name,
                    {relevance_sql} AS relevance
             FROM {PatchMessage._meta.db_table}
             WHERE 1=1{where_sql}

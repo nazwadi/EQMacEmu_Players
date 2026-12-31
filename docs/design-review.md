@@ -330,6 +330,15 @@ Each disagreement is stated with both positions. The lead's recommendation follo
 8. **The "(2)" in citation titles (PRD-10).** *Drop it* (it isn't in the original). *Keep it* (it's the cited page's
    title and tells versions apart). Owner's call.
 9. **Formatted tab:** keep or retire (deferred). The evidence is in C11.
+   **Decided December 31, 2026: retired.** A Formatted tab was built and reviewed, but the part that helped most
+   was the overview, and that works on the text itself. So the page shows the text once, as published, with:
+   - **A list of sections** above the text, for messages with three or more (426 on the dev copy). Each links to
+     the line that heads its section (`#L14`); with JavaScript, a click scrolls there without selecting the line.
+   - **Heading lines in bold gold:** asterisk lines, underlined lines and their rules, and short lines standing
+     alone over their content. Only the colour and weight change; every character stays as written.
+   - **The rules** are in `patch/sections.py`. Checked on the dev copy: every message's page renders, every
+     section links to a marked heading line, and 3,000 random texts break nothing.
+   - **Kept from the build:** `body_markdown` changes don't count as text corrections. The column stays, unshown.
 10. **A bare-date address `/patch/view/YYYY-MM-DD` redirecting to the year page** (PRD-7, optional). Convenient, but
     it invites citing an address that isn't the message's identity. **Recommendation:** fix B14's 404 only.
 
@@ -346,6 +355,45 @@ Each disagreement is stated with both positions. The lead's recommendation follo
 ---
 
 ## 6. Prioritized recommendations
+
+**Built December 31, 2026.** The owner approved the 26 recommendations that passed both the Devil's Advocate and the
+lead's checks, and they're built:
+- **Search (C1, C2):**
+  - oldest first when there are no words (the order is sent only when the reader picks one);
+  - results rendered once, as a list, with Cards kept as a layout of the same list until decision 2;
+  - Collection "Both" with nothing else points to the year index;
+  - "N more in context" on patch history searches;
+  - a date typed as words points to its day on the year page;
+  - no counts in the Source menu.
+- **Message page:**
+  - other versions and linked messages named under the date (C3);
+  - Plain Text first (C11);
+  - Previous and Next labelled with dates, and "Index" renamed "Patch Archive" (C4);
+  - line selection announced, with a "Cite these lines" bar and a gap after the dagger (C8);
+  - width capped at 1400 px (C10);
+  - less padding on phones (C12; about 31 characters a line, up from 26);
+  - login for corrections returns to the form (C17).
+- **Listing pages:**
+  - source descriptions (C5);
+  - a year jump row on topic and source pages (C7);
+  - CSV and JSON downloads on year, topic and source pages (C6);
+  - "Hide context" relabels itself, hides months left empty and says how many are hidden (C9);
+  - count headers aligned over their numbers (C21);
+  - the front page's repeated definition and extra heading space removed (C19).
+- **Accessibility (C15, C20):**
+  - "/" opens search only when nothing has focus;
+  - the collection label is a link to the definition instead of a tooltip;
+  - year links under the home page chart;
+  - a two-tone focus ring on the coverage grid.
+- **Small fixes:**
+  - the site search's "+" only at its limit, opening in the same tab;
+  - "No source yet" wording;
+  - compare's "Earliest copy found";
+  - a linked line marked without JavaScript only;
+  - Popper loaded once.
+
+The decisions in section 5 remain open.
+
 
 Bugs (section 4.1) came first and are fixed. Nothing below is decided yet; each item is a proposal for the
 owner.

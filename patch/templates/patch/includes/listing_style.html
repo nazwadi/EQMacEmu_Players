@@ -15,7 +15,8 @@
     }
     .listing-table thead th { color: var(--text-secondary); font-weight: 600; font-size: 0.85rem; }
     .listing-table td.date, .listing-table td.count { white-space: nowrap; }
-    .listing-table td.count { text-align: right; }
+    .listing-table td.count, .listing-table th.count { text-align: right; }  /* headers over their numbers */
+    .listing-page .card-body > h2:first-child { margin-top: 0; }  /* a card's first heading needs no space above */
     .listing-table td.type, .listing-table td.source { color: var(--text-secondary); font-size: 0.9rem; }
     /* A date's first row, the target of /patch/year/<year>/#d-<date>: clear of the fixed navbar, and marked */
     .listing-table tr[id] { scroll-margin-top: 0.5rem; }
@@ -28,7 +29,8 @@
     .listing-table tr.is-context td { color: var(--text-secondary); }
     .listing-table tr.is-context td:first-child { box-shadow: inset 3px 0 0 var(--border-color); }
     .listing-table .context-label { font-style: italic; }
-    .listing-page.hide-context tr.is-context { display: none; }
+    .listing-page.hide-context tr.is-context, .listing-page.hide-context .all-context { display: none; }
+    #toggle-context.active { background: var(--accent-color); color: var(--bg-dark); border-color: var(--accent-color); }
     /* Month headings on a year's page, and the row of months to jump by */
     .listing-page h2.month-heading { scroll-margin-top: 0.5rem; }
     .month-jump { line-height: 1.9; }

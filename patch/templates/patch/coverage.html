@@ -29,7 +29,8 @@
     .month-grid td a, .month-grid td span {
         display: block; padding: 0.3rem 0; border-radius: 4px; text-decoration: none; min-width: 2.2rem;
     }
-    .month-grid td a:hover, .month-grid td a:focus-visible { outline: 2px solid var(--text-primary); outline-offset: -2px; }
+    /* A two-tone ring, black outside white, so it shows on every cell colour (white alone was 1.58:1 on gold) */
+    .month-grid td a:hover, .month-grid td a:focus-visible { outline: 2px solid #000; outline-offset: -2px; box-shadow: inset 0 0 0 4px #fff; }
     .month-grid td.total { color: var(--text-secondary); padding-left: 0.5rem; text-align: right; }
     /* Specific enough to beat main.css's ".card a { color: ... !important }" */
     .lvl-0 { background: transparent; border: 1px solid #333; }
@@ -166,8 +167,8 @@
             </p>
             <p class="small">
                 Pick a source's name to list the messages credited to it, or its number of other copies to list the
-                messages it has a copy of. "No source yet" means the site has the message's text, but where it was
-                first published hasn't been identified; it doesn't say anything else about it.
+                messages it has a copy of. "No source yet" means the site has the message's text, but no copy of it
+                has been found to credit; it doesn't say anything else about it.
             </p>
             <div class="table-scroll"><table class="data-table">
                 <caption class="visually-hidden">Messages by source</caption>

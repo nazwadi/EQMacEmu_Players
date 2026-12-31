@@ -47,8 +47,9 @@ COLLECTION_RULE = ('A change notice is an official statement that a change to th
                    'change next patch") are context. A developer post is developer commentary (forum post, Q&A, '
                    'letter) that doesn\'t itself state a change.')
 
-# A message's text: a change to any of these on a saved message records the time in text_corrected_at
-TEXT_FIELDS = ('header', 'body_plaintext', 'body_markdown')
+# A message's text: a change to any of these on a saved message records the time in text_corrected_at.
+# body_markdown, a copy the site doesn't show, isn't the text
+TEXT_FIELDS = ('header', 'body_plaintext')
 
 
 def collection_of(patch_type: str) -> str:
@@ -74,8 +75,8 @@ def mark_text_corrected(messages, when=None) -> int:
     given). Returns how many were marked.
 
     PatchMessage.save() records a correction itself, but a migration's historical model doesn't run the model's
-    own save(), and queryset.update() runs neither it nor auto_now. So a migration that changes header,
-    body_plaintext or body_markdown on messages already on the site calls this on the messages it changed.
+    own save(), and queryset.update() runs neither it nor auto_now. So a migration that changes header
+    or body_plaintext on messages already on the site calls this on the messages it changed.
     """
     when = when or timezone.now()
     return messages.update(text_corrected_at=when, updated_at=when)

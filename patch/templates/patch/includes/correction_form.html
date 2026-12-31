@@ -51,6 +51,6 @@
         </form>
     {% if not page %}</details>{% endif %}
 {% else %}
-    <p class="mb-0">Spotted a mistake? <a href="{% url 'accounts:login' %}?next={{ patch_message.get_absolute_url|urlencode }}">Log in</a> to suggest a correction.</p>
+    <p class="mb-0">Spotted a mistake? <a href="{% url 'accounts:login' %}?next={% filter urlencode %}{% url 'patch:correction' slug=patch_message.slug %}{% endfilter %}">Log in</a> to suggest a correction.</p>
 {% endif %}
 </section>

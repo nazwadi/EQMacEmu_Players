@@ -147,53 +147,23 @@
         border-bottom-color: var(--border-light) !important;
     }
 
-    /* Improved Patch Database Layout */
-    .patch-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-        gap: 1rem;
-        margin-top: 1rem;
+    /* The results: a list like the year, topic and source pages' rows, the title first, then date, type and
+       source in a muted line, then the excerpt. "Cards" lays the same list out as a grid. */
+    .result-list { list-style: none; margin: 1rem 0 0; padding: 0; }
+    .result-list .result { padding: 0.6rem 0.25rem; border-bottom: 1px solid var(--border-color); }
+    .result-list .result.is-context { box-shadow: inset 3px 0 0 var(--border-color); padding-left: 0.75rem; }
+    .result-title { font-size: 1rem; font-weight: 600; line-height: 1.35; margin: 0 0 0.15rem; }
+    .result-meta { font-size: 0.8rem; color: var(--text-secondary); }
+    .result-meta .sep { margin: 0 0.3rem; }
+    .result-meta .context-label { font-style: italic; }
+    .listing-page .result-excerpt { font-size: 0.85rem; line-height: 1.45; margin: 0.3rem 0 0; color: var(--text-secondary); }
+    .result-list .result-none { padding: 1.5rem 0.25rem; color: var(--text-secondary); }
+    .result-list.as-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+    .result-list.as-cards .result {
+        border: 2px solid var(--border-color); border-radius: 6px; padding: 0.75rem; background: var(--bg-tertiary);
     }
-
-    .patch-card-content {
-        height: fit-content;
-        transition: all 0.3s ease;
-    }
-
-    .patch-card-content:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.8) !important;
-        border-color: var(--accent-brown-primary) !important;
-    }
-
-    .patch-title-link {
-        font-size: 0.9rem;
-        font-weight: 600;
-        line-height: 1.3;
-        display: block;
-        margin-bottom: 0.5rem;
-        transition: all 0.2s ease;
-    }
-
-    .patch-meta {
-        font-size: 0.8rem;
-        margin-bottom: 0.5rem;
-    }
-
-    .patch-preview-text {
-        font-size: 0.75rem;
-        line-height: 1.4;
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-    }
-
-    /* A search excerpt is already cut around its match, so show all of it: clamping hid the match */
-    .patch-preview-text.search-excerpt {
-        display: block;
-        overflow: visible;
-    }
+    .result-list.as-cards .result.is-context { box-shadow: inset 3px 0 0 var(--border-color); }
+    .result-list.as-cards .result-none { grid-column: 1 / -1; }
 
     /* Unified View Toggle */
     .view-controls {
@@ -270,10 +240,6 @@
 
     /* Mobile responsive */
     @media (max-width: 768px) {
-        .patch-grid {
-            grid-template-columns: 1fr;
-        }
-
         .view-controls {
             flex-direction: column;
             align-items: stretch;

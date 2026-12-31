@@ -2,7 +2,6 @@
 {% load static %}
 {% load patch_dates %}
 {% load humanize %}
-{% load patch_markdown %}
 {% load patch_corrections %}
 {% load patch_lines %}
 {% block og_type %}article{% endblock %}
@@ -35,79 +34,44 @@
             color: var(--text-primary) !important;
         }
 
-        /* Typography Optimizations for Dark Mode */
-        .patch-content {
-            font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            font-size: 1.1rem;
-            line-height: 1.6;
-            color: var(--text-primary) !important;
-        }
+        /* A line that heads a section: styled only, its characters as written */
+        .pl-lines .pl-line.pl-heading { color: var(--accent-color); font-weight: 700; }
 
-        .patch-content p {
-            margin-bottom: 1.5rem;
-            color: var(--text-primary) !important;
-        }
-
-        .patch-content h1, .patch-content h2, .patch-content h3,
-        .patch-content h4, .patch-content h5, .patch-content h6 {
-            margin-top: 2rem;
+        .message-sections {
+            max-width: 75ch;
             margin-bottom: 1rem;
-            font-weight: 600;
-            line-height: 1.3;
-            color: var(--accent-color) !important;
-        }
-
-        /* Links within patch content */
-        .patch-content a {
-            color: var(--link-color) !important;
-            text-decoration: none;
-        }
-
-        .patch-content a:hover {
-            color: var(--accent-color) !important;
-            text-decoration: underline;
-        }
-
-        /* Lists in patch content */
-        .patch-content ul, .patch-content ol {
-            color: var(--text-primary) !important;
-        }
-
-        .patch-content li {
-            color: var(--text-primary) !important;
-            margin-bottom: 0.5rem;
-        }
-
-        /* Code blocks in patch content */
-        .patch-content code {
-            background-color: var(--bg-tertiary) !important;
-            color: var(--accent-color) !important;
-            border: 1px solid var(--border-color) !important;
-            padding: 0.2rem 0.4rem;
-            border-radius: 3px;
-            font-size: 0.9em;
-        }
-
-        .patch-content pre {
-            background-color: var(--bg-tertiary) !important;
-            color: var(--text-primary) !important;
-            border: 1px solid var(--border-color) !important;
-            padding: 1rem;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-color);
             border-radius: 6px;
-            overflow-x: auto;
+            background: var(--bg-tertiary);
         }
 
-        /* Blockquotes */
-        .patch-content blockquote {
-            border-left: 4px solid var(--accent-color) !important;
-            background-color: var(--bg-tertiary) !important;
-            color: var(--text-secondary) !important;
-            padding: 1rem;
-            margin: 1.5rem 0;
-            border-radius: 0 6px 6px 0;
+        .sections-heading {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin: 0 0 0.35rem;
+            color: var(--text-secondary);
         }
+
+        .message-sections ol {
+            margin: 0;
+            padding-left: 1.4rem;
+            columns: 2 16rem;
+            column-gap: 2rem;
+        }
+
+        .message-sections li { break-inside: avoid; padding: 0.1rem 0; }
 
         /* Plain text styling */
+        .message-page { max-width: 1400px; margin-inline: auto; }
+        /* Phones: less padding around the text, so its lines aren't 16-26 characters wide */
+        @media (max-width: 575.98px) {
+            .message-page.container-fluid { padding-left: 0.25rem !important; padding-right: 0.25rem !important; }
+            .message-page > .row > [class*="col-"] { padding-left: 0.25rem; padding-right: 0.25rem; }
+            .message-page > .row > [class*="col-"] > .card > .card-body { padding: 0.75rem 0.5rem; }
+            .patch-plaintext.pl-lines { padding: 0.5rem !important; }
+            .pl-lines .pl-line { margin: 0 -0.5rem; padding-left: calc(0.5rem + var(--pl-gutter)); padding-right: 0.5rem; }
+        }
         .patch-plaintext {
             font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
             font-size: 0.9rem;
@@ -122,7 +86,7 @@
         /* Line numbers in the plain text. Each line is a block with the number in a gutter on its left, so a
            wrapped line continues under its own text, not under the number. The number is drawn from data-line,
            and generated content is never part of a copied selection. --pl-digits is set on the pre. */
-        .pl-lines { --pl-gutter: calc(var(--pl-digits, 2) * 1ch + 1.6rem); }
+        .pl-lines { --pl-gutter: calc(var(--pl-digits, 2) * 1ch + 2rem); }  /* room for the dagger, and a gap after it */
         .pl-line {
             display: block; position: relative;
             margin: 0 -1rem; padding: 0 1rem 0 calc(1rem + var(--pl-gutter));
@@ -143,17 +107,27 @@
             user-select: none; -webkit-user-select: none;
         }
         .pl-note::before { content: attr(data-mark); }
+        .pl-selection {
+            position: sticky; bottom: 0; z-index: 2; margin-top: 0.5rem; padding: 0.4rem 0.75rem;
+            background: var(--bg-tertiary); border: 1px solid var(--accent-color); border-radius: 4px;
+            color: var(--text-primary);
+        }
+        .pl-cite { background: none; border: 0; padding: 0; color: var(--link-color); text-decoration: underline; }
+        .pl-cite:hover, .pl-cite:focus-visible { color: var(--text-primary); }
         .pl-lines .pl-note:hover { text-decoration: underline; }
         .line-note-links a { white-space: nowrap; }
         .cite-line-notes { color: var(--text-primary); border-left: 3px solid var(--accent-color); padding-left: 0.5rem; }
         .pl-lines .pl-num:hover { color: var(--accent-color) !important; text-decoration: underline; }
         .pl-num:focus-visible { outline: 2px solid var(--accent-color); outline-offset: -2px; border-radius: 2px; }
+        /* Without JavaScript a line link (#L14) still marks its line. With it, the script marks the selection
+           (it changes the address without changing :target, so :target would leave a stale mark) */
+        .pl-lines:not(.pl-js) .pl-line:target,
         .pl-line.pl-selected {
             /* A gold edge on 13% gold over --bg-tertiary: a gradient, not an inset shadow, which Firefox draws
                with stray lines at fractional row heights */
             background: linear-gradient(to right, var(--accent-color) 3px, #48412b 3px);
         }
-        .pl-lines .pl-selected .pl-num { color: var(--accent-color) !important; }
+        .pl-lines .pl-selected .pl-num, .pl-lines:not(.pl-js) .pl-line:target .pl-num { color: var(--accent-color) !important; }
         .pl-copy {
             position: absolute; top: 0.1em; left: 0.2rem;
             display: inline-flex; align-items: center; justify-content: center;
@@ -192,29 +166,6 @@
             background-color: var(--bg-content) !important;
             border-color: var(--border-light) !important;
             opacity: 0.6;
-        }
-
-        /* Tab styling */
-        .nav-tabs .nav-link {
-            background-color: var(--bg-tertiary) !important;
-            border: 1px solid var(--border-color) !important;
-            color: var(--text-secondary) !important;
-            margin-right: 2px;
-            border-bottom: none;
-        }
-
-        .nav-tabs .nav-link:hover {
-            background-color: var(--bg-secondary) !important;
-            color: var(--text-primary) !important;
-            border-color: var(--border-color) !important;
-        }
-
-        .nav-tabs .nav-link.active {
-            background-color: var(--bg-secondary) !important;
-            border-color: var(--border-color) !important;
-            border-bottom: 1px solid var(--bg-secondary) !important;
-            color: var(--accent-color) !important;
-            font-weight: bold;
         }
 
         /* Accordion styling */
@@ -330,11 +281,6 @@
 
         /* Mobile Optimizations */
         @media (max-width: 991px) {
-            .patch-content {
-                font-size: 1rem;
-                line-height: 1.5;
-            }
-
             .container-fluid {
                 padding-left: 1rem;
                 padding-right: 1rem;
@@ -371,10 +317,11 @@
         .badge-patch-type { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.04em; padding: 0.25em 0.55em; border-radius: 4px; vertical-align: middle; }
         .badge-patch       { background: rgba(123,113,74,0.25); color: var(--text-secondary); border: 1px solid var(--border-color); }
         .collection-line .collection-name {
-            color: var(--accent-color); font-weight: 600; letter-spacing: 0.02em;
-            border-bottom: 1px dotted currentColor; cursor: help;
+            color: var(--accent-color) !important; font-weight: 600; letter-spacing: 0.02em;
+            text-decoration: underline dotted; text-underline-offset: 0.2em;
         }
-        .collection-line .collection-name.is-context { color: var(--text-secondary); font-style: italic; }
+        .collection-line .collection-name:hover, .collection-line .collection-name:focus-visible { text-decoration-style: solid; }
+        .collection-line .collection-name.is-context { color: var(--text-secondary) !important; font-style: italic; }
 
         /* Tag badges */
         .topics-label { font-size: 0.75rem; color: var(--text-secondary); }
@@ -396,7 +343,7 @@
         /* Source notes footnote */
         .provenance { border-top: 1px solid var(--border-light); margin-top: 1.5rem; padding-top: 0.75rem;
                       scroll-margin-top: 0.5rem; }
-        #provenance-heading { scroll-margin-top: 0.5rem; }
+        #provenance-heading, #other-versions, #references-heading { scroll-margin-top: 0.5rem; }
         .provenance-summary strong { color: var(--text-primary); font-weight: 600; }
         /* Its links are underlined: colour alone doesn't set them apart from the text around them */
         .provenance-summary a { text-decoration: underline; text-underline-offset: 0.15em; }
@@ -430,7 +377,8 @@
     </style>
 {% endblock %}
 {% block content %}
-    <div class="container-fluid py-4">
+    {# Capped on wide screens (the text ran to 175 characters a line at 2560 px); at 1440 px and below nothing changes #}
+    <div class="container-fluid py-4 message-page">
         <div class="row justify-content-center">
             <!-- Main Content Column -->
             <div class="col-xl-8 col-lg-9 col-md-12 mb-4 order-1">
@@ -440,27 +388,28 @@
                         <nav class="nav nav-pills nav-fill">
                         <span class="nav-item">
                             {% if prev_patch %}
-                                <a href="{% url 'patch:view' slug=prev_patch.slug %}"
-                                   class="nav-link text-primary">
-                                    <i class="fas fa-chevron-left" aria-hidden="true"></i> Previous
+                                {# Labelled with where it goes: the date, and (read out) which collection it steps through #}
+                                <a href="{% url 'patch:view' slug=prev_patch.slug %}" class="nav-link text-primary"
+                                   aria-label="Previous {% if patch_message.is_context %}context{% else %}patch history{% endif %} message, {{ prev_patch.patch_date|as_written|date:'F j, Y' }}">
+                                    <i class="fas fa-chevron-left" aria-hidden="true"></i> {{ prev_patch.patch_date|as_written|date:"M j, Y" }}
                                 </a>
                             {% else %}
-                                <span class="nav-link disabled">Previous</span>
+                                <span class="nav-link disabled">No earlier message</span>
                             {% endif %}
                         </span>
                             <span class="nav-item">
                             <a href="{% url 'patch:index' %}" class="nav-link text-primary">
-                                <i class="fas fa-home" aria-hidden="true"></i> Index
+                                <i class="fas fa-home" aria-hidden="true"></i> Patch Archive
                             </a>
                         </span>
                             <span class="nav-item">
                             {% if next_patch %}
-                                <a href="{% url 'patch:view' slug=next_patch.slug %}"
-                                   class="nav-link text-primary">
-                                    Next <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                                <a href="{% url 'patch:view' slug=next_patch.slug %}" class="nav-link text-primary"
+                                   aria-label="Next {% if patch_message.is_context %}context{% else %}patch history{% endif %} message, {{ next_patch.patch_date|as_written|date:'F j, Y' }}">
+                                    {{ next_patch.patch_date|as_written|date:"M j, Y" }} <i class="fas fa-chevron-right" aria-hidden="true"></i>
                                 </a>
                             {% else %}
-                                <span class="nav-link disabled">Next</span>
+                                <span class="nav-link disabled">No later message</span>
                             {% endif %}
                         </span>
                         </nav>
@@ -472,10 +421,10 @@
                             <h1 class="h4 mb-2">{{ patch_message.title }}</h1>
                             {# Its collection and type, with what they mean (shown on hover or focus, and read out) #}
                             <p class="small mb-2 collection-line">
-                                <span class="collection-name{% if patch_message.is_context %} is-context{% endif %}"
-                                      tabindex="0" data-bs-toggle="tooltip" aria-describedby="collection-what"
-                                      title="{{ collection_rule }}">{{ patch_message.collection_label }} &middot; {{ patch_message.get_patch_type_display }}</span>
-                                <span id="collection-what" class="visually-hidden">{{ collection_rule }}</span>
+                                {# A link to where the collections are defined (the archive's front page), not a tooltip: a tooltip closed when the pointer moved onto it (WCAG 1.4.13) #}
+                                <a href="{% url 'patch:index' %}#scope-help" class="collection-name{% if patch_message.is_context %} is-context{% endif %}"
+                                   aria-describedby="collection-what">{{ patch_message.collection_label }} &middot; {{ patch_message.get_patch_type_display }}</a>
+                                <span id="collection-what" class="visually-hidden">Patch history is patches, hotfixes and change notices; context is news, press releases and developer posts. {{ collection_rule }}</span>
                             </p>
                             <time datetime="{{ patch_message.patch_date|as_written|date:'Y-m-d' }}"
                                   class="text-muted small d-block mb-2">
@@ -519,12 +468,22 @@
                                         Earliest copy found: <strong>{{ source.name }}</strong>{% if source.translated_from %}, translated from {{ source.translated_from }}{% endif %}
                                     {% else %}
                                         <a href="{% url 'patch:index' %}?source=none{% if patch_message.is_context %}&amp;scope=context{% endif %}" class="badge-patch-type badge-unsourced">No source yet</a>:
-                                        where this text was first published hasn't been identified
+                                        no copy of this text has been found to credit
                                     {% endif %}
                                     {% if copies %}&middot; {{ copies }} other cop{{ copies|pluralize:"y,ies" }}{% endif %}
                                     {% if patch_message.source_notes and patch_message.source_notes != source.url %}&middot; notes{% endif %}
                                     &middot; <a href="#provenance-heading">Sources and notes</a>
                                 </p>
+                                {# Other versions and linked messages change what a reader can conclude, so they're named here, not only below #}
+                                {% with versions=patch_message.other_versions made=references_made|length received=references_received|length %}
+                                    {% if versions or made or received %}
+                                        <p class="small mb-2 provenance-summary">
+                                            {% if versions %}{% if versions|length == 1 %}<a href="#other-versions">Another version</a> (<a href="{% url 'patch:compare' slug_a=patch_message.slug slug_b=versions.0.slug %}">Compare</a>){% else %}<a href="#other-versions">{{ versions|length }} other versions</a>{% endif %}{% endif %}
+                                            {% if made %}{% if versions %}&middot; {% endif %}<a href="#references-heading">Refers to {{ made }} message{{ made|pluralize }}</a>{% endif %}
+                                            {% if received %}{% if versions or made %}&middot; {% endif %}<a href="#references-heading">Referred to by {{ received }} message{{ received|pluralize }}</a>{% endif %}
+                                        </p>
+                                    {% endif %}
+                                {% endwith %}
                             {% endwith %}
                             <div class="d-flex gap-2 justify-content-center flex-wrap">
                                 {% if patch_message.translated_from %}
@@ -570,47 +529,21 @@
                             </details>
                         </header>
 
-                        <!-- Content Tabs -->
-                        <ul class="nav nav-tabs" role="tablist">
-                            <li class="nav-item" role="presentation">
-                                <button class="nav-link {% if default_tab == 'markdown' %}active{% endif %}"
-                                        id="markdown-tab"
-                                        data-bs-toggle="tab" data-bs-target="#markdown-tab-pane"
-                                        type="button" role="tab"
-                                        aria-controls="markdown-tab-pane"
-                                        aria-selected="{% if default_tab == 'markdown' %}true{% else %}false{% endif %}">
-                                    Formatted
-                                </button>
-                            </li>
-                            <li class="nav-item" role="presentation">
-                                <button class="nav-link {% if default_tab == 'plaintext' %}active{% endif %}"
-                                        id="plaintext-tab"
-                                        data-bs-toggle="tab" data-bs-target="#plaintext-tab-pane"
-                                        type="button" role="tab"
-                                        aria-controls="plaintext-tab-pane"
-                                        aria-selected="{% if default_tab == 'plaintext' %}true{% else %}false{% endif %}">
-                                    Plain Text
-                                </button>
-                            </li>
-                        </ul>
+                        {# The message's sections, each linked to the line that heads it #}
+                        {% if sections|length >= 3 %}
+                        <nav class="message-sections" aria-labelledby="sections-heading">
+                            <h2 class="sections-heading" id="sections-heading">Sections</h2>
+                            <ol>
+                                {% for section in sections %}
+                                <li><a href="#L{{ section.line }}" class="section-link"
+                                       data-line="{{ section.line }}">{{ section.name }}</a></li>
+                                {% endfor %}
+                            </ol>
+                        </nav>
+                        {% endif %}
 
-                        <!-- Tab Content -->
-                        <div class="tab-content mt-4" id="patchViewTabContent">
-                            <!-- Markdown Version -->
-                            <div class="tab-pane fade {% if default_tab == 'markdown' %}show active{% endif %}"
-                                 id="markdown-tab-pane"
-                                 role="tabpanel" aria-labelledby="markdown-tab">
-                                <p class="pl-hint small mb-2">Line numbers, and links to a single line, are in the
-                                    <a href="#plaintext-tab-pane" class="pl-show-plaintext">Plain Text</a> tab.</p>
-                                <article class="patch-content">
-                                    {{ patch_message.body_markdown|render_patch_markdown|safe }}
-                                </article>
-                            </div>
-
-                            <!-- Plain Text Version -->
-                            <div class="tab-pane fade {% if default_tab == 'plaintext' %}show active{% endif %}"
-                                 id="plaintext-tab-pane"
-                                 role="tabpanel" aria-labelledby="plaintext-tab">
+                        <!-- The text as published -->
+                        <div class="mt-3" id="patch-text">
                                 <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
                                     <p class="pl-hint small mb-0" id="pl-hint">Select a line number to link to that
                                         line; shift-select a second to link to the lines between.</p>
@@ -623,11 +556,10 @@
                                 {% with text=patch_message.text_as_written %}
                                 <pre class="patch-plaintext pl-lines p-3 bg-light rounded" id="patch-lines"
                                      data-page-url="{{ page_url }}" aria-describedby="pl-hint"
-                                     style="--pl-digits: {{ text|line_count|stringformat:'d'|length }}">{{ text|numbered_lines:line_notes }}</pre>
+                                     style="--pl-digits: {{ text|line_count|stringformat:'d'|length }}">{{ text|numbered_lines:line_marks }}</pre>
                                 {{ line_notes_data|json_script:"line-notes-data" }}
                                 {% endwith %}
                                 <p class="visually-hidden" role="status" id="pl-status"></p>
-                            </div>
                         </div>
 
                         <section class="provenance" aria-labelledby="provenance-heading">
@@ -639,8 +571,8 @@
                                     {% if source.url %}<a href="{{ source.url }}" rel="nofollow noopener" target="_blank">{{ source.name }}</a>{% else %}{{ source.name }}{% endif %}{% if source.translated_from %}, translated from {{ source.translated_from }}{% endif %}{% if source.posted %}, posted {{ source.posted }}{% endif %}.{% if source.note %} {{ source.note }}{% include 'patch/includes/line_note_links.html' with note_source=source %}{% endif %}</span>
                                     <a href="{{ credited_source_url }}" class="small">All messages credited to {{ source.name }}</a>
                                 {% else %}
-                                    No source yet: the site has this text, but where it was first published hasn't been
-                                    identified. <a href="{% url 'patch:index' %}?source=none{% if patch_message.is_context %}&amp;scope=context{% endif %}">Messages with no source yet</a>
+                                    No source yet: the site has this text, but no copy of it has been found to
+                                    credit. <a href="{% url 'patch:index' %}?source=none{% if patch_message.is_context %}&amp;scope=context{% endif %}">Messages with no source yet</a>
                                 {% endif %}
                                 {% endwith %}
                             </p>
@@ -654,7 +586,7 @@
                             {% endif %}
                             {% with versions=patch_message.other_versions %}
                                 {% if versions %}
-                                    <p class="mb-1">Other versions of this message:
+                                    <p class="mb-1" id="other-versions">Other versions of this message:
                                         {% for version in versions %}<a href="{{ version.get_absolute_url }}">{{ version.title }}</a> (<a href="{% url 'patch:compare' slug_a=patch_message.slug slug_b=version.slug %}" aria-label="Compare this message with {{ version.title }}">Compare</a>){% if not forloop.last %}, {% endif %}{% endfor %}
                                     </p>
                                 {% endif %}
@@ -858,10 +790,11 @@
     });
 
     // Links to lines of the plain text: #L5 or #L5-L9. The ids and links are in the HTML; this adds the
-    // highlight, shift-select for a range, the Plain Text tab for a line link, and a copy-link button.
+    // highlight, shift-select for a range, and a copy-link button.
     (function() {
         const pre = document.getElementById('patch-lines');
         if (!pre) return;
+        pre.classList.add('pl-js');  // the script marks selections from here on (see .pl-js in the styles)
         const lines = pre.querySelectorAll('.pl-line');  // line N is lines[N - 1]
         const count = lines.length;
         const pageUrl = pre.dataset.pageUrl;
@@ -970,25 +903,46 @@
             });
         }
 
-        function select(range) {
+        // Below the text while lines are selected, kept in view: what's selected, and a way to the citation of them
+        // (the citation box is above the text, far from the lines on a long message or a phone)
+        const selectionBar = document.createElement('div');
+        selectionBar.className = 'pl-selection small';
+        selectionBar.hidden = true;
+        const selectionText = document.createElement('span');
+        const citeButton = document.createElement('button');
+        citeButton.type = 'button';
+        citeButton.className = 'pl-cite';
+        selectionBar.append(selectionText, ' ', citeButton);
+        pre.after(selectionBar);
+        citeButton.addEventListener('click', function() {
+            const box = document.querySelector('.cite-box');
+            if (!box) return;
+            box.open = true;
+            box.scrollIntoView({block: 'start'});
+            box.querySelector('summary').focus({preventScroll: true});
+        });
+
+        function select(range, announce) {
             pre.querySelectorAll('.pl-selected').forEach(function(el) { el.classList.remove('pl-selected'); });
             selected = range;
             if (range) for (let n = range[0]; n <= range[1]; n++) lines[n - 1].classList.add('pl-selected');
             updateCitations();
             if (copyButton.parentNode) placeCopy(copyButton.parentNode);
+            selectionBar.hidden = !range;
+            if (range) {
+                const what = describe(range);
+                selectionText.textContent = what.charAt(0).toUpperCase() + what.slice(1) + ' selected.';
+                citeButton.textContent = 'Cite ' + (range[0] === range[1] ? 'this line' : 'these lines');
+            }
+            // Said to screen readers when the reader selects (not when the page opens on a line link)
+            if (announce && status) status.textContent = range ? selectionText.textContent + ' The citation now links to ' + (range[0] === range[1] ? 'it.' : 'them.') : '';
         }
 
-        function showPlainText() {
-            const tab = document.getElementById('plaintext-tab');
-            if (tab && !tab.classList.contains('active') && window.bootstrap) bootstrap.Tab.getOrCreateInstance(tab).show();
-        }
-
-        // Follow the address: a line link opens the Plain Text tab and scrolls to the line, at once on
+        // Follow the address: a line link selects the line and scrolls to it, at once on
         // opening the page (as the browser does for an id) and as the page's CSS has it after that
         function followHash(behavior) {
             const range = parseHash(location.hash);
             if (!range) { if (selected) select(null); return; }
-            showPlainText();
             select(range);
             anchor = range[0];
             makeCurrent(numberOf(range[0]));
@@ -1011,7 +965,7 @@
             const range = e.shiftKey && anchor ? [Math.min(anchor, n), Math.max(anchor, n)] : [n, n];
             if (!e.shiftKey || !anchor) anchor = n;
             history.replaceState(null, '', hashFor(range));
-            select(range);
+            select(range, true);
             makeCurrent(link);
             placeCopy(link.parentNode);
         });
@@ -1076,12 +1030,14 @@
             }, failed);
         });
 
-        // The formatted view's pointer to the line numbers
-        document.querySelectorAll('.pl-show-plaintext').forEach(function(link) {
+        // A section in the list goes to its line, without selecting it (the address and citation stay as
+        // they are); without JavaScript it's a link to the line
+        document.querySelectorAll('.section-link').forEach(function(link) {
             link.addEventListener('click', function(e) {
+                const line = document.getElementById('L' + link.dataset.line);
+                if (!line) return;
                 e.preventDefault();
-                showPlainText();
-                document.getElementById('plaintext-tab').focus();
+                line.scrollIntoView();
             });
         });
     })();

@@ -221,7 +221,8 @@ class PartialTests(SimpleTestCase):
 
     def test_anonymous_visitors_are_invited_to_log_in(self):
         html = self.render(AnonymousUser())
-        self.assertIn(f'<a href="{reverse("accounts:login")}?next=/patch/view/{SLUG}">Log in</a> to suggest a correction',
+        # Logging in returns to the correction form, not the top of the message (round 2, C17)
+        self.assertIn(f'<a href="{reverse("accounts:login")}?next=/patch/view/{SLUG}/correction/">Log in</a> to suggest a correction',
                       html)
         self.assertNotIn('<form', html)
 

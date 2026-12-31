@@ -52,96 +52,68 @@
 
                 {% if reversed_range %}<p class="small mb-2" role="status">The From date is after the To date, so no message can be in the range.</p>{% endif %}
                 {% if unknown_tag %}<p class="small mb-2" role="status">There's no topic “{{ unknown_tag }}”. <a href="{% url 'patch:topics' %}">See the topics</a>.</p>{% endif %}
+                {% if whole_archive %}
+                    <p class="mb-2">Both collections with no words, dates, topic or source is the whole archive.
+                        The <a href="{% url 'patch:years' %}">year index</a> lists it a year at a time, and
+                        <a href="{% url 'patch:export_csv' %}">CSV</a> or <a href="{% url 'patch:export_json' %}">JSON</a>
+                        downloads hold all of it.</p>
+                {% else %}
+                {% if day_asked %}
+                    <p class="small mb-2" role="status">{% if day_asked.found %}Messages dated {{ day_asked.day|date:"F j, Y" }} are listed on
+                        <a href="{{ day_asked.url }}">the {{ day_asked.day.year }} page</a>.{% elif day_asked.url %}No message is dated {{ day_asked.day|date:"F j, Y" }};
+                        <a href="{{ day_asked.url }}">see the {{ day_asked.day.year }} page</a>.{% else %}The archive has no messages from {{ day_asked.day.year }}.{% endif %}</p>
+                {% endif %}
+                {% if in_context %}
+                    <p class="small mb-2"><a href="{% url 'patch:index' %}?{{ in_context_query }}">{{ in_context }} more in context</a>
+                        (news, press releases and developer posts) match{{ in_context|pluralize:"es," }} too.</p>
+                {% endif %}
                 {% include 'patch/includes/date_basis_legend.html' %}
+                {% if patch_messages %}
                 <div class="view-controls">
-                    <div class="view-selector">
-                        <button class="view-option active" onclick="setSearchView('grid')">
-                            Cards
-                        </button>
-                        <button class="view-option" onclick="setSearchView('list')">
-                            List
-                        </button>
+                    <div class="view-selector" role="group" aria-label="Show the results as">
+                        <button type="button" class="view-option active" data-view="list" aria-pressed="true">List</button>
+                        <button type="button" class="view-option" data-view="cards" aria-pressed="false">Cards</button>
                     </div>
                 </div>
+                {% endif %}
 
-                <!-- Search Results - Card View -->
-                <div id="search-results-cards" class="patch-grid">
+                {# The results, once: a list like the archive's other lists; the Cards button only lays it out as a grid #}
+                <ol class="result-list" id="search-results">
                     {% for patch_message in patch_messages %}
-                        <div class="card patch-card-content">
-                            <div class="card-body p-3">
-                                <a href="{% url 'patch:view' slug=patch_message.slug %}"
-                                   class="patch-title-link text-decoration-none">
-                                    {% if search_query %}
-                                        {{ patch_message.title_highlighted|safe }}
-                                    {% else %}
-                                        {{ patch_message.title }}
-                                    {% endif %}
-                                </a>
-                                <div class="patch-meta text-muted">
-                                    {{ patch_message.patch_date|as_written|date:"F j, Y" }}{% date_basis_mark patch_message.date_basis %}{% if patch_message.patch_type|is_context %} &middot; <span class="context-label">{{ patch_message.patch_type|context_label }}</span>{% endif %}
-                                </div>
-                                {% if patch_message.body_plaintext %}
-                                    <div class="patch-preview-text text-muted{% if search_query %} search-excerpt{% endif %}">
-                                        {% if search_query %}
-                                            {{ patch_message.content_preview|safe }}
-                                        {% else %}
-                                            {{ patch_message.body_plaintext|truncatewords:20 }}
-                                        {% endif %}
-                                    </div>
-                                {% endif %}
-                            </div>
-                        </div>
-                    {% empty %}
-                        <div class="col-12 text-center text-muted py-4">
-                            No patches found matching your criteria.
-                        </div>
-                    {% endfor %}
-                </div>
-
-                <!-- Search Results - List View -->
-                <div id="search-results-list" style="display: none;">
-                    {% for patch_message in patch_messages %}
-                        <div class="border-bottom py-3">
-                            <h3 class="h6 mb-1">
-                                <a href="{% url 'patch:view' slug=patch_message.slug %}" class="text-decoration-none">
-                                    {% if search_query %}
-                                        {{ patch_message.title_highlighted|safe }}
-                                    {% else %}
-                                        {{ patch_message.title }}
-                                    {% endif %}
-                                </a>
+                        <li class="result{% if patch_message.patch_type|is_context %} is-context{% endif %}">
+                            <h3 class="result-title">
+                                <a href="{% url 'patch:view' slug=patch_message.slug %}">{% if search_query %}{{ patch_message.title_highlighted|safe }}{% else %}{{ patch_message.title }}{% endif %}</a>
                             </h3>
-                            <div class="text-muted small mb-1">
-                                {{ patch_message.patch_date|as_written|date:"F j, Y" }}{% date_basis_mark patch_message.date_basis %}{% if patch_message.patch_type|is_context %} &middot; <span class="context-label">{{ patch_message.patch_type|context_label }}</span>{% endif %}
+                            <div class="result-meta">
+                                <time datetime="{{ patch_message.patch_date|as_written|date:'Y-m-d' }}">{{ patch_message.patch_date|as_written|date:"M j, Y" }}</time>{% date_basis_mark patch_message.date_basis %}
+                                <span class="sep" aria-hidden="true">&middot;</span>
+                                {% if patch_message.patch_type|is_context %}<span class="context-label">{{ patch_message.patch_type|context_label }}</span>{% else %}{{ patch_message.type_label }}{% endif %}
+                                <span class="sep" aria-hidden="true">&middot;</span>
+                                {% if patch_message.source_url %}<a href="{{ patch_message.source_url }}">{{ patch_message.source_name }}</a>{% else %}No source yet{% endif %}
                             </div>
                             {% if patch_message.body_plaintext %}
-                                <div class="text-muted small">
-                                    {% if search_query %}
-                                        {{ patch_message.content_preview|safe }}
-                                    {% else %}
-                                        {{ patch_message.body_plaintext|truncatewords:30 }}
-                                    {% endif %}
-                                </div>
+                                <p class="result-excerpt{% if search_query %} search-excerpt{% endif %}">{% if search_query %}{{ patch_message.content_preview|safe }}{% else %}{{ patch_message.body_plaintext|truncatewords:30 }}{% endif %}</p>
                             {% endif %}
-                        </div>
+                        </li>
                     {% empty %}
-                        <div class="text-center text-muted py-4">No patches found.</div>
+                        <li class="result-none">No messages found.{% if reversed_range or unknown_tag or day_asked %}{% elif not in_context %} Try fewer words, or the other collection.{% endif %}</li>
                     {% endfor %}
-                </div>
+                </ol>
+                {% endif %}
             </div>
         </div>
 </div>
 
 <script>
-// The results as cards or as a list
-function setSearchView(view) {
-    const cardsView = document.getElementById('search-results-cards');
-    const listView = document.getElementById('search-results-list');
-    const buttons = cardsView.closest('.card-body').querySelectorAll('.view-option');
-    buttons.forEach(btn => btn.classList.remove('active'));
-    event.target.classList.add('active');
-    cardsView.style.display = view === 'grid' ? 'grid' : 'none';
-    listView.style.display = view === 'grid' ? 'none' : 'block';
-}
+// The results as a list or as cards: the same list, laid out another way
+document.querySelectorAll('.view-option[data-view]').forEach(function(button) {
+    button.addEventListener('click', function() {
+        document.getElementById('search-results').classList.toggle('as-cards', button.dataset.view === 'cards');
+        document.querySelectorAll('.view-option[data-view]').forEach(function(other) {
+            other.classList.toggle('active', other === button);
+            other.setAttribute('aria-pressed', other === button ? 'true' : 'false');
+        });
+    });
+});
 </script>
 {% endblock %}

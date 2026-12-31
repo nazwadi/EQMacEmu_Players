@@ -86,7 +86,7 @@ class MigrationTests(SimpleTestCase):
 class PageTests(SimpleTestCase):
     def test_the_page_marks_links_and_cites_the_lines(self):
         source = get_template('patch/view_patch_message.html').template.source
-        self.assertIn('{{ text|numbered_lines:line_notes }}', source)
+        self.assertIn('{{ text|numbered_lines:line_marks }}', source)
         self.assertIn('{{ line_notes_data|json_script:"line-notes-data" }}', source)
         self.assertIn('id="note-message"', source)
         self.assertIn('<li id="note-source-{{ copy.position }}">', source)

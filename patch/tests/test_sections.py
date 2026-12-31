@@ -1,0 +1,113 @@
+"""
+A message's sections, found in its plain text: listed above the text, each linked to its line, and the heading
+lines marked in bold gold with their characters as written.
+"""
+import random
+import string
+from types import SimpleNamespace
+
+from django.template.loader import get_template
+from django.test import SimpleTestCase
+
+from patch import views
+from patch.sections import heading_lines
+from patch.templatetags.patch_lines import numbered_lines, text_lines
+
+
+def names(text):
+    return [name for _, name, _ in heading_lines(text)[0]]
+
+
+class HeadingTests(SimpleTestCase):
+    def test_starred_lines(self):
+        self.assertEqual(names('*Spells*\n\n- Fixed.\n\n** Item Changes **\n\n- Fixed too.\n\n~** Highlights **~\n\n- A'),
+                         ['Spells', 'Item Changes', 'Highlights'])
+
+    def test_more_stars_is_the_higher_level(self):
+        found, _ = heading_lines('***Patch Day***\n\n*Spells*\n\n- Fixed a spell.')
+        self.assertEqual([(name, level) for _, name, level in found], [('Patch Day', 0), ('Spells', 1)])
+
+    def test_an_underlined_line_and_its_rule(self):
+        found, styled = heading_lines('Intro text that is long enough.\n\nReturn of the Casino\n-----------\n\n'
+                                      'The casino is back in Shadowhaven for everyone.')
+        self.assertEqual([(i, name) for i, name, _ in found], [(2, 'Return of the Casino')])
+        self.assertEqual(styled, {2, 3})
+
+    def test_short_lines_standing_alone_over_their_content(self):
+        self.assertEqual(names('Highlights\n\n- Corrected several issues with the pet window.\n\nItems\n\n- A sword.'),
+                         ['Highlights', 'Items'])
+
+    def test_a_label_over_its_list(self):
+        self.assertEqual(names('Spell Changes:\n- Lich now gives more mana.\n\nThis patch includes:\n- Fixes.'),
+                         ['Spell Changes'])
+
+    def test_what_isnt_a_heading(self):
+        for text in ('Greetings everyone!\n\nThe servers will be down for an hour this morning.',
+                     'Thanks!\n\nSee you in Norrath, where the servers will be up again soon.',
+                     'Send us an email at: eqtesting@example.com\n\nWith a description of the problem you see.',
+                     'Dear players\n\nJohn Smedley',
+                     'EQUI_HtmlWnd.xml\n\n- Changed the window.',
+                     '- The EverQuest Team',
+                     '** IT IS IMPORTANT THAT YOU PETITION **\n** WITHIN 5 DAYS OF THE PATCH! **',
+                     'A sentence that goes on for a while and stops.\n\nAnother line of text that follows it here.'):
+            self.assertEqual(names(text), [], text)
+
+
+class RobustnessTests(SimpleTestCase):
+    """Nothing a message's text could hold breaks the sections or the lines they link to."""
+
+    def check(self, text):
+        found, styled = heading_lines(text)
+        count = len(text_lines(text))
+        for index, name, level in found:
+            self.assertTrue(0 <= index < count, repr(text))
+            self.assertTrue(name.strip(), repr(text))
+            self.assertGreaterEqual(level, 0)
+        self.assertTrue(all(0 <= index < count for index in styled), repr(text))
+        self.assertTrue({index for index, _, _ in found} <= styled, repr(text))
+        numbered_lines(text, SimpleNamespace(notes=[], headings={index + 1 for index in styled}))
+
+    def test_empty_and_odd_texts(self):
+        for text in (None, '', ' ', '\n', '\r\n\r\n', '\r', '\t*Spells*\t', '*', '**', '***', '* *', '*:*', '** **',
+                     '-', '--', '---', '-- --', '[]', '[ ]', '====', '~~', '~**~', '1.', '1. ', 'a.', ':', '! !',
+                     '*Spells*', '*Spells*\n', '\n\n*Spells*\n\n', 'Highlights', 'Highlights\n-----',
+                     '-----\nHighlights\n-----', '-----\n-----', '*' * 500, 'x' * 5000, 'Ünïcødé Sëctíøn\n\n- ä',
+                     '<script>alert(1)</script>\n\n- x', '*<b>Bold</b>*\n\n- Fixed the problem we saw.'):
+            self.check(text)
+
+    def test_random_texts(self):
+        # Lines made of the characters and shapes the rules look for, in random order, mixed line endings
+        pieces = ['*Spells*', '** Items **', '***', '-----', '=====', '____', '- item', '-- sub', '--- sub',
+                  '* item', '1. one', '2. two', '3) three', 'a. letter', 'Highlights', 'Spell Changes:',
+                  '- The EverQuest Team', '-- Absor', 'Greetings everyone!', 'Return of the Casino', '[News]',
+                  '~** Big **~', 'A longer sentence of ordinary text that goes on.', '', '', '   ', '\t- tab',
+                  'EQUI_Window.xml', 'http://example.com', 'Key = value', '*unclosed', 'closed*', ':']
+        rng = random.Random(20261231)
+        for _ in range(3000):
+            lines = [rng.choice(pieces + [''.join(rng.choice(string.printable) for _ in range(rng.randint(0, 12)))])
+                     for _ in range(rng.randint(0, 25))]
+            self.check(rng.choice(['\n', '\r\n', '\r']).join(lines))
+
+
+class PageTests(SimpleTestCase):
+    page = property(lambda self: get_template('patch/view_patch_message.html').template.source)
+
+    def test_the_sections_are_listed_above_the_text_and_link_to_their_lines(self):
+        self.assertIn('{% if sections|length >= 3 %}', self.page)
+        self.assertLess(self.page.index('class="message-sections"'), self.page.index('id="patch-lines"'))
+        self.assertIn('href="#L{{ section.line }}" class="section-link"', self.page)
+
+    def test_heading_lines_are_marked_with_their_characters_as_written(self):
+        html = numbered_lines('*Spells*\n- Fixed.', SimpleNamespace(notes=[], headings={1}))
+        self.assertIn('<span class="pl-line pl-heading" id="L1">', html)
+        self.assertIn('*Spells*', html)
+        self.assertIn('<span class="pl-line" id="L2">', html)
+        self.assertIn('.pl-lines .pl-line.pl-heading { color: var(--accent-color); font-weight: 700; }', self.page)
+
+    def test_the_header_block_moves_the_line_numbers_by_four(self):
+        source = open(views.__file__).read()
+        self.assertIn("offset = 4 if patch_message.header else 0", source)
+
+    def test_no_formatted_tab(self):
+        self.assertNotIn('markdown-tab', self.page)
+        self.assertNotIn('?view=formatted', self.page)

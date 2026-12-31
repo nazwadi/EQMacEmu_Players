@@ -41,11 +41,15 @@ def note_mark(notes) -> str:
 
 
 @register.filter
-def numbered_lines(text, line_notes=None):
+def numbered_lines(text, marks=None):
     """
-    The text's lines as HTML for inside a <pre>, each with an id and a link to itself. A line that notes about
-    lines (PatchLineNote, as a list) start on gets a dagger linked to the note.
+    The text's lines as HTML for inside a <pre>, each with an id and a link to itself. marks is the notes about
+    lines (PatchLineNote, as a list), or an object with .notes and .headings (the numbers of the lines that head a
+    section, marked pl-heading; their characters are as written). A line notes start on gets a dagger linked to
+    the note.
     """
+    line_notes = getattr(marks, 'notes', marks)
+    headings = getattr(marks, 'headings', set())
     starting = {}
     for note in line_notes or []:
         starting.setdefault(note.first_line, []).append(note)
@@ -56,7 +60,8 @@ def numbered_lines(text, line_notes=None):
         newline = '\n' if number < len(lines) or ends_with_newline else ''
         # Only the first number is in the tab order; the page's script moves it (a roving tabindex)
         tabindex = '' if number == 1 else ' tabindex="-1"'
-        html.append(f'<span class="pl-line" id="L{number}"><a class="pl-num" href="#L{number}" data-line="{number}"'
+        heading = ' pl-heading' if number in headings else ''
+        html.append(f'<span class="pl-line{heading}" id="L{number}"><a class="pl-num" href="#L{number}" data-line="{number}"'
                     f' aria-label="Line {number}"{tabindex}></a>'
                     f'{note_mark(starting[number]) if number in starting else ""}{escape(line)}{newline}</span>')
     return mark_safe(''.join(html))

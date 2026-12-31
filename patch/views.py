@@ -8,6 +8,7 @@ from django.db import connection
 from django.db.models import Q
 from django.utils.html import escape
 from django.utils.text import slugify
+from types import SimpleNamespace
 from urllib.parse import urlencode
 from django.utils.safestring import mark_safe
 import re
@@ -17,13 +18,14 @@ from django.contrib import messages
 from django.db.models.functions import TruncMonth
 
 from .templatetags.patch_dates import written_iso
-from .models import (COLLECTION_RULE, CONTEXT, DATE_BASIS_CHOICES, PATCH_HISTORY, KnownMissingMessage, PatchMessage,
+from .models import (COLLECTION_RULE, CONTEXT, DATE_BASIS_CHOICES, PATCH_HISTORY, PATCH_TYPE_LABELS, KnownMissingMessage, PatchMessage,
                      PatchSlugRedirect, PatchSource, PatchTag, SourceProfile, EXPANSION_CHOICES, collection_of,
                      credited_source_field)
 from .models import Comment
 from datetime import datetime, timedelta, timezone as dt_timezone
 from .forms import CommentForm
 from .citation import citations, page_url, site_url
+from .sections import heading_lines
 from .listing import (date_anchor, listed_messages, listed_sources, listed_tags, listed_years, message_rows,
                       source_link, source_page_keys)
 from .search import NO_SOURCE, TRANSLATED, search_patches, source_filter
@@ -62,15 +64,21 @@ def excerpt(content, highlighter, before=40, after=220):
 
 
 def process_search_results(results, query):
-    """Search results with their title and an excerpt highlighted."""
-    patterns = query.highlight_patterns()
+    """Search results with their title and an excerpt highlighted (when there are words), their type's label,
+    and a link to their credited source's messages."""
+    patterns = query.highlight_patterns() if query else []
     highlighter = re.compile('|'.join(f'(?:{p})' for p in patterns), re.IGNORECASE) if patterns else None
+    keys = source_page_keys({r['source_name'] for r in results if r.get('source_name')})
     processed = []
     for result in results:
         row = dict(result)
-        row['title_highlighted'] = highlight_text(result['title'], highlighter)
-        if result['body_plaintext']:
-            row['content_preview'] = highlight_text(excerpt(result['body_plaintext'], highlighter), highlighter)
+        if query:
+            row['title_highlighted'] = highlight_text(result['title'], highlighter)
+            if result['body_plaintext']:
+                row['content_preview'] = highlight_text(excerpt(result['body_plaintext'], highlighter), highlighter)
+        row['type_label'] = PATCH_TYPE_LABELS.get(result['patch_type'], result['patch_type'])
+        if result.get('source_name'):
+            row['source_url'] = source_link(result['source_name'], keys.get(result['source_name']))
         processed.append(row)
     return processed
 
@@ -90,6 +98,7 @@ def topics(request):
 
 # The patch notes page's scope parameter: which collection it lists and searches. Patch history unless asked.
 SCOPES = {'history': PATCH_HISTORY, 'context': CONTEXT, 'all': None}
+SORTS = ('date', 'oldest', 'relevance')  # newest first, oldest first, best match
 SCOPE_CHOICES = [('history', 'Patch history'), ('context', 'Context'), ('all', 'Both')]
 DEFAULT_SCOPE = 'history'
 # An export's collection parameter: both collections unless asked, as exports always were
@@ -224,6 +233,30 @@ def date_range():
     }
 
 
+def day_asked(search_query: str) -> dict | None:
+    """For words that are a date (1999-10-28), where that day is in the archive: {'day', 'url', 'found'}, found
+    being whether any message is dated that day (its row on the year page) or not (the year page's month)."""
+    match = re.fullmatch(r'(\d{4})-(\d{2})-(\d{2})', search_query.strip())
+    if not match:
+        return None
+    try:
+        day = datetime(*map(int, match.groups()))
+    except ValueError:
+        return None
+    if not PatchMessage.objects.filter(patch_year=day.year).exists():
+        return {'day': day, 'url': '', 'found': False}
+    found = bool(search_patches('', search_query, search_query).rows)
+    url = reverse('patch:year', kwargs={'year': day.year})
+    return {'day': day, 'found': found, 'url': url + f'#d-{day:%Y-%m-%d}' if found else url}
+
+
+def with_scope(get, scope: str) -> str:
+    """The same search's query string in another collection."""
+    query = get.copy()
+    query['scope'] = scope
+    return query.urlencode()
+
+
 def results_heading(search_query: str, scope: str, source: str, copy: str, topic_name: str) -> str:
     """The results page's heading and title when it has no search words: what the list is, as "Patch history
     messages with no source yet" ('' when there are words, which head the page themselves)."""
@@ -260,7 +293,11 @@ def index(request):
     tag_filter = current_topic_slug(request.GET.get('tag', ''))  # an old slug (before 0079) reads as its new one
     active_source = source_filter(request.GET.get('source', ''))
     active_copy = source_filter(request.GET.get('copy', ''))  # messages listing this source as another copy
-    sort = 'relevance' if request.GET.get('sort') == 'relevance' else 'date'
+    # Newest first, oldest first or best match; with no words, oldest first unless asked, so a list reads in time
+    # order as the year, topic and source pages do
+    sort = request.GET.get('sort', '')
+    if sort not in SORTS:
+        sort = 'date' if search_query else 'oldest'
     scope = read_scope(request.GET.get('scope', ''))
     collection = SCOPES[scope]
     patch_messages = []
@@ -292,17 +329,34 @@ def index(request):
             return redirect('patch:source', key=key, permanent=True)
 
     form_context = {
-        'sort': sort, 'all_tags': all_tags, 'active_tag': active_tag, 'active_source': active_source,
-        'active_copy': active_copy, 'credited_sources': credited_source_counts(collection),
+        'sort': sort, 'sort_explicit': request.GET.get('sort', '') in SORTS, 'all_tags': all_tags, 'active_tag': active_tag, 'active_source': active_source,
+        # The sources credited in this collection, by name, without counts: a count of one collection read as
+        # wrong beside the source's page, which lists both
+        'active_copy': active_copy,
+        'credited_sources': sorted((name for name, _ in credited_source_counts(collection)), key=str.lower),
         'date_range': date_range(), **scope_context,
     }
     if not (search_query or start_date or end_date or any(request.GET.get(name) for name in ('tag', 'source', 'copy'))) \
             and scope == DEFAULT_SCOPE:
         return front_page(request, form_context)
 
+    refined = bool(search_query or start_date or end_date or tag_filter or active_source or active_copy)
+    if not refined and scope == 'all':
+        # Both collections with nothing to narrow them is the whole archive: the year index lists it, a page at a
+        # time, rather than one page of every message
+        return render(request, 'patch/index.html', {
+            **form_context, 'patch_messages': [], 'whole_archive': True, 'search_query': '', 'is_search': True,
+            'noindex': True})
+
     # A search: words, dates, a topic, a source, a copy or a collection, any of them, as refinements of one list
     found = search_patches(search_query, start_date, end_date, tag_filter, sort, active_source, active_copy,
                            collection)
+    # Searching patch history: how many context messages match too, so a search doesn't end at "none found"
+    # when the answer is in context
+    in_context = 0
+    if scope == DEFAULT_SCOPE and refined:
+        in_context = len(search_patches(search_query, start_date, end_date, tag_filter, 'date', active_source,
+                                        active_copy, CONTEXT).rows)
     start_date, end_date = found.start_date, found.end_date
     # The download holds these results: the same search, of the same collection
     results_query = request.GET.copy()
@@ -311,13 +365,16 @@ def index(request):
         results_query['tag'] = tag_filter
     if collection:
         results_query['collection'] = scope
-    patch_messages = process_search_results(found.rows, found.query) if found.query else found.rows
+    patch_messages = process_search_results(found.rows, found.query)
     return render(request, 'patch/index.html', {
         **form_context,
         'patch_messages': patch_messages,
         'search_query': search_query,
         'results_heading': results_heading(search_query, scope, active_source, active_copy, active_tag_name),
         'unknown_tag': '' if known_tag else tag_filter,
+        'in_context': in_context,
+        'in_context_query': with_scope(request.GET, 'all') if in_context else '',
+        'day_asked': day_asked(search_query),
         'reversed_range': bool(start_date and end_date and isinstance(start_date, datetime)
                                and isinstance(end_date, datetime) and start_date > end_date),
         'start_date': start_date.strftime('%Y-%m-%d') if isinstance(start_date, datetime) else '',
@@ -450,9 +507,18 @@ def view_patch_message(request, slug: str):
     credited_source_url = (source_link(credited.name, source_page_keys([credited.name]).get(credited.name))
                            if credited else None)
 
+    # The message's sections, listed above its text: each top section's line (after the archive's header block,
+    # when there is one), and its heading lines marked in the text
+    found, styled = heading_lines(patch_message.body_plaintext)
+    offset = 4 if patch_message.header else 0  # text_as_written: a rule, the header, a rule, a blank line
+    top = min((level for _, _, level in found), default=0)
+    sections = [{'line': index + 1 + offset, 'name': name} for index, name, level in found if level == top]
+    line_marks = SimpleNamespace(notes=None, headings={index + 1 + offset for index in styled})
+
     line_notes = list(patch_message.line_notes.all())
     for note in line_notes:
         note.patch_message = patch_message  # its message's notes, without another query
+    line_marks.notes = line_notes
 
     return render(request=request,
                   context={
@@ -461,7 +527,7 @@ def view_patch_message(request, slug: str):
                       "prev_patch": prev_patch,
                       "patches_by_month": patches_by_month_dict,
                       "current_month": patch_message.patch_date.strftime('%B'),
-                      "default_tab": "markdown" if patch_message.markdown_edited else "plaintext",
+                      "sections": sections,
                       "comments": comments,
                       "new_comment": new_comment,
                       "comment_form": comment_form,
@@ -474,6 +540,7 @@ def view_patch_message(request, slug: str):
                       # Notes about particular lines: marked on the lines, linked from the notes, and named in
                       # the citation box when the lines selected include them
                       "line_notes": line_notes,
+                      "line_marks": line_marks,  # the notes, and the lines that head sections
                       # The messages this one refers to, and those that refer to it, with the words as evidence
                       "references_made": list(patch_message.references_made.all()),
                       "references_received": list(patch_message.references_received.all()),

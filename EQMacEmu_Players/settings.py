@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/5.1/ref/settings/
 """
 from django.contrib.messages import constants as messages
 import os
+import sys
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -165,6 +166,9 @@ CACHES = {
         'LOCATION': os.environ.get('REDIS_URL', 'redis://127.0.0.1:6379/1'),
     }
 }
+# Tests get a cache of their own, so what they cache never shows on the site sharing the Redis cache
+if len(sys.argv) > 1 and sys.argv[1] == 'test':
+    CACHES = {'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache'}}
 
 ROOT_URLCONF = 'EQMacEmu_Players.urls'
 # Custom admin URL for security (set via environment variable)

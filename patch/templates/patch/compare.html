@@ -76,7 +76,7 @@
                             <dl>
                                 <dt>Date:</dt> <dd>{{ side.message.patch_date|as_written|date:"F j, Y" }}</dd>
                                 {% if side.message.header %}<dt>Header line:</dt> <dd>{{ side.message.header }}</dd>{% endif %}
-                                <dt>Source:</dt>
+                                <dt>Earliest copy found:</dt>
                                 <dd>{% with source=side.message.credited_source %}{% if source %}{% if source.url %}<a href="{{ source.url }}" rel="nofollow noopener" target="_blank">{{ source.name }}</a>{% else %}{{ source.name }}{% endif %}{% if source.translated_from %}, translated from {{ source.translated_from }}{% endif %}{% if source.posted %}, posted {{ source.posted }}{% endif %}{% if source.note %}. {{ source.note }}{% endif %}{% else %}No source yet{% endif %}{% endwith %}</dd>
                             </dl>
                         </section>

@@ -111,5 +111,5 @@ class MessageTests(SimpleTestCase):
 
     def test_the_message_page_uses_it(self):
         source = get_template('patch/view_patch_message.html').template.source
-        self.assertIn('{{ text|numbered_lines:line_notes }}</pre>', source)
+        self.assertIn('{{ text|numbered_lines:line_marks }}</pre>', source)
         self.assertIn('{% with text=patch_message.text_as_written %}', source)

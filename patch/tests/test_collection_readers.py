@@ -233,13 +233,13 @@ class ListingTests(SimpleTestCase):
         html = self.year_page([row('1999-03-01-1'), row('1999-03-02-1', 'news')])
         self.assertIn('id="toggle-context"', html)
         self.assertIn('hidden>Hide context</button>', html)  # shown by the script, which needs JavaScript
-        self.assertIn(".listing-page.hide-context tr.is-context { display: none; }", html)
+        self.assertIn(".listing-page.hide-context tr.is-context, .listing-page.hide-context .all-context { display: none; }", html)
         self.assertIn("classList.toggle('hide-context'", html)
 
     def test_no_button_without_context(self):
         html = self.year_page([row('1999-03-01-1'), row('1999-03-02-1', 'hotfix')])
         self.assertIn('2 patch history, 0 context', html)
-        self.assertNotIn('toggle-context', html)
+        self.assertNotIn('id="toggle-context"', html)
 
     def test_the_years_page_gives_both_counts(self):
         with mock.patch.object(listing, 'listed_years', return_value=[
@@ -358,7 +358,9 @@ class IndexTests(SimpleTestCase):
 
     def test_a_filtered_list_is_a_search_of_patch_history_by_default(self):
         context = self.context('source=none')
-        self.assertEqual(views.search_patches.call_args.args[-1], PATCH_HISTORY)
+        # The first search is the list; a second counts the context messages that match too
+        self.assertEqual(views.search_patches.call_args_list[0].args[-1], PATCH_HISTORY)
+        self.assertEqual(views.search_patches.call_args_list[1].args[-1], CONTEXT)
         views.credited_source_counts.assert_called_once_with(PATCH_HISTORY)
         self.assertEqual(context['scope'], 'history')
         self.assertEqual(context['results_export_query'], 'source=none&collection=history')
@@ -379,7 +381,7 @@ class IndexTests(SimpleTestCase):
 
     def test_search_is_patch_history_by_default(self):
         context = self.context('q=lich')
-        self.assertEqual(views.search_patches.call_args.args[-1], PATCH_HISTORY)
+        self.assertEqual(views.search_patches.call_args_list[0].args[-1], PATCH_HISTORY)
         self.assertEqual(context['results_export_query'], 'q=lich&collection=history')
         context = self.context('q=lich&scope=all')
         self.assertIsNone(views.search_patches.call_args.args[-1])
@@ -429,7 +431,9 @@ class MessagePageTests(SimpleTestCase):
         source = get_page_source()
         self.assertIn('{{ patch_message.collection_label }} &middot; {{ patch_message.get_patch_type_display }}',
                       source)
-        self.assertIn('title="{{ collection_rule }}"', source)
+        # A link to where the collections are defined, with the definition read out (round 2: no tooltip)
+        self.assertIn('<a href="{% url \'patch:index\' %}#scope-help" class="collection-name', source)
+        self.assertIn('{{ collection_rule }}</span>', source)
         self.assertIn('Text last corrected', source)
         self.assertIn('{% if patch_message.is_context %}Context{% else %}Patch history{% endif %} in', source)
         self.assertNotIn('posted around', source.lower())
