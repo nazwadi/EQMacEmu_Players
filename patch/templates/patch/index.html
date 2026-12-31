@@ -3,6 +3,7 @@
 {% load patch_dates %}
 {% load patch_collections %}
 {% load humanize %}
+{% block title %}{% if is_search %}{% if search_query %}“{{ search_query }}” - {% endif %}Search results{% else %}Patch History{% endif %} - {{ SITE_NAME }}{% endblock %}
 {% block extra_meta %}
     {% if noindex %}<meta name="robots" content="noindex,follow">{% endif %}
     {% if canonical_url %}<link rel="canonical" href="{{ canonical_url }}">{% endif %}
@@ -193,6 +194,12 @@
         overflow: hidden;
     }
 
+    /* A search excerpt is already cut around its match, so show all of it: clamping hid the match */
+    .patch-preview-text.search-excerpt {
+        display: block;
+        overflow: visible;
+    }
+
     /* Unified View Toggle */
     .view-controls {
         display: flex;
@@ -230,11 +237,14 @@
     }
 
     /* Sticky Year Navigation */
+    /* The year bar sticks just under the navbar and is one row that scrolls sideways, so it stays short on every
+       width (wrapped, it took over half a phone screen). The year headers stick just under it: both offsets come
+       from the measured heights (--navbar-height from base.js, --year-nav-height from the script below) */
     .year-nav-sticky {
         position: sticky;
-        top: 80px;
+        top: var(--navbar-height, 84px);
         z-index: 100;
-        padding: 1rem;
+        padding: 0.5rem 1rem;
         margin: -1rem -1rem 1rem -1rem;
         border-radius: 6px;
         background: var(--bg-tertiary) !important;
@@ -244,9 +254,16 @@
 
     .year-nav-list {
         display: flex;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
         gap: 0.5rem;
-        justify-content: center;
+        overflow-x: auto;
+        scrollbar-width: thin;
+        padding-bottom: 0.25rem;
+    }
+
+    .year-nav-btn {
+        flex: 0 0 auto;
+        white-space: nowrap;
     }
 
     .year-nav-btn {
@@ -287,7 +304,13 @@
     /* Improved Year Sections */
     .year-group {
         margin-bottom: 2rem;
-        scroll-margin-top: 120px;
+        scroll-margin-top: calc(var(--navbar-height, 84px) + var(--year-nav-height, 56px) + 0.5rem);
+    }
+
+    /* A card reached with Tab scrolls into view below both sticky bars, not behind them */
+    #browse-cards .patch-card-content,
+    #browse-cards .compact-patch-item {
+        scroll-margin-top: calc(var(--navbar-height, 84px) + var(--year-nav-height, 56px) + 4rem);
     }
 
     .year-group-header {
@@ -298,7 +321,7 @@
         justify-content: space-between;
         align-items: center;
         position: sticky;
-        top: 140px;
+        top: calc(var(--navbar-height, 84px) + var(--year-nav-height, 56px));
         z-index: 99;
         background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--accent-brown-light) 100%) !important;
         border: 1px solid var(--border-color) !important;
@@ -419,14 +442,6 @@
             gap: 0.75rem;
         }
 
-        .year-nav-sticky {
-            top: 60px;
-        }
-
-        .year-group-header {
-            top: 100px;
-        }
-
         .quick-stats {
             flex-direction: column;
             gap: 0.5rem;
@@ -483,10 +498,15 @@
     <!-- Search Section -->
     <div class="card mb-4">
         <div class="card-body">
-            <h5 class="card-title text-center mb-3">Search EverQuest Patch History</h5>
+            <h1 class="card-title text-center mb-3 patch-index-title">EverQuest Patch History</h1>
             <form method="GET" action="{% url 'patch:index' %}" class="row g-3">
+                {# A search keeps the topic and source filters in force; they are listed below with a way to drop each #}
+                {% if active_tag %}<input type="hidden" name="tag" value="{{ active_tag }}">{% endif %}
+                {% if active_source %}<input type="hidden" name="source" value="{{ active_source }}">{% endif %}
+                {% if active_copy %}<input type="hidden" name="copy" value="{{ active_copy }}">{% endif %}
                 <div class="col-12">
-                    <input type="text" name="q" class="form-control"
+                    <label for="patch-search-q" class="form-label">Search patch messages</label>
+                    <input type="search" name="q" id="patch-search-q" class="form-control"
                            placeholder="Search patch notes..."
                            aria-describedby="search-help"
                            value="{{ search_query|default:'' }}">
@@ -496,19 +516,19 @@
                         <a href="{% url 'patch:trends' %}{% if search_query %}?q={{ search_query|urlencode }}{% endif %}">See how often a term appears each year</a>
                     </div>
                 </div>
-                <div class="col-md-3">
+                <div class="col-sm-6 col-lg-3">
                     <label for="start_date" class="form-label">From Date</label>
                     <input type="date" class="form-control" id="start_date"
                            name="start_date" value="{{ start_date }}"
                            min="{{ date_range.first }}" max="{{ date_range.last }}">
                 </div>
-                <div class="col-md-3">
+                <div class="col-sm-6 col-lg-3">
                     <label for="end_date" class="form-label">To Date</label>
                     <input type="date" class="form-control" id="end_date"
                            name="end_date" value="{{ end_date }}"
                            min="{{ date_range.first }}" max="{{ date_range.last }}">
                 </div>
-                <div class="col-md-2">
+                <div class="col-sm-6 col-lg-2">
                     <label for="scope" class="form-label">Collection</label>
                     <select class="form-select" id="scope" name="scope" aria-describedby="scope-help">
                         {% for option in scopes %}
@@ -516,17 +536,28 @@
                         {% endfor %}
                     </select>
                 </div>
-                <div class="col-md-2">
+                <div class="col-sm-6 col-lg-2">
                     <label for="sort" class="form-label">Sort</label>
                     <select class="form-select" id="sort" name="sort">
                         <option value="date"{% if sort != 'relevance' %} selected{% endif %}>Newest first</option>
                         <option value="relevance"{% if sort == 'relevance' %} selected{% endif %}>Best match</option>
                     </select>
                 </div>
-                <div class="col-md-2">
-                    <label class="form-label">&nbsp;</label>
+                <div class="col-12 col-lg-2 d-flex align-items-end">
                     <button type="submit" class="btn btn-primary w-100">Search</button>
                 </div>
+                {% if active_tag or active_source or active_copy %}
+                    <div class="col-12">
+                        <p class="form-text mb-0 active-filters">Searching only:
+                            {% if active_tag %}<span class="active-filter">topic <strong>{{ active_tag_name|default:active_tag }}</strong></span>{% endif %}
+                            {% if active_source == 'none' %}<span class="active-filter">messages with <strong>no source yet</strong></span>
+                            {% elif active_source == 'translated' %}<span class="active-filter"><strong>translated</strong> messages</span>
+                            {% elif active_source %}<span class="active-filter">credited to <strong>{{ active_source }}</strong></span>{% endif %}
+                            {% if active_copy %}<span class="active-filter">with a copy at <strong>{{ active_copy }}</strong></span>{% endif %}
+                            <a href="{% url 'patch:index' %}?{{ clear_filters_query }}">Search without these filters</a>
+                        </p>
+                    </div>
+                {% endif %}
                 <div class="col-12">
                     <p id="scope-help" class="form-text mb-0">
                         Patch history is patches, hotfixes and change notices; context is news, press releases and
@@ -543,10 +574,10 @@
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <div>
-                        <h5 class="mb-1">
+                        <h2 class="h5 mb-1">
                             Search Results
                             {% if search_query %}<span class="text-muted">"{{ search_query }}"</span>{% endif %}
-                        </h5>
+                        </h2>
                         <div class="quick-stats">
                             <span><span class="stat-value">{{ patch_messages|length }}</span> {% if scope == 'history' %}patch history messages{% elif scope == 'context' %}context messages{% else %}messages{% endif %} found</span>
                             {% if start_date or end_date %}
@@ -562,8 +593,8 @@
                             <div class="results-download" role="group" aria-labelledby="results-download-label">
                                 <span class="results-download-label" id="results-download-label">Download these results</span>
                                 <div class="btn-group btn-group-sm">
-                                    <a href="{% url 'patch:export_csv' %}?{{ results_export_query }}" class="btn btn-outline-secondary" title="Download these results as CSV">CSV</a>
-                                    <a href="{% url 'patch:export_json' %}?{{ results_export_query }}" class="btn btn-outline-secondary" title="Download these results as JSON">JSON</a>
+                                    <a download href="{% url 'patch:export_csv' %}?{{ results_export_query }}" class="btn btn-outline-secondary" title="Download these results as CSV">CSV</a>
+                                    <a download href="{% url 'patch:export_json' %}?{{ results_export_query }}" class="btn btn-outline-secondary" title="Download these results as JSON">JSON</a>
                                 </div>
                             </div>
                             <span class="results-divider" aria-hidden="true"></span>
@@ -600,7 +631,7 @@
                                     {{ patch_message.patch_date|as_written|date:"F j, Y" }}{% if patch_message.patch_type|is_context %} &middot; <span class="context-label">{{ patch_message.patch_type|context_label }}</span>{% endif %}
                                 </div>
                                 {% if patch_message.body_plaintext %}
-                                    <div class="patch-preview-text text-muted">
+                                    <div class="patch-preview-text text-muted{% if search_query %} search-excerpt{% endif %}">
                                         {% if search_query %}
                                             {{ patch_message.content_preview|safe }}
                                         {% else %}
@@ -621,7 +652,7 @@
                 <div id="search-results-list" style="display: none;">
                     {% for patch_message in patch_messages %}
                         <div class="border-bottom py-3">
-                            <h6 class="mb-1">
+                            <h3 class="h6 mb-1">
                                 <a href="{% url 'patch:view' slug=patch_message.slug %}" class="text-decoration-none">
                                     {% if search_query %}
                                         {{ patch_message.title_highlighted|safe }}
@@ -629,7 +660,7 @@
                                         {{ patch_message.title }}
                                     {% endif %}
                                 </a>
-                            </h6>
+                            </h3>
                             <div class="text-muted small mb-1">
                                 {{ patch_message.patch_date|as_written|date:"F j, Y" }}{% if patch_message.patch_type|is_context %} &middot; <span class="context-label">{{ patch_message.patch_type|context_label }}</span>{% endif %}
                             </div>
@@ -652,11 +683,11 @@
 
     {% else %}
         <!-- Browse All Patches -->
-        <div class="card" id="browse-container">
+        <div class="card view-grid" id="browse-container">{# view-grid in the markup, so without JavaScript only the cards show, not the compact list as well #}
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <div>
-                        <h5 class="mb-1">{% if scope == 'context' %}Context: news, press releases and developer posts{% elif scope == 'all' %}EverQuest Patch History and context{% else %}EverQuest Patch History{% endif %}</h5>
+                        <h2 class="h5 mb-1">{% if scope == 'context' %}Context: news, press releases and developer posts{% elif scope == 'all' %}EverQuest Patch History and context{% else %}EverQuest Patch History{% endif %}</h2>
                         <div class="quick-stats">
                             <span><span class="stat-value">{{ patches_by_year|length }}</span> {% if scope == 'history' %}patch history messages{% elif scope == 'context' %}context messages{% else %}messages{% endif %}</span>
                             <span><span class="stat-value">{{ years_data|length }}</span> years</span>
@@ -666,20 +697,20 @@
                         </div>
                     </div>
                     <div class="d-flex gap-2 align-items-center flex-wrap">
-                        <a href="{% url 'patch:export_json' %}{% if export_query %}?{{ export_query }}{% endif %}" class="btn btn-outline-secondary btn-sm" title="{% if export_query %}Download the messages listed as JSON{% else %}Download full archive as JSON (patch history and context){% endif %}">
-                            <i class="bi bi-download"></i> JSON
+                        <a download href="{% url 'patch:export_json' %}{% if export_query %}?{{ export_query }}{% endif %}" class="btn btn-outline-secondary btn-sm" title="Download the messages listed as JSON">
+                            <i class="fas fa-download" aria-hidden="true"></i> JSON
                         </a>
-                        <a href="{% url 'patch:export_csv' %}{% if export_query %}?{{ export_query }}{% endif %}" class="btn btn-outline-secondary btn-sm" title="{% if export_query %}Download the messages listed as CSV{% else %}Download full archive as CSV (patch history and context){% endif %}">
-                            <i class="bi bi-download"></i> CSV
+                        <a download href="{% url 'patch:export_csv' %}{% if export_query %}?{{ export_query }}{% endif %}" class="btn btn-outline-secondary btn-sm" title="Download the messages listed as CSV">
+                            <i class="fas fa-download" aria-hidden="true"></i> CSV
                         </a>
                         <a href="{% url 'patch:feed' %}" class="btn btn-outline-secondary btn-sm" title="RSS feed of the latest patch history">
-                            <i class="bi bi-rss"></i> RSS
+                            <i class="fas fa-rss" aria-hidden="true"></i> RSS
                         </a>
                         <a href="{% url 'patch:feed_changes' %}" class="btn btn-outline-secondary btn-sm" title="RSS feed of messages recently added to the archive or with their text corrected">
-                            <i class="bi bi-rss"></i> Added or corrected
+                            <i class="fas fa-rss" aria-hidden="true"></i> Added or corrected
                         </a>
                         <a href="{% url 'patch:coverage' %}" class="btn btn-outline-secondary btn-sm" title="Messages per month, gaps, known missing messages and sources">
-                            <i class="bi bi-calendar3"></i> Coverage
+                            <i class="far fa-calendar-alt" aria-hidden="true"></i> Coverage
                         </a>
                     </div>
                 </div>
@@ -725,13 +756,13 @@
                         {% if active_tag %}<input type="hidden" name="tag" value="{{ active_tag }}">{% endif %}
                         {% if scope != 'history' %}<input type="hidden" name="scope" value="{{ scope }}">{% endif %}
                         <label for="source-pick" class="visually-hidden">Credited to</label>
-                        <select id="source-pick" name="source" class="form-select form-select-sm w-auto" onchange="this.form.submit()">
+                        <select id="source-pick" name="source" class="form-select form-select-sm w-auto">
                             <option value=""{% if not active_source or active_source == 'none' or active_source == 'translated' %} selected{% endif %}>Credited to…</option>
                             {% for name, count in credited_sources %}
                                 <option value="{{ name }}"{% if active_source == name %} selected{% endif %}>{{ name }} ({{ count }})</option>
                             {% endfor %}
                         </select>
-                        <noscript><button type="submit" class="tag-filter-btn">Show</button></noscript>
+                        <button type="submit" class="tag-filter-btn">Show</button>
                     </form>
                     <a href="{% url 'patch:coverage' %}#sources" class="tag-filter-how">About sources</a>
                 </div>
@@ -743,7 +774,7 @@
                 {% endif %}
 
                 <!-- Sticky Year Navigation -->
-                <div class="year-nav-sticky card">
+                <div class="year-nav-sticky card" role="navigation" aria-label="Jump to a year in this list">
                     <div class="year-nav-list">
                         {% for year in years_data %}
                             <a href="#year-{{ year.patch_year }}"
@@ -761,7 +792,7 @@
                     {% for year in year_list %}
                         <div class="year-group" id="year-{{ year.grouper }}">
                             <div class="year-group-header card">
-                                <h6 class="year-group-title">{{ year.grouper }}</h6>
+                                <h3 class="year-group-title">{{ year.grouper }}</h3>
                                 <span class="year-patch-count badge bg-secondary">
                                     {{ year.list|length }} message{{ year.list|length|pluralize }}
                                 </span>
@@ -810,7 +841,7 @@
                     {% for exp in patches_by_expansion %}
                         <div class="year-group" id="exp-{{ exp.key }}">
                             <div class="year-group-header card">
-                                <h6 class="year-group-title">{{ exp.display }}</h6>
+                                <h3 class="year-group-title">{{ exp.display }}</h3>
                                 <span class="year-patch-count badge bg-secondary">
                                     {{ exp.count }} message{{ exp.count|pluralize }}
                                 </span>
@@ -834,11 +865,12 @@
 
                 <!-- The whole archive at fixed addresses, one page each, readable without JavaScript -->
                 <nav class="browse-pages mt-4" aria-labelledby="browse-pages-title">
-                    <h6 class="year-group-title" id="browse-pages-title">Browse the whole archive</h6>
-                    <p class="small text-muted mb-2">Each page lists all of its messages, oldest first.
+                    <h3 class="year-group-title" id="browse-pages-title">Browse the whole archive</h3>
+                    <p class="small text-muted mb-2">Each page lists all of its messages, oldest first: patch history
+                        and context together, so the counts here include context messages the list above leaves out.
                         <a href="{% url 'patch:years' %}">All years</a></p>
                     <div class="tag-filter-strip mb-2" aria-label="Browse by year">
-                        <span class="tag-filter-label">Browse by year</span>
+                        <span class="tag-filter-label">Browse by year (all messages)</span>
                         {% for row in browse_years %}
                             <a href="{% url 'patch:year' year=row.year %}" class="tag-filter-btn">{{ row.year }} ({{ row.count }})</a>
                         {% endfor %}
@@ -918,25 +950,41 @@ function setSearchView(view) {
     }
 }
 
+// The year headers stick just under the year bar: keep --year-nav-height at its real height
+function setYearNavHeight() {
+    const bar = document.querySelector('.year-nav-sticky');
+    if (bar && bar.offsetHeight) {
+        document.documentElement.style.setProperty('--year-nav-height', bar.offsetHeight + 'px');
+    }
+}
+document.addEventListener('DOMContentLoaded', setYearNavHeight);
+window.addEventListener('resize', setYearNavHeight);
+
 // Year navigation highlighting
 function updateActiveYear() {
     const yearSections = document.querySelectorAll('.year-group');
     const navButtons = document.querySelectorAll('.year-nav-btn');
 
+    // The year whose section is just below the two sticky bars
+    const rootStyle = getComputedStyle(document.documentElement);
+    const line = (parseFloat(rootStyle.getPropertyValue('--navbar-height')) || 84)
+        + (parseFloat(rootStyle.getPropertyValue('--year-nav-height')) || 56) + 60;
     let currentYear = null;
     yearSections.forEach(section => {
         const rect = section.getBoundingClientRect();
-        if (rect.top <= 200 && rect.bottom > 200) {
+        if (rect.top <= line && rect.bottom > line) {
             currentYear = section.id.replace('year-', '');
         }
     });
 
     navButtons.forEach(btn => {
-        if (btn.dataset.year === currentYear) {
-            btn.classList.add('active');
-        } else {
-            btn.classList.remove('active');
+        const active = btn.dataset.year === currentYear;
+        if (active && !btn.classList.contains('active')) {
+            // The bar is one row that scrolls sideways: bring the current year into its view
+            const list = btn.parentElement;
+            list.scrollLeft = btn.offsetLeft - list.offsetLeft - (list.clientWidth - btn.offsetWidth) / 2;
         }
+        btn.classList.toggle('active', active);
     });
 }
 

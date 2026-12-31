@@ -1,0 +1,70 @@
+/*
+ * The patch app's shared styles, loaded by every patch page (patch/templates/patch/base.html) after the site's.
+ *
+ * The site's main.css has card rules written for other pages (login cards, database cards) that set the patch pages'
+ * links and headings by accident: gold links with no underline inside cards and blue ones outside, titles in the
+ * login card's display font, grey normal-weight h5s. These rules set them on purpose, the same on every patch page.
+ */
+
+/* Links in running text: one colour on every patch page (gold in cards and blue outside them before), and
+   underlined, so colour isn't the only thing that marks a link (the gold was 1.2:1 against the paragraph text
+   around it). Navigation, buttons, chips, tabs and list-group links keep their own styles */
+.container p a:not(.btn):not(.badge), .container li:not(.list-group-item):not(.nav-item) > a:not(.btn):not(.badge):not(.nav-link),
+.container dd a:not(.btn), .container td a:not(.btn), .container .form-text a, .container figcaption a,
+.patch-content a {
+    color: #d4b866 !important;
+    text-decoration: underline;
+    text-decoration-color: rgba(212, 184, 102, 0.55);
+    text-underline-offset: 2px;
+}
+
+.container p a:not(.btn):not(.badge):hover, .container li:not(.list-group-item):not(.nav-item) > a:not(.btn):not(.badge):not(.nav-link):hover,
+.container dd a:not(.btn):hover, .container td a:not(.btn):hover, .container .form-text a:hover,
+.container figcaption a:hover, .patch-content a:hover {
+    color: var(--accent-color) !important;
+    text-decoration-color: currentColor;
+}
+
+/* Headings: every page title the same, in the site's serif and gold, and section headings gold */
+.container h1, .container .card-body h1 {
+    font-family: Georgia, 'Times New Roman', serif;
+    letter-spacing: normal;
+    color: var(--accent-color) !important;
+    font-weight: 600;
+}
+
+.patch-index-title {
+    font-size: 1.5rem;
+}
+
+.container .card-body h5, .container .card-body .h5 {
+    color: var(--accent-color) !important;
+    font-weight: 500 !important;
+}
+
+/* Inline code in help text: Bootstrap's pink was off the palette and about 3.7:1 */
+.container code {
+    color: #f0d68a;
+    background: rgba(255, 255, 255, 0.06);
+    padding: 0.05rem 0.3rem;
+    border-radius: 3px;
+}
+
+/* The search form's list of filters still in force */
+.active-filters .active-filter + .active-filter::before {
+    content: "·";
+    margin: 0 0.4rem;
+}
+
+/* The "Credited to" filter: its select is as wide as the longest source name, so let it shrink and its Show button
+   wrap below it on narrow screens instead of running off the page */
+.source-pick {
+    flex-wrap: wrap;
+    max-width: 100%;
+}
+
+#source-pick {
+    min-width: 0;
+    max-width: 100%;
+    flex: 0 1 auto;
+}

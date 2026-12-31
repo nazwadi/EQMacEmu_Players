@@ -88,7 +88,7 @@
                     <ol class="home-chart-columns">
                         {% for year in patch_years.years %}
                             <li class="home-chart-column">
-                                <a href="{% url 'patch:index' %}#year-{{ year.patch_year }}"
+                                <a href="{% url 'patch:year' year=year.patch_year %}"
                                    aria-label="{{ year.patch_year }}: {{ year.count }} patch note{{ year.count|pluralize }}"
                                    data-tip="{{ year.patch_year }}: {{ year.count }} patch note{{ year.count|pluralize }}">
                                     <span class="home-chart-plot">

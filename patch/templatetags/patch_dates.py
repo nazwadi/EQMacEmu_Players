@@ -21,3 +21,15 @@ def as_written(value):
     if isinstance(value, datetime.datetime) and value.tzinfo is not None:
         return value.astimezone(datetime.timezone.utc).replace(tzinfo=None)
     return value
+
+
+@register.filter
+def written_iso(value):
+    """The date as the message gives it, in ISO 8601 with no time zone: 1999-10-28T07:00 when it gives a time,
+    1999-10-28 when it gives only a day (stored as midnight). No message states a time zone, so none is claimed."""
+    if not isinstance(value, datetime.datetime):
+        return value.isoformat() if isinstance(value, datetime.date) else ''
+    value = as_written(value)
+    if value.time() == datetime.time(0, 0):
+        return value.date().isoformat()
+    return value.strftime('%Y-%m-%dT%H:%M')

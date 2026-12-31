@@ -17,6 +17,7 @@ from django.db.models import Count, Max, Min
 from django.contrib import messages
 from django.db.models.functions import TruncMonth
 
+from .templatetags.patch_dates import written_iso
 from .models import (COLLECTION_RULE, CONTEXT, DATE_BASIS_CHOICES, PATCH_HISTORY, KnownMissingMessage, PatchMessage,
                      PatchSlugRedirect, PatchSource, PatchTag, SourceProfile, EXPANSION_CHOICES, collection_of,
                      credited_source_field)
@@ -34,8 +35,10 @@ EXPANSION_ORDER = [exp for exp, _ in EXPANSION_CHOICES]
 
 def highlight_text(text, highlighter):
     """Text with the searched words and phrases wrapped in highlight spans, escaped for HTML."""
-    if not text or highlighter is None:
-        return text
+    if not text:
+        return ''
+    if highlighter is None:
+        return escape(text)
     parts, last = [], 0
     for m in highlighter.finditer(text):
         parts.append(escape(text[last:m.start()]))
@@ -45,8 +48,8 @@ def highlight_text(text, highlighter):
     return mark_safe(''.join(parts))
 
 
-def excerpt(content, highlighter, before=100, after=200):
-    """About 300 characters of content around the first match (or from the start), cut at spaces."""
+def excerpt(content, highlighter, before=40, after=220):
+    """About 260 characters of content around the first match (or from the start), cut at spaces."""
     m = highlighter.search(content) if highlighter else None
     if m is None:
         return content[:before + after] + (' ...' if len(content) > before + after else '')
@@ -255,7 +258,11 @@ def index(request):
                # the same filters, in this scope
                'query': join_queries(filter_query, urlencode({'scope': key}) if key != DEFAULT_SCOPE else '')}
               for key, label in SCOPE_CHOICES]
-    scope_context = {'scope': scope, 'scopes': scopes, 'scope_query': scope_query, 'collection_rule': COLLECTION_RULE}
+    # The search form's way to drop the topic and source filters, keeping the search itself
+    clear_filters_query = urlencode([(k, v) for k, v in request.GET.items() if k not in ('tag', 'source', 'copy') and v])
+    active_tag_name = next((t.name for t in all_tags if t.slug == active_tag), '') if active_tag else ''
+    scope_context = {'scope': scope, 'scopes': scopes, 'scope_query': scope_query, 'collection_rule': COLLECTION_RULE,
+                     'clear_filters_query': clear_filters_query, 'active_tag_name': active_tag_name}
 
     if search_query or start_date or end_date:
         found = search_patches(search_query, start_date, end_date, tag_filter, sort, active_source, active_copy,
@@ -341,10 +348,9 @@ def index(request):
             if exp in patches_by_expansion_raw
         ]
 
-        # The downloads hold what the page lists: these messages, of the scope's collection. With no filter
-        # and the default scope they are the whole archive, both collections, as the buttons say
-        export_query = (join_queries(filter_query, urlencode({'collection': scope}) if collection else '')
-                        if filter_query or scope != DEFAULT_SCOPE else '')
+        # The downloads hold what the page lists: these messages, of the scope's collection (patch history by
+        # default, as the page lists), both collections only when the page shows both
+        export_query = join_queries(filter_query, urlencode({'collection': scope}) if collection else '')
 
         # Return browse template
         variant = is_index_variant(request)
@@ -597,7 +603,7 @@ def export_json(request):
                 'title': pm.title,
                 'header': pm.header,
                 'slug': pm.slug,
-                'patch_date': pm.patch_date.isoformat() if pm.patch_date else None,
+                'patch_date': written_iso(pm.patch_date) or None,
                 'patch_year': pm.patch_year,
                 'patch_type': pm.patch_type,
                 'expansion': pm.expansion,
@@ -651,7 +657,7 @@ def export_csv(request):
                 pm.title,
                 pm.header,
                 pm.slug,
-                pm.patch_date.isoformat() if pm.patch_date else '',
+                written_iso(pm.patch_date),
                 pm.patch_year,
                 pm.patch_type,
                 pm.expansion or '',

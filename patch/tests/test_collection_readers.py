@@ -320,7 +320,7 @@ class IndexTests(SimpleTestCase):
         views.credited_source_counts.assert_called_once_with(PATCH_HISTORY)
         self.assertEqual(context['scope'], 'history')
         self.assertFalse(context['noindex'])
-        self.assertEqual(context['export_query'], '')  # the whole archive, as the button says
+        self.assertEqual(context['export_query'], 'collection=history')  # what the page lists, not both collections
 
     def test_the_other_scopes(self):
         context = self.context('scope=context')

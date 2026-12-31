@@ -2,6 +2,7 @@
 {% load static %}
 {% block sidebar %}{% endblock %}
 {% block extra_head %}
+    <link rel="stylesheet" href="{% static 'css/patch.css' %}">
     <link rel="alternate" type="application/rss+xml" title="EverQuest Patch Archive" href="{% url 'patch:feed' %}">
     <link rel="alternate" type="application/rss+xml" title="EverQuest Patch Archive: recently added or corrected" href="{% url 'patch:feed_changes' %}">
 {% endblock %}
@@ -13,6 +14,12 @@
         var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
             return new bootstrap.Tooltip(tooltipTriggerEl)
         })
+        // Escape closes an open tooltip, whether it opened on hover or focus (WCAG 1.4.13)
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                tooltipList.forEach(function (tooltip) { tooltip.hide(); });
+            }
+        });
     });
 </script>
 {% endblock %}

@@ -40,6 +40,8 @@
 
     <!-- App-specific head content -->
     {% block extra_head %}{% endblock %}
+    {# Without JavaScript the menu button can't open the menu, so show the menu open and drop the button #}
+    <noscript><style>#navbarText { display: block !important; } .navbar-toggler { display: none !important; }</style></noscript>
 
     <!-- Page progress bar -->
     <style>
@@ -198,7 +200,9 @@
         btn.setAttribute('data-original-text', btn.textContent);
         btn.setAttribute('data-loading-text', 'true');
         btn.disabled = true;
-        btn.textContent = btn.getAttribute('data-saving-label') || 'Saving…';
+        // A search or filter form (GET) loads a page; only a form that sends data (POST) is saving something
+        var loading = (form.getAttribute('method') || 'get').toLowerCase() === 'get' ? 'Loading…' : 'Saving…';
+        btn.textContent = btn.getAttribute('data-saving-label') || loading;
     });
 }());
 </script>

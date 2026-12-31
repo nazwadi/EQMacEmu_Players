@@ -162,24 +162,29 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
+        // The stored searches are the visitor's own typing: escape them, or a search containing markup would run as HTML
         let html = `
             <div class="p-2">
                 <div class="search-history-header d-flex justify-content-between align-items-center">
-                    <span>Recent Searches</span>
-                    <span class="search-history-clear" onclick="clearSearchHistory()">Clear All</span>
+                    <span id="searchHistoryHeading">Recent Searches</span>
+                    <button type="button" class="search-history-clear btn btn-link btn-sm p-0" onclick="clearSearchHistory()">Clear All</button>
                 </div>
+                <div role="list" aria-labelledby="searchHistoryHeading">
         `;
 
         history.forEach(query => {
+            const safe = escapeHtml(query);
             html += `
-                <div class="search-history-item" data-query="${query.replace(/"/g, '&quot;')}">
-                    <i class="fas fa-history history-icon"></i>
-                    <span class="history-text">${query}</span>
-                    <i class="fas fa-times remove-history" data-query="${query.replace(/"/g, '&quot;')}" title="Remove from history"></i>
+                <div class="search-history-item" role="listitem" data-query="${safe}">
+                    <i class="fas fa-history history-icon" aria-hidden="true"></i>
+                    <span class="history-text">${safe}</span>
+                    <button type="button" class="remove-history btn btn-link btn-sm p-0" data-query="${safe}"
+                            aria-label="Remove ${safe} from recent searches" title="Remove from history"><i class="fas fa-times" aria-hidden="true"></i></button>
                 </div>
             `;
         });
 
+        html += '</div>';
         html += '</div>';
 
         document.getElementById('searchResults').innerHTML = html;
@@ -188,9 +193,10 @@ document.addEventListener('DOMContentLoaded', function () {
         document.querySelectorAll('.search-history-item').forEach(item => {
             item.addEventListener('click', function (e) {
                 // Don't trigger if clicking the remove button
-                if (e.target.classList.contains('remove-history')) {
+                const removeButton = e.target.closest('.remove-history');
+                if (removeButton) {
                     e.stopPropagation();
-                    const query = e.target.dataset.query;
+                    const query = removeButton.dataset.query;
                     removeFromHistory(query);
                     return;
                 }
@@ -261,12 +267,15 @@ document.addEventListener('DOMContentLoaded', function () {
         setTimeout(startPlaceholderRotation, 1000);
     });
 
+    // Remember what had focus before the modal opened. By 'shown' focus is already inside the modal, and many
+    // openers (the navbar button) have no id, so keep the element itself, caught as the modal starts to open
+    let previousFocus = null;
+    searchModalElement.addEventListener('show.bs.modal', function () {
+        previousFocus = document.activeElement;
+    });
+
     // Focus input when modal is fully shown
     searchModalElement.addEventListener('shown.bs.modal', function () {
-        // Store the element that had focus before modal opened
-        const activeElement = document.activeElement;
-        searchModalElement.setAttribute('data-previous-focus', activeElement.id || '');
-
         clearSearchBtn.classList.add('d-none');
         searchInput.focus();
         searchInput.select();
@@ -284,13 +293,10 @@ document.addEventListener('DOMContentLoaded', function () {
         // Stop placeholder rotation when modal closes
         stopPlaceholderRotation();
         resetToDefaultPlaceholder();
-        const previousFocusId = searchModalElement.getAttribute('data-previous-focus');
-        if (previousFocusId) {
-            const previousElement = document.getElementById(previousFocusId);
-            if (previousElement) {
-                previousElement.focus();
-            }
+        if (previousFocus && previousFocus !== document.body && document.contains(previousFocus)) {
+            previousFocus.focus();
         }
+        previousFocus = null;
     });
 
     // Open modal when search button is clicked
@@ -408,7 +414,6 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function showDefaultState() {
-        searchInput.setAttribute('aria-expanded', 'false');
 
         document.getElementById('searchResults').innerHTML = `
             <div class="text-center text-muted">
@@ -588,7 +593,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const totalResults = Object.values(results).reduce((sum, category) => sum + category.length, 0);
 
-        searchInput.setAttribute('aria-expanded', totalResults > 0 ? 'true' : 'false');
 
         if (totalResults === 0) {
             const currentQuery = searchInput.value.trim();

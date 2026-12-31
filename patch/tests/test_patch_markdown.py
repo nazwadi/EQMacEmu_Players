@@ -1,7 +1,6 @@
-"""The formatted view of a patch message keeps underscores, backticks and backslashes as written."""
+"""The formatted view of a patch message keeps its characters and its structure as written."""
 from django.test import SimpleTestCase
 
-from items.templatetags.markdown_extras import render_markdown
 from patch.templatetags.patch_markdown import PLACEHOLDERS, render_patch_markdown
 
 
@@ -30,9 +29,38 @@ class PatchMarkdownTests(SimpleTestCase):
         self.assertIn('_____________________', html)
         self.assertNotIn('<hr', html)
 
-    def test_other_markdown_unchanged(self):
-        for text in ('*** Hotfix ***\n\n- One\n- Two', '~~struck~~ and **bold**', '# Heading\n\nText at <=50% HP'):
-            self.assertEqual(render_patch_markdown(text), render_markdown(text))
+    def test_markdown_emphasis_and_headings_still_render(self):
+        html = render_patch_markdown('# Heading\n\n~~struck~~ and **bold**')
+        self.assertIn('<h1', html)
+        self.assertIn('<strong>bold</strong>', html)
+
+    def test_line_breaks_are_kept(self):
+        html = render_patch_markdown('Rules:\r\nfirst line\r\nsecond line')
+        self.assertIn('first line<br />\nsecond line', html)
+
+    def test_a_blank_line_between_bullets_starts_a_new_list(self):
+        # October 28, 1999: the "Misses" line is apart from the two clipping-plane rules above it
+        html = render_patch_markdown('Rules:\r\n\r\n- Outdoor zones only.\r\n- Fog zones slightly.\r\n\r\n'
+                                     '- If the "Misses" chat filter is set to "off"')
+        self.assertEqual(html.count('<ul>'), 2)
+        self.assertIn('<li>Fog zones slightly.</li>\n</ul>', html)
+
+    def test_a_numbered_list_spaced_out_stays_one_list(self):
+        html = render_patch_markdown('Fixes:\n\n1. One\n\n2. Two')
+        self.assertEqual(html.count('<ol>'), 1)
+
+    def test_a_wrapped_line_that_starts_with_a_number_stays_text(self):
+        for text, kept in (('available in March\n2000. The expansion pack', '2000. The expansion'),
+                           ('point limit of\n30. Please spend', '30. Please spend')):
+            html = render_patch_markdown(text)
+            self.assertIn(kept, html)
+            self.assertNotIn('<ol>', html)
+
+    def test_angle_and_square_brackets_show_as_written(self):
+        html = render_patch_markdown('/split <plat> <gold> and /dynamiclights [on/off](on by default)')
+        self.assertIn('/split &lt;plat> &lt;gold>', html)
+        self.assertIn('[on/off](on by default)', html)
+        self.assertNotIn('<a ', html)
 
     def test_text_with_a_placeholder_is_refused(self):
         with self.assertRaises(ValueError):
