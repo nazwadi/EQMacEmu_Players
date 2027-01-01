@@ -1,5 +1,5 @@
 """
-The sitemap of the patch archive: its fixed pages, every listing page, and every message's page and raw text, in
+The sitemap of the patch archive: its fixed pages, every listing page, and every message's page, in
 one file per section (/sitemap-years.xml and so on), listed in the sitemap index at /sitemap.xml.
 
 Addresses are made from SITE_URL rather than from the Sites framework (whose default domain is example.com)
@@ -75,11 +75,6 @@ class MessagesSitemap(SiteURLSitemap):
         return item[1]
 
 
-class RawMessagesSitemap(MessagesSitemap):
-    def location(self, item):
-        return reverse('patch:raw', kwargs={'slug': item[0]})
-
-
 # Each section is a sitemap file of its own, /sitemap-<section>.xml, listed in the index at /sitemap.xml
 SITEMAPS = {
     'pages': FixedPagesSitemap,
@@ -87,8 +82,9 @@ SITEMAPS = {
     'tags': TagsSitemap,
     'sources': SourcesSitemap,
     'messages': MessagesSitemap,
-    'raw': RawMessagesSitemap,
 }
+# Not the raw text (/raw/): each points to its message's page as the canonical address, and a sitemap lists only
+# canonical addresses
 
 
 def sitemap_files():

@@ -194,7 +194,7 @@ class ListingTests(SimpleTestCase):
         html = self.year_page([row('1999-03-01-1'), row('1999-03-20-1'), row('1999-04-02-1')])
         self.assertIn('<h2 id="m-1999-03" class="month-heading">March 1999', html)
         self.assertIn('<h2 id="m-1999-04" class="month-heading">April 1999', html)
-        self.assertIn('<a href="#m-1999-04">April 1999</a>', html)
+        self.assertIn('<a href="#m-1999-04">April</a>', html)  # the page is the year's: the month's name is enough
 
     def test_the_release_line_sits_above_the_first_message_on_or_after_it(self):
         html = self.year_page([row('1999-03-11-1'), row('1999-03-16-1'), row('1999-03-20-1')], self.mark())

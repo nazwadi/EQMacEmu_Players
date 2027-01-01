@@ -156,3 +156,49 @@ class CalmerPagesTests(SimpleTestCase):
         page = get_template('patch/view_patch_message.html').template.source
         self.assertIn('.message-page.container-fluid { background-color: transparent; box-shadow: none; }', page)
         self.assertIn('border: 0 !important; border-bottom: 1px solid var(--border-color) !important;', page)
+
+    def test_one_frame_on_every_patch_page(self):
+        self.assertIn('.main-content > .container.py-4, .main-content > .container-fluid.py-4 { background-color: transparent; box-shadow: none; }',
+                      get_template('patch/base.html').template.source)
+
+    def test_a_shorter_top_on_year_pages(self):
+        page = get_template('patch/listing.html').template.source
+        self.assertIn('<div class="listing-bar small mb-2">', page)
+        self.assertIn('<a href="#{{ month.anchor }}">{{ month.month }}</a>', page)
+        # Hide context is on the count line it acts on
+        counts = page[page.index('<span class="listing-counts">'):]
+        self.assertLess(counts.index('id="toggle-context"'), counts.index('</p>'))
+
+
+class SearchTests(SimpleTestCase):
+    """Titles in the words people search with, and a description of each message from its own record."""
+
+    def message(self, title, patch_type='patch', **more):
+        from patch.models import PatchMessage
+        import datetime
+        return PatchMessage(title=title, patch_type=patch_type, patch_date=datetime.datetime(2000, 1, 20, 7, 0),
+                            body_plaintext=more.get('body', ''), header=more.get('header', ''))
+
+    def test_search_titles(self):
+        self.assertEqual(self.message('January 20, 2000  7:00am').search_title,
+                         'EverQuest Patch Notes: January 20, 2000 7:00am')
+        self.assertEqual(self.message('Hotfix Notes: December 8, 2026', 'hotfix').search_title,
+                         'EverQuest Hotfix Notes: December 8, 2026')
+        self.assertEqual(self.message('June 12, 2002  News Story', 'news').search_title,
+                         'EverQuest News: June 12, 2002 News Story')
+        self.assertEqual(self.message('Follow-Up to the Error (January 18, 2006):', 'news').search_title,
+                         'EverQuest News: Follow-Up to the Error (January 18, 2006)')
+        self.assertEqual(self.message('Hotfix for July 8, 2010', 'hotfix').search_title, 'EverQuest Hotfix for July 8, 2010')
+
+    def test_descriptions(self):
+        from patch.views import message_description
+        m = self.message('January 20, 2000 7:00am')
+        self.assertEqual(message_description(m, ['Announcements', 'Spells'], 'eqic.net'),
+                         'EverQuest patch notes from January 20, 2000: Announcements, Spells. Earliest copy found: eqic.net.')
+        m = self.message('x', 'hotfix', body='--------\nJan 20\n--------\n\nFixed   a crash\nin the bazaar.', header='Jan 20')
+        self.assertEqual(message_description(m, [], ''), 'EverQuest hotfix notes from January 20, 2000: Fixed a crash in the bazaar.')
+        self.assertEqual(message_description(m, ['Hotfix'], ''), 'EverQuest hotfix notes from January 20, 2000: Fixed a crash in the bazaar.')
+        long = message_description(self.message('x', body='word ' * 100), [], 'eqic.net')
+        self.assertLessEqual(len(long), 160)
+        self.assertTrue(long.endswith('…'))
+        self.assertNotIn('eqic.net', long)

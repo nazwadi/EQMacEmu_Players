@@ -17,8 +17,8 @@ from django.db.models import Count, Max, Min
 from django.contrib import messages
 from django.db.models.functions import TruncMonth
 
-from .templatetags.patch_dates import written_iso
-from .models import (COLLECTION_RULE, CONTEXT, DATE_BASIS_CHOICES, PATCH_HISTORY, PATCH_TYPE_LABELS, KnownMissingMessage, PatchMessage,
+from .templatetags.patch_dates import as_written, written_iso
+from .models import (COLLECTION_RULE, CONTEXT, DATE_BASIS_CHOICES, PATCH_HISTORY, PATCH_TYPE_LABELS, SEARCH_LABELS, KnownMissingMessage, PatchMessage,
                      PatchSlugRedirect, PatchSource, PatchTag, SourceProfile, EXPANSION_CHOICES, collection_of,
                      credited_source_field)
 from .models import Comment
@@ -412,6 +412,29 @@ def front_page(request, form_context: dict):
     })
 
 
+_RULE_LINE = re.compile(r'^[\s\-=_*~#.]*$')
+
+
+def message_description(patch_message, section_names, source_name, limit=160) -> str:
+    """The page's description for search results: what it is and its date, then its sections (or, with fewer than
+    two, the start of its text, as written), then where the text was found. Facts from the message and its record only."""
+    day = as_written(patch_message.patch_date)
+    what = f'EverQuest {SEARCH_LABELS.get(patch_message.patch_type, "Patch Notes").lower()}'
+    text = f'{what} from {day:%B} {day.day}, {day.year}' if day else what
+    if len(section_names) >= 2:  # one name ("Hotfix") says less than the text does
+        text += ': ' + ', '.join(section_names) + '.'
+    else:
+        header = ' '.join((patch_message.header or '').split())
+        lines = [' '.join(line.split()) for line in (patch_message.body_plaintext or '').splitlines()]
+        words = ' '.join(line for line in lines if line and not _RULE_LINE.match(line) and line != header)
+        text += (': ' + words) if words else '.'
+    if source_name and len(text) + len(source_name) + 24 <= limit:
+        text += f' Earliest copy found: {source_name}.'
+    if len(text) > limit:
+        text = text[:limit - 1].rsplit(' ', 1)[0].rstrip(',;:') + '…'
+    return text
+
+
 def view_patch_message(request, slug: str):
     """
     Show patch message
@@ -513,6 +536,9 @@ def view_patch_message(request, slug: str):
     offset = 4 if patch_message.header else 0  # text_as_written: a rule, the header, a rule, a blank line
     top = min((level for _, _, level in found), default=0)
     sections = [{'line': index + 1 + offset, 'name': name} for index, name, level in found if level == top]
+    credited = patch_message.credited_source
+    description = message_description(patch_message, [section['name'] for section in sections],
+                                      credited.name if credited else '')
     line_marks = SimpleNamespace(notes=None, headings={index + 1 + offset for index in styled})
 
     line_notes = list(patch_message.line_notes.all())
@@ -528,6 +554,7 @@ def view_patch_message(request, slug: str):
                       "patches_by_month": patches_by_month_dict,
                       "current_month": patch_message.patch_date.strftime('%B'),
                       "sections": sections,
+                      "meta_description": description,  # for search results
                       "comments": comments,
                       "new_comment": new_comment,
                       "comment_form": comment_form,

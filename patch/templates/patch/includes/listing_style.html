@@ -24,7 +24,9 @@
     .listing-table tr:target td:first-child {
         background: linear-gradient(to right, var(--accent-color) 3px, var(--bg-tertiary) 3px);
     }
-    .listing-nav { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .listing-nav, .listing-bar { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem 1rem; flex-wrap: wrap; }
+    /* The downloads in the year row are links in text, underlined as they are in a paragraph (main.css) */
+    .listing-bar .listing-download a { text-decoration: underline rgba(212, 184, 102, 0.55); }
     /* Context (news, press releases, developer posts): in the same table, muted and labelled */
     .listing-table tr.is-context td { color: var(--text-secondary); }
     .listing-table tr.is-context td:first-child { box-shadow: inset 3px 0 0 var(--border-color); }

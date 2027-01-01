@@ -87,13 +87,13 @@ def month_anchor(day) -> str:
 
 
 def group_by_month(rows) -> list:
-    """[{'anchor', 'name', 'rows'}, ...]: a year's rows (in date order) under their months, for month headings."""
+    """[{'anchor', 'name', 'month', 'rows'}, ...]: a year's rows (in date order) under their months, for month headings."""
     months = []
     for row in rows:
         day = patch_day(row.patch_date)
         anchor = month_anchor(day)
         if not months or months[-1]['anchor'] != anchor:
-            months.append({'anchor': anchor, 'name': f'{day:%B} {day.year}', 'rows': []})
+            months.append({'anchor': anchor, 'name': f'{day:%B} {day.year}', 'month': f'{day:%B}', 'rows': []})
         months[-1]['rows'].append(row)
     return months
 
@@ -215,6 +215,7 @@ def year(request, year: int):
     return listing_page(request, {
         'kind': 'year',
         'heading': f'Patch messages from {year}',
+        'search_title': f'EverQuest Patch Notes from {year}',
         'description': f'Every EverQuest patch message from {year} in the archive, with the news, press releases '
                        f'and developer posts kept as context, in date order.',
         'patch_messages': rows,
@@ -233,6 +234,7 @@ def topic(request, slug: str):
     return listing_page(request, {
         'kind': 'tag',
         'heading': f'Patch messages on {patch_tag.name}',
+        'search_title': f'EverQuest {patch_tag.name} Patch Notes',
         'description': f'Every EverQuest patch message in the archive with the topic {patch_tag.name}, with the '
                        f'context messages that have it, in date order.',
         'patch_messages': message_rows(listed_messages().filter(tags=patch_tag)),
@@ -255,6 +257,7 @@ def source(request, key: str):
     return listing_page(request, {
         'kind': 'source',
         'heading': f'Patch messages credited to {name}',
+        'search_title': f'EverQuest Patch Notes Found on {name}',
         'description': f'Every EverQuest patch message in the archive credited to {name}, the earliest known '
                        f'copy of its text, with the context messages credited to it, in date order.',
         'patch_messages': messages,

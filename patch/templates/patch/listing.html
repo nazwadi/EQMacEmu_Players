@@ -1,6 +1,6 @@
 {% extends 'patch/base.html' %}
 {% load patch_dates %}
-{% block title %}{{ heading }} - Patch Archive - {{ SITE_NAME }}{% endblock %}
+{% block title %}{{ search_title }} | {{ SITE_NAME }}{% endblock %}
 {% block meta_description %}{{ description }}{% endblock %}
 {% block extra_meta %}<link rel="canonical" href="{{ canonical_url }}">{% endblock %}
 {% block content %}
@@ -24,30 +24,37 @@
                     see <a href="{% url 'patch:topics' %}">how topics are assigned</a>.{% endif %}
                 {% if kind == 'source' %}Each message is listed under the source credited, the earliest known
                     copy of its text; see <a href="{% url 'patch:coverage' %}#sources">about sources</a>.{% endif %}
+                {% if counts.context %}{# Shown by the script below: it only hides rows, and every row stays in the page #}
+                <button type="button" class="btn btn-outline-secondary btn-sm ms-2" id="toggle-context"
+                        aria-controls="listing" hidden>Hide context</button>
+                <span class="small ms-2" id="context-status" role="status"></span>{% endif %}
             </p>
             {% if counts.context %}
                 <p class="small mb-2 listing-rule">
                     Patch history: patches, hotfixes and change notices. Context, marked in the list: news, press
                     releases and developer posts. <a href="{% url 'patch:coverage' %}#collections">What counts as which</a>
                 </p>
-                {# Shown by the script below: it only hides rows, and every row stays in the page #}
-                <p class="mb-2"><button type="button" class="btn btn-outline-secondary btn-sm" id="toggle-context"
-                        aria-controls="listing" hidden>Hide context</button>
-                    <span class="small ms-2" id="context-status" role="status"></span></p>
             {% endif %}
             {% if patch_messages|has_date_marks %}<div class="mb-2">{% include 'patch/includes/date_basis_legend.html' %}</div>{% endif %}
+            {% if kind == 'year' %}
+                {# The years either side and the downloads, in one row #}
+                <div class="listing-bar small mb-2">
+                    <span>{% if prev_year %}<a href="{% url 'patch:year' year=prev_year %}" rel="prev" aria-label="Previous year, {{ prev_year }}">&larr; {{ prev_year }}</a>{% endif %}</span>
+                    <span class="listing-download">Download this list:
+                        <a download href="{% url 'patch:export_csv' %}?{{ export_query }}">CSV</a> &middot;
+                        <a download href="{% url 'patch:export_json' %}?{{ export_query }}">JSON</a></span>
+                    <span>{% if next_year %}<a href="{% url 'patch:year' year=next_year %}" rel="next" aria-label="Next year, {{ next_year }}">{{ next_year }} &rarr;</a>{% endif %}</span>
+                </div>
+            {% else %}
             <p class="small mb-2 listing-download">Download this list:
                 <a download href="{% url 'patch:export_csv' %}?{{ export_query }}">CSV</a> &middot;
                 <a download href="{% url 'patch:export_json' %}?{{ export_query }}">JSON</a></p>
+            {% endif %}
 
             {% if kind == 'year' %}
-                <nav class="listing-nav small mb-2" aria-label="Other years">
-                    <span>{% if prev_year %}<a href="{% url 'patch:year' year=prev_year %}" rel="prev">&larr; {{ prev_year }}</a>{% endif %}</span>
-                    <span>{% if next_year %}<a href="{% url 'patch:year' year=next_year %}" rel="next">{{ next_year }} &rarr;</a>{% endif %}</span>
-                </nav>
                 {# Each month under its own heading, with an id (m-1999-03) to link to, and a row of them to jump by #}
                 <nav class="month-jump small mb-3" aria-label="Months">
-                    {% for month in months %}<a href="#{{ month.anchor }}">{{ month.name }}</a>{% if not forloop.last %} <span aria-hidden="true">&middot;</span> {% endif %}{% endfor %}
+                    {% for month in months %}<a href="#{{ month.anchor }}">{{ month.month }}</a>{% if not forloop.last %} <span aria-hidden="true">&middot;</span> {% endif %}{% endfor %}
                 </nav>
                 {% for month in months %}
                     <h2 id="{{ month.anchor }}" class="month-heading">{{ month.name }}

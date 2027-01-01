@@ -3,6 +3,9 @@
 {% block sidebar %}{% endblock %}
 {% block extra_head %}
     <link rel="stylesheet" href="{% static 'css/patch.css' %}">
+    {# One frame on the patch archive's pages: each page's card on the background, not on a second grey panel #}
+    {# (main.css gives every .container one, site-wide) #}
+    <style>.main-content > .container.py-4, .main-content > .container-fluid.py-4 { background-color: transparent; box-shadow: none; }</style>
     <link rel="alternate" type="application/rss+xml" title="EverQuest Patch Archive" href="{% url 'patch:feed' %}">
     <link rel="alternate" type="application/rss+xml" title="EverQuest Patch Archive: recently added or corrected" href="{% url 'patch:feed_changes' %}">
 {% endblock %}

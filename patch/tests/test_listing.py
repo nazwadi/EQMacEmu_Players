@@ -370,9 +370,9 @@ EXPECTED_URLS = [SITE + path for path in [
     '/patch/', '/patch/year/', '/patch/topics/', '/patch/coverage/',
     '/patch/year/1999/', '/patch/year/2000/', '/patch/topic/spells/', '/patch/source/eqic-net/',
     '/patch/view/1999-04-29-1', '/patch/view/1999-04-29-2',
-    '/patch/view/1999-04-29-1/raw/', '/patch/view/1999-04-29-2/raw/',
 ]]
-SECTIONS = ['pages', 'years', 'tags', 'sources', 'messages', 'raw']
+# No raw text: each points to its message's page as canonical, and a sitemap lists only canonical addresses
+SECTIONS = ['pages', 'years', 'tags', 'sources', 'messages']
 
 
 @override_settings(SITE_URL=SITE + '/', ALLOWED_HOSTS=['other-host.test'])

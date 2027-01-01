@@ -23,6 +23,9 @@ PATCH_TYPE_CHOICES = [
     ('developer_post', 'Developer post'),
 ]
 PATCH_TYPE_LABELS = dict(PATCH_TYPE_CHOICES)
+# Each type in the words people search with, for page titles and descriptions ("patch notes", not "patch message")
+SEARCH_LABELS = {'patch': 'Patch Notes', 'hotfix': 'Hotfix Notes', 'change_notice': 'Change Notice',
+                 'press_release': 'Press Release', 'news': 'News', 'developer_post': 'Developer Post'}
 
 # The archive's two collections, read from a message's type. Patch history: official statements of what changed
 # in the game or client. Context: what was said around them. The stored types never change for this; a message's
@@ -259,6 +262,18 @@ class PatchMessage(models.Model):
     def collection(self) -> str:
         """PATCH_HISTORY or CONTEXT, from the type."""
         return collection_of(self.patch_type)
+
+    @property
+    def search_title(self) -> str:
+        """The page's title for search results and tabs: EverQuest and the type in searchers' words, then the
+        message's own title. A title that already says what it is ("Hotfix Notes: December 8, 2026", "Game Update
+        Notes: ...") keeps its own words. Site metadata only: the message's title is unchanged."""
+        title = ' '.join(self.title.split()).rstrip(':').strip()
+        label = SEARCH_LABELS.get(self.patch_type, 'Patch Notes')
+        # "Hotfix Notes: ..." (not the colon in a time, 7:00am), or "Hotfix for July 8, 2010": it says it already
+        if ': ' in title or title.lower().startswith(label.split()[0].lower()):
+            return f'EverQuest {title}'
+        return f'EverQuest {label}: {title}'
 
     @property
     def collection_label(self) -> str:

@@ -61,7 +61,7 @@ class TemplateTests(SimpleTestCase):
         return (TEMPLATES / name).read_text()
 
     def test_message_and_index_pages_have_their_own_titles(self):
-        self.assertIn('{% block title %}{{ patch_message.title }}', self.read('view_patch_message.html'))
+        self.assertIn('{% block title %}{{ patch_message.search_title }}', self.read('view_patch_message.html'))
         self.assertIn('{% block title %}', self.read('index.html'))
 
     def test_the_search_form_refines_by_topic_and_source(self):
