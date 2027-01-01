@@ -29,7 +29,7 @@ from .sections import heading_lines
 from .listing import (date_anchor, listed_messages, listed_sources, listed_tags, listed_years, message_rows,
                       source_link, source_page_keys)
 from .search import NO_SOURCE, TRANSLATED, search_patches, source_filter
-from .tagging import PATCH_TAGS, current_topic_slug, tag_keywords
+from .tagging import PATCH_TAGS, current_topic_slug, is_retired, tag_exception_words, tag_keywords
 from .utils import patch_day
 
 
@@ -85,12 +85,12 @@ def process_search_results(results, query):
 
 def topics(request):
     """The topics page: how topic tags are assigned, and the words each looks for."""
-    keywords = tag_keywords()
+    keywords, exceptions = tag_keywords(), tag_exception_words()
     counts = dict(PatchTag.objects.annotate(n=Count('patches')).values_list('slug', 'n'))
     return render(request, 'patch/topics.html', {
         # has_page: whether the topic's tag exists, so its page at /patch/topic/<slug>/ does
         'topics': [{'slug': slug, 'name': name, 'keywords': keywords.get(slug, []), 'count': counts.get(slug, 0),
-                    'has_page': slug in counts}
+                    'exceptions': exceptions.get(slug, []), 'has_page': slug in counts}
                    for slug, name in PATCH_TAGS],
         'total': PatchMessage.objects.count(),
     })
@@ -323,6 +323,8 @@ def index(request):
     known_tag = not tag_filter or any(t.slug == tag_filter for t in all_tags)
     if browsing and tag_filter and known_tag and not active_source:
         return redirect('patch:topic', slug=tag_filter, permanent=True)
+    if browsing and tag_filter and is_retired(tag_filter) and not active_source:  # a topic retired in 0086
+        return redirect('patch:topics', permanent=True)
     if browsing and active_source and not tag_filter and active_source not in (NO_SOURCE, TRANSLATED):
         key = source_page_keys([active_source]).get(active_source)
         if key:

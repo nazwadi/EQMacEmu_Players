@@ -4,7 +4,8 @@ import importlib
 from django.test import SimpleTestCase
 
 from patch.models import PatchSource
-from patch.tagging import PATCH_TAGS, current_topic_slug, tag_slugs_for
+from patch.tagging import current_topic_slug
+from patch.tests.test_tagging import TOPICS_BEFORE_0086, tags_before_0086
 from patch.utils import date_slug, title_from_header
 
 copies = importlib.import_module('patch.migrations.0030_list_other_copies')
@@ -22,8 +23,8 @@ class AddedMessageTests(SimpleTestCase):
         self.assertEqual(fields['patch_year'], day.year)
         self.assertEqual(fields['body_plaintext'], text)
         tags = [current_topic_slug(t) for t in module.TAGS]  # stored with the slugs before 0079
-        self.assertEqual(sorted(tags), sorted(tag_slugs_for(text)))
-        self.assertTrue(set(tags) <= {slug for slug, _ in PATCH_TAGS})
+        self.assertEqual(sorted(tags), sorted(tags_before_0086(text)))  # the rules when the migration ran
+        self.assertTrue(set(tags) <= set(TOPICS_BEFORE_0086))
         for name, url, language, posted, note in module.SOURCES:
             self.assertTrue(name and url.startswith('http'))
             for field, value in (('name', name), ('url', url), ('posted', posted), ('note', note)):

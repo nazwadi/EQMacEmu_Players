@@ -177,10 +177,17 @@ class RootRedirectTests(SimpleTestCase):
         self.assertEqual((response.status_code, response['Location']), (301, '/patch/topics/'))
 
     def test_the_old_topic_addresses_moved_for_good_with_their_new_slugs(self):
-        for old, new in [('bugfix', 'bug-fixes'), ('content', 'new-content'), ('class_changes', 'class-changes'),
+        for old, new in [('bugfix', 'bug-fixes'), ('class_changes', 'class-changes'),
                          ('server', 'server-infrastructure'), ('spells', 'spells')]:
             response = get(listing.tag_moved, f'/patch/tag/{old}/', old)
             self.assertEqual((response.status_code, response['Location']), (301, f'/patch/topic/{new}/'), old)
+
+    def test_a_retired_topics_addresses_moved_for_good_to_the_topics(self):
+        """New Content, retired in 0086: its first address and its topic page go to the topics page."""
+        response = get(listing.tag_moved, '/patch/tag/content/', 'content')
+        self.assertEqual((response.status_code, response['Location']), (301, '/patch/topics/'))
+        response = get(listing.topic, '/patch/topic/new-content/', 'new-content')
+        self.assertEqual((response.status_code, response['Location']), (301, '/patch/topics/'))
 
     def test_source_root_goes_to_the_coverage_pages_sources(self):
         response = get(listing.source_root, '/patch/source/')

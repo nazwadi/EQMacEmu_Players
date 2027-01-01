@@ -60,7 +60,7 @@
                     {% for topic in topics %}
                         <tr>
                             <th scope="row">{% if topic.has_page %}<a href="{% url 'patch:topic' slug=topic.slug %}">{{ topic.name }}</a>{% else %}{{ topic.name }}{% endif %}</th>
-                            <td>{% for word in topic.keywords %}<span class="keyword">{{ word }}</span>{% endfor %}</td>
+                            <td>{% for word in topic.keywords %}<span class="keyword">{{ word }}</span>{% endfor %}{% if topic.exceptions %}<br>not counted: {% for word in topic.exceptions %}<span class="keyword">{{ word }}</span>{% endfor %}{% endif %}</td>
                             <td class="count">{{ topic.count }}</td>
                         </tr>
                     {% endfor %}

@@ -23,7 +23,7 @@ from django.urls import reverse
 from .citation import breadcrumbs, site_url
 from .models import CONTEXT, COLLECTION_RULE, PATCH_HISTORY, PatchMessage, PatchTag, SourceProfile, collection_of, \
     credited_source_field
-from .tagging import current_topic_slug
+from .tagging import current_topic_slug, is_retired
 from .utils import patch_day
 
 
@@ -233,6 +233,8 @@ def year(request, year: int):
 
 def topic(request, slug: str):
     """Every message with one topic tag, oldest first, under a heading for each year."""
+    if is_retired(slug):  # a topic retired in 0086: its address moved for good to the topics page
+        return redirect('patch:topics', permanent=True)
     patch_tag = get_object_or_404(PatchTag, slug=slug)
     return listing_page(request, {
         'kind': 'tag',
@@ -286,7 +288,12 @@ def tag_root(request):
 
 
 def tag_moved(request, slug: str):
-    """/patch/tag/<slug>/, a topic's first address: moved for good to /patch/topic/<slug>/, with its new slug."""
+    """
+    /patch/tag/<slug>/, a topic's first address: moved for good to /patch/topic/<slug>/, with its new slug, or to
+    the topics page for a topic since retired.
+    """
+    if is_retired(slug):
+        return redirect('patch:topics', permanent=True)
     return redirect('patch:topic', slug=current_topic_slug(slug), permanent=True)
 
 
