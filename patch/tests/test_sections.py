@@ -202,3 +202,19 @@ class SearchTests(SimpleTestCase):
         self.assertLessEqual(len(long), 160)
         self.assertTrue(long.endswith('…'))
         self.assertNotIn('eqic.net', long)
+
+    def test_link_previews(self):
+        base = get_template('base.html').template.source
+        self.assertIn('<meta property="og:url" content="{{ SITE_ORIGIN }}{{ request.path }}">', base)
+        self.assertIn('{% else %}{{ SITE_ORIGIN }}{{ og_static }}{% endif %}', base)
+        self.assertNotIn('request.get_host', base)
+        page = get_template('patch/view_patch_message.html').template.source
+        self.assertIn('{% block og_title %}{{ patch_message.search_title }}{% endblock %}', page)
+        self.assertIn('{% block og_description %}{{ meta_description }}{% endblock %}', page)
+        self.assertIn('{% block og_title %}{{ search_title }}{% endblock %}', get_template('patch/listing.html').template.source)
+
+    def test_site_origin_has_no_trailing_slash(self):
+        from django.test import RequestFactory, override_settings
+        from EQMacEmu_Players.context_processors import site_context
+        with override_settings(SITE_URL='https://www.example.org/'):
+            self.assertEqual(site_context(RequestFactory().get('/'))['SITE_ORIGIN'], 'https://www.example.org')

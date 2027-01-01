@@ -2,6 +2,8 @@
 {% load patch_dates %}
 {% block title %}{{ search_title }} | {{ SITE_NAME }}{% endblock %}
 {% block meta_description %}{{ description }}{% endblock %}
+{% block og_title %}{{ search_title }}{% endblock %}
+{% block og_description %}{{ description }}{% endblock %}
 {% block extra_meta %}<link rel="canonical" href="{{ canonical_url }}">{% endblock %}
 {% block content %}
 {% include 'patch/includes/listing_style.html' %}

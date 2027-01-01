@@ -7,8 +7,8 @@
 {% block og_type %}article{% endblock %}
 {% block title %}{{ patch_message.search_title }} | {{ SITE_NAME }}{% endblock %}
 {% block meta_description %}{{ meta_description }}{% endblock %}
-{% block og_title %}{{ patch_message.title }} — {{ SITE_NAME }}{% endblock %}
-{% block og_description %}{{ patch_message.body_plaintext|truncatechars:160 }}{% endblock %}
+{% block og_title %}{{ patch_message.search_title }}{% endblock %}
+{% block og_description %}{{ meta_description }}{% endblock %}
 {% block extra_meta %}
     <meta property="article:published_time" content="{{ patch_message.patch_date|written_iso }}">
     <link rel="canonical" href="{{ page_url }}">

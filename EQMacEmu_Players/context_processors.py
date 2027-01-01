@@ -27,4 +27,6 @@ def site_context(request):
     from common.game_server_tools import flags
     return {'SITE_NAME': settings.SITE_NAME, 'SITE_TAGLINE': settings.SITE_TAGLINE,
             'SITE_OG_IMAGE': settings.SITE_OG_IMAGE, 'SITE_URL': settings.SITE_URL,
+            # SITE_URL without a trailing slash, to put before a path: link previews name the canonical host
+            'SITE_ORIGIN': settings.SITE_URL.rstrip('/'),
             'game_tools': flags()}

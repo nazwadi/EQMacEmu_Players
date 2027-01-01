@@ -1,6 +1,8 @@
 {% extends 'patch/base.html' %}
 {% block title %}{% if terms %}{% for term in terms %}{{ term.text }}{% if not forloop.last %}, {% endif %}{% endfor %} - {% endif %}Trends - Patch Archive - {{ SITE_NAME }}{% endblock %}
 {% block meta_description %}How many of the archive's EverQuest patch messages mention a word or phrase in each year, as a count and as a share of that year's messages.{% endblock %}
+{% block og_title %}EverQuest Patch Notes Trends{% endblock %}
+{% block og_description %}How many of the archive's EverQuest patch messages mention a word or phrase in each year, as a count and as a share of that year's messages.{% endblock %}
 {% block extra_css %}
 <style>
     .trends-page { max-width: 1100px; }
