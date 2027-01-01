@@ -67,7 +67,7 @@
                     <p class="small mb-2"><a href="{% url 'patch:index' %}?{{ in_context_query }}">{{ in_context }} more in context</a>
                         (news, press releases and developer posts) match{{ in_context|pluralize:"es," }} too.</p>
                 {% endif %}
-                {% include 'patch/includes/date_basis_legend.html' %}
+                {% if patch_messages|has_date_marks %}{% include 'patch/includes/date_basis_legend.html' %}{% endif %}
                 {# The results: a list like the archive's other lists #}
                 <ol class="result-list" id="search-results">
                     {% for patch_message in patch_messages %}

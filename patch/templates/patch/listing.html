@@ -27,15 +27,15 @@
             </p>
             {% if counts.context %}
                 <p class="small mb-2 listing-rule">
-                    Patch history is patches, hotfixes and change notices. Context, marked in the list, is news,
-                    press releases and developer posts. <span class="listing-rule-text">{{ collection_rule }}</span>
+                    Patch history: patches, hotfixes and change notices. Context, marked in the list: news, press
+                    releases and developer posts. <a href="{% url 'patch:coverage' %}#collections">What counts as which</a>
                 </p>
                 {# Shown by the script below: it only hides rows, and every row stays in the page #}
                 <p class="mb-2"><button type="button" class="btn btn-outline-secondary btn-sm" id="toggle-context"
                         aria-controls="listing" hidden>Hide context</button>
                     <span class="small ms-2" id="context-status" role="status"></span></p>
             {% endif %}
-            <div class="mb-2">{% include 'patch/includes/date_basis_legend.html' %}</div>
+            {% if patch_messages|has_date_marks %}<div class="mb-2">{% include 'patch/includes/date_basis_legend.html' %}</div>{% endif %}
             <p class="small mb-2 listing-download">Download this list:
                 <a download href="{% url 'patch:export_csv' %}?{{ export_query }}">CSV</a> &middot;
                 <a download href="{% url 'patch:export_json' %}?{{ export_query }}">JSON</a></p>

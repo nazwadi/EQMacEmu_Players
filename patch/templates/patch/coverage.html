@@ -47,7 +47,7 @@
         <div class="card-body">
             <p class="small mb-2"><a href="{% url 'patch:index' %}">&larr; Patch Archive</a></p>
             <h1 class="h4 mb-3">Coverage and sources</h1>
-            <p>
+            <p class="small">
                 The archive holds {{ total }} patch history messages (patches, hotfixes and change
                 notices){% if first_day %}, from {{ first_day|date:"F j, Y" }} to
                 {{ last_day|date:"F j, Y" }}{% endif %}, and {{ context_total }} context message{{ context_total|pluralize }}
@@ -55,8 +55,11 @@
                 messages there are each month, the longer gaps between them, messages found in another archive that
                 aren't in this one, and where the text came from.
             </p>
-            <p class="small">{{ collection_rule }}</p>
             <p class="small"><a href="{% url 'patch:trends' %}">Trends</a> shows how many messages mention a word or phrase each year, as a number and as a share of that year's messages.</p>
+
+            <h2 id="collections">What counts as which</h2>
+            <p class="small">Patch history is patches, hotfixes and change notices; context is news, press releases and
+                developer posts. {{ collection_rule }}</p>
 
             <h2 id="per-month">Patch history per month</h2>
             <p class="small">Each number counts that month's patch history messages and links to that month on its

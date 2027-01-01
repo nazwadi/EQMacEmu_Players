@@ -73,8 +73,8 @@ class MessagePageTests(SimpleTestCase):
     def test_this_date_in_the_timeline(self):
         self.assertEqual(self.context()['timeline_url'], '/patch/year/1999/#d-1999-10-28')
         source = get_template('patch/view_patch_message.html').template.source
-        self.assertIn('<a href="{{ timeline_url }}">This date in the timeline</a>', source)
-        self.assertIn("<a href=\"{% url 'patch:year' year=patch_message.patch_year %}\">All messages from", source)
+        # The date itself links to its day in the timeline (the year page)
+        self.assertIn('<a href="{{ timeline_url }}" title="This date in the {{ patch_message.patch_year }} timeline">', source)
 
     def test_the_credited_sources_page(self):
         credited = SimpleNamespace(name='eqic.net')
@@ -91,7 +91,7 @@ class MessagePageTests(SimpleTestCase):
 
     def test_the_templates_links(self):
         source = get_template('patch/view_patch_message.html').template.source
-        self.assertIn('<a class="badge-tag" href="{% url \'patch:topic\' slug=tag.slug %}">', source)
+        self.assertIn('<a href="{% url \'patch:topic\' slug=tag.slug %}">{{ tag.name }}</a>', source)
         self.assertNotIn('?tag=', source)
         self.assertIn('<a href="{{ credited_source_url }}" class="small">All messages credited to', source)
         self.assertNotIn('?source={{', source)

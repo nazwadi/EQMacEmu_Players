@@ -1,5 +1,6 @@
 {% extends 'patch/base.html' %}
 {% load humanize %}
+{% load patch_dates %}
 {% block title %}EverQuest Patch Archive - {{ SITE_NAME }}{% endblock %}
 {% block meta_description %}EverQuest's patch messages, hotfixes and change notices, with the news, press releases and developer posts around them: by year, topic and source, with where each text was found.{% endblock %}
 {% block extra_meta %}<link rel="canonical" href="{{ canonical_url }}">{% endblock %}
@@ -81,7 +82,7 @@
         <div class="card-body">
             <h2 class="h5" id="front-latest">The latest {{ latest|length }} messages</h2>
             <p class="small mb-1">The most recent dates in the archive, newest first.</p>
-            <div class="mb-2">{% include 'patch/includes/date_basis_legend.html' %}</div>
+            {% if latest|has_date_marks %}<div class="mb-2">{% include 'patch/includes/date_basis_legend.html' %}</div>{% endif %}
             {% include 'patch/includes/listing_table.html' with rows=latest caption="The latest messages, newest first" %}
         </div>
     </section>

@@ -122,3 +122,26 @@ class PageTests(SimpleTestCase):
         self.assertIn('.text-and-sections.has-sections .pl-toolbar { grid-row: 1; }', wide)
         self.assertIn('.patch-plaintext.pl-lines { font-size: 16px; }', wide)
         self.assertIn('.message-page.container-fluid.no-sections { max-width: 1456px; }', wide)
+
+
+class CalmerPagesTests(SimpleTestCase):
+    """The owner's rule, simple and calm: say less before the content, and nothing that isn't known."""
+
+    def test_the_date_key_only_on_lists_with_a_marked_date(self):
+        from patch.templatetags.patch_dates import has_date_marks
+        self.assertFalse(has_date_marks([SimpleNamespace(date_basis='unknown'), {'release': True}]))
+        self.assertTrue(has_date_marks([SimpleNamespace(date_basis='unknown'), SimpleNamespace(date_basis='live')]))
+        self.assertFalse(has_date_marks(None))
+        for name in ('patch/listing.html', 'patch/front.html', 'patch/index.html'):
+            self.assertIn('|has_date_marks %}', get_template(name).template.source, name)
+
+    def test_the_message_header_says_nothing_of_an_unknown_date_basis(self):
+        page = get_template('patch/view_patch_message.html').template.source
+        self.assertNotIn("isn't known", page)
+        self.assertIn('dated the day the change went live', page)
+        self.assertIn('dated the day the message was posted', page)
+
+    def test_topics_are_a_quiet_line(self):
+        page = get_template('patch/view_patch_message.html').template.source
+        self.assertIn('class="small mb-0 header-topics"', page)
+        self.assertNotIn('badge-tag', page)

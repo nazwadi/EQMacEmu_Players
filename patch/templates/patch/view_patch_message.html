@@ -340,30 +340,17 @@
         /* Patch type badges */
         .badge-patch-type { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.04em; padding: 0.25em 0.55em; border-radius: 4px; vertical-align: middle; }
         .badge-patch       { background: rgba(123,113,74,0.25); color: var(--text-secondary); border: 1px solid var(--border-color); }
-        .collection-line .collection-name {
+        /* The header's quiet lines: muted text, links in the accent colour, dots between the parts */
+        .header-meta, .header-topics { color: var(--text-secondary); }
+        .header-meta .sep, .header-topics .sep { margin: 0 0.35rem; }
+        .header-meta a:not(.collection-name), .header-topics a { color: #d4b866 !important; }
+        .header-meta a:not(.collection-name) { text-decoration: underline; text-underline-offset: 0.15em; }  /* the date: a link, like "Sources and notes" */
+        .header-meta .collection-name {
             color: var(--accent-color) !important; font-weight: 600; letter-spacing: 0.02em;
             text-decoration: underline dotted; text-underline-offset: 0.2em;
         }
-        .collection-line .collection-name:hover, .collection-line .collection-name:focus-visible { text-decoration-style: solid; }
-        .collection-line .collection-name.is-context { color: var(--text-secondary) !important; font-style: italic; }
-
-        /* Tag badges */
-        .topics-label { font-size: 0.75rem; color: var(--text-secondary); }
-        .topics-how { font-size: 0.75rem; color: var(--link-color) !important; }
-        .topics-how:hover, .topics-how:focus-visible { color: var(--text-primary) !important; }
-        a.badge-tag { text-decoration: none; }
-        a.badge-tag:hover, a.badge-tag:focus-visible { border-color: #8ab; }
-        .badge-tag { background: rgba(40,80,120,0.3); color: #8ab; border: 1px solid rgba(40,80,120,0.6); font-size: 0.7rem; font-weight: 600; padding: 0.25em 0.55em; border-radius: 4px; vertical-align: middle; }
-
-        /* Expansion badges */
-        .badge-expansion { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.03em; padding: 0.25em 0.55em; border-radius: 4px; vertical-align: middle; }
-        .exp-classic   { background: rgba(100,100,100,0.3); color: #ccc;    border: 1px solid #555; }
-        .exp-kunark    { background: rgba(96,118,67,0.4);  color: #D3AB5C; border: 1px solid #607643; }
-        .exp-velious   { background: rgba(208,196,186,0.2); color: #cbb;   border: 1px solid #8a7f78; }
-        .exp-luclin    { background: rgba(46,87,191,0.3);  color: #DDBE47; border: 1px solid #2E57BF; }
-        .exp-pop       { background: rgba(139,62,24,0.4);  color: #CEB04A; border: 1px solid #8B3E18; }
-        .exp-other     { background: rgba(60,60,80,0.35);  color: #aac;    border: 1px solid #446; }
-
+        .header-meta .collection-name:hover, .header-meta .collection-name:focus-visible { text-decoration-style: solid; }
+        .header-meta .collection-name.is-context { color: var(--text-secondary) !important; font-style: italic; }
         /* Source notes footnote */
         .provenance { border-top: 1px solid var(--border-light); margin-top: 1.5rem; padding-top: 0.75rem;
                       scroll-margin-top: 0.5rem; }
@@ -443,35 +430,24 @@
                         <!-- Patch Title -->
                         <header class="text-center mb-4">
                             <h1 class="h4 mb-2">{{ patch_message.title }}</h1>
-                            {# Its collection and type, with what they mean (shown on hover or focus, and read out) #}
-                            <p class="small mb-2 collection-line">
-                                {# A link to where the collections are defined (the archive's front page), not a tooltip: a tooltip closed when the pointer moved onto it (WCAG 1.4.13) #}
-                                <a href="{% url 'patch:index' %}#scope-help" class="collection-name{% if patch_message.is_context %} is-context{% endif %}"
+                            {# One quiet line: collection and type (linked to what they mean), the date (linked to #}
+                            {# its day in the timeline), what the date is when that's known, and the era #}
+                            <p class="small mb-2 header-meta">
+                                <a href="{% url 'patch:coverage' %}#collections" class="collection-name{% if patch_message.is_context %} is-context{% endif %}"
                                    aria-describedby="collection-what">{{ patch_message.collection_label }} &middot; {{ patch_message.get_patch_type_display }}</a>
                                 <span id="collection-what" class="visually-hidden">Patch history is patches, hotfixes and change notices; context is news, press releases and developer posts. {{ collection_rule }}</span>
+                                <span class="sep" aria-hidden="true">&middot;</span>
+                                <a href="{{ timeline_url }}" title="This date in the {{ patch_message.patch_year }} timeline"><time datetime="{{ patch_message.patch_date|as_written|date:'Y-m-d' }}">{{ patch_message.patch_date|as_written|date:"F j, Y" }}</time></a>{% with time=patch_message.header|header_time %}{% if time %}
+                                <span class="sep" aria-hidden="true">&middot;</span> header says {{ time }}{% endif %}{% endwith %}
+                                {% if patch_message.date_basis == 'live' %}<span class="sep" aria-hidden="true">&middot;</span> dated the day the change went live
+                                {% elif patch_message.date_basis == 'posted' %}<span class="sep" aria-hidden="true">&middot;</span> dated the day the message was posted{% endif %}
+                                {% if patch_message.expansion %}<span class="sep" aria-hidden="true">&middot;</span> {{ patch_message.get_expansion_display }}{% endif %}
+                                {% if patch_message.translated_from %}<span class="sep" aria-hidden="true">&middot;</span> translated from {{ patch_message.translated_from }}{% endif %}
                             </p>
-                            <time datetime="{{ patch_message.patch_date|as_written|date:'Y-m-d' }}"
-                                  class="text-muted small d-block mb-2">
-                                {{ patch_message.patch_date|as_written|date:"F j, Y" }}{% with time=patch_message.header|header_time %}{% if time %} &middot; header says {{ time }}{% endif %}{% endwith %}
-                            </time>
                             {% if patch_message.text_corrected_at %}
                                 <p class="text-muted small mb-2 text-corrected">Text last corrected
                                     <time datetime="{{ patch_message.text_corrected_at|date:'c' }}">{{ patch_message.text_corrected_at|date:"F j, Y" }}</time>.</p>
                             {% endif %}
-                            <div class="small mb-2">
-                                <a href="{% url 'patch:year' year=patch_message.patch_year %}">All messages from {{ patch_message.patch_year }}</a>
-                                &middot; <a href="{{ timeline_url }}">This date in the timeline</a>
-                            </div>
-                            <p class="text-muted small mb-2">
-                                {% if patch_message.date_basis == 'live' %}
-                                    Dated the day the change went live.
-                                {% elif patch_message.date_basis == 'posted' %}
-                                    Dated the day the message was posted.
-                                {% else %}
-                                    Whether this is the day the message was posted or the day the change went live
-                                    isn't known.
-                                {% endif %}
-                            </p>
                             {% with claims=patch_message.date_claims.all %}
                                 {% if claims %}
                                     <div class="other-dates small mb-2">
@@ -509,27 +485,12 @@
                                     {% endif %}
                                 {% endwith %}
                             {% endwith %}
-                            <div class="d-flex gap-2 justify-content-center flex-wrap">
-                                {% if patch_message.translated_from %}
-                                    <span class="badge-patch-type badge-translated">Translated from {{ patch_message.translated_from }}</span>
-                                {% endif %}
-                                {% if patch_message.expansion %}
-                                    {% with exp=patch_message.expansion %}
-                                    <span class="badge-expansion {% if exp == 'classic' %}exp-classic{% elif exp == 'kunark' %}exp-kunark{% elif exp == 'velious' %}exp-velious{% elif exp == 'luclin' %}exp-luclin{% elif exp == 'pop' %}exp-pop{% else %}exp-other{% endif %}">
-                                        {{ patch_message.get_expansion_display }}
-                                    </span>
-                                    {% endwith %}
-                                {% endif %}
-                            </div>
                             {% with topics=patch_message.tags.all %}
                                 {% if topics %}
-                                    <div class="d-flex gap-2 justify-content-center align-items-center flex-wrap mt-2">
-                                        <span class="topics-label">Topics (automatic):</span>
-                                        {% for tag in topics %}
-                                            <a class="badge-tag" href="{% url 'patch:topic' slug=tag.slug %}">{{ tag.name }}</a>
-                                        {% endfor %}
-                                        <a class="topics-how" href="{% url 'patch:topics' %}">How topics are assigned</a>
-                                    </div>
+                                    <p class="small mb-0 header-topics">
+                                        Topics (<a href="{% url 'patch:topics' %}" title="How topics are assigned">automatic</a>):
+                                        {% for tag in topics %}<a href="{% url 'patch:topic' slug=tag.slug %}">{{ tag.name }}</a>{% if not forloop.last %}<span class="sep" aria-hidden="true">&middot;</span>{% endif %}{% endfor %}
+                                    </p>
                                 {% endif %}
                             {% endwith %}
                             <details class="cite-box text-start mt-3">

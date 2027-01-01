@@ -56,6 +56,12 @@ BASIS_MARKS = {'posted': ('posted', 'Dated the day the message was posted'),
                'live': ('went live', 'Dated the day the change went live')}
 
 
+@register.filter
+def has_date_marks(messages) -> bool:
+    """Whether any of the messages has a marked date (posted or went live), so its list needs the key to the marks."""
+    return any(getattr(m, 'date_basis', None) in BASIS_MARKS for m in messages or [])
+
+
 @register.inclusion_tag('patch/includes/date_basis_mark.html')
 def date_basis_mark(basis):
     """A small mark saying whether the date is the day the message was posted or the day the change went live."""

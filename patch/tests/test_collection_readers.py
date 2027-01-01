@@ -395,7 +395,9 @@ class IndexTests(SimpleTestCase):
         from django.template.loader import get_template
         source = get_template('patch/includes/search_form.html').template.source
         self.assertIn('<select class="form-select" id="scope" name="scope"', source)
-        self.assertIn('{{ collection_rule }}', source)
+        # One line, with a link to the whole rule on the coverage page
+        self.assertIn('#collections">What counts as which</a>', source)
+        self.assertIn('{{ collection_rule }}', get_template('patch/coverage.html').template.source)
 
 
 class MessagePageTests(SimpleTestCase):
@@ -432,7 +434,7 @@ class MessagePageTests(SimpleTestCase):
         self.assertIn('{{ patch_message.collection_label }} &middot; {{ patch_message.get_patch_type_display }}',
                       source)
         # A link to where the collections are defined, with the definition read out (round 2: no tooltip)
-        self.assertIn('<a href="{% url \'patch:index\' %}#scope-help" class="collection-name', source)
+        self.assertIn('<a href="{% url \'patch:coverage\' %}#collections" class="collection-name', source)
         self.assertIn('{{ collection_rule }}</span>', source)
         self.assertIn('Text last corrected', source)
         self.assertIn('{% if patch_message.is_context %}Context{% else %}Patch history{% endif %} in', source)
