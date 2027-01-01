@@ -257,3 +257,6 @@ uploads/*
 # Claude Code working files
 .claude/
 
+
+# Backups of the game content tables made by manage.py load_takp_release
+takp_backups/
