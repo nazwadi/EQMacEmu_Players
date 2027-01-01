@@ -88,6 +88,9 @@
 
         /* Plain text styling */
         .message-page { max-width: 1400px; margin-inline: auto; }
+        /* One frame: the message's card on the page's background, not inside a second panel (main.css gives every
+           .container-fluid a panel) */
+        .message-page.container-fluid { background-color: transparent; box-shadow: none; }
         /* Phones: less padding around the text, so its lines aren't 16-26 characters wide */
         @media (max-width: 575.98px) {
             .message-page.container-fluid { padding-left: 0.25rem !important; padding-right: 0.25rem !important; }
@@ -192,19 +195,22 @@
             opacity: 0.6;
         }
 
-        /* Accordion styling */
+        /* The year's months: a plain list with thin dividers, not a box for each month */
+        #patchMessageAccordion { box-shadow: none !important; border-top: 1px solid var(--border-color); }
         .accordion-item {
-            background-color: var(--bg-secondary) !important;
-            border: 1px solid var(--border-color) !important;
+            background-color: transparent !important;
+            border: 0 !important; border-bottom: 1px solid var(--border-color) !important; border-radius: 0 !important;
         }
 
         .accordion-button {
-            background-color: var(--bg-tertiary) !important;
+            background-color: transparent !important;
             color: var(--text-primary) !important;
-            border: none !important;
+            border: none !important; border-radius: 0 !important;
+            padding: 0.55rem 0.35rem;
         }
 
-        .cite-box summary { cursor: pointer; color: var(--link-color) !important; font-size: 0.875rem; width: fit-content; }
+        /* A control that opens the box (its arrow says so), so no underline; the header's one interactive colour */
+        .cite-box summary { cursor: pointer; color: #d4b866 !important; font-size: 0.875rem; width: fit-content; }
         .cite-box summary:hover, .cite-box summary:focus-visible { color: var(--text-primary) !important; text-decoration: underline; }
         .cite-box .cite-label { color: var(--text-secondary) !important; }
         /* The box is drawn on .cite-field, which holds both the text and its copy icon, so the icon always
@@ -234,7 +240,7 @@
         .cite-copy.copied .icon-copy { display: none; }
         .cite-copy.copied .icon-check { display: inline; }
         .accordion-button:not(.collapsed) {
-            background-color: var(--bg-content) !important;
+            background-color: transparent !important;
             color: var(--accent-color) !important;
             box-shadow: none !important;
         }
@@ -340,27 +346,29 @@
         /* Patch type badges */
         .badge-patch-type { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.04em; padding: 0.25em 0.55em; border-radius: 4px; vertical-align: middle; }
         .badge-patch       { background: rgba(123,113,74,0.25); color: var(--text-secondary); border: 1px solid var(--border-color); }
-        /* The header's quiet lines: muted text, links in the accent colour, dots between the parts */
+        /* The header's lines, one rule for all three: information in muted text; every link the same, in the link
+           gold with a soft underline that firms up on hover. Colour alone wouldn't set a link apart from the
+           text around it (WCAG 1.4.1), and one style means a reader learns it once. */
         .header-meta, .header-topics { color: var(--text-secondary); }
         .header-meta .sep, .header-topics .sep { margin: 0 0.35rem; }
-        .header-meta a:not(.collection-name), .header-topics a { color: #d4b866 !important; }
-        .header-meta a:not(.collection-name) { text-decoration: underline; text-underline-offset: 0.15em; }  /* the date: a link, like "Sources and notes" */
-        .header-meta .collection-name {
-            color: var(--accent-color) !important; font-weight: 600; letter-spacing: 0.02em;
-            text-decoration: underline dotted; text-underline-offset: 0.2em;
+        .header-meta a, .header-topics a, .provenance-summary a:not(.badge-patch-type), header .other-dates a {
+            color: #d4b866 !important; font-weight: 400;
+            text-decoration: underline solid rgba(212, 184, 102, 0.45); text-underline-offset: 0.18em;
         }
-        .header-meta .collection-name:hover, .header-meta .collection-name:focus-visible { text-decoration-style: solid; }
-        .header-meta .collection-name.is-context { color: var(--text-secondary) !important; font-style: italic; }
+        .header-meta a:hover, .header-topics a:hover, .provenance-summary a:not(.badge-patch-type):hover, header .other-dates a:hover,
+        .header-meta a:focus-visible, .header-topics a:focus-visible, .provenance-summary a:not(.badge-patch-type):focus-visible {
+            text-decoration-color: currentColor;
+        }
+        .header-meta a time { color: inherit !important; }  /* the page gives every time element a muted colour */
+        .header-meta .collection-name.is-context { font-style: italic; }  /* context is italic wherever it's named */
         /* Source notes footnote */
         .provenance { border-top: 1px solid var(--border-light); margin-top: 1.5rem; padding-top: 0.75rem;
                       scroll-margin-top: 0.5rem; }
         #provenance-heading, #other-versions, #references-heading { scroll-margin-top: 0.5rem; }
         .provenance-summary strong { color: var(--text-primary); font-weight: 600; }
-        /* Its links are underlined: colour alone doesn't set them apart from the text around them */
-        .provenance-summary a { text-decoration: underline; text-underline-offset: 0.15em; }
         .provenance h2 { color: var(--text-primary); font-size: 0.85rem; }
         .provenance p { font-size: 0.85rem; }  /* main.css sets every p to 16px */
-        .card .provenance a, .card .other-dates a { color: #d4b866 !important; text-decoration: underline; }
+        .card .provenance a { color: #d4b866 !important; text-decoration: underline; }
         .other-dates { color: var(--text-secondary); }
         .other-sources { font-size: 0.85rem; padding-left: 1.25rem; }
         .card .provenance .other-sources a { color: #d4b866 !important; }

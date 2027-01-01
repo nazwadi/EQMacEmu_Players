@@ -57,7 +57,9 @@ class MessagePageTests(SimpleTestCase):
 
     def test_the_summary_links_are_underlined(self):
         # B6: marked by colour alone
-        self.assertIn('.provenance-summary a { text-decoration: underline;', self.page)
+        # Now under the header's one link rule: underlined, with the rest of the header's links
+        self.assertIn('.provenance-summary a:not(.badge-patch-type), header .other-dates a {', self.page)
+        self.assertIn('text-decoration: underline solid', self.page)
 
     def test_line_numbers_stay_on_one_row(self):
         # B16: under user text spacing a two-digit number split onto two rows

@@ -145,3 +145,14 @@ class CalmerPagesTests(SimpleTestCase):
         page = get_template('patch/view_patch_message.html').template.source
         self.assertIn('class="small mb-0 header-topics"', page)
         self.assertNotIn('badge-tag', page)
+
+    def test_one_link_style_in_the_header(self):
+        page = get_template('patch/view_patch_message.html').template.source
+        self.assertIn('.header-meta a, .header-topics a, .provenance-summary a:not(.badge-patch-type), header .other-dates a {', page)
+        self.assertIn('text-decoration: underline solid rgba(212, 184, 102, 0.45)', page)
+        self.assertNotIn('underline dotted', page)
+
+    def test_one_frame_and_a_plain_month_list(self):
+        page = get_template('patch/view_patch_message.html').template.source
+        self.assertIn('.message-page.container-fluid { background-color: transparent; box-shadow: none; }', page)
+        self.assertIn('border: 0 !important; border-bottom: 1px solid var(--border-color) !important;', page)
