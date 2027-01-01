@@ -261,3 +261,8 @@ class SearchTests(SimpleTestCase):
         from patch.management.commands.import_patches import get_expansion
         self.assertEqual(get_expansion(datetime.datetime(1999, 3, 15)), 'beta')
         self.assertEqual(get_expansion(datetime.datetime(1999, 3, 16)), 'classic')
+
+    def test_search_title_says_everquest_once(self):
+        from patch.models import PatchMessage
+        title = 'EverQuest Third Anniversary State of the Game, Part 2: March 15, 2002'
+        self.assertEqual(PatchMessage(title=title, patch_type='developer_post').search_title, title)

@@ -292,6 +292,8 @@ class PatchMessage(models.Model):
         title = ' '.join(self.title.split()).rstrip(':').strip()
         label = SEARCH_LABELS.get(self.patch_type, 'Patch Notes')
         # "Hotfix Notes: ..." (not the colon in a time, 7:00am), or "Hotfix for July 8, 2010": it says it already
+        if title.lower().startswith('everquest'):  # "EverQuest Third Anniversary State of the Game, ..."
+            return title
         if ': ' in title or title.lower().startswith(label.split()[0].lower()):
             return f'EverQuest {title}'
         return f'EverQuest {label}: {title}'
