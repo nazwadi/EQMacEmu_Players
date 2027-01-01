@@ -1,3 +1,4 @@
+import datetime
 import re
 
 from django.conf import settings
@@ -100,7 +101,27 @@ class PatchMessageQuerySet(models.QuerySet):
             return self.all()
         return self.filter(patch_type__in=COLLECTION_TYPES[collection])
 
+# The beta's phases, as the beta messages give them: (first day, last day, phase, the words that show it). A beta
+# message dated between two ranges (September 8, 1998, in the week Phase 2 began) has no phase shown.
+BETA_PHASES = [
+    (datetime.date(1998, 1, 1), datetime.date(1998, 9, 6), 'before Phase 2',
+     'The September 4, 1998 message: a player wipe "in preparation for Phase 2 of the EverQuest beta test, which '
+     'begins early next week."'),
+    (datetime.date(1998, 9, 14), datetime.date(1998, 10, 31), 'Phase 2',
+     'After the week Phase 2 began (the September 4, 1998 message) and before Phase 3 (the November 4, 1998 '
+     'message).'),
+    (datetime.date(1998, 11, 4), datetime.date(1999, 1, 18), 'Phase 3',
+     'The November 4, 1998 message: "This week, Phase 3 begins with an additional 4,000 testers."'),
+    (datetime.date(1999, 1, 19), datetime.date(1999, 2, 7), 'Phase 3 (the 3.0 and 3.5 servers)',
+     'The January 18, 1999 message: "Phase 3.5 will begin tomorrow"; the January 20, 1999 message: "a 3.0 server '
+     'will remain in operation until Phase 4.0."'),
+    (datetime.date(1999, 2, 10), datetime.date(1999, 3, 12), 'Phase 4',
+     'The February 10, 1999 message: "Welcome to the EverQuest Phase 4 beta test!"; the March 9, 1999 message: '
+     'the Phase 4 beta test "will end Friday at midnight."'),
+]
+
 EXPANSION_CHOICES = [
+    ('beta',      'Beta'),  # before launch on March 16, 1999
     ('classic',   'Classic'),
     ('kunark',    'Ruins of Kunark'),
     ('velious',   'Scars of Velious'),
@@ -274,6 +295,17 @@ class PatchMessage(models.Model):
         if ': ' in title or title.lower().startswith(label.split()[0].lower()):
             return f'EverQuest {title}'
         return f'EverQuest {label}: {title}'
+
+    @property
+    def beta_phase(self) -> dict | None:
+        """The beta phase a beta message's date falls in, with the words that show it, or None."""
+        if self.expansion != 'beta' or not self.patch_date:
+            return None
+        day = self.patch_date.astimezone(datetime.timezone.utc).date() if self.patch_date.tzinfo else self.patch_date.date()
+        for first, last, name, evidence in BETA_PHASES:
+            if first <= day <= last:
+                return {'name': name, 'evidence': evidence}
+        return None
 
     @property
     def collection_label(self) -> str:

@@ -240,3 +240,24 @@ class SearchTests(SimpleTestCase):
         page = get_template('patch/view_patch_message.html').template.source
         self.assertNotIn('<meta property="article:published_time"', page)
         self.assertIn('<time datetime="{{ patch_message.patch_date|written_iso }}">', page)
+
+    def test_beta_phases(self):
+        import datetime
+        from patch.models import PatchMessage
+        def phase(day):
+            m = PatchMessage(expansion='beta', patch_date=datetime.datetime(*day, tzinfo=datetime.timezone.utc))
+            return (m.beta_phase or {}).get('name')
+        self.assertEqual(phase((1998, 7, 7)), 'before Phase 2')
+        self.assertIsNone(phase((1998, 9, 8)))  # the week Phase 2 began
+        self.assertEqual(phase((1998, 10, 17)), 'Phase 2')
+        self.assertEqual(phase((1999, 1, 18, 19, 30)), 'Phase 3')
+        self.assertEqual(phase((1999, 1, 20)), 'Phase 3 (the 3.0 and 3.5 servers)')
+        self.assertEqual(phase((1999, 3, 11)), 'Phase 4')
+        self.assertIsNone(PatchMessage(expansion='classic', patch_date=datetime.datetime(
+            1999, 3, 11, tzinfo=datetime.timezone.utc)).beta_phase)
+
+    def test_importer_labels_the_beta(self):
+        import datetime
+        from patch.management.commands.import_patches import get_expansion
+        self.assertEqual(get_expansion(datetime.datetime(1999, 3, 15)), 'beta')
+        self.assertEqual(get_expansion(datetime.datetime(1999, 3, 16)), 'classic')

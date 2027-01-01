@@ -67,7 +67,7 @@ class ArchiveFileTests(SimpleTestCase):
         self.assertEqual(parse_header('Patch notes', 1999), ('Patch notes', None))
 
     def test_expansion_by_release_date(self):
-        self.assertEqual(get_expansion(utc(1999, 3, 1)), 'classic')
+        self.assertEqual(get_expansion(utc(1999, 3, 1)), 'beta')  # before launch on March 16, 1999
         self.assertEqual(get_expansion(utc(2010, 10, 11)), 'underfoot')
         self.assertEqual(get_expansion(utc(2010, 10, 12)), 'hot')
         self.assertEqual(get_expansion(utc(2011, 11, 15)), 'voa')

@@ -476,7 +476,7 @@
                                 <span class="sep" aria-hidden="true">&middot;</span> header says {{ time }}{% endif %}{% endwith %}
                                 {% if patch_message.date_basis == 'live' %}<span class="sep" aria-hidden="true">&middot;</span> dated the day the change went live
                                 {% elif patch_message.date_basis == 'posted' %}<span class="sep" aria-hidden="true">&middot;</span> dated the day the message was posted{% endif %}
-                                {% if patch_message.expansion %}<span class="sep" aria-hidden="true">&middot;</span> {{ patch_message.get_expansion_display }}{% endif %}
+                                {% if patch_message.expansion %}<span class="sep" aria-hidden="true">&middot;</span> {{ patch_message.get_expansion_display }}{% with phase=patch_message.beta_phase %}{% if phase %}, <span title="{{ phase.evidence }}">{{ phase.name }}</span>{% endif %}{% endwith %}{% endif %}
                                 {% if patch_message.translated_from %}<span class="sep" aria-hidden="true">&middot;</span> translated from {{ patch_message.translated_from }}{% endif %}
                             </p>
                             {% if patch_message.text_corrected_at %}

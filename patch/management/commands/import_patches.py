@@ -103,7 +103,7 @@ EXPANSION_RELEASES = [
 def get_expansion(patch_date: datetime | None) -> str | None:
     if not patch_date:
         return None
-    current = 'classic'  # patch messages from before launch (the beta) count as classic
+    current = 'beta'  # messages from before launch (March 16, 1999) are the beta's
     for released, expansion in EXPANSION_RELEASES:
         if patch_date.date() < released:
             break
