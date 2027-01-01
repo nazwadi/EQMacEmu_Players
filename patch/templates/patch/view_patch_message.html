@@ -10,8 +10,10 @@
 {% block og_title %}{{ patch_message.search_title }}{% endblock %}
 {% block og_description %}{{ meta_description }}{% endblock %}
 {% block extra_meta %}
-    <meta property="article:published_time" content="{{ patch_message.patch_date|written_iso }}">
+    {# No article:published_time: most messages' dates aren't known to be when they were published. The date, #}
+    {# with its time where one is stored, is in the header's <time> element #}
     <link rel="canonical" href="{{ page_url }}">
+    {% if breadcrumbs %}<script type="application/ld+json">{{ breadcrumbs }}</script>{% endif %}
 {% endblock %}
 {% block extra_css %}
     <style>
@@ -85,6 +87,29 @@
             }
             .text-and-sections.has-sections .message-sections ol { columns: auto; }
             .patch-plaintext.pl-lines { font-size: 16px; }
+        }
+
+        /* Printing a message: its title, date, source and text, with its address; not the year's list, the
+           previous and next links, the section list or the controls, which work only on a screen */
+        @media print {
+            .message-page > .row > .message-main { width: 100% !important; }
+            .message-side, .message-main > .card > .card-header, .message-sections, .pl-toolbar, .cite-box,
+            .pl-copy, .pl-selection { display: none !important; }
+            .text-and-sections.has-sections { display: block !important; }
+            .pl-lines .pl-line.pl-heading { font-weight: 700; }
+            .pl-lines .pl-num:not(#print-reset) { text-decoration: none !important; color: #666 !important; }
+            /* Paper is the frame: no borders, padding or page margins beyond the printer's own */
+            @page { margin: 12mm; }
+            .message-page.container-fluid, .message-page > .row, .message-page > .row > .message-main,
+            .message-main > .card, .message-main > .card > .card-body { margin: 0 !important; padding: 0 !important; }
+            .message-main > .card:not(#print-reset) { border: 0 !important; }
+            #patch-text { margin-top: 0.75rem !important; }
+            pre.patch-plaintext:not(#print-reset) {
+                border: 0 !important; border-top: 1px solid #999 !important; border-radius: 0 !important;
+                padding: 0.5rem 0 0 !important; margin: 0 !important; font-size: 9pt; line-height: 1.35;
+            }
+            .pl-lines .pl-line { margin: 0; padding: 0 0 0 var(--pl-gutter); }
+            .pl-lines .pl-num { left: 0; }
         }
 
         /* Plain text styling */
@@ -439,6 +464,7 @@
                         <!-- Patch Title -->
                         <header class="text-center mb-4">
                             <h1 class="h4 mb-2">{{ patch_message.title }}</h1>
+                            <p class="print-only small mb-2">{{ page_url }}</p>
                             {# One quiet line: collection and type (linked to what they mean), the date (linked to #}
                             {# its day in the timeline), what the date is when that's known, and the era #}
                             <p class="small mb-2 header-meta">
@@ -446,7 +472,7 @@
                                    aria-describedby="collection-what">{{ patch_message.collection_label }} &middot; {{ patch_message.get_patch_type_display }}</a>
                                 <span id="collection-what" class="visually-hidden">Patch history is patches, hotfixes and change notices; context is news, press releases and developer posts. {{ collection_rule }}</span>
                                 <span class="sep" aria-hidden="true">&middot;</span>
-                                <a href="{{ timeline_url }}" title="This date in the {{ patch_message.patch_year }} timeline"><time datetime="{{ patch_message.patch_date|as_written|date:'Y-m-d' }}">{{ patch_message.patch_date|as_written|date:"F j, Y" }}</time></a>{% with time=patch_message.header|header_time %}{% if time %}
+                                <a href="{{ timeline_url }}" title="This date in the {{ patch_message.patch_year }} timeline"><time datetime="{{ patch_message.patch_date|written_iso }}">{{ patch_message.patch_date|as_written|date:"F j, Y" }}</time></a>{% with time=patch_message.header|header_time %}{% if time %}
                                 <span class="sep" aria-hidden="true">&middot;</span> header says {{ time }}{% endif %}{% endwith %}
                                 {% if patch_message.date_basis == 'live' %}<span class="sep" aria-hidden="true">&middot;</span> dated the day the change went live
                                 {% elif patch_message.date_basis == 'posted' %}<span class="sep" aria-hidden="true">&middot;</span> dated the day the message was posted{% endif %}

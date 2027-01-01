@@ -991,11 +991,11 @@ h6.eq-header {
     color: #81959c !important;
 }
 
-/*anchor tags*/
+/*anchor tags: the site's one link colour; the olive #7b714a measured 2.8-3.9:1 here, under WCAG AA's 4.5:1*/
 .eq-window-simple a {
     text-decoration: none;
     font-weight: none;
-    color: #7b714a;
+    color: #d4b866;
 
     -moz-transition: all .05s ease;
     -o-transition: all .05s ease;
@@ -1006,19 +1006,19 @@ h6.eq-header {
 .eq-window-simple  a:link{
     text-decoration: none;
     font-weight: none;
-    color: #7b714a;
+    color: #d4b866;
 }
 
 .eq-window-simple a:active {
     text-decoration: none;
     font-weight: none;
-    color: #7b714a;
+    color: #d4b866;
 }
 
 .eq-window-simple a:visited {
     text-decoration: none;
     font-weight: none;
-    color: #6b614a;
+    color: #d4b866;
 }
 
 .eq-window-simple a:hover {

@@ -24,7 +24,7 @@ from .models import (COLLECTION_RULE, CONTEXT, DATE_BASIS_CHOICES, PATCH_HISTORY
 from .models import Comment
 from datetime import datetime, timedelta, timezone as dt_timezone
 from .forms import CommentForm
-from .citation import citations, page_url, site_url
+from .citation import breadcrumbs, citations, page_url, site_url
 from .sections import heading_lines
 from .listing import (date_anchor, listed_messages, listed_sources, listed_tags, listed_years, message_rows,
                       source_link, source_page_keys)
@@ -578,6 +578,11 @@ def view_patch_message(request, slug: str):
                                            'text': n.note_text} for n in line_notes],
                       "collection_rule": COLLECTION_RULE,
                       "page_url": page_url(patch_message),
+                      "breadcrumbs": breadcrumbs(
+                          ('Patch Archive', reverse('patch:index')), ('All years', reverse('patch:years')),
+                          (str(patch_message.patch_year), reverse('patch:year', kwargs={'year': patch_message.patch_year})),
+                          (' '.join(patch_message.title.split()), patch_message.get_absolute_url()))
+                      if patch_message.patch_year else '',
                       "credited_source_url": credited_source_url,
                       # This message's date on its year's page
                       "timeline_url": (reverse('patch:year', kwargs={'year': patch_message.patch_year}) + '#'

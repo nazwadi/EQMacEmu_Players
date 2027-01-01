@@ -1,9 +1,11 @@
 """Ready-to-copy citations for a patch message's page."""
 import datetime
+import json
 import re
 
 from django.conf import settings
 from django.utils import timezone
+from django.utils.safestring import mark_safe
 
 from .utils import patch_day
 
@@ -23,6 +25,20 @@ def _bibtex_text(text: str) -> str:
 def site_url(path: str) -> str:
     """A path's full address on this site, from SITE_URL rather than whichever host the request came in on."""
     return settings.SITE_URL.rstrip('/') + path
+
+
+def breadcrumbs(*trail) -> str:
+    """
+    A page's place in the archive as schema.org BreadcrumbList JSON-LD, for search results' address line: each
+    (name, path) pair in order, from the archive's front page to the page itself. The trail matches the page's own
+    back links. Returned ready for a <script type="application/ld+json">: <, > and & are escaped, so no text in
+    it can close the script element.
+    """
+    data = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': at, 'name': name, 'item': site_url(path)}
+        for at, (name, path) in enumerate(trail, start=1)]}
+    text = json.dumps(data, ensure_ascii=False)
+    return mark_safe(text.replace('<', '\\u003c').replace('>', '\\u003e').replace('&', '\\u0026'))
 
 
 def page_url(patch_message) -> str:

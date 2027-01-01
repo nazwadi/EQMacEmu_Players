@@ -35,14 +35,20 @@
     --accent-brown-light: rgba(123, 113, 74, 0.3);  /* Transparent brown */
 
     /* Text colors */
-    --text-primary: #ffffff;         /* Pure white for main text */
+    --text-primary: #e8e6e3;         /* Warm off-white for main text: 14:1 on the page, less glare than pure white over long reading */
     --text-secondary: #cccccc;       /* Light gray for secondary text */
     --text-muted: #999999;           /* Muted gray text */
 
     /* UI colors */
     --border-color: #7b714a;         /* Brown borders */
     --accent-color: #fcc721;         /* Gold accent */
-    --link-color: #8aa3ff;           /* Light blue links */
+    --link-color: #d4b866;           /* Muted gold links, one colour site-wide (9:1 on the content grey) */
+    /* Bootstrap's own link colour, which every link without a rule of its own uses: its default blue
+       (#0d6efd) measured 3.06:1 on the panels, under the 4.5:1 WCAG AA asks for */
+    --bs-link-color: #d4b866;
+    --bs-link-color-rgb: 212, 184, 102;
+    --bs-link-hover-color: #f0d68a;
+    --bs-link-hover-color-rgb: 240, 214, 138;
     --hover-color: #b8941f;          /* Darker gold for hovers */
 
     /* Utility */
@@ -213,7 +219,7 @@ nav.border {
 }
 
 .faction-negative {
-    color: #cc4444;
+    color: #ef7a7a;  /* #cc4444 measured 2.9:1 on the panels; this is 5.1:1 */
 }
 
 .faction-positive {
@@ -331,6 +337,7 @@ nav.border {
 }
 
 
+/* Each expansion's own colours, deepened or lightened where needed to reach WCAG AA's 4.5:1 (12px bold text) */
 .expansion-tag span {
     border: 1px solid var(--border-color);
     border-radius: 5px;
@@ -345,18 +352,18 @@ nav.border {
 }
 
 .default span, h2 .default {
-    background: #666666;
-    color: #dddddd;
+    background: #555555;
+    color: #eeeeee;
 }
 
 .vanilla span, h2 .vanilla {
-    background: #666666;
-    color: #dddddd;
+    background: #555555;
+    color: #eeeeee;
 }
 
 .kunark span, h2 .kunark {
-    background: #607643;
-    color: #D3AB5C;
+    background: #44552E;
+    color: #EACB80;
 }
 
 .velious span, h2 .velious {
@@ -365,23 +372,23 @@ nav.border {
 }
 
 .luclin span, h2 .luclin {
-    background: #2E57BF;
-    color: #DDBE47;
+    background: #2449A8;
+    color: #E8CB55;
 }
 
 .planes span, h2 .planes {
-    background: #8B3E18;
-    color: #CEB04A;
+    background: #7A3614;
+    color: #DCBF5A;
 }
 
 .ykesha span, h2 .ykesha {
-    background: #4A7023;
-    color: #C9E4CA;
+    background: #3F601D;
+    color: #D8EED9;
 }
 
 .ldon span, h2 .ldon {
     background: #5C4033;
-    color: #D4AF37;
+    color: #E0BD4A;
 }
 
 .gates span, h2 .gates {
@@ -391,7 +398,7 @@ nav.border {
 
 .omens span, h2 .omens {
     background: #2D132C;
-    color: #C41E3A;
+    color: #E8506A;
 }
 
 .dragons span, h2 .dragons {
@@ -2191,4 +2198,37 @@ ul.errorlist li {
 }
 .expansion-switch-filtered .fa-filter {
     color: var(--accent-color);
+}
+
+/* The zone map's Z Range control: a white Leaflet bar, whose text inherited the page's light text colour */
+#z-filter-container { color: #222; }
+
+/* One frame on every page: a page's top-level container sits on the background, without a grey panel of its own.
+   Pages put their content in cards, forms and frames, so the panel drew a box around a box. Containers elsewhere
+   (in cards, modals, the navbar) keep the rules above. */
+.main-content > .container,
+.main-content > .container-fluid {
+    background-color: transparent;
+    box-shadow: none;
+}
+
+/* Printing: black text on white paper, without the navigation, footer and controls that mean nothing on paper.
+   The screen's colours are for a dark page; printed as they are, browsers that drop background colours (the
+   default) print the light text on white paper. */
+.print-only { display: none; }
+@media print {
+    html, body { background: #fff !important; background-image: none !important; }
+    /* :not(#print-reset) gives the reset an id's weight, so it outranks pages' own !important colours */
+    body *:not(#print-reset), body *:not(#print-reset)::before, body *:not(#print-reset)::after {
+        color: #000 !important; background: transparent !important; background-image: none !important;
+        box-shadow: none !important; text-shadow: none !important;
+    }
+    .card:not(#print-reset), pre:not(#print-reset), table:not(#print-reset), th:not(#print-reset),
+    td:not(#print-reset) { border-color: #999 !important; }
+    a { text-decoration: underline !important; }
+    .navbar, .footer-wrapper, #page-progress, .skip-to-content, .btn, .modal, .toast,
+    .dropdown-menu, .tooltip, .tippy-box { display: none !important; }
+    .print-only { display: block !important; }
+    .main-content { padding: 0 !important; }
+    pre { white-space: pre-wrap !important; }
 }

@@ -20,7 +20,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.http import Http404
 from django.urls import reverse
 
-from .citation import site_url
+from .citation import breadcrumbs, site_url
 from .models import CONTEXT, COLLECTION_RULE, PATCH_HISTORY, PatchMessage, PatchTag, SourceProfile, collection_of, \
     credited_source_field
 from .tagging import current_topic_slug
@@ -189,6 +189,7 @@ def years(request):
     return render(request, 'patch/years.html', {
         'years': rows, 'total': sum(r['count'] for r in rows), 'history': sum(r['history'] for r in rows),
         'context': sum(r['context'] for r in rows), 'canonical_url': site_url(reverse('patch:years')),
+        'breadcrumbs': breadcrumbs(('Patch Archive', reverse('patch:index')), ('All years', reverse('patch:years'))),
         'release': mark,
     })
 
@@ -224,6 +225,8 @@ def year(request, year: int):
         'prev_year': known[at - 1] if at > 0 else None,
         'next_year': known[at + 1] if at + 1 < len(known) else None,
         'canonical_url': site_url(reverse('patch:year', kwargs={'year': year})),
+        'breadcrumbs': breadcrumbs(('Patch Archive', reverse('patch:index')), ('All years', reverse('patch:years')),
+                                   (str(year), reverse('patch:year', kwargs={'year': year}))),
         'export_filter': {'start_date': f'{year}-01-01', 'end_date': f'{year}-12-31'},
     })
 
@@ -240,6 +243,8 @@ def topic(request, slug: str):
         'patch_messages': message_rows(listed_messages().filter(tags=patch_tag)),
         'tag': patch_tag,
         'canonical_url': site_url(reverse('patch:topic', kwargs={'slug': patch_tag.slug})),
+        'breadcrumbs': breadcrumbs(('Patch Archive', reverse('patch:index')),
+                                   (patch_tag.name, reverse('patch:topic', kwargs={'slug': patch_tag.slug}))),
         'export_filter': {'tag': patch_tag.slug},
     })
 
@@ -264,6 +269,8 @@ def source(request, key: str):
         'source_name': name,
         'profile': profile,  # what the source is, and its site
         'canonical_url': site_url(reverse('patch:source', kwargs={'key': profile.key})),
+        'breadcrumbs': breadcrumbs(('Patch Archive', reverse('patch:index')),
+                                   (name, reverse('patch:source', kwargs={'key': profile.key}))),
         'export_filter': {'source': name},
     })
 

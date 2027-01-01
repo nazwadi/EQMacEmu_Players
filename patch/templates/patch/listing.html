@@ -4,7 +4,8 @@
 {% block meta_description %}{{ description }}{% endblock %}
 {% block og_title %}{{ search_title }}{% endblock %}
 {% block og_description %}{{ description }}{% endblock %}
-{% block extra_meta %}<link rel="canonical" href="{{ canonical_url }}">{% endblock %}
+{% block extra_meta %}<link rel="canonical" href="{{ canonical_url }}">
+{% if breadcrumbs %}<script type="application/ld+json">{{ breadcrumbs }}</script>{% endif %}{% endblock %}
 {% block content %}
 {% include 'patch/includes/listing_style.html' %}
 <div class="container py-4 listing-page" id="listing">

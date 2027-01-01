@@ -157,9 +157,12 @@ class CalmerPagesTests(SimpleTestCase):
         self.assertIn('.message-page.container-fluid { background-color: transparent; box-shadow: none; }', page)
         self.assertIn('border: 0 !important; border-bottom: 1px solid var(--border-color) !important;', page)
 
-    def test_one_frame_on_every_patch_page(self):
-        self.assertIn('.main-content > .container.py-4, .main-content > .container-fluid.py-4 { background-color: transparent; box-shadow: none; }',
-                      get_template('patch/base.html').template.source)
+    def test_one_frame_on_every_page(self):
+        from django.conf import settings
+        css = (settings.BASE_DIR / 'static/css/main.css').read_text()
+        self.assertIn('.main-content > .container,\n.main-content > .container-fluid {\n    background-color: transparent;', css)
+        self.assertIn('--bs-link-color: #d4b866;', css)
+        self.assertIn('@media print', css)
 
     def test_a_shorter_top_on_year_pages(self):
         page = get_template('patch/listing.html').template.source
@@ -218,3 +221,22 @@ class SearchTests(SimpleTestCase):
         from EQMacEmu_Players.context_processors import site_context
         with override_settings(SITE_URL='https://www.example.org/'):
             self.assertEqual(site_context(RequestFactory().get('/'))['SITE_ORIGIN'], 'https://www.example.org')
+
+    def test_breadcrumbs(self):
+        import json
+        from django.test import override_settings
+        from patch.citation import breadcrumbs
+        with override_settings(SITE_URL='https://www.example.org/'):
+            text = breadcrumbs(('Patch Archive', '/patch/'), ('2000', '/patch/year/2000/'), ('</script> & <b>', '/x'))
+        self.assertNotIn('<', text)
+        self.assertNotIn('&', text)
+        data = json.loads(text)
+        self.assertEqual(data['@type'], 'BreadcrumbList')
+        self.assertEqual([i['position'] for i in data['itemListElement']], [1, 2, 3])
+        self.assertEqual(data['itemListElement'][1]['item'], 'https://www.example.org/patch/year/2000/')
+        self.assertEqual(data['itemListElement'][2]['name'], '</script> & <b>')
+
+    def test_no_published_time_claim(self):
+        page = get_template('patch/view_patch_message.html').template.source
+        self.assertNotIn('<meta property="article:published_time"', page)
+        self.assertIn('<time datetime="{{ patch_message.patch_date|written_iso }}">', page)
