@@ -109,6 +109,7 @@ HAND_ADDED = {
 # The messages with New Content before this, to give it back on undoing (dev copy: 56 patch history, 1 context)
 NEW_CONTENT = ('new-content', 'New Content')
 NEW_CONTENT_MESSAGES = [
+    '2008-06-11-1',  # has it on production ("new item icons" meets the old word "new item"); dev lacked it
     '1999-02-15-1', '1999-05-25-1', '1999-10-13-1', '2000-01-28-1', '2000-05-12-1', '2001-01-17-1', '2001-02-21-1',
     '2001-12-04-1', '2002-03-19-1', '2002-05-09-1', '2002-07-24-1', '2002-09-26-1', '2002-10-21-1', '2002-11-15-1',
     '2002-11-19-1', '2002-11-22-1', '2003-06-11-1', '2003-07-10-1', '2003-09-09-1', '2003-12-18-1', '2004-01-22-1',

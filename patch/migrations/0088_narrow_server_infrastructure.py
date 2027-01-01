@@ -246,6 +246,14 @@ def take_topic(apps, schema_editor):
     tag = PatchTag.objects.filter(slug=TOPIC).first()
     if tag is None:
         return
+    check_starting_state(apps)
+    with transaction.atomic():
+        for message in _removed(apps):
+            message.tags.remove(tag)
+
+
+def check_starting_state(apps):
+    """Stop unless every listed message has the topic now, so that undoing this gives it back only where it was."""
     PatchMessage = apps.get_model('patch', 'PatchMessage')
     listed = PatchMessage.objects.filter(slug__in=REMOVED).prefetch_related('tags')
     found = {m.slug: m for m in listed}
@@ -255,12 +263,8 @@ def take_topic(apps, schema_editor):
     problems += [f'{s} does not have Server Infrastructure' for s, m in sorted(found.items())
                  if TOPIC not in {t.slug for t in m.tags.all()}]
     if problems:
-        # Every listed message must have the topic now, so that undoing this gives it back only where it was
         raise RuntimeError('This database differs from the one the list was made from; nothing was changed:\n  '
                            + '\n  '.join(problems))
-    with transaction.atomic():
-        for message in _removed(apps):
-            message.tags.remove(tag)
 
 
 def give_topic_back(apps, schema_editor):
