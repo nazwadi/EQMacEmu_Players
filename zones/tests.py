@@ -1135,3 +1135,26 @@ class ChangeModelTests(SimpleTestCase):
         release = GameDataRelease(release_date=datetime.date(2026, 11, 18), commit='15e39a3',
                                   loaded_at=datetime.datetime(2027, 1, 1, tzinfo=datetime.timezone.utc))
         self.assertEqual(release.label, 'TAKP release 2026-11-18, commit 15e39a3')
+
+
+class GuideImageAltTextTests(SimpleTestCase):
+    """zones migration 0012: real alt text for the guides' images, changing nothing but the alt values."""
+    migration = importlib.import_module('zones.migrations.0012_guide_image_alt_text')
+
+    def test_every_listed_image_exists_and_gets_words_not_a_file_name(self):
+        from django.contrib.staticfiles import finders
+        rows = list(self.migration.rows())
+        self.assertEqual(len(rows), 180)
+        for row in rows:
+            with self.subTest(src=row['src']):
+                self.assertTrue(finders.find(row['src'].removeprefix('/static/')))
+                self.assertEqual(row['old_alt'], row['src'].rsplit('/', 1)[-1])
+                self.assertNotRegex(row['new_alt'], r'\.(jpe?g|png|gif)$')
+        self.assertIn('Map of Befallen, 2 of 2', {row['new_alt'] for row in rows})
+
+    def test_the_guard_sees_only_alt_values_as_the_same(self):
+        before = '<p>Map</p><img src="/m.jpg" alt="m.jpg" style="border: 1px solid" />'
+        self.assertEqual(self.migration.without_alts(before),
+                         self.migration.without_alts(before.replace('alt="m.jpg"', 'alt="Map of Somewhere"')))
+        self.assertNotEqual(self.migration.without_alts(before),
+                            self.migration.without_alts(before.replace('<p>Map</p>', '<p>Maps</p>')))

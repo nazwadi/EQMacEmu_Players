@@ -237,3 +237,17 @@ a.zone-loc[aria-expanded="true"] { outline: 1px dotted var(--accent-color); outl
 .zone-reference a.zone-spawns { color: var(--text-secondary) !important; margin-left: 0.2rem; text-decoration: none; }
 .zone-reference a.zone-spawns:hover, .zone-reference a.zone-spawns:focus-visible,
 .zone-reference a.zone-spawns[aria-expanded="true"] { color: var(--accent-color) !important; }
+
+/* A picture in a guide section, with its caption: <figure><img alt="…"><figcaption>…</figcaption></figure>.
+   class="zone-figure-right" sets it beside the text on wide screens */
+.zone-guide-section figure { margin: 0 0 1rem; max-width: 100%; }
+.zone-guide-section figure img { max-width: 100%; height: auto; }
+.zone-guide-section figcaption { color: var(--text-secondary); font-size: 0.85rem; line-height: 1.4; margin-top: 0.35rem; }
+.zone-guide-section::after { content: ''; display: table; clear: both; }
+@media (min-width: 900px) {
+    .zone-guide-section figure.zone-figure-right { float: right; width: 20rem; margin: 0.25rem 0 1rem 1.5rem; }
+}
+@media print {
+    .zone-guide-section figure { break-inside: avoid; }
+    .zone-guide-section figure.zone-figure-right { width: 6cm; }
+}

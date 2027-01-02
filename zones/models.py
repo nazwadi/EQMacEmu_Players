@@ -122,7 +122,10 @@ class ZoneSection(models.Model):
         help_text='The section\'s address on the page (#anchor). Made from the heading when the section is first '
                   'saved, then kept as it is, so links to it keep working. Change it only if nothing links to it.')
     order = models.PositiveSmallIntegerField(default=0, help_text='Lower numbers come first under their heading.')
-    body = models.TextField(help_text='HTML, shown as written.')
+    body = models.TextField(help_text='HTML, shown as written. To add a picture, with a caption if wanted: <figure><img '
+                                      'src="…" alt="what it shows"><figcaption>Caption</figcaption></figure>. Add '
+                                      'class="zone-figure-right" to the figure to set it beside the text on wide '
+                                      'screens.')
     columns = models.BooleanField(
         default=False, verbose_name='Body is a row of columns',
         help_text='Tick for HTML laid out in Bootstrap columns (div class="col ..."), as the annotated maps are.')

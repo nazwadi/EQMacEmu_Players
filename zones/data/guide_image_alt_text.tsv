@@ -1,0 +1,185 @@
+# Alt text for the zone guides' images whose alt text was their file name. Each image was looked at on
+# 2027-01-02: every one is a map of its zone except Map_timorous_firepots1.jpg, described as what it shows.
+# Zone names come from TAKP's zone table; 'n of N' is the map's place among its section's maps. Read by
+# zones migration 0012, which changes only these alt values.
+guide	src	old_alt	new_alt
+airplane	/static/images/zone_maps/Map_airplane.jpg	Map_airplane.jpg	Map of Plane of Sky
+akanon	/static/images/zone_maps/Map_akanon.jpg	Map_akanon.jpg	Map of Ak'Anon
+arena	/static/images/zone_maps/Map_arena.jpg	Map_arena.jpg	Map of The Arena
+befallen	/static/images/zone_maps/Map_befallen.jpg	Map_befallen.jpg	Map of Befallen, 1 of 2
+befallen	/static/images/zone_maps/Map_befallen3.jpg	Map_befallen3.jpg	Map of Befallen, 2 of 2
+beholder	/static/images/zone_maps/Map_beholder.jpg	Map_beholder.jpg	Map of Gorge of King Xorbb
+blackburrow	/static/images/zone_maps/Map_blackburrow.jpg	Map_blackburrow.jpg	Map of Blackburrow, 1 of 3
+blackburrow	/static/images/zone_maps/Map_blackburrow2.jpg	Map_blackburrow2.jpg	Map of Blackburrow, 2 of 3
+blackburrow	/static/images/zone_maps/Map_blackburrow3.jpg	Map_blackburrow3.jpg	Map of Blackburrow, 3 of 3
+burningwood	/static/images/zone_maps/Map_burningwood.jpg	Map_burningwood.jpg	Map of The Burning Wood
+butcher	/static/images/zone_maps/Map_butcher.jpg	Map_butcher.jpg	Map of Butcherblock Mountains
+cabeast	/static/images/zone_maps/Map_cabeast.jpg	Map_cabeast.jpg	Map of Cabilis East
+cabwest	/static/images/zone_maps/Map_cabwest.jpg	Map_cabwest.jpg	Map of Cabilis West
+cauldron	/static/images/zone_maps/Map_cauldron.jpg	Map_cauldron.jpg	Map of Dagnor's Cauldron
+cazicthule	/static/images/zone_maps/Map_cazicthule.jpg	Map_cazicthule.jpg	Map of Accursed Temple of CazicThule, 1 of 4
+cazicthule	/static/images/zone_maps/Map_cazicthule2.jpg	Map_cazicthule2.jpg	Map of Accursed Temple of CazicThule, 2 of 4
+cazicthule	/static/images/zone_maps/Map_cazicthule3.jpg	Map_cazicthule3.jpg	Map of Accursed Temple of CazicThule, 3 of 4
+cazicthule	/static/images/zone_maps/Map_cazicthule4.jpg	Map_cazicthule4.jpg	Map of Accursed Temple of CazicThule, 4 of 4
+charasis	/static/images/zone_maps/Map_charasis.jpg	Map_charasis.jpg	Map of The Howling Stones, 1 of 2
+charasis	/static/images/zone_maps/Map_charasis2.jpg	Map_charasis2.jpg	Map of The Howling Stones, 2 of 2
+chardok	/static/images/zone_maps/Map_chardok.jpg	Map_chardok.jpg	Map of Chardok
+citymist	/static/images/zone_maps/Map_citymist.jpg	Map_citymist.jpg	Map of The City of Mist
+cobaltscar	/static/images/zone_maps/Map_cobalt_scar.jpg	Map_cobalt_scar.jpg	Map of Cobaltscar
+commons	/static/images/zone_maps/Map_commons.jpg	Map_commons.jpg	Map of West Commonlands
+crushbone	/static/images/zone_maps/Map_crushbone.jpg	Map_crushbone.jpg	Map of Crushbone
+crystal	/static/images/zone_maps/Map_crystal_caverns1.jpg	Map_crystal_caverns1.jpg	Map of Crystal Caverns, 1 of 3
+crystal	/static/images/zone_maps/Map_crystal_caverns2.jpg	Map_crystal_caverns2.jpg	Map of Crystal Caverns, 2 of 3
+crystal	/static/images/zone_maps/Map_crystal_caverns3.jpg	Map_crystal_caverns3.jpg	Map of Crystal Caverns, 3 of 3
+dalnir	/static/images/zone_maps/Map_dalnir.jpg	Map_dalnir.jpg	Map of The Crypt of Dalnir, 1 of 3
+dalnir	/static/images/zone_maps/Map_dalnir2.jpg	Map_dalnir2.jpg	Map of The Crypt of Dalnir, 2 of 3
+dalnir	/static/images/zone_maps/Map_dalnir3.jpg	Map_dalnir3.jpg	Map of The Crypt of Dalnir, 3 of 3
+dreadlands	/static/images/zone_maps/Map_dreadlands.jpg	Map_dreadlands.jpg	Map of The Dreadlands, 1 of 2
+dreadlands	/static/images/zone_maps/Map_dreadlands2.jpg	Map_dreadlands2.jpg	Map of The Dreadlands, 2 of 2
+droga	/static/images/zone_maps/Map_droga.jpg	Map_droga.jpg	Map of Mines of Droga, 1 of 2
+droga	/static/images/zone_maps/Map_templedrogainner.jpg	Map_templedrogainner.jpg	Map of Mines of Droga, 2 of 2
+eastkarana	/static/images/zone_maps/Map_eastkarana.jpg	Map_eastkarana.jpg	Map of Eastern Plains of Karana
+eastwastes	/static/images/zone_maps/Map_eastern_wastes.jpg	Map_eastern_wastes.jpg	Map of Eastern Wastes
+ecommons	/static/images/zone_maps/Map_ecommons.jpg	Map_ecommons.jpg	Map of East Commonlands
+emeraldjungle	/static/images/zone_maps/Map_emeraldjungle.jpg	Map_emeraldjungle.jpg	Map of The Emerald Jungle
+erudnext	/static/images/zone_maps/Map_erudnext.jpg	Map_erudnext.jpg	Map of Erudin, 1 of 2
+erudnext	/static/images/zone_maps/Map_erudnext2.jpg	Map_erudnext2.jpg	Map of Erudin, 2 of 2
+erudnint	/static/images/zone_maps/Map_erudnint.png	Map_erudnint.png	Map of Erudin Palace, 1 of 3
+erudnint	/static/images/zone_maps/Map_erudnint2.png	Map_erudnint2.png	Map of Erudin Palace, 2 of 3
+erudnint	/static/images/zone_maps/Map_erudnint3.png	Map_erudnint3.png	Map of Erudin Palace, 3 of 3
+erudsxing	/static/images/zone_maps/Map_erudsxing.jpg	Map_erudsxing.jpg	Map of Erud's Crossing, 1 of 2
+erudsxing	/static/images/zone_maps/Map_erudsxing2.jpg	Map_erudsxing2.jpg	Map of Erud's Crossing, 2 of 2
+everfrost	/static/images/zone_maps/Map_everfrost.jpg	Map_everfrost.jpg	Map of Everfrost Peaks, 1 of 2
+everfrost	/static/images/zone_maps/Map_everfrost2.jpg	Map_everfrost2.jpg	Map of Everfrost Peaks, 2 of 2
+fearplane	/static/images/zone_maps/Map_fearplane.jpg	Map_fearplane.jpg	Map of Plane of Fear, 1 of 3
+fearplane	/static/images/zone_maps/Map_fearplane_golems.png	Map_fearplane_golems.png	Map of Plane of Fear, 2 of 3
+fearplane	/static/images/zone_maps/Map_fearplane_torridprogreen.jpg	Map_fearplane_torridprogreen.jpg	Map of Plane of Fear, 3 of 3
+feerrott	/static/images/zone_maps/Map_feerrott.jpg	Map_feerrott.jpg	Map of The Feerrott, 1 of 2
+feerrott	/static/images/zone_maps/Map_feerrott_spectre_caves.jpg	Map_feerrott_spectre_caves.jpg	Map of The Feerrott, 2 of 2
+felwithea	/static/images/zone_maps/Map_felwithea.jpg	Map_felwithea.jpg	Map of Northern Felwithe
+felwitheb	/static/images/zone_maps/Map_felwitheb.jpg	Map_felwitheb.jpg	Map of Southern Felwithe
+fieldofbone	/static/images/zone_maps/Map_fieldofbone.jpg	Map_fieldofbone.jpg	Map of Field of Bone, 1 of 2
+fieldofbone	/static/images/zone_maps/Map_fieldofbone2.jpg	Map_fieldofbone2.jpg	Map of Field of Bone, 2 of 2
+firiona	/static/images/zone_maps/Map_firiona.jpg	Map_firiona.jpg	Map of Firiona Vie, 1 of 2
+firiona	/static/images/zone_maps/Map_firiona2.jpg	Map_firiona2.jpg	Map of Firiona Vie, 2 of 2
+freporte	/static/images/zone_maps/Map_freporte.jpg	Map_freporte.jpg	Map of East Freeport, 1 of 2
+freporte	/static/images/zone_maps/Map_freporte_tunnels.jpg	Map_freporte_tunnels.jpg	Map of East Freeport, 2 of 2
+freportn	/static/images/zone_maps/Map_freportn.jpg	Map_freportn.jpg	Map of North Freeport
+freportw	/static/images/zone_maps/Map_freportw.jpg	Map_freportw.jpg	Map of West Freeport, 1 of 2
+freportw	/static/images/zone_maps/Map_freportw_tunnels.jpg	Map_freportw_tunnels.jpg	Map of West Freeport, 2 of 2
+frontiermtns	/static/images/zone_maps/Map_frontiermtns.jpg	Map_frontiermtns.jpg	Map of Frontier Mountains
+frozenshadow	/static/images/zone_maps/Map_tower_of_frozen_shadow_1.jpg	Map_tower_of_frozen_shadow_1.jpg	Map of Tower of Frozen Shadow, 1 of 2
+frozenshadow	/static/images/zone_maps/Map_tower_of_frozen_shadow_2.jpg	Map_tower_of_frozen_shadow_2.jpg	Map of Tower of Frozen Shadow, 2 of 2
+gfaydark	/static/images/zone_maps/Map_gfaydark.jpg	Map_gfaydark.jpg	Map of Greater Faydark, 1 of 2
+gfaydark	/static/images/zone_maps/Map_kelethin.jpg	Map_kelethin.jpg	Map of Greater Faydark, 2 of 2
+greatdivide	/static/images/zone_maps/Map_great_divide.jpg	Map_great_divide.jpg	Map of The Great Divide
+grobb	/static/images/zone_maps/Map_grobb.jpg	Map_grobb.jpg	Map of Grobb
+growthplane	/static/images/zone_maps/Map_plane_of_growth.jpg	Map_plane_of_growth.jpg	Map of Plane of Growth
+gukbottom	/static/images/zone_maps/Map_gukbottom.jpg	Map_gukbottom.jpg	Map of Ruins of Old Guk, 1 of 2
+gukbottom	/static/images/zone_maps/Map_gukbottom1.jpg	Map_gukbottom1.jpg	Map of Ruins of Old Guk, 2 of 2
+guktop	/static/images/zone_maps/Map_guktop.jpg	Map_guktop.jpg	Map of Guk, 1 of 2
+guktop	/static/images/zone_maps/Map_guktop1.jpg	Map_guktop1.jpg	Map of Guk, 2 of 2
+halas	/static/images/zone_maps/Map_halas.jpg	Map_halas.jpg	Map of Halas
+hateplane	/static/images/zone_maps/Map_hateplane.jpg	Map_hateplane.jpg	Map of Plane of Hate
+highkeep	/static/images/zone_maps/Map_highkeep.png	Map_highkeep.png	Map of High Keep, 1 of 5
+highkeep	/static/images/zone_maps/Map_highkeep2.png	Map_highkeep2.png	Map of High Keep, 2 of 5
+highkeep	/static/images/zone_maps/Map_highkeep3.png	Map_highkeep3.png	Map of High Keep, 3 of 5
+highkeep	/static/images/zone_maps/Map_highkeep4.png	Map_highkeep4.png	Map of High Keep, 4 of 5
+highkeep	/static/images/zone_maps/Map_highkeep5.png	Map_highkeep5.png	Map of High Keep, 5 of 5
+highpass	/static/images/zone_maps/Map_highpass.jpg	Map_highpass.jpg	Map of Highpass Hold, 1 of 2
+highpass	/static/images/zone_maps/Map_Highpass_Hold_Loc_Accurate.jpg	Map_Highpass_Hold_Loc_Accurate.jpg	Map of Highpass Hold, 2 of 2
+hole	/static/images/zone_maps/Map_hole.jpg	Map_hole.jpg	Map of The Hole
+iceclad	/static/images/zone_maps/Map_Iceclad.jpg	Map_Iceclad.jpg	Map of Iceclad Ocean
+innothule	/static/images/zone_maps/Map_innothule.jpg	Map_innothule.jpg	Map of Innothule Swamp
+kael	/static/images/zone_maps/Map_kael_drakkal.jpg	Map_kael_drakkal.jpg	Map of Kael Drakkel
+kaesora	/static/images/zone_maps/Map_kaesora.jpg	Map_kaesora.jpg	Map of Kaesora, 1 of 2
+kaesora	/static/images/zone_maps/Map_kaesora2.jpg	Map_kaesora2.jpg	Map of Kaesora, 2 of 2
+kaladima	/static/images/zone_maps/Map_kaladima.jpg	Map_kaladima.jpg	Map of South Kaladim
+kaladimb	/static/images/zone_maps/Map_kaladimb.jpg	Map_kaladimb.jpg	Map of North Kaladim
+karnor	/static/images/zone_maps/Map_karnor1.jpg	Map_karnor1.jpg	Map of Karnor's Castle, 1 of 2
+karnor	/static/images/zone_maps/Map_karnor2.jpg	Map_karnor2.jpg	Map of Karnor's Castle, 2 of 2
+kedge	/static/images/zone_maps/Map_kedge.jpg	Map_kedge.jpg	Map of Kedge Keep, 1 of 2
+kedge	/static/images/zone_maps/Map_kedge_3d.gif	Map_kedge_3d.gif	Map of Kedge Keep, 2 of 2
+kerraridge	/static/images/zone_maps/Map_kerraridge.jpg	Map_kerraridge.jpg	Map of Kerra Isle
+kithicor	/static/images/zone_maps/Map_kithicor.jpg	Map_kithicor.jpg	Map of Kithicor Forest
+kurn	/static/images/zone_maps/Map_kurn.jpg	Map_kurn.jpg	Map of Kurn's Tower, 1 of 2
+kurn	/static/images/zone_maps/Map_kurn2.jpg	Map_kurn2.jpg	Map of Kurn's Tower, 2 of 2
+lakeofillomen	/static/images/zone_maps/Map_lakeofillomen.jpg	Map_lakeofillomen.jpg	Map of Lake of Ill Omen, 1 of 3
+lakeofillomen	/static/images/zone_maps/Map_loio_sarnakfortress.jpg	Map_loio_sarnakfortress.jpg	Map of Lake of Ill Omen, 2 of 3
+lakeofillomen	/static/images/zone_maps/Map_loio_gobtunnels.jpg	Map_loio_gobtunnels.jpg	Map of Lake of Ill Omen, 3 of 3
+lakerathe	/static/images/zone_maps/Map_lakerathe.jpg	Map_lakerathe.jpg	Map of Lake Rathetear
+lavastorm	/static/images/zone_maps/Map_lavastorm.jpg	Map_lavastorm.jpg	Map of Lavastorm Mountains
+lfaydark	/static/images/zone_maps/Map_lfaydark.jpg	Map_lfaydark.jpg	Map of Lesser Faydark
+mischiefplane	/static/images/zone_maps/Map_plane_of_mischief.png	Map_plane_of_mischief.png	Map of Plane of Mischief, 1 of 2
+mischiefplane	/static/images/zone_maps/Map_plane_of_mischief_indoor.gif	Map_plane_of_mischief_indoor.gif	Map of Plane of Mischief, 2 of 2
+mistmoore	/static/images/zone_maps/Map_mistmoore.jpg	Map_mistmoore.jpg	Map of Castle of Mistmoore
+misty	/static/images/zone_maps/Map_misty.jpg	Map_misty.jpg	Map of Misty Thicket
+najena	/static/images/zone_maps/Map_najena.jpg	Map_najena.jpg	Map of Najena
+necropolis	/static/images/zone_maps/Map_dragon_necropolis1.jpg	Map_dragon_necropolis1.jpg	Map of Dragon Necropolis
+nektulos	/static/images/zone_maps/Map_nektulos.jpg	Map_nektulos.jpg	Map of Nektulos Forest
+neriaka	/static/images/zone_maps/Map_neriaka.jpg	Map_neriaka.jpg	Map of Neriak - Foreign Quarter
+neriakb	/static/images/zone_maps/Map_neriakb.jpg	Map_neriakb.jpg	Map of Neriak - Commons
+neriakc	/static/images/zone_maps/Map_neriakc.jpg	Map_neriakc.jpg	Map of Neriak - 3rd Gate
+northkarana	/static/images/zone_maps/Map_northkarana.jpg	Map_northkarana.jpg	Map of Northern Plains of Karana
+nro	/static/images/zone_maps/Map_nro.jpg	Map_nro.jpg	Map of Northern Desert of Ro
+nurga	/static/images/zone_maps/Map_nurga.jpg	Map_nurga.jpg	Map of Mines of Nurga, 1 of 2
+nurga	/static/images/zone_maps/Map_nurga2.jpg	Map_nurga2.jpg	Map of Mines of Nurga, 2 of 2
+oasis	/static/images/zone_maps/Map_oasis.jpg	Map_oasis.jpg	Map of Oasis of Marr
+oggok	/static/images/zone_maps/Map_oggok.jpg	Map_oggok.jpg	Map of Oggok
+oot	/static/images/zone_maps/Map_oot.jpg	Map_oot.jpg	Map of Ocean of Tears
+overthere	/static/images/zone_maps/Map_overthere.jpg	Map_overthere.jpg	Map of The Overthere, 1 of 2
+overthere	/static/images/zone_maps/Map_overthere2.jpeg	Map_overthere2.jpeg	Map of The Overthere, 2 of 2
+paineel	/static/images/zone_maps/Map_paineel.jpg	Map_paineel.jpg	Map of Paineel, 1 of 2
+paineel	/static/images/zone_maps/Map_paineel2.jpg	Map_paineel2.jpg	Map of Paineel, 2 of 2
+paw	/static/images/zone_maps/Map_paw.png	Map_paw.png	Map of Lair of the Splitpaw
+permafrost	/static/images/zone_maps/Map_permafrost.jpg	Map_permafrost.jpg	Map of Permafrost Caverns
+qcat	/static/images/zone_maps/Map_qcat.jpg	Map_qcat.jpg	Map of Qeynos Aqueduct System
+qey2hh1	/static/images/zone_maps/Map_qey2hh1.jpg	Map_qey2hh1.jpg	Map of Western Plains of Karana
+qeynos	/static/images/zone_maps/Map_qeynos.jpg	Map_qeynos.jpg	Map of South Qeynos
+qeynos2	/static/images/zone_maps/Map_qeynos2.jpg	Map_qeynos2.jpg	Map of North Qeynos
+qeytoqrg	/static/images/zone_maps/Map_qeytoqrg.jpg	Map_qeytoqrg.jpg	Map of Qeynos Hills
+qrg	/static/images/zone_maps/Map_qrg.jpg	Map_qrg.jpg	Map of Surefall Glade
+rathemtn	/static/images/zone_maps/Map_rathemtn.jpg	Map_rathemtn.jpg	Map of Rathe Mountains
+rivervale	/static/images/zone_maps/Map_rivervale.jpg	Map_rivervale.jpg	Map of Rivervale
+runnyeye	/static/images/zone_maps/Map_runnyeye.jpg	Map_runnyeye.jpg	Map of Liberated Citadel of Runnyeye, 1 of 4
+runnyeye	/static/images/zone_maps/Map_runnyeye2.jpg	Map_runnyeye2.jpg	Map of Liberated Citadel of Runnyeye, 2 of 4
+runnyeye	/static/images/zone_maps/Map_runnyeye3.jpg	Map_runnyeye3.jpg	Map of Liberated Citadel of Runnyeye, 3 of 4
+runnyeye	/static/images/zone_maps/Map_runnyeye4.jpg	Map_runnyeye4.jpg	Map of Liberated Citadel of Runnyeye, 4 of 4
+sebilis	/static/images/zone_maps/Map_sebilis.jpg	Map_sebilis.jpg	Map of Ruins of Sebilis, 1 of 2
+sebilis	/static/images/zone_maps/Map_sebilis2.jpg	Map_sebilis2.jpg	Map of Ruins of Sebilis, 2 of 2
+sirens	/static/images/zone_maps/Map_sirens_grotto.jpg	Map_sirens_grotto.jpg	Map of Siren's Grotto, 1 of 4
+sirens	/static/images/zone_maps/Map_Sirens_grotto_a_fixed.png	Map_Sirens_grotto_a_fixed.png	Map of Siren's Grotto, 2 of 4
+sirens	/static/images/zone_maps/Map_Sirens_grotto_b_fixed.png	Map_Sirens_grotto_b_fixed.png	Map of Siren's Grotto, 3 of 4
+sirens	/static/images/zone_maps/Map_Sirens_grotto_c_fixed.png	Map_Sirens_grotto_c_fixed.png	Map of Siren's Grotto, 4 of 4
+skyfire	/static/images/zone_maps/Map_skyfire.jpg	Map_skyfire.jpg	Map of Skyfire Mountains
+skyshrine	/static/images/zone_maps/Map_Skyshrine_City.jpg	Map_Skyshrine_City.jpg	Map of Skyshrine
+sleeper	/static/images/zone_maps/Map_sleepers_tomb.jpg	Map_sleepers_tomb.jpg	Map of Sleeper's Tomb
+soldunga	/static/images/zone_maps/Map_soldunga.jpg	Map_soldunga.jpg	Map of Solusek's Eye
+soldungb	/static/images/zone_maps/Map_soldungb.jpg	Map_soldungb.jpg	Map of Nagafen's Lair
+soltemple	/static/images/zone_maps/Map_soltemple.jpg	Map_soltemple.jpg	Map of Temple of Solusek Ro, 1 of 2
+soltemple	/static/images/zone_maps/Map_soltemple2.jpg	Map_soltemple2.jpg	Map of Temple of Solusek Ro, 2 of 2
+southkarana	/static/images/zone_maps/Map_southkarana.jpg	Map_southkarana.jpg	Map of Southern Plains of Karana
+sro	/static/images/zone_maps/Map_sro.jpg	Map_sro.jpg	Map of Southern Desert of Ro
+steamfont	/static/images/zone_maps/Map_steamfont.jpg	Map_steamfont.jpg	Map of Steamfont Mountains, 1 of 2
+steamfont	/static/images/zone_maps/Map_steamfont2.jpg	Map_steamfont2.jpg	Map of Steamfont Mountains, 2 of 2
+stonebrunt	/static/images/zone_maps/Map_stonebrunt.jpg	Map_stonebrunt.jpg	Map of Stonebrunt Mountains
+swampofnohope	/static/images/zone_maps/Map_swampofnohope.jpg	Map_swampofnohope.jpg	Map of Swamp of No Hope
+templeveeshan	/static/images/zone_maps/Map_tov.png	Map_tov.png	Map of Temple of Veeshan, 1 of 3
+templeveeshan	/static/images/zone_maps/Map_temple_veeshan_takp.jpg	Map_temple_veeshan_takp.jpg	Map of Temple of Veeshan, 2 of 3
+templeveeshan	/static/images/zone_maps/Map_temple_of_veeshan_HoT.gif	Map_temple_of_veeshan_HoT.gif	Map of Temple of Veeshan, 3 of 3
+thurgadina	/static/images/zone_maps/Map_thurgadin.jpg	Map_thurgadin.jpg	Map of The City of Thurgadin, 1 of 2
+thurgadina	/static/images/zone_maps/Map_thurgadin_mines.jpg	Map_thurgadin_mines.jpg	Map of The City of Thurgadin, 2 of 2
+thurgadinb	/static/images/zone_maps/Map_icewell_keep.jpg	Map_icewell_keep.jpg	Map of Icewell Keep
+timorous	/static/images/zone_maps/Map_timorous.jpg	Map_timorous.jpg	Map of Timorous Deep
+timorous	/static/images/zone_maps/Map_timorous_firepots1.jpg	Map_timorous_firepots1.jpg	Pictures of the city firepots, each labelled with its city (Grobb, Oggok, Erudin, Neriak, Greater Faydark, North Felwithe, Halas, East Freeport, West Cabilis, South Kaladim, Ak'Anon and Rivervale), around a compass
+tox	/static/images/zone_maps/Map_tox.jpg	Map_tox.jpg	Map of Toxxulia Forest
+trakanon	/static/images/zone_maps/Map_trakanon.jpg	Map_trakanon.jpg	Map of Trakanon's Teeth
+unrest	/static/images/zone_maps/Map_unrest.jpg	Map_unrest.jpg	Map of The Estate of Unrest, 1 of 2
+unrest	/static/images/zone_maps/Map_unrest2.jpg	Map_unrest2.jpg	Map of The Estate of Unrest, 2 of 2
+veeshan	/static/images/zone_maps/Map_veeshan.jpg	Map_veeshan.jpg	Map of Veeshan's Peak
+velketor	/static/images/zone_maps/Map_velketors_labyrinth.jpg	Map_velketors_labyrinth.jpg	Map of Velketor's Labyrinth
+wakening	/static/images/zone_maps/Map_wakening_lands.jpg	Map_wakening_lands.jpg	Map of The Wakening Land
+warrens	/static/images/zone_maps/Map_warrens.jpg	Map_warrens.jpg	Map of The Warrens
+warslikswood	/static/images/zone_maps/Map_warslikswood.jpg	Map_warslikswood.jpg	Map of Warsliks Woods, 1 of 2
+warslikswood	/static/images/zone_maps/Map_warwoodstunels.jpg	Map_warwoodstunels.jpg	Map of Warsliks Woods, 2 of 2
+westwastes	/static/images/zone_maps/Map_western_wastes.jpg	Map_western_wastes.jpg	Map of Western Wastes
