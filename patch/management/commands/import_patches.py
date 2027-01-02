@@ -434,7 +434,6 @@ class Command(BaseCommand):
                 title=title,
                 header=message.header,
                 slug=date_slug(day, number),
-                body_markdown=message.body,
                 body_plaintext=message.body,
                 patch_date=message.patch_date,
                 patch_number_this_date=number,

@@ -149,12 +149,14 @@ HISTORY_INLINES = [QuestPatchHistoryInline, NPCPatchHistoryInline, ItemPatchHist
 
 
 class PatchMessageAdmin(admin.ModelAdmin):
-    list_display = ("title", "patch_date", "patch_type", "expansion", "markdown_edited", "short_description")
-    list_filter = (CollectionFilter, "patch_type", "expansion", "markdown_edited", "date_basis", CreditedSourceFilter,
+    list_display = ("title", "patch_date", "patch_type", "expansion", "short_description")
+    list_filter = (CollectionFilter, "patch_type", "expansion", "date_basis", CreditedSourceFilter,
                    "patch_year", "tags")
     search_fields = ["title", "slug", "body_plaintext"]
     raw_id_fields = ("variant_of",)
-    readonly_fields = ("markdown_edited", "created_at", "updated_at", "text_corrected_at")
+    readonly_fields = ("created_at", "updated_at", "text_corrected_at")
+    # body_markdown and markdown_edited are a retired copy of the text the site never shows: not edited here
+    exclude = ("body_markdown", "markdown_edited")
     filter_horizontal = ("tags",)
     inlines = [PatchSourceInline, PatchLineNoteInline, PatchReferenceInline, PatchDateClaimInline,
                PatchSlugRedirectInline, *HISTORY_INLINES]
@@ -177,8 +179,6 @@ class PatchMessageAdmin(admin.ModelAdmin):
         return form
 
     def save_model(self, request, obj, form, change):
-        if 'body_markdown' in form.changed_data:
-            obj.markdown_edited = True
         if not obj.slug:
             obj.slug, obj.patch_number_this_date = next_date_slug(patch_day(obj.patch_date))
         old_slug = form.initial.get('slug') if change else None

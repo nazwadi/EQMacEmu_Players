@@ -52,7 +52,7 @@ COLLECTION_RULE = ('A change notice is an official statement that a change to th
                    'letter) that doesn\'t itself state a change.')
 
 # A message's text: a change to any of these on a saved message records the time in text_corrected_at.
-# body_markdown, a copy the site doesn't show, isn't the text
+# body_markdown, a retired copy the site doesn't show, edit or export, isn't the text
 TEXT_FIELDS = ('header', 'body_plaintext')
 
 

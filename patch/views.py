@@ -705,7 +705,6 @@ def export_json(request):
                 'expansion': pm.expansion,
                 'tags': [t.slug for t in pm.tags.all()],
                 'body_plaintext': pm.body_plaintext or '',
-                'body_markdown': pm.body_markdown or '',
                 'source_notes': pm.source_notes or '',
                 'source_name': pm.credited_source.name if pm.credited_source else '',
                 'source_url': pm.credited_source.url if pm.credited_source else '',
