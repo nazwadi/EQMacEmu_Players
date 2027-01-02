@@ -1,6 +1,6 @@
 """
 The zone reference page: zones.reference (the game data, its eras and its cache), zones.zem (TAKP's ZEMs), the zone
-guide (models, the ZonePage copy and its checks), zones.exports and zones.views. The tests run without a database:
+guide (models, the copy of the old ZonePage table), zones.exports and zones.views. The tests run without a database:
 the game data comes from a fake cursor and the site records are stubbed (the dev database user can't create test
 databases).
 """
@@ -20,7 +20,7 @@ from django.core.management import call_command
 from django.test import SimpleTestCase, override_settings
 
 from zones import exports, reference, zem
-from zones.management.commands import zone_guide_check, zone_guide_headings
+from zones.management.commands import zone_guide_headings
 from zones.models import GUIDE_PLACEMENTS, ZoneExperienceModifier, ZoneFact, ZoneSection, is_placeholder
 
 LOCMEM = {'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache', 'LOCATION': 'zones-tests'}}
@@ -458,21 +458,6 @@ class GuideTests(SimpleTestCase):
             self.assertIn(old, {'maps', 'information', 'hunting'})
         self.assertEqual([p for p, _ in P99.PLACEMENTS_AFTER], [p for p, _ in GUIDE_PLACEMENTS])
 
-    def test_check_compares_checksums(self):
-        rows = COPY.guide_rows(self.PAGE)
-        copies = {v['migrated_from']: [('sebilis', v.get('body', v.get('value')))] for _, v in rows}
-        page = dict(self.PAGE)
-        checked, problems = zone_guide_check.compare([page], copies)
-        self.assertEqual((checked, problems), (6, []))
-        copies['zonepage:90:description'] = [('sebilis', '<p>Old\nstones — é</p>')]  # a changed line ending
-        _, problems = zone_guide_check.compare([page], copies)
-        self.assertEqual(len(problems), 1)
-        self.assertIn('sha256', problems[0])
-        del copies['zonepage:90:map']
-        copies['zonepage:90:travel_to_from'] = [('sebilis', 'x')]
-        _, problems = zone_guide_check.compare([page], copies)
-        self.assertEqual(len(problems), 3)
-
     def test_placeholders_do_not_show(self):
         for text in (None, '', '  ', 'None', ' None\n'):
             self.assertTrue(is_placeholder(text), repr(text))
@@ -738,7 +723,7 @@ class ViewTests(SimpleTestCase):
                        'flag-OldPlane_Hate_Sky'):
             self.assertIn(f'id="{anchor}"', html)
         self.assertIn('<a class="zone-loc" href="?loc=-21,10,3#map" data-loc="-21,10,3">-21, 10, 3</a>', html)
-        self.assertIn('href="?npc=90101#map" class="zone-spawns" data-npc="90101"', html)
+        # an NPC's spawn points can still be marked by address (?npc=), though the NPC table no longer has a column
         self.assertIn('data-box="20,-10,20,10"', html)  # a ground spawn's area
         self.assertIn('href="/zones/view/nextdoor?loc=6,5,7#map"', html)  # arrival point, on the next zone's map
         self.assertIn('data-npcs="90104 90105 90106"', html)
@@ -979,7 +964,10 @@ class ViewTests(SimpleTestCase):
     def test_tables_are_enhanced_not_replaced(self):
         html = self.get()
         self.assertIn('data-filter="NPCs"', html)
-        self.assertIn('data-sort-type="num">HP</th>', html.replace('class="num" ', ''))
+        self.assertIn('<th scope="col" data-sort-type="num">Level</th>', html)
+        self.assertIn('data-sort-type="num">HP</th>', html)
+        for column in ('>Race</th>', '>Gender</th>', 'Magic resist', 'Poison resist', '>Spawns</abbr>'):
+            self.assertNotIn(column, html)  # detail left to each NPC's page and the downloads
         self.assertIn('js/zone-reference', html)
         self.assertIn('css/zone-reference', html)
 
@@ -998,6 +986,20 @@ class ViewTests(SimpleTestCase):
         text = response.content.decode()
         first, rest = text.split('\r\n', 1)
         return first, list(csv.DictReader(io.StringIO(rest)))
+
+    def test_each_table_has_csv_and_json(self):
+        html = self.get()
+        import re
+        csv_links = set(re.findall(r'href="/zones/view/testzone/([a-z-]+)\.csv" download>Download CSV</a>', html))
+        json_links = set(re.findall(r'href="/zones/view/testzone/([a-z-]+)\.json" download>Download JSON</a>', html))
+        self.assertTrue(csv_links)
+        self.assertEqual(csv_links, json_links)  # every table offers both, the same way
+        self.assertEqual(html.count('href="/zones/view/testzone.json" download>Download JSON</a>'), 1)
+        _, rows = self.read_csv('npcs')
+        payload = self.client.get('/zones/view/testzone/npcs.json').json()
+        self.assertEqual(payload['source']['table'], 'NPCs')
+        self.assertEqual([str(r['npc_id']) for r in payload['rows']], [r['npc_id'] for r in rows])
+        self.assertEqual(self.client.get('/zones/view/testzone/nothing.json').status_code, 404)
 
     def test_csv_tables_keep_ids_and_raw_eras(self):
         comment, rows = self.read_csv('spawn-points')

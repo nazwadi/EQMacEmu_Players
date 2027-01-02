@@ -10,27 +10,6 @@ PATCH_HISTORY_ROLE_CHOICES = [
 ]
 
 
-class ZonePage(models.Model):
-    """
-    The zone guide's text as it was first kept: eight fixed fields per zone. Its rows were copied byte for byte into
-    ZoneGuide, ZoneSection and ZoneFact (migration 0006_copy_zone_pages, checked by `manage.py zone_guide_check`);
-    the pages read those now. This table is kept, read-only in the admin, until the owner decides to drop it.
-    """
-    def __str__(self):
-        return str(self.id)
-
-    id = models.AutoField(primary_key=True)
-    short_name = models.CharField(max_length=32, null=True, blank=True, default=None)
-    level_of_monsters = models.TextField(null=True, blank=True, default=None)
-    types_of_monsters = models.TextField(null=True, blank=True, default=None)
-    description = models.TextField(blank=True)
-    map = models.TextField(blank=True)
-    dangers = models.TextField(blank=True)
-    benefits = models.TextField(blank=True)
-    travel_to_from = models.TextField(blank=True)
-    history_lore = models.TextField(blank=True)
-
-
 class ZonePatchHistory(models.Model):
     """
     Links a zone (by short_name) to a patch message that changed it.

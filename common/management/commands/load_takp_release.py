@@ -64,7 +64,6 @@ SITE_LINKS = [
     ('Quest spell rewards', 'quests.SpellReward', 'spell_id', 'spells_new', 'id'),
     ('Spell expansions', 'spells.SpellExpansion', 'id', 'spells_new', 'id'),
     ('Spell patch history', 'spells.SpellPatchHistory', 'spell_id', 'spells_new', 'id'),
-    ('Zone pages', 'zones.ZonePage', 'short_name', 'zone', 'short_name'),
     ('Zone patch history', 'zones.ZonePatchHistory', 'zone_short_name', 'zone', 'short_name'),
     ('Zone guides', 'zones.ZoneGuide', 'short_name', 'zone', 'short_name'),
     ('Zone experience modifiers', 'zones.ZoneExperienceModifier', 'zone_short_name', 'zone', 'short_name'),

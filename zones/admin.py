@@ -1,24 +1,8 @@
 from django.contrib import admin
 from django.utils.html import format_html
 
-from .models import (GameDataRelease, ZoneChange, ZoneCitation, ZoneExperienceModifier, ZoneFact, ZoneGuide, ZonePage, ZonePatchHistory,
+from .models import (GameDataRelease, ZoneChange, ZoneCitation, ZoneExperienceModifier, ZoneFact, ZoneGuide, ZonePatchHistory,
                      ZoneSection)
-
-
-@admin.register(ZonePage)
-class ZonePageAdmin(admin.ModelAdmin):
-    """The zone guide's old fixed fields, kept read-only: the pages read ZoneGuide (copied byte for byte)."""
-    search_fields = ["id", "short_name"]
-    list_display = ["short_name"]
-
-    def has_add_permission(self, request):
-        return False
-
-    def has_change_permission(self, request, obj=None):
-        return False
-
-    def has_delete_permission(self, request, obj=None):
-        return False
 
 
 # Facts each guide is offered, in this order: a suggested one the guide lacks appears as an empty row to fill in

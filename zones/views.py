@@ -347,6 +347,8 @@ def view_zone(request, short_name):
     wiki_url = settings.WIKI_ZONE_URL.format(short_name=short_name) if settings.WIKI_ZONE_URL else ''
     downloads = OrderedDict((name.replace('-', '_'), reverse('zones:table', args=[short_name, name]))
                             for name in exports.TABLES)
+    downloads_json = OrderedDict((name.replace('-', '_'), reverse('zones:table_json', args=[short_name, name]))
+                                 for name in exports.TABLES)
 
     return render(request=request,
                   template_name="zones/view_zone.html",
@@ -369,6 +371,7 @@ def view_zone(request, short_name):
                            "page_url": page_url(short_name),
                            "json_url": reverse('zones:json', args=[short_name]),
                            "downloads": downloads,
+                           "downloads_json": downloads_json,
                            # an Era column only where a row has eras or content flags of its own
                            "era_column": {key: any(row['era']['own'] for row in shown[key])
                                           for key in ('npcs', 'spawn_points', 'exits', 'ground_spawns')},
@@ -446,6 +449,21 @@ def zone_table(request, short_name, table):
         writer = csv.DictWriter(response, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
+    return response
+
+
+def zone_table_json(request, short_name, table):
+    """/zones/view/<short_name>/<table>.json: one of the page's tables as JSON, the same rows as its CSV."""
+    if table not in exports.TABLES:
+        raise Http404(f'A zone page has no table {table!r}.')
+    data, moved = _zone_or_redirect(request, short_name, 'zones:table_json', table=table)
+    if moved:
+        return moved
+    short_name = data['short_name']
+    source = _source(data, short_name)
+    payload = {'source': dict(source, table=exports.TABLES[table][0]), 'rows': _table_rows(request, data, table)}
+    response = JsonResponse(payload, encoder=DjangoJSONEncoder, json_dumps_params={'ensure_ascii': False})
+    response['Link'] = f'<{source["page"]}>; rel="canonical"'
     return response
 
 

@@ -130,7 +130,7 @@ points; rows are #npc-<id>, #spawn-<spawn2 id>, #item-<id>, #ground-<id>, #merch
             <ul class="zone-labels">
                 {% for l in ref.map_labels %}<li>{{ l.label }} <a class="zone-loc" href="?loc={{ l.y }},{{ l.x }},{{ l.z }}#map" data-loc="{{ l.y }},{{ l.x }},{{ l.z }}" data-label="{{ l.label }}">{{ l.y }}, {{ l.x }}, {{ l.z }}</a></li>{% endfor %}
             </ul>
-            <p class="zone-source">From the map files. <a href="{{ downloads.map_labels }}" download>Download CSV</a></p>
+            <p class="zone-source">From the map files. <a href="{{ downloads.map_labels }}" download>Download CSV</a> · <a href="{{ downloads_json.map_labels }}" download>Download JSON</a></p>
         {% endif %}
     </section>
 
@@ -165,7 +165,7 @@ points; rows are #npc-<id>, #spawn-<spawn2 id>, #item-<id>, #ground-<id>, #merch
             {% endif %}
             {% if ref.exits %}
                 <table class="table table-sm zone-table" id="zone-lines" data-filter="zone lines">
-                    <caption>Zone lines ({{ ref.exits|length }}). "Near" is where the line is, when known; "arrive at" is where it leads, a dash keeping your own coordinate. <a href="{{ downloads.zone_lines }}" download>Download CSV</a></caption>
+                    <caption>Zone lines ({{ ref.exits|length }}). "Near" is where the line is, when known; "arrive at" is where it leads, a dash keeping your own coordinate. <a href="{{ downloads.zone_lines }}" download>Download CSV</a> · <a href="{{ downloads_json.zone_lines }}" download>Download JSON</a></caption>
                     <thead><tr><th scope="col">Leads to</th><th scope="col">Near (y, x)</th><th scope="col">Arrive at (y, x, z)</th>{% if era_column.exits %}<th scope="col">Era</th>{% endif %}</tr></thead>
                     <tbody>
                     {% for e in ref.exits %}
@@ -186,6 +186,7 @@ points; rows are #npc-<id>, #spawn-<spawn2 id>, #item-<id>, #ground-<id>, #merch
     {% if 'whats-in-this-zone' in shows %}
     <section id="whats-in-this-zone" class="zone-section" aria-labelledby="whats-in-this-zone-title">
         {% include 'zones/includes/section_heading.html' with anchor='whats-in-this-zone' title="What's in this zone?" %}
+        <p class="zone-source">Every table below in one file: <a href="{{ json_url }}" download>Download JSON</a></p>
         {# Each part is a tab (static/js/zone-reference.js); without JavaScript and on paper, one after another #}
         <div class="zone-tabs" data-tabs-label="What's in this zone?">
     {# The game data below depends on nothing but ref (and whether helper NPCs show), so its HTML is cached with it (zones.reference) #}
@@ -195,15 +196,11 @@ points; rows are #npc-<id>, #spawn-<spawn2 id>, #item-<id>, #ground-<id>, #merch
             <h3 id="npcs-title" class="zone-panel-title">NPCs</h3>
             <p class="zone-source">{{ ref.npcs|length }} NPC{{ ref.npcs|length|pluralize }}{% if all_ref.helper_npcs %}
                     · {% if show_helpers %}including {{ all_ref.helper_npcs }} invisible helper{{ all_ref.helper_npcs|pluralize }} <a href="{{ request.path }}#npcs">Hide</a>{% else %}<span title="Invisible NPCs the game uses behind the scenes; players never see them">{{ all_ref.helper_npcs }} invisible helper{{ all_ref.helper_npcs|pluralize }} hidden</span> <a href="?helpers=1#npcs">Show</a>{% endif %}{% endif %}
-                · <a href="{{ downloads.npcs }}" download>Download CSV</a> · <a href="{{ json_url }}" download title="Everything on this page">Download JSON</a></p>
-            <table class="table table-sm table-striped zone-table zone-table-numeric" data-filter="NPCs">
+                · <a href="{{ downloads.npcs }}" download>Download CSV</a> · <a href="{{ downloads_json.npcs }}" download>Download JSON</a></p>
+            <table class="table table-sm table-striped zone-table" data-filter="NPCs">
                 <thead><tr>
-                    <th scope="col">Name</th><th scope="col" data-sort-type="num">Level</th><th scope="col">Race</th><th scope="col">Class</th>
-                    <th scope="col">Gender</th><th scope="col" class="num" data-sort-type="num">HP</th>
-                    <th scope="col" class="num" data-sort-type="num"><abbr title="Magic resist">MR</abbr></th><th scope="col" class="num" data-sort-type="num"><abbr title="Cold resist">CR</abbr></th>
-                    <th scope="col" class="num" data-sort-type="num"><abbr title="Fire resist">FR</abbr></th><th scope="col" class="num" data-sort-type="num"><abbr title="Disease resist">DR</abbr></th>
-                    <th scope="col" class="num" data-sort-type="num"><abbr title="Poison resist">PR</abbr></th>
-                    <th scope="col" class="num" data-sort-type="num"><abbr title="Spawn points">Spawns</abbr></th>
+                    <th scope="col">Name</th><th scope="col" data-sort-type="num">Level</th><th scope="col">Class</th>
+                    <th scope="col" class="num" data-sort-type="num">HP</th>
                     {% if era_column.npcs %}<th scope="col">Era</th>{% endif %}
                 </tr></thead>
                 <tbody>
@@ -211,13 +208,8 @@ points; rows are #npc-<id>, #spawn-<spawn2 id>, #item-<id>, #ground-<id>, #merch
                     <tr id="npc-{{ n.id }}"{% if n.helper %} class="zone-helper-row"{% endif %}>
                         <td><a href="{% url 'npcs:view' n.id %}">{{ n.name|clean_name }}</a>{% if n.lastname %} <span class="zone-aside">{{ n.lastname }}</span>{% endif %}{% if n.helper %} <span class="zone-tag" title="An invisible helper NPC, not a monster">helper</span>{% endif %}</td>
                         <td data-sort="{{ n.level }}">{{ n.level }}{% if n.max_level %}–{{ n.max_level }}{% endif %}</td>
-                        <td>{{ n.race|npc_race }}</td>
                         <td>{{ n.class|npc_class }}</td>
-                        <td>{{ n.gender|gender }}</td>
                         <td class="num" data-sort="{{ n.hp }}">{{ n.hp|intcomma }}</td>
-                        <td class="num">{{ n.MR }}</td><td class="num">{{ n.CR }}</td><td class="num">{{ n.FR }}</td>
-                        <td class="num">{{ n.DR }}</td><td class="num">{{ n.PR }}</td>
-                        <td class="num"><a href="?npc={{ n.id }}#map" class="zone-spawns" data-npc="{{ n.id }}" data-name="{{ n.name|clean_name }}">{{ n.spawn_points }}</a></td>
                         {% if era_column.npcs %}<td>{{ n.era|era_cell:"Spawns" }}</td>{% endif %}
                     </tr>
                 {% endfor %}
@@ -229,7 +221,7 @@ points; rows are #npc-<id>, #spawn-<spawn2 id>, #item-<id>, #ground-<id>, #merch
     {% if ref.spawn_points %}
         <section id="spawn-points" class="zone-panel" aria-labelledby="spawn-points-title">
             <h3 id="spawn-points-title" class="zone-panel-title">Spawn points</h3>
-            <p class="zone-source">{{ ref.spawn_points|length }} spawn point{{ ref.spawn_points|length|pluralize }} · <a href="{{ downloads.spawn_points }}" download>Download CSV</a></p>
+            <p class="zone-source">{{ ref.spawn_points|length }} spawn point{{ ref.spawn_points|length|pluralize }} · <a href="{{ downloads.spawn_points }}" download>Download CSV</a> · <a href="{{ downloads_json.spawn_points }}" download>Download JSON</a></p>
             <table class="table table-sm table-striped zone-table" id="spawn-table" data-filter="spawn points">
                 <thead><tr>
                     <th scope="col" data-sort-type="num">Location (y, x, z)</th><th scope="col" title="One NPC is picked in proportion to its weight (a percentage when the weights add up to 100)">NPCs (weight)</th><th scope="col" data-sort-type="num" title="The respawn timer, with its spread">Respawn</th>
@@ -254,7 +246,7 @@ points; rows are #npc-<id>, #spawn-<spawn2 id>, #item-<id>, #ground-<id>, #merch
     {% if ref.items %}
         <section id="items" class="zone-panel" aria-labelledby="items-title">
             <h3 id="items-title" class="zone-panel-title">Items and loot</h3>
-            <p class="zone-source">{{ ref.items|length }} item{{ ref.items|length|pluralize }} · <a href="{{ downloads.items }}" download>Download CSV</a></p>
+            <p class="zone-source">{{ ref.items|length }} item{{ ref.items|length|pluralize }} · <a href="{{ downloads.items }}" download>Download CSV</a> · <a href="{{ downloads_json.items }}" download>Download JSON</a></p>
             <table class="table table-sm table-striped zone-table" data-filter="items">
                 <thead><tr><th scope="col">Item</th><th scope="col">Slot</th><th scope="col">Flags</th><th scope="col" title="Drop chances are on each NPC's page and in the download">Dropped by</th></tr></thead>
                 <tbody>
@@ -274,7 +266,7 @@ points; rows are #npc-<id>, #spawn-<spawn2 id>, #item-<id>, #ground-<id>, #merch
     {% if ref.ground_spawns %}
         <section id="ground-spawns" class="zone-panel" aria-labelledby="ground-spawns-title">
             <h3 id="ground-spawns-title" class="zone-panel-title">Ground spawns</h3>
-            <p class="zone-source">{{ ref.ground_spawns|length }} ground spawn{{ ref.ground_spawns|length|pluralize }} · <a href="{{ downloads.ground_spawns }}" download>Download CSV</a></p>
+            <p class="zone-source">{{ ref.ground_spawns|length }} ground spawn{{ ref.ground_spawns|length|pluralize }} · <a href="{{ downloads.ground_spawns }}" download>Download CSV</a> · <a href="{{ downloads_json.ground_spawns }}" download>Download JSON</a></p>
             <table class="table table-sm table-striped zone-table" data-filter="ground spawns">
                 <thead><tr><th scope="col">Item</th><th scope="col">Where (y, x, z)</th><th scope="col" class="num" data-sort-type="num" title="Up to this many at once, anywhere in the area given">At once</th><th scope="col" data-sort-type="num">Respawn</th><th scope="col">Comment</th>{% if era_column.ground_spawns %}<th scope="col">Era</th>{% endif %}</tr></thead>
                 <tbody>
@@ -298,7 +290,7 @@ points; rows are #npc-<id>, #spawn-<spawn2 id>, #item-<id>, #ground-<id>, #merch
             <h3 id="fishing-foraging-title" class="zone-panel-title">Fishing and foraging</h3>
             {% if ref.fishing %}
                 <h4 id="fishing">Fishing</h4>
-                <p class="zone-source">{{ ref.fishing|length }} catch{{ ref.fishing|length|pluralize:"es" }}{% if ref.fishing_everywhere %} · also in any water: {% for f in ref.fishing_everywhere %}<a href="{% url 'items:view' f.id %}">{{ f.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %} · <a href="{{ downloads.fishing }}" download>Download CSV</a></p>
+                <p class="zone-source">{{ ref.fishing|length }} catch{{ ref.fishing|length|pluralize:"es" }}{% if ref.fishing_everywhere %} · also in any water: {% for f in ref.fishing_everywhere %}<a href="{% url 'items:view' f.id %}">{{ f.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %} · <a href="{{ downloads.fishing }}" download>Download CSV</a> · <a href="{{ downloads_json.fishing }}" download>Download JSON</a></p>
                 <table class="table table-sm table-striped zone-table zone-table-narrow">
                     <thead><tr><th scope="col">Item</th><th scope="col" class="num" data-sort-type="num">Skill needed</th></tr></thead>
                     <tbody>
@@ -313,7 +305,7 @@ points; rows are #npc-<id>, #spawn-<spawn2 id>, #item-<id>, #ground-<id>, #merch
             {% endif %}
             {% if ref.forage %}
                 <h4 id="foraging">Foraging</h4>
-                <p class="zone-source">{{ ref.forage|length }} item{{ ref.forage|length|pluralize }} · <a href="{{ downloads.foraging }}" download>Download CSV</a></p>
+                <p class="zone-source">{{ ref.forage|length }} item{{ ref.forage|length|pluralize }} · <a href="{{ downloads.foraging }}" download>Download CSV</a> · <a href="{{ downloads_json.foraging }}" download>Download JSON</a></p>
                 <table class="table table-sm table-striped zone-table zone-table-narrow">
                     <thead><tr><th scope="col">Item</th><th scope="col" class="num" data-sort-type="num">Skill needed</th><th scope="col" class="num" data-sort-type="num" title="A forager gets one of the items their skill reaches, in proportion to its weight">Weight</th></tr></thead>
                     <tbody>
@@ -332,7 +324,7 @@ points; rows are #npc-<id>, #spawn-<spawn2 id>, #item-<id>, #ground-<id>, #merch
     {% if ref.merchants %}
         <section id="merchants" class="zone-panel" aria-labelledby="merchants-title">
             <h3 id="merchants-title" class="zone-panel-title">Merchants</h3>
-            <p class="zone-source">{{ ref.merchants|length }} merchant{{ ref.merchants|length|pluralize }} · <a href="{{ downloads.merchants }}" download>Download CSV</a></p>
+            <p class="zone-source">{{ ref.merchants|length }} merchant{{ ref.merchants|length|pluralize }} · <a href="{{ downloads.merchants }}" download>Download CSV</a> · <a href="{{ downloads_json.merchants }}" download>Download JSON</a></p>
             <table class="table table-sm table-striped zone-table" data-filter="merchants">
                 <thead><tr><th scope="col">Merchant</th><th scope="col">Race, class</th><th scope="col">Location (y, x, z)</th><th scope="col">Sells</th></tr></thead>
                 <tbody>
@@ -358,7 +350,7 @@ points; rows are #npc-<id>, #spawn-<spawn2 id>, #item-<id>, #ground-<id>, #merch
                 <p class="zone-source">
                     {{ zone_quests|length }} quest{{ zone_quests|length|pluralize }} found{% if request.user.is_staff %}
                     (<span class="text-success">{{ quest_published_count }} published</span>{% if quest_draft_count %}, <span class="text-warning">{{ quest_draft_count }} draft</span>{% endif %}){% endif %}
-                    <span class="zone-aside">· only quests documented so far</span> · <a href="{{ downloads.quests }}" download>Download CSV</a>
+                    <span class="zone-aside">· only quests documented so far</span> · <a href="{{ downloads.quests }}" download>Download CSV</a> · <a href="{{ downloads_json.quests }}" download>Download JSON</a>
                 </p>
                 {% if quests_starting %}
                     <h4 id="quests-starting">Start here</h4>
