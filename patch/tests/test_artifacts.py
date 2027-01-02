@@ -4,6 +4,7 @@ message sources only where it is proven, the manifest kept with the code, regist
 and the pages at /artifact/ (private until published, never indexed).
 """
 import datetime
+import gzip
 import hashlib
 import io
 import urllib.error
@@ -142,6 +143,12 @@ class TextFoundTests(SimpleTestCase):
         self.assertEqual(share_found('Servers are up.', b'<p>All servers are up.</p>'), 1.0)
         self.assertEqual(share_found('Servers are up.', b'<p>Servers are down.</p>'), 0.0)
 
+    def test_a_capture_kept_gzip_compressed_is_read_decompressed(self):
+        # Some forum captures come back from the Internet Archive as the gzip bytes the forum sent
+        page = gzip.compress(f'<p>{self.TEXT}</p>'.encode())
+        self.assertEqual(share_found(self.TEXT, page), 1.0)
+        self.assertEqual(share_found(self.TEXT, b'\x1f\x8b not really gzip'), 0.0)
+
 
 class ManifestTests(SimpleTestCase):
     def test_the_manifest_kept_with_the_code(self):
@@ -159,9 +166,11 @@ class ManifestTests(SimpleTestCase):
                 self.assertIsNotNone(row.dated.tzinfo)
                 if address.kind == WAYBACK:  # a capture is dated by its own timestamp
                     self.assertEqual(row.dated, capture_time(address.timestamp))
-                # Only the owner's patcheq and Dolalin's eq-archives, and the Baldio and neriak.com captures
+                # Only the owner's patcheq and Dolalin's eq-archives, and the Baldio, neriak.com and forum thread
+                # captures
                 self.assertTrue(address.repository in ('nazwadi/patcheq', 'dbsanfte/eq-archives')
-                                or 'tski.co.jp' in address.original_url or 'neriak.com' in address.original_url)
+                                or 'tski.co.jp' in address.original_url or 'neriak.com' in address.original_url
+                                or address.original_url.startswith('https://forums.everquest.com/index.php?threads/'))
         self.assertEqual(set(kinds), {GIT, WAYBACK})
         # patcheq's patches-1999.txt and Dolalin's patch-notes.txt, as checked against Bastion and earlier reads
         shas = {row.sha256 for row in rows}
@@ -401,13 +410,13 @@ class PageTests(SimpleTestCase):
         context = rendered.call_args.args[2]
         self.assertEqual(context['robots'], 'noindex, follow')
         self.assertEqual(context['canonical_url'], f'https://archive.example.org/artifact/{"cd" * 32}/')
-        self.assertEqual(context['verify_command'], f'curl -s {CAPTURE} | sha256sum')
+        self.assertEqual(context['verify_command'], f'curl -sfS {CAPTURE} | sha256sum')
 
     def test_the_command_quotes_an_address_the_shell_would_read(self):
         artifact = wayback_artifact()
         artifact.fetch_url = ('https://web.archive.org/web/20001016133922id_/http://www.neriak.com/cgi-bin/cgiwrap/'
                               'pazuzu/powernews.cgi?General+Everquest+News')
-        self.assertEqual(artifact_pages.verify_command(artifact), f"curl -s '{artifact.fetch_url}' | sha256sum")
+        self.assertEqual(artifact_pages.verify_command(artifact), f"curl -sfS '{artifact.fetch_url}' | sha256sum")
 
     def test_the_page_gives_checksum_address_command_and_messages(self):
         artifact = wayback_artifact(published=False, source=None)
@@ -420,7 +429,7 @@ class PageTests(SimpleTestCase):
         self.assertIn('<meta name="robots" content="noindex, follow">', html)
         self.assertIn(artifact.sha256, html)
         self.assertIn(artifact.fetch_url, html)
-        self.assertIn(f'curl -s {CAPTURE} | sha256sum', html)
+        self.assertIn(f'curl -sfS {CAPTURE} | sha256sum', html)
         self.assertIn('earliest copy found, Baldio', html)
         self.assertIn('Private: only staff see this page', html)
         self.assertIn('September 28, 2003, 13:02 UTC', html)

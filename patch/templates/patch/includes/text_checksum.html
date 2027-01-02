@@ -15,7 +15,7 @@
         <p class="mt-1 mb-1">{{ checksum_rule }}</p>
         <p class="mb-1">The text in exactly that form is at <a href="{{ text_url }}">{{ text_url }}</a>, so this
             prints the checksum above:</p>
-        <pre class="small p-2 mb-1"><code>curl -s {{ text_url }} | sha256sum</code></pre>
+        <pre class="small p-2 mb-1"><code>curl -sfS {{ text_url }} | sha256sum</code></pre>
         <p class="mb-0">It is the checksum of the text as it stands{% if patch_message.text_corrected_at %}, last
             corrected <time datetime="{{ patch_message.text_corrected_at|date:'c' }}">{{ patch_message.text_corrected_at|date:"F j, Y" }}</time>{% endif %}:
             a corrected text gets a new checksum, and the date of the correction is shown with it.</p>

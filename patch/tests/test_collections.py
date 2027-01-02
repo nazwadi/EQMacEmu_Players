@@ -201,9 +201,9 @@ class ImporterTests(SimpleTestCase):
 class TextCorrectedTests(SimpleTestCase):
     NOW = datetime.datetime(2027, 1, 5, 12, tzinfo=UTC)
 
-    def saved(self, header='Header', body='Line one\r\nLine two', markdown='Line one'):
+    def saved(self, header='Header', body='Line one\r\nLine two'):
         """A message as loaded from the database."""
-        message = PatchMessage(pk=3, header=header, body_plaintext=body, body_markdown=markdown,
+        message = PatchMessage(pk=3, header=header, body_plaintext=body,
                                patch_date=datetime.datetime(2001, 3, 1, tzinfo=UTC))
         message._state.adding = False
         message._saved_raw = {'header': header, 'body_plaintext': body}  # as from_db records it
@@ -226,13 +226,6 @@ class TextCorrectedTests(SimpleTestCase):
         message.header = 'Changed'
         self.save(message)
         self.assertEqual(message.text_corrected_at, self.NOW)
-
-    def test_formatting_the_text_is_not_a_correction(self):
-        # The Formatted view is the archive's presentation of the text, not the text
-        message = self.saved()
-        message.body_markdown = '### Changed'
-        self.save(message)
-        self.assertIsNone(message.text_corrected_at)
 
     def test_saving_with_no_change_records_nothing(self):
         message = self.saved()
@@ -290,7 +283,7 @@ class TextCorrectedTests(SimpleTestCase):
         message.body_plaintext = 'Changed'
         with mock.patch.object(PatchMessage._meta, 'base_manager') as manager:
             manager.filter.return_value.values.return_value.first.return_value = {
-                'header': 'Header', 'body_plaintext': 'Line one\r\nLine two', 'body_markdown': 'Line one'}
+                'header': 'Header', 'body_plaintext': 'Line one\r\nLine two'}
             self.save(message)
         manager.filter.assert_called_once_with(pk=3)
         self.assertEqual(message.text_corrected_at, self.NOW)

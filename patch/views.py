@@ -640,7 +640,7 @@ def patch_text(request, slug: str):
     """
     The message's text in the canonical form its published checksum is taken over (patch/text_hash.py): the
     header, a line feed, then the text, as UTF-8. These are exactly the bytes hashed, so
-    `curl -s <this address> | sha256sum` prints the checksum on the message's page. The stored text is not
+    `curl -sfS <this address> | sha256sum` prints the checksum on the message's page. The stored text is not
     changed to make it. The message's page is named as the canonical address, as for the raw text.
     """
     patch_message = PatchMessage.objects.filter(slug=slug).first()

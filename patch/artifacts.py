@@ -11,6 +11,7 @@ The archive never stores or serves the files: it records their checksum, size an
 each provably supports. Everything here is a pure rule on addresses and bytes, so it can be tested without a
 database or a network.
 """
+import gzip
 import hashlib
 import html
 import re
@@ -160,7 +161,16 @@ _CHARSET = re.compile(rb'charset\s*=\s*["\']?([A-Za-z0-9_.:-]+)', re.IGNORECASE)
 
 
 def page_words(data: bytes) -> list[str]:
-    """A saved page's words, lower case, letters and digits only: its tags, scripts and styles left out."""
+    """
+    A saved page's words, lower case, letters and digits only: its tags, scripts and styles left out. A capture
+    kept gzip-compressed (as some Internet Archive captures are served) is read decompressed; its checksum is
+    still of the bytes as served.
+    """
+    if data[:2] == b'\x1f\x8b':
+        try:
+            data = gzip.decompress(data)
+        except (OSError, EOFError):
+            pass
     m = _CHARSET.search(data[:4096])
     encoding = m.group(1).decode('ascii') if m else 'utf-8'
     try:

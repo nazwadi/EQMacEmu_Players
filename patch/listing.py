@@ -59,7 +59,7 @@ def message_rows(messages):
     credited (credited_name) with the address of its messages (credited_url: its page, or the search filter).
     """
     rows = list(messages.annotate(credited_name=credited_source_field('name'))
-                .defer('body_markdown', 'body_plaintext', 'source_notes'))
+                .defer('body_plaintext', 'source_notes'))
     keys = source_page_keys({row.credited_name for row in rows if row.credited_name})
     for row in rows:
         row.credited_url = source_link(row.credited_name, keys.get(row.credited_name)) if row.credited_name else None

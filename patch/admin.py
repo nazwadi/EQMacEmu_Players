@@ -156,8 +156,6 @@ class PatchMessageAdmin(admin.ModelAdmin):
     search_fields = ["title", "slug", "body_plaintext"]
     raw_id_fields = ("variant_of",)
     readonly_fields = ("created_at", "updated_at", "text_corrected_at", "text_sha256")
-    # body_markdown and markdown_edited are a retired copy of the text the site never shows: not edited here
-    exclude = ("body_markdown", "markdown_edited")
     filter_horizontal = ("tags",)
     inlines = [PatchSourceInline, PatchLineNoteInline, PatchReferenceInline, PatchDateClaimInline,
                PatchSlugRedirectInline, *HISTORY_INLINES]

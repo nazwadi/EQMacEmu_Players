@@ -243,7 +243,7 @@ class MessagePageNoteTests(SimpleTestCase):
         html = self.render()
         self.assertIn('ab' * 32, html)
         self.assertIn('data-copy-target="text-sha256"', html)
-        self.assertIn(f'curl -s {SITE}/patch/view/1999-04-28-1.txt | sha256sum', html)
+        self.assertIn(f'curl -sfS {SITE}/patch/view/1999-04-28-1.txt | sha256sum', html)
         self.assertIn('<summary>How to verify</summary>', html)
 
     def test_a_correction_date_is_shown_with_it(self):

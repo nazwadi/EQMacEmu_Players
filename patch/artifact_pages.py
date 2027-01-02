@@ -30,7 +30,7 @@ def visible_artifacts(user):
 
 def verify_command(artifact) -> str:
     """One command that prints the file's checksum from its pinned address."""
-    return f'curl -s {shlex.quote(artifact.fetch_url)} | sha256sum'
+    return f'curl -sfS {shlex.quote(artifact.fetch_url)} | sha256sum'
 
 
 def group_label(artifact) -> str:

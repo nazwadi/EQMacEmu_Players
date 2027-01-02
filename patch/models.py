@@ -55,7 +55,6 @@ COLLECTION_RULE = ('A change notice is an official statement that a change to th
                    'letter) that doesn\'t itself state a change.')
 
 # A message's text: a change to any of these on a saved message records the time in text_corrected_at.
-# body_markdown, a retired copy the site doesn't show, edit or export, isn't the text
 TEXT_FIELDS = ('header', 'body_plaintext')
 
 
@@ -194,7 +193,6 @@ class PatchMessage(models.Model):
     header = models.CharField(max_length=255, blank=True, default='',
                               help_text="The message's header line as written, which may give a different "
                                         "date or format than the title")
-    body_markdown = MDTextField()
     body_plaintext = models.TextField(blank=True, null=True)
     patch_date = models.DateTimeField(null=False)
     patch_number_this_date = models.IntegerField(null=False, default=1) # sometimes there is more than one patch in a day
@@ -207,7 +205,6 @@ class PatchMessage(models.Model):
                   'context. ' + COLLECTION_RULE + ' The importer sets only patch, hotfix, press release and news: '
                   'set change notices and developer posts by hand.')
     expansion = models.CharField(max_length=20, choices=EXPANSION_CHOICES, blank=True, null=True)
-    markdown_edited = models.BooleanField(default=False)
     tags = models.ManyToManyField('PatchTag', blank=True, related_name='patches')
     source_notes = models.TextField(blank=True, null=True)
     variant_of = models.ForeignKey('self', null=True, blank=True, on_delete=models.SET_NULL, related_name='variants',

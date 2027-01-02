@@ -218,8 +218,8 @@
             <p class="small">
                 Each message's page gives a SHA-256 checksum of its text, so a copy of the text can be checked
                 against the archive's. {{ checksum_rule }} The text in exactly that form is at the message's
-                address with <code>.txt</code> added, so <code>curl -s &lt;that address&gt; | sha256sum</code>
-                prints the checksum, and <code>curl -s &lt;that address&gt; | sha256sum -c &lt;(echo
+                address with <code>.txt</code> added, so <code>curl -sfS &lt;that address&gt; | sha256sum</code>
+                prints the checksum, and <code>curl -sfS &lt;that address&gt; | sha256sum -c &lt;(echo
                 '&lt;checksum&gt;  -')</code> checks it, printing <code>-: OK</code>. A corrected text gets a new
                 checksum, and the message's page gives the date of the correction.
             </p>
