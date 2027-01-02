@@ -778,7 +778,7 @@ class SourceArtifact(models.Model):
     capture as the site served it (an id_ address). The archive never stores or serves the file: it records the
     checksum, size and address, when the file came to be (the commit's date, or the capture's), and the message
     sources it provably supports. Saves made while signed in, forum saves and their cleaned copies are never
-    recorded here. Staff only until published.
+    recorded here. Every registered file is public.
     """
     KIND_CHOICES = [(GIT, 'A file at a pinned commit of a public GitHub repository'),
                     (WAYBACK, 'An Internet Archive capture, as the site served it')]
@@ -818,8 +818,6 @@ class SourceArtifact(models.Model):
         PatchSource, blank=True, related_name='artifacts',
         help_text="Messages' sources this file provably is: the same address, and for a capture of a page, the "
                   "message's text found in it")
-    published = models.BooleanField(
-        default=False, help_text='Shown to everyone when checked; only staff see it until then')
     note = models.CharField(max_length=255, blank=True, default='', help_text='Anything else about it, in one line')
     registered_at = models.DateTimeField(auto_now_add=True, help_text='When it was registered here')
 

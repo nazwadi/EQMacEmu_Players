@@ -5,9 +5,10 @@
 //   (#npcs, #npc-123, #spawn-45...) opens its tab, and choosing a tab puts the tab's fragment in the address
 // - one filter box above each long table (data-filter), with "Showing n of N"; hidden in print, which prints every row
 // - sorting by a column (a button in each header; numbers sort as numbers, by a cell's data-sort when it has one)
-// - a small map of a /loc when one is clicked: the zone's outline from its map files and one X (no page load)
-// - spawn counts that mark the NPC's spawn points on the interactive map (static/leafmap.js's window.zoneMap),
-//   keeping the address in the location bar the same permanent ?npc= form
+// - a small map when a /loc or an NPC's pin is clicked: the zone's outline from its map files, with an X at the
+//   /loc or at each of the NPC's spawn points (no page load); Esc, the × or a click elsewhere closes it
+// - "Show on the large map" in it marks the same on the interactive map (static/leafmap.js's window.zoneMap), puts
+//   the permanent ?loc= or ?npc= address in the location bar, and says what is marked above the map, with a Clear
 // - "Dropped by" lists folded into <details> open for printing
 (function () {
     'use strict'
@@ -235,22 +236,49 @@
         return Array.from(table.tBodies[0].rows).filter(row => (row.dataset.npcs || '').split(' ').includes(npcId))
     }
 
-    function markNpc(npcId, name, scroll) {
-        const rows = spawnRows(npcId)
-        const label = 'spawn points of ' + name
-        const table = document.getElementById('spawn-table')
-        if (table && filters.has(table)) {
-            filters.get(table).apply(row => rows.includes(row), label)
-        }
-        if (!window.zoneMap) return false
-        const points = rows.map(row => {
+    function npcPoints(npcId, name) {
+        // an NPC's spawn points, in /loc, from the spawn point table's rows
+        return spawnRows(npcId).map(row => {
             const link = row.querySelector('a.zone-loc')
             const point = link && parseLoc(link.dataset.loc)
             if (point) point.label = name + ' · spawn point ' + row.id.replace('spawn-', '')
             return point
         }).filter(Boolean)
-        window.zoneMap.mark(points, {label: label, fit: true})
-        if (scroll) showMap()
+    }
+
+    // "Marked on the map: … Clear" above the large map, for what it marks; Clear takes the marks and the address off
+    function showMarkedNote(text) {
+        const area = document.getElementById('map')
+        if (!area) return
+        let note = document.getElementById('marked')
+        if (!note) {
+            note = document.createElement('p')
+            note.className = 'zone-marked'
+            note.id = 'marked'
+            area.prepend(note)
+        }
+        note.textContent = 'Marked on the map: ' + text + '. '
+        const clear = document.createElement('a')
+        clear.href = window.location.pathname + '#map'
+        clear.textContent = 'Clear'
+        note.appendChild(clear)
+    }
+
+    function clearMarks() {
+        if (window.zoneMap) window.zoneMap.clear()
+        const note = document.getElementById('marked')
+        if (note) note.remove()
+        const figure = document.querySelector('.zone-locmap-page')  // the no-JavaScript drawing of a /loc asked for
+        if (figure) figure.remove()
+        history.replaceState(null, '', window.location.pathname + '#map')
+    }
+
+    function markNpc(npcId, name) {
+        if (!window.zoneMap) return false
+        window.zoneMap.mark(npcPoints(npcId, name), {label: 'spawn points of ' + name, fit: true})
+        setAddress('npc=' + npcId)
+        showMarkedNote('spawn points of ' + name)
+        showMap()
         return true
     }
 
@@ -260,6 +288,7 @@
         point.label = locLabel(link)
         window.zoneMap.mark([point], {fit: false})
         setAddress('loc=' + link.dataset.loc)
+        showMarkedNote((point.label ? point.label + ', ' : '') + '/loc ' + link.dataset.loc.split(',').join(', '))
         showMap()
         return true
     }
@@ -311,11 +340,11 @@
         return named ? named.textContent.trim() : ''
     }
 
-    function locSvg(found, point) {
-        const px = -point.x, py = -point.y
-        let [minX, minY, width, height] = found.box
-        const lowX = Math.min(minX, px), lowY = Math.min(minY, py)
-        const highX = Math.max(minX + width, px), highY = Math.max(minY + height, py)
+    function locSvg(found, points) {
+        const [minX, minY, width, height] = found.box
+        const xs = points.map(p => -p.x), ys = points.map(p => -p.y)
+        const lowX = Math.min(minX, ...xs), lowY = Math.min(minY, ...ys)
+        const highX = Math.max(minX + width, ...xs), highY = Math.max(minY + height, ...ys)
         const size = Math.max(highX - lowX, highY - lowY, 1)
         const margin = size * 0.04, arm = size * 0.03
         const svg = document.createElementNS(SVG, 'svg')
@@ -326,11 +355,15 @@
         path.setAttribute('d', found.d)
         path.setAttribute('class', 'zone-locmap-outline')
         path.setAttribute('vector-effect', 'non-scaling-stroke')
-        const x = document.createElementNS(SVG, 'path')
-        x.setAttribute('d', `M${px - arm} ${py - arm}L${px + arm} ${py + arm}M${px - arm} ${py + arm}L${px + arm} ${py - arm}`)
-        x.setAttribute('class', 'zone-locmap-x')
-        x.setAttribute('vector-effect', 'non-scaling-stroke')
-        svg.append(path, x)
+        svg.append(path)
+        points.forEach(p => {
+            const px = -p.x, py = -p.y
+            const x = document.createElementNS(SVG, 'path')
+            x.setAttribute('d', `M${px - arm} ${py - arm}L${px + arm} ${py + arm}M${px - arm} ${py + arm}L${px + arm} ${py - arm}`)
+            x.setAttribute('class', 'zone-locmap-x')
+            x.setAttribute('vector-effect', 'non-scaling-stroke')
+            svg.append(x)
+        })
         return svg
     }
 
@@ -361,10 +394,21 @@
     }
 
     function openPopup(link) {
-        const point = parseLoc(link.dataset.loc)
-        if (!point) return false
-        const text = '/loc ' + [point.y, point.x, point.z].filter(c => c !== null).join(', ')
-        const label = locLabel(link)
+        let points, text, label, markLarge
+        if (link.classList.contains('zone-spawns')) {
+            label = link.dataset.name
+            points = npcPoints(link.dataset.npc, label)
+            if (!points.length) return false
+            text = points.length + ' spawn point' + (points.length === 1 ? '' : 's')
+            markLarge = () => markNpc(link.dataset.npc, label)
+        } else {
+            const point = parseLoc(link.dataset.loc)
+            if (!point) return false
+            points = [point]
+            text = '/loc ' + [point.y, point.x, point.z].filter(c => c !== null).join(', ')
+            label = locLabel(link)
+            markLarge = () => markOnMap(link)
+        }
         const zone = (document.querySelector('.zone-title h1') || {}).textContent || 'the zone'
         const element = document.createElement('span')
         element.className = 'zone-locpop'
@@ -385,7 +429,7 @@
             big.addEventListener('click', event => {
                 if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return
                 closePopup(false)
-                if (markOnMap(link)) event.preventDefault()
+                if (markLarge()) event.preventDefault()
             })
             actions.appendChild(big)
         }
@@ -409,7 +453,7 @@
         loadOutline().then(found => {
             if (!popup || popup.element !== element) return
             drawing.textContent = ''
-            if (found) drawing.appendChild(locSvg(found, point))
+            if (found) drawing.appendChild(locSvg(found, points))
             else drawing.remove()
             placePopup(element, link)
         })
@@ -418,24 +462,21 @@
 
     document.addEventListener('click', event => {
         if (popup && !popup.element.contains(event.target) && !popup.link.contains(event.target)) closePopup(false)
-        const link = event.target.closest('a.zone-loc[data-loc], a.zone-spawns[data-npc]')
-        if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return
-        if (link.classList.contains('zone-spawns')) {
-            const spawnTable = document.getElementById('spawn-table')
-            if (markNpc(link.dataset.npc, link.dataset.name, true)) {
-                event.preventDefault()
-                setAddress('npc=' + link.dataset.npc)
-                if (spawnTable) revealTab(spawnTable)
-            }
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return
+        if (event.target.closest('#marked a')) {
+            event.preventDefault()
+            clearMarks()
             return
         }
+        const link = event.target.closest('a.zone-loc[data-loc], a.zone-spawns[data-npc]')
+        if (!link) return
         event.preventDefault()
         if (popup && popup.link === link) {
             closePopup(false)
             return
         }
         closePopup(false)
-        openPopup(link)
+        if (!openPopup(link)) window.location.href = link.href  // nothing to draw here: the address marks it
     })
     document.addEventListener('keydown', event => {
         if (event.key === 'Escape' && popup) {
@@ -476,19 +517,6 @@
             window.addEventListener('load', () => {
                 if (!moved) target.scrollIntoView({behavior: 'instant'})
             }, {once: true})
-        }
-        // The address asked for an NPC's spawn points (?npc=): narrow the spawn point table to them too, in its tab
-        const marks = document.getElementById('map-marks')
-        if (marks) {
-            const request = JSON.parse(marks.textContent)
-            if (request.kind === 'npc') {
-                const table = document.getElementById('spawn-table')
-                const ids = new Set(request.points.map(p => 'spawn-' + p.id))
-                if (table && filters.has(table)) {
-                    filters.get(table).apply(row => ids.has(row.id), 'spawn points of ' + request.name)
-                }
-                if (table) revealTab(table)
-            }
         }
     })
 })()

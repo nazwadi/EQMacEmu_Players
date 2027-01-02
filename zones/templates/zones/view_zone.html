@@ -200,19 +200,17 @@ points; rows are #npc-<id>, #spawn-<spawn2 id>, #item-<id>, #ground-<id>, #merch
             <table class="table table-sm table-striped zone-table" data-filter="NPCs">
                 <thead><tr>
                     <th scope="col">Name</th><th scope="col" data-sort-type="num">Level</th><th scope="col">Class</th>
-                    <th scope="col" class="num" data-sort-type="num">HP</th>
                     {% if era_column.npcs %}<th scope="col">Era</th>{% endif %}
                 </tr></thead>
                 <tbody>
-                {% for n in ref.npcs %}
+                {% with zone_has_map=zone.short_name|zone_map_urls %}{% for n in ref.npcs %}
                     <tr id="npc-{{ n.id }}"{% if n.helper %} class="zone-helper-row"{% endif %}>
-                        <td><a href="{% url 'npcs:view' n.id %}">{{ n.name|clean_name }}</a>{% if n.lastname %} <span class="zone-aside">{{ n.lastname }}</span>{% endif %}{% if n.helper %} <span class="zone-tag" title="An invisible helper NPC, not a monster">helper</span>{% endif %}</td>
+                        <td><a href="{% url 'npcs:view' n.id %}">{{ n.name|clean_name }}</a>{% if n.spawn_points and zone_has_map %} <a href="?npc={{ n.id }}#map" class="zone-spawns" data-npc="{{ n.id }}" data-name="{{ n.name|clean_name }}" title="Show its {{ n.spawn_points }} spawn point{{ n.spawn_points|pluralize }} on a map" aria-label="Show the spawn points of {{ n.name|clean_name }}"><i class="fas fa-map-marker-alt" aria-hidden="true"></i></a>{% endif %}{% if n.lastname %} <span class="zone-aside">{{ n.lastname }}</span>{% endif %}{% if n.helper %} <span class="zone-tag" title="An invisible helper NPC, not a monster">helper</span>{% endif %}</td>
                         <td data-sort="{{ n.level }}">{{ n.level }}{% if n.max_level %}–{{ n.max_level }}{% endif %}</td>
                         <td>{{ n.class|npc_class }}</td>
-                        <td class="num" data-sort="{{ n.hp }}">{{ n.hp|intcomma }}</td>
                         {% if era_column.npcs %}<td>{{ n.era|era_cell:"Spawns" }}</td>{% endif %}
                     </tr>
-                {% endfor %}
+                {% endfor %}{% endwith %}
                 </tbody>
             </table>
         </section>

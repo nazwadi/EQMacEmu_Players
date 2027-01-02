@@ -1,7 +1,7 @@
 """
 Source artifacts: files anyone can fetch byte for byte from a pinned public address. The address rules, linking to
 message sources only where it is proven, the manifest kept with the code, registering, the importer's provenance,
-and the pages at /artifact/ (private until published, never indexed).
+and the pages at /artifact/ (public, never indexed).
 """
 import datetime
 import gzip
@@ -347,8 +347,9 @@ class ModelTests(SimpleTestCase):
         self.assertEqual(capture.viewer_url, 'https://web.archive.org/web/20030928130255/'
                                              'http://www.tski.co.jp/baldio/patch/19990607.html')
 
-    def test_private_by_default(self):
-        self.assertFalse(SourceArtifact._meta.get_field('published').default)
+    def test_no_publish_step(self):
+        # every registered file is public: there is no flag to hide one
+        self.assertNotIn('published', [f.name for f in SourceArtifact._meta.get_fields()])
 
     def test_the_fetched_facts_are_not_editable(self):
         for name in ('sha256', 'size', 'kind', 'fetch_url', 'commit', 'timestamp', 'dated'):
@@ -378,33 +379,25 @@ def request(path='/', staff=False):
 
 @override_settings(SITE_URL='https://archive.example.org/')
 class PageTests(SimpleTestCase):
-    def test_only_published_files_for_visitors_and_all_for_staff(self):
-        with mock.patch.object(artifact_pages, 'SourceArtifact') as model:
-            artifact_pages.visible_artifacts(AnonymousUser())
-            model.objects.all.return_value.filter.assert_called_once_with(published=True)
-            model.reset_mock()
-            artifact_pages.visible_artifacts(SimpleNamespace(is_authenticated=True, is_staff=True))
-            model.objects.all.return_value.filter.assert_not_called()
-
     def test_upper_case_redirects_to_the_one_address(self):
         response = artifact_pages.artifact_detail(request(), SHA.upper())
         self.assertEqual(response.status_code, 301)
         self.assertEqual(response['Location'], f'/artifact/{SHA}/')
 
-    def test_a_private_or_unknown_file_is_a_404(self):
-        with mock.patch.object(artifact_pages, 'visible_artifacts') as visible:
-            visible.return_value.select_related.return_value.filter.return_value.first.return_value = None
+    def test_an_unknown_file_is_a_404(self):
+        with mock.patch.object(artifact_pages, 'SourceArtifact') as model:
+            model.objects.select_related.return_value.filter.return_value.first.return_value = None
             with self.assertRaises(Http404):
                 artifact_pages.artifact_detail(request(), SHA)
 
     def test_the_page_is_never_indexed(self):
-        artifact = wayback_artifact(published=True)
-        with mock.patch.object(artifact_pages, 'visible_artifacts') as visible, \
+        artifact = wayback_artifact()
+        with mock.patch.object(artifact_pages.SourceArtifact, 'objects') as objects, \
                 mock.patch.object(SourceArtifact, 'copies'), mock.patch.object(SourceArtifact, 'imports'), \
                 mock.patch.object(SourceArtifact, 'other_copies', return_value=[]), \
                 mock.patch.object(artifact_pages, '_credited_source_ids', return_value=set()), \
                 mock.patch.object(artifact_pages, 'render', return_value=HttpResponse()) as rendered:
-            visible.return_value.select_related.return_value.filter.return_value.first.return_value = artifact
+            objects.select_related.return_value.filter.return_value.first.return_value = artifact
             response = artifact_pages.artifact_detail(request(), artifact.sha256)
         self.assertEqual(response['X-Robots-Tag'], 'noindex, follow')
         context = rendered.call_args.args[2]
@@ -419,7 +412,7 @@ class PageTests(SimpleTestCase):
         self.assertEqual(artifact_pages.verify_command(artifact), f"curl -sfS '{artifact.fetch_url}' | sha256sum")
 
     def test_the_page_gives_checksum_address_command_and_messages(self):
-        artifact = wayback_artifact(published=False, source=None)
+        artifact = wayback_artifact(source=None)
         message = SimpleNamespace(title='June 7, 1999', get_absolute_url=lambda: '/patch/view/1999-06-07-1')
         copy = SimpleNamespace(patch_message=message, is_credited=True, name='Baldio')
         html = render_to_string('patch/artifact.html', {
@@ -431,7 +424,7 @@ class PageTests(SimpleTestCase):
         self.assertIn(artifact.fetch_url, html)
         self.assertIn(f'curl -sfS {CAPTURE} | sha256sum', html)
         self.assertIn('earliest copy found, Baldio', html)
-        self.assertIn('Private: only staff see this page', html)
+        self.assertNotIn('Private', html)
         self.assertIn('September 28, 2003, 13:02 UTC', html)
 
     def test_the_message_page_links_a_source_to_its_pinned_copy(self):
@@ -450,4 +443,4 @@ class AdminTests(SimpleTestCase):
         self.assertFalse(model_admin.has_add_permission(RequestFactory().get('/')))
         for name in ('sha256', 'size', 'fetch_url', 'commit', 'dated'):
             self.assertIn(name, model_admin.readonly_fields)
-        self.assertEqual(model_admin.actions, ['publish', 'make_private'])
+        self.assertNotIn('published', model_admin.list_display)

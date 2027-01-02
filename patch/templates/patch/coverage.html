@@ -223,10 +223,10 @@
                 '&lt;checksum&gt;  -')</code> checks it, printing <code>-: OK</code>. A corrected text gets a new
                 checksum, and the message's page gives the date of the correction.
             </p>
-            {% if published_artifacts %}
+            {% if artifact_count %}
                 <p class="small">
-                    {{ published_artifacts }} source file{{ published_artifacts|pluralize }} that anyone can fetch from
-                    a fixed public address {{ published_artifacts|pluralize:"is,are" }} listed with {{ published_artifacts|pluralize:"its,their" }} checksums on the
+                    {{ artifact_count }} source file{{ artifact_count|pluralize }} that anyone can fetch from
+                    a fixed public address {{ artifact_count|pluralize:"is,are" }} listed with {{ artifact_count|pluralize:"its,their" }} checksums on the
                     <a href="{% url 'artifact:index' %}">source files</a> page; the same <code>sha256sum -c</code> line
                     checks a fetched file against its checksum there.
                 </p>

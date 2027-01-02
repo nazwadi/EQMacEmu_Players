@@ -16,7 +16,7 @@ Usage:
 
 Pinned addresses are of two forms only: https://raw.githubusercontent.com/<owner>/<repo>/<40-hex commit>/<path>,
 and https://web.archive.org/web/<14-digit timestamp>id_/<address captured>. A redirect is an error: give the
-address it redirects to. New records are private (staff only) until published in the admin.
+address it redirects to. Every record is public once registered.
 
 It can run anywhere with network access, since every file is fetched from its public address; on production it
 makes one request per address (about 1.5 seconds apart), plus one per branch file it checks.

@@ -20,7 +20,7 @@
                 a public GitHub repository, and pages as the Internet Archive captured them. Each is named by the
                 SHA-256 checksum of its bytes, so a copy can be checked against it; its page gives the address and
                 one command to check it, and the messages it supports. The archive doesn't keep or serve the files.</p>
-            <p class="small">{{ total }} file{{ total|pluralize }}.{% if private %} <span class="private-label">{{ private }} private: only staff see them until they are published.</span>{% endif %}</p>
+            <p class="small">{{ total }} file{{ total|pluralize }}.</p>
             {% for label, rows in groups %}
                 <h2>{{ label }}</h2>
                 <div class="table-scroll"><table class="listing-table artifact-table">
@@ -29,7 +29,7 @@
                     <tbody>
                         {% for a in rows %}
                             <tr>
-                                <td class="artifact-name"><a href="{{ a.get_absolute_url }}">{% if a.kind == 'git' %}{{ a.path }}{% else %}{{ a.original_url|cut:"http://"|cut:"https://" }}{% endif %}</a>{% if not a.published %} <span class="private-label">private</span>{% endif %}</td>
+                                <td class="artifact-name"><a href="{{ a.get_absolute_url }}">{% if a.kind == 'git' %}{{ a.path }}{% else %}{{ a.original_url|cut:"http://"|cut:"https://" }}{% endif %}</a></td>
                                 <td><code class="checksum">{{ a.sha256|slice:":12" }}</code></td>
                                 <td class="date">{{ a.dated|utc|date:"Y-m-d" }}</td>
                                 <td class="count">{{ a.size|filesizeformat }}</td>

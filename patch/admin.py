@@ -320,19 +320,18 @@ class MessageImportInline(admin.TabularInline):
 class SourceArtifactAdmin(admin.ModelAdmin):
     """
     Files anyone can fetch from a pinned public address. They come only from register_artifacts and import_patches,
-    from the fetched bytes, so what was fetched can't be edited here; staff publish them, and set the source,
-    note and the message sources they support.
+    from the fetched bytes, so what was fetched can't be edited here; staff set the source, note and the
+    message sources they support. Every registered file is public.
     """
-    list_display = ('label', 'kind', 'short_sha256', 'size', 'dated', 'source', 'published')
-    list_filter = ('published', 'kind', 'source')
+    list_display = ('label', 'kind', 'short_sha256', 'size', 'dated', 'source')
+    list_filter = ('kind', 'source')
     search_fields = ('sha256', 'fetch_url', 'path', 'original_url', 'note')
     readonly_fields = ('sha256', 'size', 'kind', 'fetch_url', 'repository', 'commit', 'path', 'original_url',
                        'timestamp', 'also_at', 'dated', 'registered_at', 'page_link')
-    fields = ('page_link', 'published', 'sha256', 'size', 'kind', 'fetch_url', 'also_at', 'repository', 'commit',
+    fields = ('page_link', 'sha256', 'size', 'kind', 'fetch_url', 'also_at', 'repository', 'commit',
               'path', 'original_url', 'timestamp', 'dated', 'source', 'note', 'copies', 'registered_at')
     raw_id_fields = ('copies',)
     inlines = [MessageImportInline]
-    actions = ['publish', 'make_private']
 
     def has_add_permission(self, request):
         return False  # registered from the fetched bytes, with manage.py register_artifacts
@@ -345,13 +344,3 @@ class SourceArtifactAdmin(admin.ModelAdmin):
     def page_link(self, obj):
         return format_html('<a href="{}" target="_blank" rel="noopener">{}</a>', obj.get_absolute_url(),
                            obj.get_absolute_url())
-
-    @admin.action(description='Publish the selected files (shown to everyone)')
-    def publish(self, request, queryset):
-        count = queryset.update(published=True)
-        self.message_user(request, f'Published {count} file{"" if count == 1 else "s"}.')
-
-    @admin.action(description='Make the selected files private (staff only)')
-    def make_private(self, request, queryset):
-        count = queryset.update(published=False)
-        self.message_user(request, f'Made {count} file{"" if count == 1 else "s"} private.')

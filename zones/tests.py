@@ -723,10 +723,20 @@ class ViewTests(SimpleTestCase):
                        'flag-OldPlane_Hate_Sky'):
             self.assertIn(f'id="{anchor}"', html)
         self.assertIn('<a class="zone-loc" href="?loc=-21,10,3#map" data-loc="-21,10,3">-21, 10, 3</a>', html)
-        # an NPC's spawn points can still be marked by address (?npc=), though the NPC table no longer has a column
+        # no map files, so no pin after an NPC's name: there is no map to show its spawn points on
+        self.assertNotIn('class="zone-spawns"', html)
         self.assertIn('data-box="20,-10,20,10"', html)  # a ground spawn's area
         self.assertIn('href="/zones/view/nextdoor?loc=6,5,7#map"', html)  # arrival point, on the next zone's map
         self.assertIn('data-npcs="90104 90105 90106"', html)
+
+    def test_a_pin_after_each_npc_in_a_zone_with_a_map(self):
+        # each NPC with spawn points has a pin that shows them on a small map, with a permanent ?npc= address
+        from common.templatetags import static_paths
+        with mock.patch.object(static_paths.finders, 'find', return_value='/maps/testzone.txt'), \
+                mock.patch.object(static_paths, 'static', side_effect=lambda path: '/static/' + path):
+            html = self.get()
+        self.assertIn('<a href="?npc=90101#map" class="zone-spawns" data-npc="90101"', html)
+        self.assertIn('<i class="fas fa-map-marker-alt" aria-hidden="true"></i>', html)
 
     def test_eras_weights_and_flags(self):
         html = self.get()
@@ -965,8 +975,7 @@ class ViewTests(SimpleTestCase):
         html = self.get()
         self.assertIn('data-filter="NPCs"', html)
         self.assertIn('<th scope="col" data-sort-type="num">Level</th>', html)
-        self.assertIn('data-sort-type="num">HP</th>', html)
-        for column in ('>Race</th>', '>Gender</th>', 'Magic resist', 'Poison resist', '>Spawns</abbr>'):
+        for column in ('>Race</th>', '>Gender</th>', '>HP</th>', 'Magic resist', 'Poison resist', '>Spawns</abbr>'):
             self.assertNotIn(column, html)  # detail left to each NPC's page and the downloads
         self.assertIn('js/zone-reference', html)
         self.assertIn('css/zone-reference', html)

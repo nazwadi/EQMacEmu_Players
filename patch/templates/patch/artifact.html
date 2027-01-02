@@ -15,8 +15,7 @@
         <div class="card-body">
             <p class="small mb-2"><a href="{% url 'artifact:index' %}">&larr; Source files</a></p>
             <h1 class="h4 mb-1 artifact-title">{{ artifact.label }}</h1>
-            <p class="small mb-3">{% if artifact.kind == 'git' %}A file in the public repository {{ artifact.repository }}, at a fixed commit{% else %}A page as the Internet Archive captured it, without its banner{% endif %}{% if artifact.source %}: a copy of <a href="{% url 'patch:source' key=artifact.source.key %}">{{ artifact.source.name }}</a>{% endif %}.
-                {% if not artifact.published %}<span class="private-label">Private: only staff see this page until it is published.</span>{% endif %}</p>
+            <p class="small mb-3">{% if artifact.kind == 'git' %}A file in the public repository {{ artifact.repository }}, at a fixed commit{% else %}A page as the Internet Archive captured it, without its banner{% endif %}{% if artifact.source %}: a copy of <a href="{% url 'patch:source' key=artifact.source.key %}">{{ artifact.source.name }}</a>{% endif %}.</p>
             <dl class="artifact-facts">
                 <dt>SHA-256</dt>
                 <dd><code class="checksum full" id="artifact-sha256">{{ artifact.sha256 }}</code></dd>

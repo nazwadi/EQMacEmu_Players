@@ -3,8 +3,8 @@ The source artifact pages, at the site's top level: /artifact/, every file regis
 file, addressed by the SHA-256 of its bytes. Each gives the checksum, the size, the pinned address to fetch the file
 from, one command to check it, and the message sources it supports. The files themselves are never served.
 
-A file is staff-only until it is published (SourceArtifact.published). Neither page is indexed by search engines
-(noindex, follow: robots meta and X-Robots-Tag), and neither is in the sitemap.
+Every registered file is listed for everyone. Neither page is indexed by search engines (noindex, follow: robots
+meta and X-Robots-Tag), and neither is in the sitemap.
 """
 import shlex
 from itertools import groupby
@@ -18,14 +18,6 @@ from .citation import breadcrumbs, site_url
 from .models import PatchSource, SourceArtifact
 
 ROBOTS = 'noindex, follow'
-
-
-def visible_artifacts(user):
-    """The artifacts this visitor may see: the published ones, or all of them for staff."""
-    artifacts = SourceArtifact.objects.all()
-    if not (user.is_authenticated and user.is_staff):
-        artifacts = artifacts.filter(published=True)
-    return artifacts
 
 
 def verify_command(artifact) -> str:
@@ -49,8 +41,8 @@ def _noindex(response):
 
 
 def artifact_index(request):
-    """Every file this visitor may see, under its source, with how many messages it supports."""
-    artifacts = list(visible_artifacts(request.user).select_related('source')
+    """Every file registered, under its source, with how many messages it supports."""
+    artifacts = list(SourceArtifact.objects.select_related('source')
                      .prefetch_related('copies', 'imports'))
     for artifact in artifacts:
         artifact.message_count = len({c.patch_message_id for c in artifact.copies.all()}
@@ -60,7 +52,6 @@ def artifact_index(request):
     return _noindex(render(request, 'patch/artifacts.html', {
         'groups': groups,
         'total': len(artifacts),
-        'private': sum(not a.published for a in artifacts),
         'canonical_url': site_url(reverse('artifact:index')),
         'robots': ROBOTS,
         'breadcrumbs': breadcrumbs(('Source files', reverse('artifact:index'))),
@@ -71,7 +62,7 @@ def artifact_detail(request, sha256: str):
     """One file: its checksum and size, where to fetch it, how to check it, and the messages it supports."""
     if sha256 != sha256.lower():  # one address per file: the checksum as sha256sum prints it
         return redirect('artifact:detail', sha256=sha256.lower(), permanent=True)
-    artifact = visible_artifacts(request.user).select_related('source').filter(sha256=sha256).first()
+    artifact = SourceArtifact.objects.select_related('source').filter(sha256=sha256).first()
     if artifact is None:
         raise Http404('No file with this checksum is listed.')
     copies = list(artifact.copies.select_related('patch_message').order_by(
@@ -81,12 +72,11 @@ def artifact_detail(request, sha256: str):
         copy.is_credited = copy.pk in credited
     imports = list(artifact.imports.select_related('patch_message').order_by(
         'patch_message__patch_date', 'patch_message__patch_number_this_date'))
-    visible = set(visible_artifacts(request.user).values_list('pk', flat=True))
     return _noindex(render(request, 'patch/artifact.html', {
         'artifact': artifact,
         'copies': copies,
         'imports': imports,
-        'other_copies': [a for a in artifact.other_copies() if a.pk in visible],
+        'other_copies': list(artifact.other_copies()),
         'also_at': artifact.also_at.split(),
         'verify_command': verify_command(artifact),
         'canonical_url': site_url(artifact.get_absolute_url()),

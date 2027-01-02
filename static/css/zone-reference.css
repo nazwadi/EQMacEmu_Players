@@ -231,3 +231,9 @@ a.zone-loc[aria-expanded="true"] { outline: 1px dotted var(--accent-color); outl
 /* Staff only: the link to edit this zone's guide, under the title */
 .zone-staff-edit { margin: -0.25rem 0 0.75rem; font-size: 0.8rem; }
 @media print { .zone-staff-edit { display: none; } }
+
+/* The pin after an NPC's name: opens a small map of that NPC's spawn points. Quieter than the name beside it;
+   !important because main.css gives every link in a .table its colour with !important */
+.zone-reference a.zone-spawns { color: var(--text-secondary) !important; margin-left: 0.2rem; text-decoration: none; }
+.zone-reference a.zone-spawns:hover, .zone-reference a.zone-spawns:focus-visible,
+.zone-reference a.zone-spawns[aria-expanded="true"] { color: var(--accent-color) !important; }
