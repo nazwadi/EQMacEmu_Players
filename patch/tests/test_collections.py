@@ -206,7 +206,7 @@ class TextCorrectedTests(SimpleTestCase):
         message = PatchMessage(pk=3, header=header, body_plaintext=body, body_markdown=markdown,
                                patch_date=datetime.datetime(2001, 3, 1, tzinfo=UTC))
         message._state.adding = False
-        message._saved_text = message._current_text()
+        message._saved_raw = {'header': header, 'body_plaintext': body}  # as from_db records it
         return message
 
     def save(self, message, **kwargs):
@@ -240,11 +240,25 @@ class TextCorrectedTests(SimpleTestCase):
         self.save(message)
         self.assertIsNone(message.text_corrected_at)
 
-    def test_line_endings_and_outer_space_are_not_a_correction(self):
+    def test_line_endings_are_not_a_correction(self):
         message = self.saved()
-        message.body_plaintext = 'Line one\nLine two\n'  # as the admin's text box sends it back
+        message.body_plaintext = 'Line one\nLine two'
         self.save(message)
         self.assertIsNone(message.text_corrected_at)
+
+    def test_space_at_the_end_of_the_text_is_not_a_correction(self):
+        # It changes neither the comparison nor the published checksum
+        message = self.saved(body='Line one\nLine two')
+        message.body_plaintext = 'Line one\r\nLine two \t'
+        self.save(message)
+        self.assertIsNone(message.text_corrected_at)
+
+    def test_a_change_that_changes_the_checksum_is_dated(self):
+        # A final line feed added: the same text to compare, but a new published checksum, so it is dated
+        message = self.saved()
+        message.body_plaintext = 'Line one\nLine two\n'
+        self.save(message)
+        self.assertEqual(message.text_corrected_at, self.NOW)
 
     def test_a_new_message_is_not_a_correction(self):
         message = PatchMessage(body_plaintext='Text', patch_date=datetime.datetime(2001, 3, 1, tzinfo=UTC))
@@ -263,7 +277,7 @@ class TextCorrectedTests(SimpleTestCase):
         message = self.saved()
         message.header = 'New header'
         call = self.save(message, update_fields=['header'])
-        self.assertEqual(set(call.kwargs['update_fields']), {'header', 'text_corrected_at'})
+        self.assertEqual(set(call.kwargs['update_fields']), {'header', 'text_corrected_at', 'text_sha256'})
         message = self.saved()
         message.header = 'Changed but not saved'
         call = self.save(message, update_fields=['expansion'])
@@ -272,7 +286,7 @@ class TextCorrectedTests(SimpleTestCase):
 
     def test_text_not_loaded_is_read_from_the_database(self):
         message = self.saved()
-        message._saved_text = {}  # loaded with only() or defer()
+        message._saved_raw = {}  # loaded with only() or defer()
         message.body_plaintext = 'Changed'
         with mock.patch.object(PatchMessage._meta, 'base_manager') as manager:
             manager.filter.return_value.values.return_value.first.return_value = {
@@ -285,7 +299,7 @@ class TextCorrectedTests(SimpleTestCase):
         names = [f.attname for f in PatchMessage._meta.concrete_fields]
         values = [{'id': 3, 'header': 'H', 'body_plaintext': None}.get(n) for n in names]
         message = PatchMessage.from_db('default', names, values)
-        self.assertEqual(message._saved_text, {'header': 'H', 'body_plaintext': ''})
+        self.assertEqual(message._saved_raw, {'header': 'H', 'body_plaintext': None})
 
     def test_the_helper_for_data_migrations(self):
         messages = mock.MagicMock()

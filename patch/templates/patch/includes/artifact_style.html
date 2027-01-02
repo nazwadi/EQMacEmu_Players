@@ -1,0 +1,19 @@
+<style>
+    .checksum, .address { font-family: var(--bs-font-monospace); color: var(--text-primary); font-size: 0.85rem; }
+    /* A full checksum or address wraps anywhere, so 64 digits never push the page wider than a phone */
+    .checksum.full, .address { overflow-wrap: anywhere; word-break: break-all; }
+    .checksum.full { user-select: all; }
+    .artifact-title { overflow-wrap: anywhere; }
+    .artifact-name { overflow-wrap: anywhere; }
+    .private-label { color: var(--text-secondary); font-style: italic; font-size: 0.85rem; }
+    .artifact-facts { display: grid; grid-template-columns: max-content 1fr; gap: 0.35rem 1rem; margin: 0; }
+    .artifact-facts dt { color: var(--text-secondary); font-weight: 600; font-size: 0.9rem; }
+    .artifact-facts dd { margin: 0; color: var(--text-primary); min-width: 0; }
+    .verify-command { background-color: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 4px;
+                      color: var(--text-primary); white-space: pre-wrap; overflow-wrap: anywhere; }
+    .table-scroll { overflow-x: auto; }
+    @media (max-width: 575.98px) {
+        .artifact-facts { grid-template-columns: 1fr; }
+        .artifact-facts dd { margin-bottom: 0.4rem; }
+    }
+</style>

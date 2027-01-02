@@ -63,6 +63,8 @@ urlpatterns = [
     path("magelo/", include("magelo.urls")),
     path("npcs/", include("npcs.urls")),
     path("patch/", include("patch.urls")),
+    # Source files by checksum: /artifact/ and /artifact/<sha256>/ (patch/artifact_pages.py)
+    path("artifact/", include("patch.artifact_urls")),
     path("pets/", include("pets.urls")),
     path("quests/", include("quests.urls")),
     path("recipes/", include("recipes.urls")),

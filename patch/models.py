@@ -3,6 +3,7 @@ import re
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.core.validators import RegexValidator
 from django.db import models
 from django.db.models import OuterRef, Subquery
 from django.utils import timezone
@@ -13,6 +14,8 @@ from django.template.defaultfilters import truncatewords
 
 from django.contrib.auth.models import User
 
+from .artifacts import GIT, WAYBACK, github_blob_url, same_address, wayback_view_url
+from .text_hash import canonical_text, message_sha256
 from .utils import patch_day, source_key
 
 PATCH_TYPE_CHOICES = [
@@ -76,14 +79,36 @@ def mark_text_corrected(messages, when=None) -> int:
     """
     For a data migration that corrects messages' text: record the correction on these messages, a queryset of
     the migration's own historical PatchMessage, by setting text_corrected_at and updated_at to when (now if not
-    given). Returns how many were marked.
+    given), and bring their published checksums (text_sha256) in step with the corrected text. Returns how many
+    were marked. Call it after the text is changed.
 
     PatchMessage.save() records a correction itself, but a migration's historical model doesn't run the model's
     own save(), and queryset.update() runs neither it nor auto_now. So a migration that changes header
     or body_plaintext on messages already on the site calls this on the messages it changed.
     """
     when = when or timezone.now()
-    return messages.update(text_corrected_at=when, updated_at=when)
+    count = messages.update(text_corrected_at=when, updated_at=when)
+    refresh_text_sha256(messages)
+    return count
+
+
+def refresh_text_sha256(messages) -> int:
+    """
+    Set text_sha256 from the stored text on these messages (a queryset, of the model or a migration's historical
+    model), where it differs. For a data migration that adds messages or changes their text: queryset.update()
+    and a historical model's save() don't compute it. Returns how many changed. A model from before the checksum
+    existed (a migration before 0090) has nothing to set.
+    """
+    model = getattr(messages, 'model', None)
+    if model is None or not any(f.name == 'text_sha256' for f in model._meta.concrete_fields):
+        return 0
+    changed = 0
+    for pk, header, body, current in messages.values_list('pk', 'header', 'body_plaintext', 'text_sha256'):
+        checksum = message_sha256(header, body)
+        if checksum != current:
+            model._base_manager.filter(pk=pk).update(text_sha256=checksum)
+            changed += 1
+    return changed
 
 
 class PatchMessageQuerySet(models.QuerySet):
@@ -203,6 +228,11 @@ class PatchMessage(models.Model):
         null=True, blank=True, editable=False,
         help_text="When the message's header or text was last corrected. Set when either changes on a message "
                   "already on the site; a data migration that corrects text sets it with mark_text_corrected().")
+    # The published checksum of the text (patch/text_hash.py), kept in step by save() and mark_text_corrected()
+    text_sha256 = models.CharField(
+        max_length=64, blank=True, default='', editable=False, db_index=True,
+        help_text="SHA-256 of the message's header and text in the canonical form published on its page "
+                  "(patch/text_hash.py). Changes only when the text does; check_message_hashes checks it.")
 
     objects = PatchMessageQuerySet.as_manager()
 
@@ -221,7 +251,8 @@ class PatchMessage(models.Model):
     @classmethod
     def from_db(cls, db, field_names, values):
         instance = super().from_db(db, field_names, values)
-        instance._saved_text = instance._current_text()  # to tell, on saving, whether the text was corrected
+        # The text as loaded, to tell on saving whether it was corrected and what its checksum becomes
+        instance._saved_raw = {f: instance.__dict__[f] for f in TEXT_FIELDS if f in instance.__dict__}
         return instance
 
     @staticmethod
@@ -230,28 +261,46 @@ class PatchMessage(models.Model):
         admin's text boxes change them (a browser sends \\r\\n, and the form strips the ends)."""
         return re.sub(r'\r\n?', '\n', text or '').strip()
 
-    def _current_text(self) -> dict:
-        """The text fields loaded on this instance (a deferred one is left out), as compared."""
-        return {f: self._comparable(self.__dict__[f]) for f in TEXT_FIELDS if f in self.__dict__}
+    def _stored_text(self) -> dict:
+        """The header and text as stored: as loaded, or read from the database for a field that wasn't loaded."""
+        saved = self.__dict__.setdefault('_saved_raw', {})
+        missing = [f for f in TEXT_FIELDS if f not in saved]
+        if missing:
+            stored = type(self)._base_manager.filter(pk=self.pk).values(*missing).first() or {}
+            saved.update({f: stored.get(f) for f in missing})
+        return {f: saved[f] for f in TEXT_FIELDS}
+
+    def _text_saved(self, update_fields=None) -> list:
+        """The text fields a save writes: those loaded on this instance, of update_fields when it's given."""
+        return [f for f in TEXT_FIELDS if f in self.__dict__ and (update_fields is None or f in update_fields)]
+
+    def _text_after_save(self, update_fields=None) -> dict | None:
+        """The header and text the database will hold after this save, or None if the save writes neither."""
+        fields = self._text_saved(update_fields)
+        if not fields:
+            return None
+        if self._state.adding or self.pk is None:
+            return {f: self.__dict__.get(f) for f in TEXT_FIELDS}
+        stored = self._stored_text()
+        return {f: self.__dict__[f] if f in fields else stored[f] for f in TEXT_FIELDS}
 
     def text_changed(self, update_fields=None) -> bool:
         """
-        Whether saving would change the header or text of a message already on the site. Compares with the
-        text as loaded, or as stored when it wasn't loaded; a new message's text is not a correction, and
-        neither is a change only to line endings or to the space at either end.
+        Whether saving would correct the header or text of a message already on the site: a change to either
+        beyond line endings and the space at either end, or any change to the published checksum (so every
+        new checksum is dated). Compares with the text as loaded, or as stored when it wasn't loaded; a new
+        message's text is not a correction.
         """
         if self._state.adding or self.pk is None:
             return False
-        fields = [f for f in TEXT_FIELDS if update_fields is None or f in update_fields]
-        current = {f: v for f, v in self._current_text().items() if f in fields}
-        if not current:
+        after = self._text_after_save(update_fields)
+        if after is None:
             return False
-        saved = dict(getattr(self, '_saved_text', {}))
-        unknown = [f for f in current if f not in saved]
-        if unknown:
-            stored = type(self)._base_manager.filter(pk=self.pk).values(*unknown).first() or {}
-            saved.update({f: self._comparable(stored.get(f)) for f in unknown})
-        return any(current[f] != saved[f] for f in current)
+        stored = self._stored_text()
+        if any(self._comparable(after[f]) != self._comparable(stored[f]) for f in TEXT_FIELDS):
+            return True
+        return message_sha256(after['header'], after['body_plaintext']) != \
+            message_sha256(stored['header'], stored['body_plaintext'])
 
     def save(self, *args, **kwargs):
         # The year the patch is from, read from its own date (not the day it was saved)
@@ -262,9 +311,28 @@ class PatchMessage(models.Model):
         if self.text_changed(update_fields):
             self.text_corrected_at = timezone.now()
             if update_fields is not None:
-                kwargs['update_fields'] = {*update_fields, 'text_corrected_at'}
+                kwargs['update_fields'] = update_fields = {*update_fields, 'text_corrected_at'}
+        # The published checksum, kept in step with the text whenever the text is written
+        after = self._text_after_save(update_fields)
+        if after is not None:
+            checksum = message_sha256(after['header'], after['body_plaintext'])
+            if checksum != self.text_sha256:
+                self.text_sha256 = checksum
+                if update_fields is not None:
+                    kwargs['update_fields'] = update_fields = {*update_fields, 'text_sha256'}
+        saved = self._text_saved(update_fields)
         super().save(*args, **kwargs)
-        self._saved_text = self._current_text()
+        self.__dict__.setdefault('_saved_raw', {}).update({f: self.__dict__[f] for f in saved})
+
+    @property
+    def text_url(self) -> str:
+        """The message's canonical text as plain UTF-8, whose SHA-256 is text_sha256: /patch/view/<slug>.txt."""
+        return reverse('patch:text', kwargs={'slug': self.slug})
+
+    @property
+    def canonical_text(self) -> str:
+        """The text its checksum is taken over (patch.text_hash). Never stored; the stored text is unchanged."""
+        return canonical_text(self.header, self.body_plaintext)
 
     def clean(self):
         super().clean()
@@ -704,3 +772,107 @@ class PatchSlugRedirect(models.Model):
 
     def __str__(self):
         return f'{self.old_slug} → {self.patch_message.slug}'
+
+
+class SourceArtifact(models.Model):
+    """
+    A file a reader can fetch byte for byte from a fixed public address, identified by the SHA-256 of its bytes: a
+    file at a pinned commit of a public GitHub repository (patcheq, Dolalin's eq-archives), or an Internet Archive
+    capture as the site served it (an id_ address). The archive never stores or serves the file: it records the
+    checksum, size and address, when the file came to be (the commit's date, or the capture's), and the message
+    sources it provably supports. Saves made while signed in, forum saves and their cleaned copies are never
+    recorded here. Staff only until published.
+    """
+    KIND_CHOICES = [(GIT, 'A file at a pinned commit of a public GitHub repository'),
+                    (WAYBACK, 'An Internet Archive capture, as the site served it')]
+
+    sha256 = models.CharField(
+        max_length=64, unique=True, editable=False,
+        validators=[RegexValidator(r'^[0-9a-f]{64}$', 'A SHA-256 checksum: 64 lower-case hex digits.')],
+        help_text="The SHA-256 of the file's bytes, as fetched: its identity and its address. Never changed.")
+    size = models.PositiveBigIntegerField(editable=False, help_text='Its size in bytes')
+    kind = models.CharField(max_length=10, choices=KIND_CHOICES, editable=False)
+    fetch_url = models.URLField(
+        max_length=1000, editable=False,
+        help_text='The pinned address that returns exactly these bytes: raw.githubusercontent.com at a commit, or '
+                  'a web.archive.org id_ capture')
+    repository = models.CharField(max_length=200, blank=True, default='', editable=False,
+                                  help_text='For a repository file: owner/name on GitHub')
+    commit = models.CharField(max_length=40, blank=True, default='', editable=False,
+                              help_text='For a repository file: the commit that gave the file these bytes')
+    path = models.CharField(max_length=500, blank=True, default='', editable=False,
+                            help_text="For a repository file: its path in the repository")
+    original_url = models.URLField(max_length=1000, blank=True, default='', editable=False,
+                                   help_text='For a capture: the address captured, as the Internet Archive records it')
+    timestamp = models.CharField(max_length=14, blank=True, default='', editable=False,
+                                 help_text="For a capture: the capture's 14-digit timestamp (UTC)")
+    also_at = models.TextField(
+        blank=True, default='', editable=False,
+        help_text='Other pinned addresses found to return the same bytes, one a line (another capture with the '
+                  'same bytes)')
+    dated = models.DateTimeField(
+        editable=False,
+        help_text="When these bytes came to be where they're fetched from: the commit's date for a repository "
+                  "file, the capture's time for a capture")
+    source = models.ForeignKey(
+        SourceProfile, null=True, blank=True, on_delete=models.SET_NULL, related_name='artifacts',
+        help_text='The source it is a copy from, if it is one the archive describes')
+    copies = models.ManyToManyField(
+        PatchSource, blank=True, related_name='artifacts',
+        help_text="Messages' sources this file provably is: the same address, and for a capture of a page, the "
+                  "message's text found in it")
+    published = models.BooleanField(
+        default=False, help_text='Shown to everyone when checked; only staff see it until then')
+    note = models.CharField(max_length=255, blank=True, default='', help_text='Anything else about it, in one line')
+    registered_at = models.DateTimeField(auto_now_add=True, help_text='When it was registered here')
+
+    class Meta:
+        ordering = ['kind', 'repository', 'path', 'original_url', 'dated', 'sha256']
+        verbose_name = 'source artifact'
+
+    def __str__(self):
+        return f'{self.label} ({self.sha256[:12]})'
+
+    def get_absolute_url(self):
+        return reverse('artifact:detail', kwargs={'sha256': self.sha256})
+
+    @property
+    def label(self) -> str:
+        """What the file is, in a few words: the repository's file, or the page captured."""
+        if self.kind == GIT:
+            return f'{self.repository.split("/")[-1]}/{self.path}'
+        return self.original_url
+
+    @property
+    def viewer_url(self) -> str:
+        """The file for people: its page on GitHub at the commit, or the capture in the Internet Archive's viewer."""
+        if self.kind == GIT:
+            return github_blob_url(self.repository, self.commit, self.path)
+        return wayback_view_url(self.timestamp, self.original_url)
+
+    def other_copies(self):
+        """
+        Other registered files of the same repository file or the same page captured, whose bytes differ (the same
+        bytes would be this record): another version, or a copy with other line endings. Both are kept and listed.
+        """
+        others = SourceArtifact.objects.exclude(pk=self.pk).filter(kind=self.kind)
+        if self.kind == GIT:
+            return list(others.filter(repository__iexact=self.repository, path=self.path).order_by('dated'))
+        return [a for a in others.order_by('dated') if same_address(a.original_url, self.original_url)]
+
+
+class MessageImport(models.Model):
+    """
+    A message import_patches added from a registered file: which file, at which commit, it read the text from.
+    Recorded from migration 0091 on; earlier imports weren't recorded, and none is made up for them.
+    """
+    artifact = models.ForeignKey(SourceArtifact, on_delete=models.PROTECT, related_name='imports')
+    patch_message = models.ForeignKey(PatchMessage, on_delete=models.CASCADE, related_name='imports')
+    imported_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['imported_at', 'id']
+        constraints = [models.UniqueConstraint(fields=['artifact', 'patch_message'], name='patch_import_once')]
+
+    def __str__(self):
+        return f'{self.patch_message.slug} from {self.artifact}'

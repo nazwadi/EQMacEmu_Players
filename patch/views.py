@@ -5,7 +5,7 @@ from django.http import Http404
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.db import connection
-from django.db.models import Q
+from django.db.models import Prefetch, Q
 from django.utils.html import escape
 from django.utils.text import slugify
 from types import SimpleNamespace
@@ -21,7 +21,8 @@ from .templatetags.patch_dates import as_written, written_iso
 from .models import (COLLECTION_RULE, CONTEXT, DATE_BASIS_CHOICES, PATCH_HISTORY, PATCH_TYPE_LABELS, SEARCH_LABELS, KnownMissingMessage, PatchMessage,
                      PatchSlugRedirect, PatchSource, PatchTag, SourceProfile, EXPANSION_CHOICES, collection_of,
                      credited_source_field)
-from .models import Comment
+from .models import Comment, MessageImport, SourceArtifact
+from .artifact_pages import visible_artifacts
 from datetime import datetime, timedelta, timezone as dt_timezone
 from .forms import CommentForm
 from .citation import breadcrumbs, citations, page_url, site_url
@@ -30,6 +31,7 @@ from .listing import (date_anchor, listed_messages, listed_sources, listed_tags,
                       source_link, source_page_keys)
 from .search import NO_SOURCE, TRANSLATED, search_patches, source_filter
 from .tagging import PATCH_TAGS, current_topic_slug, is_retired, tag_exception_words, tag_keywords
+from .text_hash import CANONICAL_RULE
 from .utils import patch_day
 
 
@@ -200,6 +202,8 @@ def coverage(request):
         'with_copies': PatchMessage.objects.filter(sources__position__gt=0).distinct().count(),
         'with_other_dates': PatchMessage.objects.filter(date_claims__isnull=False).distinct().count(),
         'with_versions': PatchMessage.objects.filter(variant_of__isnull=False).count(),
+        'checksum_rule': CANONICAL_RULE,
+        'published_artifacts': SourceArtifact.objects.filter(published=True).count(),
     })
 
 
@@ -455,7 +459,12 @@ def view_patch_message(request, slug: str):
 
     patch_message = (PatchMessage.objects.filter(slug=slug)
                      .prefetch_related('sources', 'date_claims', 'line_notes__source', 'references_made__to_message',
-                                       'references_received__from_message').first())
+                                       'references_received__from_message',
+                                       # each source's pinned public file, when one is listed for this visitor
+                                       Prefetch('sources__artifacts', queryset=visible_artifacts(request.user)),
+                                       Prefetch('imports', queryset=MessageImport.objects.select_related('artifact')
+                                                .filter(artifact__in=visible_artifacts(request.user))))
+                     .first())
     if patch_message is None:
         return moved_patch(slug, 'patch:view')
     # Previous, next and the year's list are of the message's own collection: patch history, or context
@@ -580,6 +589,9 @@ def view_patch_message(request, slug: str):
                                            'text': n.note_text} for n in line_notes],
                       "collection_rule": COLLECTION_RULE,
                       "page_url": page_url(patch_message),
+                      # The text's published checksum: the rule it follows, and the address of the bytes hashed
+                      "checksum_rule": CANONICAL_RULE,
+                      "text_url": site_url(patch_message.text_url),
                       "breadcrumbs": breadcrumbs(
                           ('Patch Archive', reverse('patch:index')), ('All years', reverse('patch:years')),
                           (str(patch_message.patch_year), reverse('patch:year', kwargs={'year': patch_message.patch_year})),
@@ -621,6 +633,23 @@ def patch_raw(request, slug: str):
     )
     response['Content-Disposition'] = f'inline; filename="{slug}.txt"'
     response['Link'] = f'<{page_url(patch_message)}>; rel="canonical"'
+    return response
+
+
+def patch_text(request, slug: str):
+    """
+    The message's text in the canonical form its published checksum is taken over (patch/text_hash.py): the
+    header, a line feed, then the text, as UTF-8. These are exactly the bytes hashed, so
+    `curl -s <this address> | sha256sum` prints the checksum on the message's page. The stored text is not
+    changed to make it. The message's page is named as the canonical address, as for the raw text.
+    """
+    patch_message = PatchMessage.objects.filter(slug=slug).first()
+    if patch_message is None:
+        return moved_patch(slug, 'patch:text')
+    response = HttpResponse(patch_message.canonical_text.encode('utf-8'), content_type='text/plain; charset=utf-8')
+    response['Content-Disposition'] = f'inline; filename="{slug}.txt"'
+    response['Link'] = f'<{page_url(patch_message)}>; rel="canonical"'
+    response['X-Robots-Tag'] = 'noindex'  # the page is what's indexed; this is its text for checking
     return response
 
 
@@ -717,6 +746,9 @@ def export_json(request):
                 'variant_of': pm.variant_of.slug if pm.variant_of else None,
                 'url': request.build_absolute_uri(pm.get_absolute_url()),
                 'collection': pm.collection,
+                # The published checksum of the text (patch/text_hash.py), and the address of the bytes it's of
+                'text_sha256': pm.text_sha256,
+                'text_url': site_url(pm.text_url),
             }
             if i > 0:
                 yield ',\n'
@@ -746,6 +778,7 @@ def export_csv(request):
             'patch_type', 'expansion', 'tags', 'body_plaintext', 'source_notes',
             'source_name', 'source_url', 'translated_from', 'other_sources', 'date_basis', 'other_dates',
             'variant_of', 'url', 'collection',  # new columns go at the end, so older readers still work
+            'text_sha256', 'text_url',
         ])
         for pm in patches:
             yield writer.writerow([
@@ -768,6 +801,8 @@ def export_csv(request):
                 pm.variant_of.slug if pm.variant_of else '',
                 request.build_absolute_uri(pm.get_absolute_url()),
                 pm.collection,
+                pm.text_sha256,
+                site_url(pm.text_url),
             ])
 
     response = StreamingHttpResponse(

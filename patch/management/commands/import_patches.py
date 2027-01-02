@@ -14,9 +14,15 @@ An import only adds messages. A message already on the site is left alone, even 
 since given it a different date or text: those are listed for review in the admin instead, because
 overwriting them would lose admin edits and the tags and patch history attached to them.
 Added messages are tagged from their words, as patch/tagging.py describes.
+
+Each file read is registered as a source artifact (its SHA-256, and the pinned GitHub address of the commit that
+last changed it) when it is committed as it is on disk in a clone of a GitHub repository, and each message added
+records the file it was read from (MessageImport). A file that can't be pinned is read all the same; its checksum
+is printed.
 """
 import calendar
 import codecs
+import hashlib
 import re
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
@@ -26,7 +32,8 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone as django_timezone
 
-from patch.models import PatchMessage, PatchSlugRedirect, PatchSource
+from patch.artifact_registry import git_file_facts, record
+from patch.models import MessageImport, PatchMessage, PatchSlugRedirect, PatchSource
 from patch.tagging import autotag
 from patch.utils import date_slug, source_name_for, title_from_header
 
@@ -380,12 +387,39 @@ class Command(BaseCommand):
         self.stdout.write(f'Read {len(messages)} messages from {len(files)} file(s).')
 
         with transaction.atomic():
-            self.import_messages(messages, options['clear'])
+            artifacts = self.register_files(files)
+            self.import_messages(messages, options['clear'], artifacts)
             if options['dry_run']:
                 transaction.set_rollback(True)
                 self.stdout.write(self.style.WARNING('Dry run: rolled back, nothing was saved.'))
 
-    def import_messages(self, messages: list[ArchiveMessage], clear: bool):
+    def register_files(self, files: list[Path]) -> dict:
+        """
+        Register each archive file read as a source artifact (patch.models.SourceArtifact), from the local clone
+        it is in: its SHA-256 and size, and the pinned raw.githubusercontent.com address of the commit that last
+        changed it, which serves exactly these bytes. A file that isn't committed as it is on disk, or whose commit
+        isn't on a branch of its GitHub origin, can't be fetched by anyone else, so it isn't registered; its
+        checksum is printed instead. Returns the artifact of each file registered, by file name.
+        """
+        artifacts = {}
+        for path in files:
+            data = path.read_bytes()
+            sha256 = hashlib.sha256(data).hexdigest()
+            facts = git_file_facts(path)
+            if 'problem' in facts:
+                self.stdout.write(self.style.WARNING(
+                    f'{path.name}: SHA-256 {sha256}; not registered as a source file: {facts["problem"]}.'))
+                continue
+            entry = record(sha256, len(data), facts['fetch_url'], facts['dated'])
+            for name, recorded, given in entry.conflicts:
+                self.stdout.write(self.style.WARNING(f'{path.name}: {name} is recorded as {recorded!r}, not {given!r}.'))
+            artifacts[path.name] = entry.artifact
+            self.stdout.write(f'{path.name}: SHA-256 {sha256}, {facts["repository"]} at {facts["commit"][:12]}'
+                              f'{" (newly registered)" if entry.created else ""}')
+        return artifacts
+
+    def import_messages(self, messages: list[ArchiveMessage], clear: bool, artifacts: dict | None = None):
+        artifacts = artifacts or {}
         if clear:
             deleted, _ = PatchMessage.objects.all().delete()
             self.stdout.write(self.style.WARNING(f'Deleted {deleted} rows (patch messages and what was attached to them).'))
@@ -445,6 +479,8 @@ class Command(BaseCommand):
             if message.source_url:
                 PatchSource.objects.create(patch_message=added, name=source_name_for(message.source_url),
                                            url=message.source_url)
+            if message.file in artifacts:  # which file, at which commit, the text was read from
+                MessageImport.objects.create(artifact=artifacts[message.file], patch_message=added)
             autotag([added])
             known.append(KnownMessage(title, message.patch_date, key, added_now=True))
             created.append(f'{day}  {title!r}  ({message.file})')

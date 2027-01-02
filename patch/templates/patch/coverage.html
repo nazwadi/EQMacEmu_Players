@@ -213,6 +213,24 @@
                 </tbody>
             </table>
             <p class="small mt-2">{{ with_other_dates }} message{{ with_other_dates|pluralize }} {{ with_other_dates|pluralize:"has,have" }} a different date in another archive.</p>
+
+            <h2 id="checking">Checking the text</h2>
+            <p class="small">
+                Each message's page gives a SHA-256 checksum of its text, so a copy of the text can be checked
+                against the archive's. {{ checksum_rule }} The text in exactly that form is at the message's
+                address with <code>.txt</code> added, so <code>curl -s &lt;that address&gt; | sha256sum</code>
+                prints the checksum, and <code>curl -s &lt;that address&gt; | sha256sum -c &lt;(echo
+                '&lt;checksum&gt;  -')</code> checks it, printing <code>-: OK</code>. A corrected text gets a new
+                checksum, and the message's page gives the date of the correction.
+            </p>
+            {% if published_artifacts %}
+                <p class="small">
+                    {{ published_artifacts }} source file{{ published_artifacts|pluralize }} that anyone can fetch from
+                    a fixed public address {{ published_artifacts|pluralize:"is,are" }} listed with {{ published_artifacts|pluralize:"its,their" }} checksums on the
+                    <a href="{% url 'artifact:index' %}">source files</a> page; the same <code>sha256sum -c</code> line
+                    checks a fetched file against its checksum there.
+                </p>
+            {% endif %}
         </div>
     </div>
 </div>

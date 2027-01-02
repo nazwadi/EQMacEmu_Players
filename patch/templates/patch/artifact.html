@@ -1,0 +1,85 @@
+{% extends 'patch/base.html' %}
+{% load tz %}
+{% block title %}{{ artifact.label }} (source file) | {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}A source file anyone can fetch and check: {{ artifact.label }}, SHA-256 {{ artifact.sha256 }}.{% endblock %}
+{% block og_title %}{{ artifact.label }} (source file){% endblock %}
+{% block og_description %}SHA-256 {{ artifact.sha256 }}{% endblock %}
+{% block extra_meta %}<meta name="robots" content="{{ robots }}">
+<link rel="canonical" href="{{ canonical_url }}">
+{% if breadcrumbs %}<script type="application/ld+json">{{ breadcrumbs }}</script>{% endif %}{% endblock %}
+{% block content %}
+{% include 'patch/includes/listing_style.html' %}
+{% include 'patch/includes/artifact_style.html' %}
+<div class="container py-4 listing-page">
+    <div class="card">
+        <div class="card-body">
+            <p class="small mb-2"><a href="{% url 'artifact:index' %}">&larr; Source files</a></p>
+            <h1 class="h4 mb-1 artifact-title">{{ artifact.label }}</h1>
+            <p class="small mb-3">{% if artifact.kind == 'git' %}A file in the public repository {{ artifact.repository }}, at a fixed commit{% else %}A page as the Internet Archive captured it, without its banner{% endif %}{% if artifact.source %}: a copy of <a href="{% url 'patch:source' key=artifact.source.key %}">{{ artifact.source.name }}</a>{% endif %}.
+                {% if not artifact.published %}<span class="private-label">Private: only staff see this page until it is published.</span>{% endif %}</p>
+            <dl class="artifact-facts">
+                <dt>SHA-256</dt>
+                <dd><code class="checksum full" id="artifact-sha256">{{ artifact.sha256 }}</code></dd>
+                <dt>Size</dt>
+                <dd>{{ artifact.size }} byte{{ artifact.size|pluralize }}</dd>
+                <dt>Fetch from</dt>
+                <dd><code class="address">{{ artifact.fetch_url }}</code>
+                    <span class="small">(<a href="{{ artifact.viewer_url }}" rel="nofollow noopener" target="_blank">{% if artifact.kind == 'git' %}view on GitHub{% else %}view in the Internet Archive{% endif %}</a>)</span></dd>
+                {% if artifact.kind == 'git' %}
+                    <dt>Commit</dt>
+                    <dd><a href="https://github.com/{{ artifact.repository }}/commit/{{ artifact.commit }}" rel="nofollow noopener" target="_blank"><code>{{ artifact.commit }}</code></a>,
+                        <time datetime="{{ artifact.dated|utc|date:'c' }}">{{ artifact.dated|utc|date:"F j, Y, H:i" }} UTC</time>: the commit that gave the file these bytes</dd>
+                {% else %}
+                    <dt>Page captured</dt>
+                    <dd><code class="address">{{ artifact.original_url }}</code></dd>
+                    <dt>Captured</dt>
+                    <dd><time datetime="{{ artifact.dated|utc|date:'c' }}">{{ artifact.dated|utc|date:"F j, Y, H:i" }} UTC</time></dd>
+                {% endif %}
+                {% if also_at %}
+                    <dt>Also at</dt>
+                    <dd>{% for url in also_at %}<code class="address">{{ url }}</code>{% if not forloop.last %}<br>{% endif %}{% endfor %}
+                        <span class="small">(the same bytes)</span></dd>
+                {% endif %}
+                {% if artifact.note %}
+                    <dt>Note</dt>
+                    <dd>{{ artifact.note }}</dd>
+                {% endif %}
+            </dl>
+
+            <h2 id="verify">How to verify</h2>
+            <p class="small mb-1">This prints the checksum above when the address still gives the same bytes:</p>
+            <pre class="verify-command small p-2 mb-1"><code>{{ verify_command }}</code></pre>
+            <p class="small">The archive doesn't keep or offer the file itself; the address above is the one place it
+                was fetched from. Checked here on {{ artifact.registered_at|date:"F j, Y" }}.</p>
+
+            <h2 id="messages">Messages it supports</h2>
+            {% if copies or imports %}
+                <ul>
+                    {% for copy in copies %}
+                        <li><a href="{{ copy.patch_message.get_absolute_url }}#provenance-heading">{{ copy.patch_message.title }}</a>:
+                            {% if copy.is_credited %}earliest copy found{% else %}another copy{% endif %}, {{ copy.name }}</li>
+                    {% endfor %}
+                    {% for imported in imports %}
+                        <li><a href="{{ imported.patch_message.get_absolute_url }}">{{ imported.patch_message.title }}</a>:
+                            imported from this file on <time datetime="{{ imported.imported_at|date:'c' }}">{{ imported.imported_at|date:"F j, Y" }}</time></li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="small">None: no message's source names this file{% if artifact.kind == 'wayback' %} or capture with its text in it{% endif %}.</p>
+            {% endif %}
+
+            {% if other_copies %}
+                <h2 id="other-copies">Other copies</h2>
+                <p class="small mb-1">Other files of the same {% if artifact.kind == 'git' %}repository file{% else %}page{% endif %}, with different bytes. Both are kept.</p>
+                <ul>
+                    {% for other in other_copies %}
+                        <li><a href="{{ other.get_absolute_url }}"><code class="checksum">{{ other.sha256|slice:":12" }}</code></a>,
+                            {% if other.kind == 'git' %}commit {{ other.commit|slice:":12" }}, {{ other.dated|utc|date:"F j, Y" }}{% else %}captured {{ other.dated|utc|date:"F j, Y" }}{% endif %},
+                            {{ other.size }} bytes</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

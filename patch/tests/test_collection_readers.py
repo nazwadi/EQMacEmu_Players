@@ -322,9 +322,10 @@ class ExportTests(SimpleTestCase):
     def test_csv_adds_the_collection_at_the_end(self):
         response, body = self.records(views.export_csv, '/patch/export/csv/')
         header, record = list(csv.reader(io.StringIO(body)))
-        self.assertEqual(header[-2:], ['url', 'collection'])
+        # New columns go at the end: the collection, then the text's checksum and the address of its bytes
+        self.assertEqual(header[-4:], ['url', 'collection', 'text_sha256', 'text_url'])
         self.assertEqual(header[:5], ['title', 'header', 'slug', 'patch_date', 'patch_year'])  # unchanged
-        self.assertEqual(record[-1], 'context')
+        self.assertEqual(record[-3], 'context')
 
 
 @override_settings(SITE_URL=SITE + '/')
@@ -481,7 +482,7 @@ class CoverageTests(SimpleTestCase):
             result.annotate.return_value = []
             return result
 
-        patchers = [mock.patch.object(views, name) for name in ('PatchSource', 'SourceProfile')] + [
+        patchers = [mock.patch.object(views, name) for name in ('PatchSource', 'SourceProfile', 'SourceArtifact')] + [
             mock.patch.object(views, 'PatchMessage'), mock.patch.object(views, 'KnownMissingMessage'),
             mock.patch.object(views, 'listed_years', return_value=[]),
             mock.patch.object(views, 'listed_sources', return_value=[]),

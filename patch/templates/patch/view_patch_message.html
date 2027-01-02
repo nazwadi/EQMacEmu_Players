@@ -399,6 +399,15 @@
         .other-sources { font-size: 0.85rem; padding-left: 1.25rem; }
         .card .provenance .other-sources a { color: #d4b866 !important; }
         .other-dates-label { font-weight: 600; }
+        /* The text's checksum: quiet, one line, copyable; the rule and the command folded away under it */
+        .text-checksum { margin: 0.5rem 0; font-size: 0.85rem; color: var(--text-secondary); }
+        .text-checksum .checksum-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.5rem; margin: 0; }
+        .text-checksum code { font-size: 0.8rem; color: var(--text-primary); overflow-wrap: anywhere; user-select: all; }
+        .text-checksum .cite-copy { position: static; width: 1.75rem; height: 1.75rem; }
+        .text-checksum summary { cursor: pointer; color: #d4b866; width: fit-content; }
+        .text-checksum summary:hover, .text-checksum summary:focus-visible { color: var(--text-primary); text-decoration: underline; }
+        .text-checksum pre { background-color: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 4px;
+                             color: var(--text-primary); white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
         .badge-translated  { background: rgba(150,110,30,0.35); color: #eb6; border: 1px solid rgba(150,110,30,0.6); }
         .badge-unsourced   { background: transparent; color: var(--text-secondary); border: 1px dashed var(--text-secondary); }
 
@@ -591,7 +600,7 @@
                                 {% with source=patch_message.credited_source %}
                                 {% if source %}
                                     <span id="note-source-{{ source.position }}">Earliest copy found:
-                                    {% if source.url %}<a href="{{ source.url }}" rel="nofollow noopener" target="_blank">{{ source.name }}</a>{% else %}{{ source.name }}{% endif %}{% if source.translated_from %}, translated from {{ source.translated_from }}{% endif %}{% if source.posted %}, posted {{ source.posted }}{% endif %}.{% if source.note %} {{ source.note }}{% include 'patch/includes/line_note_links.html' with note_source=source %}{% endif %}</span>
+                                    {% if source.url %}<a href="{{ source.url }}" rel="nofollow noopener" target="_blank">{{ source.name }}</a>{% else %}{{ source.name }}{% endif %}{% if source.translated_from %}, translated from {{ source.translated_from }}{% endif %}{% if source.posted %}, posted {{ source.posted }}{% endif %}.{% if source.note %} {{ source.note }}{% include 'patch/includes/line_note_links.html' with note_source=source %}{% endif %}{% include 'patch/includes/pinned_copies.html' with copy_source=source %}</span>
                                     <a href="{{ credited_source_url }}" class="small">All messages credited to {{ source.name }}</a>
                                 {% else %}
                                     No source yet: the site has this text, but no copy of it has been found to
@@ -603,7 +612,7 @@
                                 <p class="mb-0">Also found in:</p>
                                 <ul class="other-sources mb-1">
                                     {% for copy in patch_message.other_sources %}
-                                        <li id="note-source-{{ copy.position }}">{% if copy.url %}<a href="{{ copy.url }}" rel="nofollow noopener" target="_blank">{{ copy.name }}</a>{% else %}{{ copy.name }}{% endif %}{% if copy.translated_from %}, in {{ copy.translated_from }}{% endif %}{% if copy.posted %}, posted {{ copy.posted }}{% endif %}{% if copy.note %}. {{ copy.note }}{% include 'patch/includes/line_note_links.html' with note_source=copy %}{% endif %}</li>
+                                        <li id="note-source-{{ copy.position }}">{% if copy.url %}<a href="{{ copy.url }}" rel="nofollow noopener" target="_blank">{{ copy.name }}</a>{% else %}{{ copy.name }}{% endif %}{% if copy.translated_from %}, in {{ copy.translated_from }}{% endif %}{% if copy.posted %}, posted {{ copy.posted }}{% endif %}{% if copy.note %}. {{ copy.note }}{% include 'patch/includes/line_note_links.html' with note_source=copy %}{% endif %}{% include 'patch/includes/pinned_copies.html' with copy_source=copy %}</li>
                                     {% endfor %}
                                 </ul>
                             {% endif %}
@@ -623,6 +632,10 @@
                                     {% endif %}
                                 {% include 'patch/includes/line_note_links.html' with note_source=None %}</p>
                             {% endif %}
+                            {% with imports=patch_message.imports.all %}{% if imports %}
+                                <p class="mb-0">Imported from {% for imported in imports %}<a href="{{ imported.artifact.get_absolute_url }}" title="SHA-256 {{ imported.artifact.sha256 }}">{{ imported.artifact.label }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}.</p>
+                            {% endif %}{% endwith %}
+                            {% include 'patch/includes/text_checksum.html' %}
                             <p class="mb-0"><a href="{% url 'patch:coverage' %}">About sources and coverage</a></p>
                         </section>
                         {% if references_made or references_received %}
@@ -800,14 +813,15 @@
     document.querySelectorAll('.cite-copy').forEach(function(button) {
         button.addEventListener('click', function() {
             const text = document.getElementById(button.dataset.copyTarget).textContent;
-            const status = document.getElementById('cite-status');
+            // A button names its own status line and words (the checksum's), or has the citations'
+            const status = document.getElementById(button.dataset.status || 'cite-status');
             navigator.clipboard.writeText(text).then(function() {
                 button.classList.add('copied');
                 button.title = 'Copied';
-                status.textContent = 'Citation copied';
+                status.textContent = button.dataset.copiedLabel || 'Citation copied';
                 setTimeout(function() { button.classList.remove('copied'); button.title = 'Copy'; }, 2000);
             }, function() {
-                status.textContent = 'Copying failed; select the citation and copy it instead';
+                status.textContent = button.dataset.failedLabel || 'Copying failed; select the citation and copy it instead';
             });
         });
     });

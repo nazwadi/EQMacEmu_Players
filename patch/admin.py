@@ -6,7 +6,8 @@ from django.utils.text import Truncator
 
 from .models import (COLLECTION_CHOICES, COLLECTION_TYPES, CONTEXT, Comment, CorrectionRateLimit, CorrectionReport,
                      KnownMissingMessage, PatchDateClaim, PatchMessage, PatchSlugRedirect, PatchSource, PatchTag,
-                     PathRedirect, PatchLineNote, PatchReference, SourceProfile, credited_source_field)
+                     PathRedirect, PatchLineNote, PatchReference, MessageImport, SourceArtifact, SourceProfile,
+                     credited_source_field)
 from .utils import next_date_slug, patch_day
 from quests.models import QuestPatchHistory
 from npcs.models import NPCPatchHistory
@@ -154,7 +155,7 @@ class PatchMessageAdmin(admin.ModelAdmin):
                    "patch_year", "tags")
     search_fields = ["title", "slug", "body_plaintext"]
     raw_id_fields = ("variant_of",)
-    readonly_fields = ("created_at", "updated_at", "text_corrected_at")
+    readonly_fields = ("created_at", "updated_at", "text_corrected_at", "text_sha256")
     # body_markdown and markdown_edited are a retired copy of the text the site never shows: not edited here
     exclude = ("body_markdown", "markdown_edited")
     filter_horizontal = ("tags",)
@@ -171,6 +172,12 @@ class PatchMessageAdmin(admin.ModelAdmin):
 
     def get_form(self, request, obj=None, **kwargs):
         form = super().get_form(request, obj, **kwargs)
+        # The header and text are saved as typed, with no space stripped from their ends: a stripped end would
+        # change the published checksum (patch/text_hash.py) when nothing was corrected. Line endings the
+        # browser changes (it sends CR LF) don't change the checksum.
+        for name in ('header', 'body_plaintext'):
+            if name in form.base_fields:
+                form.base_fields[name].strip = False
         slug = form.base_fields['slug']
         slug.required = False
         slug.help_text = ('The address: the day and the message\'s number that day, as 1999-04-29-2. Leave it '
@@ -296,3 +303,57 @@ class PathRedirectAdmin(admin.ModelAdmin):
     list_display = ('old_path', 'new_path', 'permanent', 'note')
     list_filter = ('permanent',)
     search_fields = ('old_path', 'new_path', 'note')
+
+
+class MessageImportInline(admin.TabularInline):
+    model = MessageImport
+    extra = 0
+    fields = ('patch_message', 'imported_at')
+    readonly_fields = ('patch_message', 'imported_at')
+    can_delete = False
+    verbose_name = 'message imported from this file'
+    verbose_name_plural = 'Messages imported from this file'
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(SourceArtifact)
+class SourceArtifactAdmin(admin.ModelAdmin):
+    """
+    Files anyone can fetch from a pinned public address. They come only from register_artifacts and import_patches,
+    from the fetched bytes, so what was fetched can't be edited here; staff publish them, and set the source,
+    note and the message sources they support.
+    """
+    list_display = ('label', 'kind', 'short_sha256', 'size', 'dated', 'source', 'published')
+    list_filter = ('published', 'kind', 'source')
+    search_fields = ('sha256', 'fetch_url', 'path', 'original_url', 'note')
+    readonly_fields = ('sha256', 'size', 'kind', 'fetch_url', 'repository', 'commit', 'path', 'original_url',
+                       'timestamp', 'also_at', 'dated', 'registered_at', 'page_link')
+    fields = ('page_link', 'published', 'sha256', 'size', 'kind', 'fetch_url', 'also_at', 'repository', 'commit',
+              'path', 'original_url', 'timestamp', 'dated', 'source', 'note', 'copies', 'registered_at')
+    raw_id_fields = ('copies',)
+    inlines = [MessageImportInline]
+    actions = ['publish', 'make_private']
+
+    def has_add_permission(self, request):
+        return False  # registered from the fetched bytes, with manage.py register_artifacts
+
+    @admin.display(description='SHA-256')
+    def short_sha256(self, obj):
+        return obj.sha256[:12]
+
+    @admin.display(description='page')
+    def page_link(self, obj):
+        return format_html('<a href="{}" target="_blank" rel="noopener">{}</a>', obj.get_absolute_url(),
+                           obj.get_absolute_url())
+
+    @admin.action(description='Publish the selected files (shown to everyone)')
+    def publish(self, request, queryset):
+        count = queryset.update(published=True)
+        self.message_user(request, f'Published {count} file{"" if count == 1 else "s"}.')
+
+    @admin.action(description='Make the selected files private (staff only)')
+    def make_private(self, request, queryset):
+        count = queryset.update(published=False)
+        self.message_user(request, f'Made {count} file{"" if count == 1 else "s"} private.')

@@ -1,0 +1,47 @@
+{% extends 'patch/base.html' %}
+{% load tz %}
+{% block title %}Source files | {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}Source files anyone can fetch from a fixed public address and check by their SHA-256 checksum, with the messages each supports.{% endblock %}
+{% block og_title %}Source files{% endblock %}
+{% block og_description %}Source files anyone can fetch from a fixed address and check by their SHA-256 checksum.{% endblock %}
+{% block extra_meta %}<meta name="robots" content="{{ robots }}">
+<link rel="canonical" href="{{ canonical_url }}">
+{% if breadcrumbs %}<script type="application/ld+json">{{ breadcrumbs }}</script>{% endif %}{% endblock %}
+{% block content %}
+{% include 'patch/includes/listing_style.html' %}
+{% include 'patch/includes/artifact_style.html' %}
+<div class="container py-4 listing-page">
+    <div class="card">
+        <div class="card-body">
+            <p class="small mb-2"><a href="{% url 'patch:index' %}">&larr; Patch Archive</a>
+                &middot; <a href="{% url 'patch:coverage' %}#checking">Checking the text</a></p>
+            <h1 class="h4 mb-2">Source files</h1>
+            <p>Files anyone can fetch, byte for byte, from a fixed public address: text files at a fixed commit of
+                a public GitHub repository, and pages as the Internet Archive captured them. Each is named by the
+                SHA-256 checksum of its bytes, so a copy can be checked against it; its page gives the address and
+                one command to check it, and the messages it supports. The archive doesn't keep or serve the files.</p>
+            <p class="small">{{ total }} file{{ total|pluralize }}.{% if private %} <span class="private-label">{{ private }} private: only staff see them until they are published.</span>{% endif %}</p>
+            {% for label, rows in groups %}
+                <h2>{{ label }}</h2>
+                <div class="table-scroll"><table class="listing-table artifact-table">
+                    <caption class="visually-hidden">Files from {{ label }}</caption>
+                    <thead><tr><th scope="col">File</th><th scope="col">SHA-256</th><th scope="col">Dated (UTC)</th><th scope="col" class="count">Size</th><th scope="col" class="count">Messages</th></tr></thead>
+                    <tbody>
+                        {% for a in rows %}
+                            <tr>
+                                <td class="artifact-name"><a href="{{ a.get_absolute_url }}">{% if a.kind == 'git' %}{{ a.path }}{% else %}{{ a.original_url|cut:"http://"|cut:"https://" }}{% endif %}</a>{% if not a.published %} <span class="private-label">private</span>{% endif %}</td>
+                                <td><code class="checksum">{{ a.sha256|slice:":12" }}</code></td>
+                                <td class="date">{{ a.dated|utc|date:"Y-m-d" }}</td>
+                                <td class="count">{{ a.size|filesizeformat }}</td>
+                                <td class="count">{{ a.message_count }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table></div>
+            {% empty %}
+                <p>No files are listed yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -15,6 +15,8 @@ urlpatterns = [
     path("trends/", trends.trends, name="trends"),
     path("compare/<slug:slug_a>/<slug:slug_b>/", compare.compare, name="compare"),
     path("view/<slug:slug>", views.view_patch_message, name="view"),
+    # The message's canonical text, exactly the bytes its published SHA-256 is taken over
+    path("view/<slug:slug>.txt", views.patch_text, name="text"),
     # The message's address with a slash added, as links and pastes often have it, goes to the address
     path("view/<slug:slug>/", views.view_with_slash, name="view_with_slash"),
     path("view/<slug:slug>/raw/", views.patch_raw, name="raw"),

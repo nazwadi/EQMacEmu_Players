@@ -1,0 +1,24 @@
+{# The text's published SHA-256, copyable, with the rule and a command that reproduces it folded away under it. #}
+{# Nothing when the message has no checksum yet. #}
+{% if patch_message.text_sha256 %}
+<div class="text-checksum" id="text-checksum">
+    <p class="checksum-line">
+        <span id="text-sha256-label">Text SHA-256:</span>
+        <code id="text-sha256" aria-labelledby="text-sha256-label">{{ patch_message.text_sha256 }}</code>
+        <button type="button" class="cite-copy" data-copy-target="text-sha256" data-status="checksum-status"
+                data-copied-label="Checksum copied" data-failed-label="Copying failed; select the checksum and copy it instead"
+                aria-label="Copy the text's SHA-256 checksum" title="Copy"><svg class="icon-copy" aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25Z"/><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"/></svg><svg class="icon-check" aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.75.75 0 0 1 1.06-1.06L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"/></svg></button>
+    </p>
+    <p class="visually-hidden" role="status" id="checksum-status"></p>
+    <details class="mt-1">
+        <summary>How to verify</summary>
+        <p class="mt-1 mb-1">{{ checksum_rule }}</p>
+        <p class="mb-1">The text in exactly that form is at <a href="{{ text_url }}">{{ text_url }}</a>, so this
+            prints the checksum above:</p>
+        <pre class="small p-2 mb-1"><code>curl -s {{ text_url }} | sha256sum</code></pre>
+        <p class="mb-0">It is the checksum of the text as it stands{% if patch_message.text_corrected_at %}, last
+            corrected <time datetime="{{ patch_message.text_corrected_at|date:'c' }}">{{ patch_message.text_corrected_at|date:"F j, Y" }}</time>{% endif %}:
+            a corrected text gets a new checksum, and the date of the correction is shown with it.</p>
+    </details>
+</div>
+{% endif %}

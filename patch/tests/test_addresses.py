@@ -34,6 +34,7 @@ def message(credited=None):
         patch_date=datetime.datetime(1999, 10, 28, 23, 30, tzinfo=datetime.timezone.utc),
         credited_source=credited, markdown_edited=False, body_plaintext="Line one\nLine two", header="", text_as_written='Line one\nLine two',
         get_absolute_url=lambda: f'/patch/view/{SLUG}', patch_type='patch', collection='patch_history',
+        text_url=f'/patch/view/{SLUG}.txt', text_sha256='0' * 64,
         line_notes=SimpleNamespace(all=lambda: []), references_made=SimpleNamespace(all=lambda: []),
         references_received=SimpleNamespace(all=lambda: []),
     )
