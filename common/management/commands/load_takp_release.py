@@ -18,17 +18,24 @@ replaces the content tables and leaves every other table alone, with checks arou
   5. Apply: drop_system.sql, then the content dump, with the mysql/mariadb client.
   6. Verify: every protected table has the row count and checksum it had before (custom character titles, which
      the game server writes into the content table titles, are kept and put back), the game models match the tables
-     (check_db_schema), the links are checked again, and the cache is cleared.
+     (check_db_schema), the links are checked again, and the cache is cleared (the zone pages' cached game data,
+     zones/reference.py, with it; their keys also follow the tables' creation times, so a release loaded another way
+     shows within a minute).
+  7. Record: the release is saved in the site's database (zones.GameDataRelease: its date, from the content dump's
+     name, the zip's SHA-256, and the Server commit and download address when given), so the zone pages' downloads
+     can name it. A release loaded another way is recorded with `manage.py record_takp_release`.
 
 Usage:
     python manage.py load_takp_release path/to/alkabor_latest.zip --check   # steps 1-3 only, changes nothing
     python manage.py load_takp_release path/to/alkabor_latest.zip --apply   # all steps; asks to confirm
+    python manage.py load_takp_release alkabor_latest.zip --apply --commit 15e39a3 --source-url <where it came from>
 
 Stop the game server (world and zones) first if one uses this database. To undo, load the backup file:
     gunzip -c <backup>.sql.gz | mariadb -u <user> -p <game database>
 """
 import datetime
 import gzip
+import hashlib
 import os
 import re
 import shutil
@@ -59,6 +66,8 @@ SITE_LINKS = [
     ('Spell patch history', 'spells.SpellPatchHistory', 'spell_id', 'spells_new', 'id'),
     ('Zone pages', 'zones.ZonePage', 'short_name', 'zone', 'short_name'),
     ('Zone patch history', 'zones.ZonePatchHistory', 'zone_short_name', 'zone', 'short_name'),
+    ('Zone guides', 'zones.ZoneGuide', 'short_name', 'zone', 'short_name'),
+    ('Zone experience modifiers', 'zones.ZoneExperienceModifier', 'zone_short_name', 'zone', 'short_name'),
     ('DKP mobs', 'dkp.Mob', 'npc_id', 'npc_types', 'id'),
     ('DKP transactions', 'dkp.DKPTransaction', 'item_id', 'items', 'id'),
     ('DKP auctions', 'dkp.Auction', 'item_id', 'items', 'id'),
@@ -106,6 +115,7 @@ CREATE_RE = re.compile(r'^CREATE TABLE `([^`]+)` \((.*?)^\)', re.M | re.S)
 INSERT_RE = re.compile(r'^INSERT INTO `([^`]+)` VALUES (.*);$', re.M)
 DROP_RE = re.compile(r'^DROP TABLE IF EXISTS `?(\w+)`?;', re.M | re.I)
 TOKEN_RE = re.compile(r"'(?:[^'\\]|\\.|'')*'|[^,()']+|[(),]")
+RELEASE_DATE_RE = re.compile(r'alkabor_(\d{4})-?(\d{2})-?(\d{2})')
 
 
 class Release:
@@ -131,6 +141,17 @@ class Release:
                              for name, path in self.other.items()}
         self.drop_sql = self.drop.read_text(encoding='utf-8', errors='replace')
         self.drops = set(DROP_RE.findall(self.drop_sql))
+
+    @property
+    def release_date(self) -> datetime.date | None:
+        """The release's date, from its content dump's name (alkabor_2026-11-18.sql), or None."""
+        found = RELEASE_DATE_RE.search(self.content.name)
+        if not found:
+            return None
+        try:
+            return datetime.date(*(int(part) for part in found.groups()))
+        except ValueError:
+            return None
 
     def protected(self) -> set[str]:
         """Every table this release must leave alone: the known player tables and the release's other parts."""
@@ -188,6 +209,15 @@ class Release:
         return values
 
 
+def file_sha256(path: Path) -> str:
+    """The SHA-256 of a file, as sha256sum prints it."""
+    digest = hashlib.sha256()
+    with open(path, 'rb') as file:
+        for block in iter(lambda: file.read(1 << 20), b''):
+            digest.update(block)
+    return digest.hexdigest()
+
+
 def open_release(path: Path) -> tuple[Path, tempfile.TemporaryDirectory | None]:
     """The folder holding the release's .sql files, extracting a .zip first."""
     if path.is_file() and path.suffix == '.zip':
@@ -216,9 +246,15 @@ class Command(BaseCommand):
         parser.add_argument('--backup-dir', default=str(Path(settings.BASE_DIR) / 'takp_backups'),
                             help='Where the backup of the current content tables is written')
         parser.add_argument('--no-input', action='store_true', help='Do not ask to confirm --apply')
+        parser.add_argument('--commit', default='',
+                            help='The EQMacEmu/Server commit the release comes from, recorded with it')
+        parser.add_argument('--source-url', default='', help='Where the release file was downloaded from, recorded '
+                                                             'with it')
 
     def handle(self, *args, **options):
-        folder, temp = open_release(Path(options['release']).expanduser())
+        path = Path(options['release']).expanduser()
+        folder, temp = open_release(path)
+        options['sha256'] = file_sha256(path) if path.is_file() else ''
         try:
             self.run(Release(folder), options)
         finally:
@@ -292,11 +328,22 @@ class Command(BaseCommand):
         call_command('check_db_schema', database=GAME_DB, stdout=self.stdout)
         self.stdout.write('   Links after loading:')
         self.report_links(self.live_values)
+        recorded = self.record(release, options)
+        self.stdout.write(self.style.SUCCESS(f'7. Recorded: {recorded}'))
         cache.clear()
         self.stdout.write(self.style.SUCCESS('   Cache cleared. Done.'))
         self.stdout.write(f"To undo: gunzip -c {backup} | mariadb -u <user> -p {db['NAME']}")
 
     # -- helpers -------------------------------------------------------------------------------------------------
+
+    def record(self, release, options):
+        """Save the loaded release in the site's database (zones.GameDataRelease); returns what was saved."""
+        model = apps.get_model('zones', 'GameDataRelease')
+        return model.objects.create(
+            loaded_at=datetime.datetime.now(datetime.timezone.utc), release_date=release.release_date,
+            commit=options.get('commit') or '', sha256=options.get('sha256') or '',
+            source_url=options.get('source_url') or '',
+            notes=f'Loaded by load_takp_release from {release.content.name}.')
 
     def live_player_columns(self, release, live) -> list[str]:
         """Tables the release would drop that, in this database, have a column tying rows to characters or accounts."""

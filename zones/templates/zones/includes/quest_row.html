@@ -1,0 +1,12 @@
+{% load character_filters npc_filters expansion_filters %}
+{# One quest in the zone page's Quests tables. Context: quest, starting (True in "Start here"), zone #}
+<tr id="quest-{{ quest.id }}">
+    <td>{% if quest.status == 'published' %}<a href="{% url 'quests:view' quest.id %}">{{ quest.name }}</a>{% else %}<a href="{% url 'admin:quests_quests_change' quest.id %}" title="Draft — edit in the admin">{{ quest.name }}</a>{% endif %}</td>
+    <td data-sort="{{ quest.minimum_level|default:1 }}">{{ quest.minimum_level|default:1 }}{% if quest.maximum_level == -1 %}+{% else %}–{{ quest.maximum_level }}{% endif %}</td>
+    <td>{% if not starting %}{% if quest.starting_zone %}<a href="{% url 'zones:view' quest.starting_zone %}">{{ quest.get_starting_zone_display }}</a>{% endif %}{% if quest.starting_npc_id %}, {% endif %}{% endif %}{% if quest.starting_npc_id %}<a href="{% url 'npcs:view' quest.starting_npc_id %}">{% if quest.starting_npc_name %}{{ quest.starting_npc_name|clean_name }}{% else %}NPC {{ quest.starting_npc_id }}{% endif %}</a>{% endif %}</td>
+    <td>{% for npc in quest.npcs_here %}<a href="#npc-{{ npc.npc_id }}">{{ npc.name|clean_name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+    <td class="zone-rewards">{% if quest.reward_items %}<span class="zone-aside">Rewards:</span> {% for r in quest.reward_items %}<a href="{% url 'items:view' r.item_id %}">{{ r.item_name }}</a>{% if r.quantity > 1 %} <span class="zone-aside">×{{ r.quantity }}</span>{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}{% if quest.reward_items and quest.used_items %}<br>{% endif %}{% if quest.used_items %}<span class="zone-aside">Uses:</span> {% for i in quest.used_items %}<a href="{% url 'items:view' i.item_id %}">{{ i.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}</td>
+    <td>{{ quest.expansion_introduced|expansion_name|title }}</td>
+    <td>{{ quest.is_repeatable|yesno:"Yes,No" }}</td>
+    {% if request.user.is_staff %}<td>{% if quest.status == 'published' %}<span class="badge bg-success">Published</span>{% else %}<span class="badge bg-warning text-dark">Draft</span>{% endif %}</td>{% endif %}
+</tr>

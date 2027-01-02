@@ -94,3 +94,56 @@ class ReleaseTests(SimpleTestCase):
         with mock.patch('common.management.commands.load_takp_release.connections', {'game_database': connection}):
             problems = Command().live_player_columns(self.release(), {'items', 'zone', 'titles'})
         self.assertEqual(problems, ['The release drops items, which has a player column (charid) here.'])
+
+
+class RecordTests(SimpleTestCase):
+    """The release is recorded (zones.GameDataRelease) after a load, and by record_takp_release."""
+
+    def test_release_date_comes_from_the_content_dump_name(self):
+        release = ReleaseTests.release(ReleaseTests())
+        import datetime
+        self.assertEqual(release.release_date, datetime.date(2026, 1, 1))
+
+    def test_sha256_of_the_zip(self):
+        import hashlib
+        from common.management.commands.load_takp_release import file_sha256
+        path = Path(tempfile.mkdtemp()) / 'alkabor_latest.zip'
+        path.write_bytes(b'release bytes')
+        self.assertEqual(file_sha256(path), hashlib.sha256(b'release bytes').hexdigest())
+
+    def test_a_load_records_the_release(self):
+        import datetime
+        from unittest import mock
+        from common.management.commands.load_takp_release import Command
+        release = ReleaseTests.release(ReleaseTests())
+        model = mock.Mock()
+        with mock.patch('common.management.commands.load_takp_release.apps.get_model', return_value=model) as get:
+            Command().record(release, {'commit': '15e39a3', 'sha256': 'ab' * 32,
+                                       'source_url': 'https://example.com/alkabor_latest.zip'})
+        get.assert_called_once_with('zones', 'GameDataRelease')
+        saved = model.objects.create.call_args.kwargs
+        self.assertEqual((saved['release_date'], saved['commit'], saved['sha256'], saved['source_url']),
+                         (datetime.date(2026, 1, 1), '15e39a3', 'ab' * 32, 'https://example.com/alkabor_latest.zip'))
+
+    def test_record_command_checks_its_values_and_records_once(self):
+        from unittest import mock
+        from django.core.management import call_command
+        from django.core.management.base import CommandError
+        for bad in (['--date', '2026-13-01'], ['--date', '2026-11-18', '--sha256', 'xyz'],
+                    ['--date', '2026-11-18', '--commit', 'not-a-hash']):
+            with self.assertRaises(CommandError):
+                call_command('record_takp_release', *bad)
+        objects = mock.Mock()
+        objects.filter.return_value.first.return_value = None
+        with mock.patch('common.management.commands.record_takp_release.GameDataRelease.objects', objects):
+            call_command('record_takp_release', '--date', '2026-11-18', '--commit', '15e39a3', '--sha256', 'AB' * 32,
+                         '--url', 'https://example.com/alkabor_latest.zip', '--loaded-at', '2027-01-01',
+                         stdout=mock.Mock())
+            saved = objects.create.call_args.kwargs
+            self.assertEqual((saved['sha256'], saved['commit'], saved['loaded_at'].date().isoformat()),
+                             ('ab' * 32, '15e39a3', '2027-01-01'))
+            objects.filter.return_value.first.return_value = mock.Mock(  # already recorded
+                loaded_at=saved['loaded_at'])
+            objects.create.reset_mock()
+            call_command('record_takp_release', '--date', '2026-11-18', '--sha256', 'ab' * 32, stdout=mock.Mock())
+            objects.create.assert_not_called()

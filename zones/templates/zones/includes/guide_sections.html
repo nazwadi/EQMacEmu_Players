@@ -1,0 +1,17 @@
+{% comment %}
+Zone guide sections placed under one of the page's standard headings (zones.models.ZoneSection), shown as the editor
+wrote them, each with its permanent anchor, its source line and its numbered citations (ZoneCitation). A section's own heading shows unless it only repeats the standard
+heading (zones.views.guide_placed sets show_heading). Context: sections.
+{% endcomment %}
+{% for s in sections %}
+    <div class="zone-guide-section" id="{{ s.anchor }}">
+        {% if s.show_heading %}<h3>{{ s.heading }}</h3>{% endif %}
+        {% if s.columns %}<div class="row zone-annotated-map">{{ s.body|safe }}</div>{% else %}<div class="zone-prose">{{ s.body|safe }}</div>{% endif %}
+        {% if s.source %}<p class="zone-source">Source: {{ s.source|safe }}</p>{% endif %}
+        {% if s.citation_list %}
+            <ol class="zone-refs zone-section-refs" aria-label="Sources">
+                {% for c in s.citation_list %}<li id="{{ s.anchor }}-source-{{ c.n }}">{% if c.url %}<a href="{{ c.url }}">{{ c.text }}</a>{% else %}{{ c.text }}{% endif %}</li>{% endfor %}
+            </ol>
+        {% endif %}
+    </div>
+{% endfor %}

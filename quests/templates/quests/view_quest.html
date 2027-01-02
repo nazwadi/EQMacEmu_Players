@@ -455,38 +455,7 @@
                 </form>
             </section>
 
-            <a href="#top" class="back-to-top" aria-label="Back to top" title="Back to top">
-                <i class="fas fa-arrow-up" aria-hidden="true"></i>
-            </a>
-            <style>
-                .back-to-top {
-                    position: fixed;
-                    bottom: 2rem;
-                    right: 2rem;
-                    z-index: 1000;
-                    width: 2.75rem;
-                    height: 2.75rem;
-                    border-radius: 50%;
-                    background-color: var(--accent-color, #c8a84b);
-                    color: var(--bg-dark, #111);
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
-                    opacity: 0;
-                    pointer-events: none;
-                    transition: opacity 0.25s ease;
-                    text-decoration: none;
-                }
-                .back-to-top.visible {
-                    opacity: 1;
-                    pointer-events: auto;
-                }
-                .back-to-top:hover {
-                    color: var(--bg-dark, #111);
-                    filter: brightness(1.15);
-                }
-            </style>
+            {% include 'includes/back_to_top.html' %}
 
         {% else %}
             <section class="error-section" role="alert">
@@ -503,12 +472,6 @@
         // Enable checkboxes
         document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
             checkbox.disabled = false;
-        });
-
-        // Back to top
-        const backToTop = document.querySelector('.back-to-top');
-        window.addEventListener('scroll', () => {
-            backToTop.classList.toggle('visible', window.scrollY > 300);
         });
 
         // Report-an-issue: inline feedback via fetch so the user

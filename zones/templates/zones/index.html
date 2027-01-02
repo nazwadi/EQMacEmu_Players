@@ -3,156 +3,74 @@
 {% block content %}
     <div class="container-fluid">
         <div class="py-5">
-            <div class="d-flex align-items-start">
-                <div class="nav flex-column nav-pills me-3" id="zonesTab" role="tablist" aria-orientation="vertical">
-                    <button class="nav-link active" id="antonica-tab" data-bs-toggle="pill"
-                            data-bs-target="#antonica-tab-pane" type="button" role="tab"
-                            aria-controls="antonica-tab-pane" aria-selected="true">Zones
-                    </button>
-                    <button class="nav-link" id="zem-tab" data-bs-toggle="pill" data-bs-target="#zem-tab-pane"
-                            type="button" role="tab" aria-controls="zem-tab-pane" aria-selected="true">ZEM
-                    </button>
-                    <button class="nav-link" id="maps-tab" data-bs-toggle="pill" data-bs-target="#maps-tab-pane"
-                            type="button" role="tab" aria-controls="maps-tab-pane" aria-selected="true">Maps
-                    </button>
-                </div>
-                <div class="col tab-content" id="zonesTabContent">
-                    <div class="tab-pane fade show active" id="antonica-tab-pane" role="tabpanel"
-                         aria-labelledby="antonica-tab"
-                         tabindex="0">
-                        <div class="row px-4">
-                            <div class="col">
-                <pre>I've been everywhere, [Odus], [Faydwer], [Kunark]. . . .
+        <div class="row px-4">
+            <div class="col">
+<pre>I've been everywhere, [Odus], [Faydwer], [Kunark]. . . .
 You name it, and I can tell ya a little something 'bout it. . .
 If you buy me a sip of brandy, of course!
 - Captain Rohand
-                    </pre>
-                            </div>
-                        </div>
-                        <div class="container-fluid px-4">
-                            <ul class="list-group list-group-horizontal justify-content-center">
-                                <li class="list-group-item"><a href="https://www.steveprutz.com/eq/" target="_blank">Classic
-                                    Cartography: The Everquest Map Preserve</a></li>
-                                <li class="list-group-item"><a href="#">Maps of the World of Norrath / Zone Connection
-                                    Maps </a></li>
-                            </ul>
-                            <ul class="list-group list-group-horizontal justify-content-center"
-                                style="text-align: center;">
-                                <li class="list-group-item"><a href="#antonica-section">Antonica</a></li>
-                                <li class="list-group-item"><a href="#odus-faydwer-section">Odus/Faydwer</a></li>
-                                <li class="list-group-item"><a href="#kunark-section">Kunark</a></li>
-                                <li class="list-group-item"><a href="#velious-section">Velious</a></li>
-                                <li class="list-group-item"><a href="#planes-section">Planes</a></li>
-                                <li class="list-group-item"><a href="#luclin-section">Luclin</a></li>
-                                <li class="list-group-item"><a href="#planesofpower-section">Planes of Power</a></li>
-                            </ul>
-                        </div>
-                        <div id="antonica-section">
-                            {% include "zones/antonica.html" %}
-                        </div>
-                        <div id="odus-faydwer-section">
-                            {% include "zones/odus_faydwer.html" %}
-                        </div>
-                        <div id="kunark-section">
-                            {% include "zones/kunark.html" %}
-                        </div>
-                        {% if 1 %}
-                            <div id="velious-section">
-                                {% include "zones/velious.html" %}
-                            </div>
-                        {% endif %}
-                        <div id="planes-section">
-                            {% include "zones/planes.html" %}
-                        </div>
-                        {% if 1 %}
-                            <div id="luclin-section">
-                                {% include "zones/luclin.html" %}
-                            </div>
-                            <div id="planesofpower-section">
-                                {% include "zones/planesofpower.html" %}
-                            </div>
-                        {% endif %}
-                    </div>
-                    <div class="tab-pane fade" id="zem-tab-pane" role="tabpanel" aria-labelledby="zem-tab"
-                         tabindex="1">
-                        {% include "zones/zem.html" %}
-                    </div>
-                    <div class="tab-pane fade" id="maps-tab-pane" role="tabpanel" aria-labelledby="maps-tab"
-                         tabindex="2">
-                        <div class="container-fluid">
-                            <ul class="nav justify-content-center py-3">
-                                <li class="nav-item border"><a href="#classic"
-                                                               class="border-0 btn btn-outline-secondary btn-sm rounded-0">Classic</a>
-                                </li>
-                                <li class="nav-item border"><a href="#kunark"
-                                                               class="border-0 btn btn-outline-secondary btn-sm rounded-0">Kunark</a>
-                                </li>
-                                <li class="nav-item border"><a href="#velious"
-                                                               class="border-0 btn btn-outline-secondary btn-sm rounded-0">Velious</a>
-                                </li>
-                            </ul>
-                            <hr />
-                            <div id="classic">
-                                <ul class="nav nav-pills nav-fill py-2">
-                                    <li class="nav-item"><a href="#top" class="btn btn-outline-secondary">
-                                        <span>Top</span>
-                                        <svg class="bi my-1 theme-icon-active" fill="currentColor" width="1em"
-                                             height="1em">
-                                            <use href="{% static 'bootstrap-images/icons.svg' %}#chevron-up"></use>
-                                        </svg>
-                                    </a></li>
-                                </ul>
-                                <h3>Classic Zone Connection Map</h3>
-                                <img class="image-fluid" style="max-width: 100%;"
-                                     src="{% static "images/Classic_Zone_Connection.jpg" %}"
-                                     alt="Classic Zone Connection Map">
-                            </div>
-                            <hr />
-                            <div id="kunark">
-                                <ul class="nav nav-pills nav-fill py-2">
-                                    <li class="nav-item"><a href="#top" class="btn btn-outline-secondary">
-                                        <span>Top</span>
-                                        <svg class="bi my-1 theme-icon-active" fill="currentColor" width="1em"
-                                             height="1em">
-                                            <use href="{% static 'bootstrap-images/icons.svg' %}#chevron-up"></use>
-                                        </svg>
-                                    </a></li>
-                                </ul>
-                                <h3>Kunark Zone Connection Map</h3>
-                                <img class="image-fluid" style="max-width: 100%;"
-                                     src="{% static "images/Kunark_Zone_Connection.png" %}"
-                                     alt="Kunark Zone Connection Map">
-                            </div>
-                            <hr />
-                            <div id="velious">
-                                <ul class="nav nav-pills nav-fill py-2">
-                                    <li class="nav-item"><a href="#top" class="btn btn-outline-secondary">
-                                        <span>Top</span>
-                                        <svg class="bi my-1 theme-icon-active" fill="currentColor" width="1em"
-                                             height="1em">
-                                            <use href="{% static 'bootstrap-images/icons.svg' %}#chevron-up"></use>
-                                        </svg>
-                                    </a></li>
-                                </ul>
-                                <h3>Velious Zone Connection Map</h3>
-                                <img class="image-fluid" style="max-width: 100%;"
-                                     src="{% static "images/Velious_Zone_Connection_Mapmaster255.jpg" %}"
-                                     alt="Velious Zone Connection Map">
-                            </div>
-                            <hr />
-                            <ul class="nav nav-pills nav-fill py-2">
-                                <li class="nav-item"><a href="#top" class="btn btn-outline-secondary">
-                                    <span>Top</span>
-                                    <svg class="bi my-1 theme-icon-active" fill="currentColor" width="1em"
-                                         height="1em">
-                                        <use href="{% static 'bootstrap-images/icons.svg' %}#chevron-up"></use>
-                                    </svg>
-                                </a></li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
+    </pre>
             </div>
         </div>
+        <div class="container-fluid px-4">
+            <ul class="list-group list-group-horizontal justify-content-center">
+                <li class="list-group-item"><a href="https://www.steveprutz.com/eq/" target="_blank">Classic
+                    Cartography: The Everquest Map Preserve</a></li>
+                <li class="list-group-item"><a href="{% url 'zones:maps' %}">Maps of the World of Norrath / Zone Connection
+                    Maps</a></li>
+            </ul>
+            <ul class="list-group list-group-horizontal justify-content-center"
+                style="text-align: center;">
+                <li class="list-group-item"><a href="#antonica-section">Antonica</a></li>
+                <li class="list-group-item"><a href="#odus-faydwer-section">Odus/Faydwer</a></li>
+                <li class="list-group-item"><a href="#kunark-section">Kunark</a></li>
+                <li class="list-group-item"><a href="#velious-section">Velious</a></li>
+                <li class="list-group-item"><a href="#planes-section">Planes</a></li>
+                <li class="list-group-item"><a href="#luclin-section">Luclin</a></li>
+                <li class="list-group-item"><a href="#planesofpower-section">Planes of Power</a></li>
+            </ul>
+        </div>
+        <div id="antonica-section">
+            {% include "zones/antonica.html" %}
+        </div>
+        <div id="odus-faydwer-section">
+            {% include "zones/odus_faydwer.html" %}
+        </div>
+        <div id="kunark-section">
+            {% include "zones/kunark.html" %}
+        </div>
+        {% if 1 %}
+            <div id="velious-section">
+                {% include "zones/velious.html" %}
+            </div>
+        {% endif %}
+        <div id="planes-section">
+            {% include "zones/planes.html" %}
+        </div>
+        {% if 1 %}
+            <div id="luclin-section">
+                {% include "zones/luclin.html" %}
+            </div>
+            <div id="planesofpower-section">
+                {% include "zones/planesofpower.html" %}
+            </div>
+        {% endif %}
+        </div>
     </div>
+{% endblock %}
+{% block inline_js %}
+    {# The zone experience modifiers and the connection maps were tabs here, with no address of their own; they are now
+       /zones/zem and /zones/maps, and the old tab addresses go there #}
+    <script>
+        (function () {
+            const hash = window.location.hash
+            if (['#zem', '#zem-tab', '#zem-tab-pane'].includes(hash)) {
+                window.location.replace('{% url "zones:zem" %}')
+            } else if (['#maps', '#maps-tab', '#maps-tab-pane'].includes(hash)) {
+                window.location.replace('{% url "zones:maps" %}')
+            } else if (['#classic', '#kunark', '#velious'].includes(hash)) {
+                window.location.replace('{% url "zones:maps" %}' + hash)
+            }
+        })()
+    </script>
 {% endblock %}

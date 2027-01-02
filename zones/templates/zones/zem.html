@@ -1,63 +1,83 @@
-{% load expansion_filters %}
+{% extends 'zones/base.html' %}
 {% load static %}
-{% block content %}
-    <div class="container-fluid">
-        <div class="container-fluid px-4">
-            <h1>Zone Experience Modifier</h1>
-            <p>
-                If all things were equal, you would receive an equal amount of XP for killing equivalent mobs in
-                different zones. This is not the case. Some zones give a higher amount of experience than others. Some
-                zones actually give a significantly lower amount of experience. ZEMs were put in place to encourage
-                players to adventure in less frequented zones, as well as reward those adventuring in significantly more
-                difficult areas. For example, dungeons typically have higher multipliers than outdoor zones.
-            </p>
-            <p>
-                In the old days of live EQ the server sent the actual ZEM values, which were recorded by studious
-                players. These values were used as a basis for the EQEmu numbers, and so are in place on most stock
-                EQEmu servers. These numbers were never known to have changed over the history of classic EQ live.
-            </p>
-            <p>
-                <span style="font-weight: bold;">ZEM</span> is the acronym used for Zone Experience Modifier. This
-                corresponds to the per zone boost to experience you receive over the flat, normal amount. Note that on
-                this scale a value of 0.75 represents normal. Below 0.75 indicates an experience penalty, and above 0.75
-                a bonus: a zone at 1.50 gives twice the normal experience. Characters below level 6 get 1.14 in any
-                zone whose ZEM is under 1.00.
-            </p>
-            <div class="table-responsive">
-                <table id="zem-table" class="display table table-striped" style="width: 100%;">
-                    <thead>
-                    <tr>
-                        <th scope="col">Zone Name</th>
-                        <th scope="col">ZEM</th>
-                        <th scope="col">Expansion</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    {% for zone in zone_data %}
-                        <tr>
-                            <td>{{ zone.long_name }} (<span style="color: #535f50">{{ zone.short_name }}</span>)</td>
-                            <td>{{ zone.zone_exp_multiplier }}</td>
-                            <td style="text-align: right;">
-                                {% if zone.expansion|expansion_icon_url %}
-                                    <img src="{{ zone.expansion|expansion_icon_url }}"
-                                         alt="{{ zone.expansion|expansion_name|capfirst }} expansion"/>
-                                {% else %}
-                                    Default
-                                {% endif %}
-                            </td>
-                        </tr>
-                    {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
+{% comment %}
+/zones/zem: every zone's experience modifier. TAKP's values first, from its source (zones/zem.py mirrors
+zone/exp.cpp) and its zone table; then the values the site records for other servers (ZoneExperienceModifier), each
+with its source and dates. Rows are #<short_name>.
+{% endcomment %}
+{% block title %}Zone experience modifiers (ZEM) - {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}Every EverQuest zone's experience modifier (ZEM): TAKP's values by era, from its source code, and sourced values for other servers.{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/zone-reference.css' %}">
 {% endblock %}
-{# This template is {% include %}d, so it can't fill the page's script blocks: wait for base.html's jQuery and DataTables #}
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        $("#zem-table").DataTable({
-            order: [[1, 'desc']]
-        });
-    });
-</script>
+{% block extra_js %}{% endblock %}
+{% block content %}
+<article class="zone-reference container-fluid">
+    <nav aria-label="breadcrumb" class="zone-breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'zones:index' %}">Zones</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Experience modifiers</li>
+        </ol>
+    </nav>
+    <header class="zone-title"><h1>Zone experience modifiers (ZEM)</h1></header>
+    <section class="zone-section">
+        <p>
+            If all things were equal, you would receive an equal amount of XP for killing equivalent mobs in
+            different zones. This is not the case. Some zones give a higher amount of experience than others. Some
+            zones actually give a significantly lower amount of experience. ZEMs were put in place to encourage
+            players to adventure in less frequented zones, as well as reward those adventuring in significantly more
+            difficult areas. For example, dungeons typically have higher multipliers than outdoor zones.
+        </p>
+        <p>
+            In the old days of live EQ the server sent the actual ZEM values, which were recorded by studious
+            players. These values were used as a basis for the EQEmu numbers, and so are in place on most stock
+            EQEmu servers.
+        </p>
+        <p>
+            <span style="font-weight: bold;">ZEM</span> is the acronym used for Zone Experience Modifier. This
+            corresponds to the per zone boost to experience you receive over the flat, normal amount. Note that on
+            this scale a value of 0.75 represents normal. Below 0.75 indicates an experience penalty, and above 0.75
+            a bonus: a zone at 1.50 gives twice the normal experience.
+        </p>
+        <h2 class="h5">TAKP's values</h2>
+        <p class="zone-source">
+            From TAKP's source, {{ zem_source.SOURCE_FILE }} (Mob::GetBaseEXP) lines {{ zem_source.SOURCE_LINES }}, as of
+            {{ zem_source.SOURCE_REPO }} commit <code>{{ zem_source.SOURCE_COMMIT }}</code>, and its zone table (zone_exp_multiplier):
+        </p>
+        <ul class="zone-source">
+            <li>The zone table's value is used with Planes of Power on, or with rule {{ zem_source.RULE }} off.</li>
+            <li>With that rule on (its default) and Planes of Power off, exp.cpp sets some zones' values by era instead: the Classic to Luclin columns. Values marked * are ones TAKP's code marks "not confirmed". A dash is an era before the zone opens.</li>
+            <li>Not part of the ZEM but in the same formula: a hot zone adds rule Zone:HotZoneBonus (0.75); below level 6 a ZEM under 1.00 counts as 1.14 (exp.cpp's comment: "It's either 100 or 114, not sure"); rule AlKabor:ServerExpBonus multiplies all experience by 1.2.</li>
+        </ul>
+        {% if servers %}
+            <p class="zone-source">Other servers' values are as their sources give them, with the dates they held where known.</p>
+        {% endif %}
+        <table class="table table-sm table-striped zone-table" id="zem-table" data-filter="zones">
+            <thead><tr>
+                <th scope="col">Zone</th><th scope="col" data-sort-type="num">Expansion</th>
+                <th scope="col" class="num" data-sort-type="num">TAKP zone table</th>
+                {% for name in era_names %}<th scope="col" class="num" data-sort-type="num">TAKP {{ name }}</th>{% endfor %}
+                {% for server in servers %}<th scope="col">{{ server }}</th>{% endfor %}
+            </tr></thead>
+            <tbody>
+            {% for row in rows %}
+                <tr id="{{ row.zone.short_name }}">
+                    <td><a href="{% url 'zones:view' row.zone.short_name %}">{{ row.zone.long_name }}</a> <span class="zone-aside">{{ row.zone.short_name }}</span></td>
+                    <td data-sort="{{ row.zone.expansion }}">{{ row.expansion }}</td>
+                    <td class="num">{{ row.takp.table }}</td>
+                    {% for e in row.takp.eras %}
+                        <td class="num" data-sort="{% if e.open %}{{ e.value }}{% else %}-1{% endif %}">{% if not e.open %}<span class="zone-aside" title="The zone opens later">–</span>{% elif e.value == row.takp.table %}<span class="zone-era-default">{{ e.value }}</span>{% else %}<strong>{{ e.value }}</strong>{% if e.unconfirmed %}*{% endif %}{% endif %}</td>
+                    {% endfor %}
+                    {% for values in row.servers %}
+                        <td>{% for v in values %}{{ v.value }}{% if v.expansion is not None %} <span class="zone-aside">{{ v.get_expansion_display }}</span>{% endif %}{% if v.kind != 'standard' %} <span class="zone-aside">{{ v.get_kind_display|lower }}</span>{% endif %}{% if v.start_date or v.end_date %} <span class="zone-aside">{{ v.start_date|date:"Y-m-d"|default:"?" }} to {{ v.end_date|date:"Y-m-d"|default:"?" }}</span>{% endif %} <span class="zone-aside">({% if v.source_url %}<a href="{{ v.source_url }}">{{ v.source }}</a>{% else %}{{ v.source }}{% endif %})</span>{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
+                    {% endfor %}
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </section>
+</article>
+{% endblock %}
+{% block inline_js %}
+    <script src="{% static 'js/zone-reference.js' %}"></script>
+{% endblock %}

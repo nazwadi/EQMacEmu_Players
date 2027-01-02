@@ -1,240 +1,462 @@
 {% extends 'zones/base.html' %}
-{% load static static_paths %}
-{% load patch_dates %}
-{% load zone_filters %}
-{% load humanize %}
-{% block meta_description %}{{ zone_data.long_name }} — zone information on {{ SITE_NAME }} including NPCs, items, and quests.{% endblock %}
+{% load static static_paths patch_dates humanize cache %}
+{% load character_filters npc_filters item_filters expansion_filters zone_tags %}
+{% comment %}
+A zone's reference document, in the Project 1999 Wiki's zone page order: the facts box and the overview, the
+contents, then Map, Camps, Dangers, Benefits, Traveling To and From and "What's in this zone?" (the game data, with
+the site's quests as its last part), and the site's own History and lore and How this zone changed. Context from
+zones.views.view_zone; the game data
+(ref) from zones.reference; the zone guide's text (ZoneSection, ZoneFact) sits under its heading as written.
+
+Without JavaScript everything is on the page, one section after another, and prints whole. zone-reference.js makes
+"What's in this zone?" tabs (#quests opens the Quests tab), adds table filters and sorting, and opens a small map
+of a /loc when one is clicked; static/leafmap.js draws the interactive map, with its wide view and full screen.
+
+Permanent addresses: /zones/view/<short_name>?loc=y,x[,z]#map marks a /loc on the map, ?npc=<id>#map an NPC's spawn
+points; rows are #npc-<id>, #spawn-<spawn2 id>, #item-<id>, #ground-<id>, #merchant-<npc id>, #exit-<zone_points id>.
+{% endcomment %}
+{% block meta_description %}{{ zone.long_name }} ({{ zone.short_name }}) — zone reference on {{ SITE_NAME }}: map, dangers, travel, NPCs, items, spawns, merchants and quests.{% endblock %}
 {% block og_type %}article{% endblock %}
-{% block og_title %}{{ zone_data.long_name }} - {{ SITE_NAME }}{% endblock %}
-{% block og_description %}{{ zone_data.long_name }} — zone information on {{ SITE_NAME }} including NPCs, items, and quests.{% endblock %}
-{% block title %}{{ zone_data.long_name }} - {{ SITE_NAME }} {% endblock %}
+{% block og_title %}{{ zone.long_name }} - {{ SITE_NAME }}{% endblock %}
+{% block og_description %}{{ zone.long_name }} — zone reference on {{ SITE_NAME }}: map, dangers, travel, NPCs, items, spawns, merchants and quests.{% endblock %}
+{% block title %}{{ zone.long_name }} - {{ SITE_NAME }}{% endblock %}
+{% block extra_meta %}
+    <link rel="canonical" href="{{ page_url }}">
+    <link rel="alternate" type="application/json" href="{{ json_url }}" title="{{ zone.long_name }} as JSON">
+{% endblock %}
+{% block sidebar %}{% include 'includes/sidebar_zones.html' with contents=contents %}{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/zone-reference.css' %}">
+{% endblock %}
+{% block extra_js %}{% endblock %}
 {% block content %}
-    <div class="container-fluid">
-        <div class="py-5">
-            <div class="d-flex align-items-start">
-                <div class="d-flex align-items-start">
-                    <div class="nav flex-column nav-pills me-3" id="zonesTab" role="tablist"
-                         aria-orientation="vertical">
-                        <button class="nav-link active" id="general-tab" data-bs-toggle="pill"
-                                data-bs-target="#general-tab-pane" type="button" role="tab"
-                                aria-controls="general-tab-pane" aria-selected="true">General
-                        </button>
-                        <button class="nav-link" id="items-tab" data-bs-toggle="pill"
-                                data-bs-target="#items-tab-pane" type="button" role="tab"
-                                aria-controls="items-tab-pane" aria-selected="false">Items
-                        </button>
-                        <button class="nav-link" id="npc-tab" data-bs-toggle="pill"
-                                data-bs-target="#npc-tab-pane" type="button" role="tab"
-                                aria-controls="npc-tab-pane" aria-selected="false">NPC's
-                        </button>
-                        <button class="nav-link" id="spawns-tab" data-bs-toggle="pill" data-bs-target="#spawns-tab-pane"
-                                type="button" role="tab" aria-controls="spawns-tab-pane" aria-selected="false">Spawns
-                        </button>
-                        <button class="nav-link" id="fishing-tab" data-bs-toggle="pill"
-                                data-bs-target="#fishing-tab-pane"
-                                type="button" role="tab" aria-controls="fishing-tab-pane" aria-selected="false">Fishing
-                        </button>
-                        <button class="nav-link" id="foraging-tab" data-bs-toggle="pill"
-                                data-bs-target="#foraging-tab-pane"
-                                type="button" role="tab" aria-controls="foraging-tab-pane" aria-selected="false">Foraging
-                        </button>
-                        <button class="nav-link" id="ground-spawns-tab" data-bs-toggle="pill"
-                                data-bs-target="#ground-spawns-tab-pane"
-                                type="button" role="tab" aria-controls="ground-spawns-tab-pane" aria-selected="false">
-                            Ground Spawns
-                        </button>
-                        <button class="nav-link" id="merchants-tab" data-bs-toggle="pill"
-                                data-bs-target="#merchants-tab-pane"
-                                type="button" role="tab" aria-controls="merchants-tab-pane" aria-selected="false">
-                            Merchants
-                        </button>
-                        {% if quest_published_count or request.user.is_staff %}
-                        <button class="nav-link" id="quests-tab" data-bs-toggle="pill"
-                                data-bs-target="#quests-tab-pane"
-                                type="button" role="tab" aria-controls="quests-tab-pane" aria-selected="false">
-                            Quests
-                            {% if quest_published_count %}
-                                <span class="badge bg-secondary ms-1">{{ quest_published_count }}</span>
-                            {% endif %}
-                            {% if request.user.is_staff and quest_draft_count %}
-                                <span class="badge bg-warning ms-1" title="{{ quest_draft_count }} draft">{{ quest_draft_count }}d</span>
-                            {% endif %}
-                        </button>
-                        {% endif %}
-                        {% if zone_patch_history %}
-                        <button class="nav-link" id="patch-history-tab" data-bs-toggle="pill"
-                                data-bs-target="#patch-history-tab-pane"
-                                type="button" role="tab" aria-controls="patch-history-tab-pane" aria-selected="false">
-                            Patch History
-                            <span class="badge bg-secondary ms-1">{{ zone_patch_history|length }}</span>
-                        </button>
-                        {% endif %}
-                    </div>
-                </div>
-                <div class="col tab-content" id="zonesTabContent">
-                    <div class="row">
-                        <div class="col">
-                            <nav aria-label="breadcrumb">
-                                <ol class="breadcrumb">
-                                    <li class="breadcrumb-item"><a href="/zones/">Zones</a>
-                                    </li>
-                                    <li class="breadcrumb-item active"
-                                        aria-current="page">{{ zone_data.short_name|zone_short_to_long }}
-                                    </li>
-                                </ol>
-                            </nav>
-                        </div>
-                    </div>
-                    <div class="tab-pane fade show active" id="general-tab-pane" role="tabpanel"
-                         aria-labelledby="general-tab"
-                         tabindex="0">
-                        {% include "zones/general.html" %}
-                    </div>
-                    <div class="tab-pane fade" id="items-tab-pane" role="tabpanel"
-                         aria-labelledby="items-tab"
-                         tabindex="1">
-                        {% include "zones/items.html" %}
-                    </div>
-                    <div class="tab-pane fade" id="npc-tab-pane" role="tabpanel"
-                         aria-labelledby="npc-tab"
-                         tabindex="2">
-                        {% include "zones/npc.html" %}
-                    </div>
-                    <div class="tab-pane fade" id="spawns-tab-pane" role="tabpanel"
-                         aria-labelledby="spawns-tab"
-                         tabindex="3">
-                        {% include "zones/spawns.html" %}
-                    </div>
-                    <div class="tab-pane fade" id="fishing-tab-pane" role="tabpanel"
-                         aria-labelledby="fishing-tab"
-                         tabindex="4">
-                        {% include "zones/fishing.html" %}
-                    </div>
-                    <div class="tab-pane fade" id="foraging-tab-pane" role="tabpanel"
-                         aria-labelledby="foraging-tab"
-                         tabindex="5">
-                        {% include "zones/foraging.html" %}
-                    </div>
-                    <div class="tab-pane fade" id="ground-spawns-tab-pane" role="tabpanel"
-                         aria-labelledby="ground-spawns-tab"
-                         tabindex="6">
-                        {% include "zones/ground-spawns.html" %}
-                    </div>
-                    <div class="tab-pane fade" id="merchants-tab-pane" role="tabpanel"
-                         aria-labelledby="merchants-tab"
-                         tabindex="7">
-                        {% include "zones/merchants.html" %}
-                    </div>
-                    {% if quest_published_count or request.user.is_staff %}
-                    <div class="tab-pane fade" id="quests-tab-pane" role="tabpanel"
-                         aria-labelledby="quests-tab"
-                         tabindex="8">
-                        {% include "zones/quests.html" %}
-                    </div>
-                    {% endif %}
-                    {% if zone_patch_history %}
-                    <div class="tab-pane fade" id="patch-history-tab-pane" role="tabpanel"
-                         aria-labelledby="patch-history-tab"
-                         tabindex="9">
-                        <ul class="list-unstyled mt-3 mb-0">
-                            {% for entry in zone_patch_history %}
-                            <li class="mb-2">
-                                <a href="{% url 'patch:view' entry.patch.slug %}">{{ entry.patch.patch_date|as_written|date:"M j, Y" }}</a>
-                                <span class="badge bg-secondary ms-1">{{ entry.get_role_display }}</span>
-                                {% if entry.notes %}<br><small class="text-muted">{{ entry.notes }}</small>{% endif %}
-                            </li>
-                            {% endfor %}
-                        </ul>
-                    </div>
-                    {% endif %}
-                </div>
-            </div>
+<article class="zone-reference container-fluid">
+    <nav aria-label="breadcrumb" class="zone-breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'zones:index' %}">Zones</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ zone.long_name }}</li>
+        </ol>
+    </nav>
+
+    <header class="zone-title">
+        <h1>{{ zone.long_name }}</h1>
+        {% if request.user.is_staff %}<p class="zone-staff-edit">{% if guide %}<a href="{% url 'admin:zones_zoneguide_change' guide.pk %}">Edit this guide</a>{% else %}<a href="{% url 'admin:zones_zoneguide_add' %}?short_name={{ zone.short_name }}">Add a guide</a>{% endif %}</p>{% endif %}
+        <p class="print-only zone-print-source">{{ page_url }}</p>
+    </header>
+
+    <div class="zone-top">
+        {# ------------------------------------------------------------ Facts box #}
+        <aside class="zone-infobox" id="facts" aria-label="{{ zone.long_name }} facts">
+            <dl class="zone-infobox-facts">
+                <div><dt>Expansion</dt><dd>{% if zone.expansion|expansion_icon_url %}<img src="{{ zone.expansion|expansion_icon_url }}" alt="" class="zone-expansion-icon"> {% endif %}{{ expansion_label|default:"Not given" }}</dd></div>
+                {% if ref.region %}<div><dt>Region</dt><dd>{{ ref.region.0 }}</dd></div>{% endif %}
+                {% for fact in facts %}
+                    <div{% if fact.value|striptags|length > 60 %} class="zone-fact-long"{% endif %}><dt>{{ fact.label }}</dt><dd>{{ fact.value|safe }}{% if fact.source %} <span class="zone-aside">({{ fact.source|safe }})</span>{% endif %}</dd></div>
+                {% endfor %}
+                <div><dt>Adjacent zones</dt>
+                    <dd>{% for z in ref.adjacent %}<a href="{% url 'zones:view' z.short_name %}">{{ z.long_name }}</a>{% if z.shared_name %} <span class="zone-aside">({{ z.short_name }})</span>{% endif %}{% if not forloop.last %}, {% endif %}{% empty %}None{% endfor %}</dd></div>
+                <div><dt>Name in /who</dt><dd>{{ zone.short_name }}</dd></div>
+                <div><dt>Zone ID</dt><dd>{{ zone.zoneidnumber }}</dd></div>
+                {% if ref.typical_respawn %}<div><dt>Typical respawn</dt><dd title="{{ ref.typical_respawn.points }} of {{ ref.typical_respawn.of }} spawn points">{{ ref.typical_respawn.text }}</dd></div>{% endif %}
+                <div><dt>Succor/Evacuate</dt><dd><a class="zone-loc" href="?loc={{ zone.safe_y|floatformat:'0' }},{{ zone.safe_x|floatformat:'0' }},{{ zone.safe_z|floatformat:'0' }}#map" data-loc="{{ zone.safe_y|floatformat:'0' }},{{ zone.safe_x|floatformat:'0' }},{{ zone.safe_z|floatformat:'0' }}" data-label="Succor/Evacuate">{{ zone.safe_y|floatformat:"0" }}, {{ zone.safe_x|floatformat:"0" }}, {{ zone.safe_z|floatformat:"0" }}</a></dd></div>
+                {% if ref.graveyard %}
+                    <div><dt>Graveyard</dt>
+                        <dd>{% if ref.graveyard.short_name %}{% if ref.graveyard.short_name == zone.short_name %}{{ ref.graveyard.loc|loc_link }}{% else %}<a href="{% url 'zones:view' ref.graveyard.short_name %}">{{ ref.graveyard.long_name }}</a>, <a class="zone-loc" href="{% url 'zones:view' ref.graveyard.short_name %}?loc={{ ref.graveyard.loc|loc_value }}#map">{{ ref.graveyard.loc|loc_text }}</a>{% endif %}{% else %}{{ ref.graveyard.loc|loc_text }}{% endif %}{% if ref.graveyard.minutes %}, after {{ ref.graveyard.minutes }} min{% endif %}</dd></div>
+                {% endif %}
+                <div><dt>ZEM</dt><dd><a href="{% url 'zones:zem' %}#{{ zone.short_name }}">{{ zem.value }}</a>{% if zem.varies %} <span class="zone-aside">(changes by era)</span>{% endif %}</dd></div>
+                {% if rules %}<div><dt>Rules</dt><dd><ul class="zone-rules">{% for text, title in rules %}<li{% if title %} title="{{ title }}"{% endif %}>{{ text }}</li>{% endfor %}</ul></dd></div>{% endif %}
+            </dl>
+        </aside>
+
+        {# ------------------------------------------------------------ Overview: the text under the title #}
+        <div class="zone-lead" id="overview">
+            {% if ref.same_name_zones %}
+                <p class="zone-note">
+                    The game has {{ ref.same_name_zones|length|add:1 }} zones named {{ zone.long_name }}. This page is
+                    {{ zone.short_name }} (zone {{ zone.zoneidnumber }});
+                    {% if ref.same_name_zones|length == 1 %}the other is{% else %}the others are{% endif %}
+                    {% for other in ref.same_name_zones %}<a href="{% url 'zones:view' other.short_name %}">{{ other.short_name }}</a> (zone {{ other.zoneidnumber }}){% if not forloop.last %}, {% endif %}{% endfor %}.
+                </p>
+            {% endif %}
+            {% include 'zones/includes/guide_sections.html' with sections=placed.overview %}
+            {% if wiki_url %}
+                <p class="zone-note">Guides and walkthroughs: <a href="{{ wiki_url }}">{{ zone.long_name }} on the wiki</a>.</p>
+            {% endif %}
+
+            <nav class="zone-contents" id="contents" aria-labelledby="zone-contents-title">
+                <h2 id="zone-contents-title" class="zone-contents-title">Contents</h2>
+                <ol>
+                    {% for anchor, title in contents %}<li><a href="#{{ anchor }}">{{ title }}</a></li>{% endfor %}
+                </ol>
+            </nav>
         </div>
     </div>
-{% endblock %}
-{% block extra_js %}
-    <script src="https://cdn.datatables.net/v/bs5/dt-2.0.2/datatables.min.js"></script>
-    <script src="https://cdn.datatables.net/buttons/3.1.2/js/dataTables.buttons.js"></script>
-    <script src="https://cdn.datatables.net/buttons/3.1.2/js/buttons.dataTables.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
-    <script src="https://cdn.datatables.net/buttons/3.1.2/js/buttons.html5.min.js"></script>
-    <script src="https://cdn.datatables.net/buttons/3.1.2/js/buttons.print.min.js"></script>
+
+    {# ---------------------------------------------------------------- Map #}
+    <section id="maps" class="zone-section" aria-labelledby="maps-title">
+        {% include 'zones/includes/section_heading.html' with anchor='maps' title='Map' %}
+        {% include 'zones/includes/guide_sections.html' with sections=placed.map %}
+        {% with map_urls=zone.short_name|zone_map_urls %}
+            <div id="map" class="zone-map-area">
+                {% if marks %}
+                    <p class="zone-marked" id="marked">Marked on the map: {{ marks.label }}. <a href="{{ request.path }}#map">Clear</a></p>
+                {% endif %}
+                {% if marks.figure %}
+                    {# The /loc the address asks for, drawn here without JavaScript: the zone's outline and one X #}
+                    <figure class="zone-locmap zone-locmap-page">
+                        <svg viewBox="{{ marks.figure.view_box }}" role="img" aria-label="Map of {{ zone.long_name }} with /loc {{ marks.text }} marked" preserveAspectRatio="xMidYMid meet">
+                            <path class="zone-locmap-outline" d="{{ marks.outline }}" vector-effect="non-scaling-stroke"/>
+                            <g class="zone-locmap-x" transform="translate({{ marks.figure.x }} {{ marks.figure.y }})">
+                                <line x1="-{{ marks.figure.arm }}" y1="-{{ marks.figure.arm }}" x2="{{ marks.figure.arm }}" y2="{{ marks.figure.arm }}" vector-effect="non-scaling-stroke"/>
+                                <line x1="-{{ marks.figure.arm }}" y1="{{ marks.figure.arm }}" x2="{{ marks.figure.arm }}" y2="-{{ marks.figure.arm }}" vector-effect="non-scaling-stroke"/>
+                            </g>
+                        </svg>
+                        <figcaption>/loc {{ marks.text }}</figcaption>
+                    </figure>
+                {% endif %}
+                {% if map_urls %}
+                    <figure class="zone-map-figure" id="zone-map-figure" hidden>
+                        {% if placed.map %}<h3 id="interactive-map">Interactive map</h3>{% endif %}
+                        <div id="zone-map" class="zone-map" role="img" aria-label="Interactive map of {{ zone.long_name }}"></div>
+                        <figcaption>Drawn from Brewall's map files (community-made), with their labelled places. Drag to move, scroll to zoom; the Z range shows one level of a multi-level zone. The buttons at its top right widen it or fill the screen. Click any /loc on this page for a small map of it.</figcaption>
+                    </figure>
+                {% elif not placed.map %}
+                    <p class="zone-note">The site has no map of this zone.</p>
+                {% endif %}
+            </div>
+        {% endwith %}
+        {% if ref.map_labels %}
+            <h3 id="map-labels">Labelled locations</h3>
+            <ul class="zone-labels">
+                {% for l in ref.map_labels %}<li>{{ l.label }} <a class="zone-loc" href="?loc={{ l.y }},{{ l.x }},{{ l.z }}#map" data-loc="{{ l.y }},{{ l.x }},{{ l.z }}" data-label="{{ l.label }}">{{ l.y }}, {{ l.x }}, {{ l.z }}</a></li>{% endfor %}
+            </ul>
+            <p class="zone-source">From the map files. <a href="{{ downloads.map_labels }}" download>Download CSV</a></p>
+        {% endif %}
+    </section>
+
+    {# ---------------------------------------------------------------- Camps, Dangers, Benefits #}
+    {% if placed.camps %}
+        <section id="camps" class="zone-section" aria-labelledby="camps-title">
+            {% include 'zones/includes/section_heading.html' with anchor='camps' title='Camps' %}
+            {% include 'zones/includes/guide_sections.html' with sections=placed.camps %}
+        </section>
+    {% endif %}
+    {% if placed.dangers %}
+        <section id="dangers" class="zone-section" aria-labelledby="dangers-title">
+            {% include 'zones/includes/section_heading.html' with anchor='dangers' title='Dangers' %}
+            {% include 'zones/includes/guide_sections.html' with sections=placed.dangers %}
+        </section>
+    {% endif %}
+    {% if placed.benefits %}
+        <section id="benefits" class="zone-section" aria-labelledby="benefits-title">
+            {% include 'zones/includes/section_heading.html' with anchor='benefits' title='Benefits' %}
+            {% include 'zones/includes/guide_sections.html' with sections=placed.benefits %}
+        </section>
+    {% endif %}
+
+    {# ---------------------------------------------------------------- Traveling To and From #}
+    {% if 'travel' in shows %}
+        <section id="travel" class="zone-section" aria-labelledby="travel-title">
+            {% include 'zones/includes/section_heading.html' with anchor='travel' title='Traveling To and From' %}
+            {% include 'zones/includes/guide_sections.html' with sections=placed.travel %}
+            {% if ref.entered_from %}
+                <p>Also entered from {% for z in ref.entered_from %}<a href="{% url 'zones:view' z.short_name %}">{{ z.long_name }}</a>{% if z.shared_name %} <span class="zone-aside">({{ z.short_name }})</span>{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}
+                    <span class="zone-aside">(one-way: they lead here, but nothing here leads back)</span>.</p>
+            {% endif %}
+            {% if ref.exits %}
+                <table class="table table-sm zone-table" id="zone-lines" data-filter="zone lines">
+                    <caption>Zone lines ({{ ref.exits|length }}). "Near" is where the line is, when known; "arrive at" is where it leads, a dash keeping your own coordinate. <a href="{{ downloads.zone_lines }}" download>Download CSV</a></caption>
+                    <thead><tr><th scope="col">Leads to</th><th scope="col">Near (y, x)</th><th scope="col">Arrive at (y, x, z)</th>{% if era_column.exits %}<th scope="col">Era</th>{% endif %}</tr></thead>
+                    <tbody>
+                    {% for e in ref.exits %}
+                        <tr id="exit-{{ e.id }}">
+                            <td>{% if e.short_name %}<a href="{% url 'zones:view' e.short_name %}">{{ e.long_name }}</a>{% if e.shared_name %} <span class="zone-aside">({{ e.short_name }})</span>{% endif %}{% else %}{{ e.long_name }}{% endif %}</td>
+                            <td data-sort="{{ e.near.0 }}">{{ e.near|loc_link }}</td>
+                            <td>{% if e.short_name and None not in e.arrive %}<a class="zone-loc" href="{% url 'zones:view' e.short_name %}?loc={{ e.arrive|loc_value }}#map">{{ e.arrive.0 }}, {{ e.arrive.1 }}, {{ e.arrive.2 }}</a>{% else %}{% for c in e.arrive %}{% if c is None %}–{% else %}{{ c }}{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}</td>
+                            {% if era_column.exits %}<td>{{ e.era|era_cell:"Leads there" }}</td>{% endif %}
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+        </section>
+    {% endif %}
+
+    {# ---------------------------------------------------------------- What's in this zone? #}
+    {% if 'whats-in-this-zone' in shows %}
+    <section id="whats-in-this-zone" class="zone-section" aria-labelledby="whats-in-this-zone-title">
+        {% include 'zones/includes/section_heading.html' with anchor='whats-in-this-zone' title="What's in this zone?" %}
+        {# Each part is a tab (static/js/zone-reference.js); without JavaScript and on paper, one after another #}
+        <div class="zone-tabs" data-tabs-label="What's in this zone?">
+    {# The game data below depends on nothing but ref (and whether helper NPCs show), so its HTML is cached with it (zones.reference) #}
+    {% cache CACHE_SECONDS zone_game_panels ref.cache_key show_helpers templates_version %}
+    {% if ref.npcs or all_ref.helper_npcs %}
+        <section id="npcs" class="zone-panel" aria-labelledby="npcs-title">
+            <h3 id="npcs-title" class="zone-panel-title">NPCs</h3>
+            <p class="zone-source">{{ ref.npcs|length }} NPC{{ ref.npcs|length|pluralize }}{% if all_ref.helper_npcs %}
+                    · {% if show_helpers %}including {{ all_ref.helper_npcs }} invisible helper{{ all_ref.helper_npcs|pluralize }} <a href="{{ request.path }}#npcs">Hide</a>{% else %}<span title="Invisible NPCs the game uses behind the scenes; players never see them">{{ all_ref.helper_npcs }} invisible helper{{ all_ref.helper_npcs|pluralize }} hidden</span> <a href="?helpers=1#npcs">Show</a>{% endif %}{% endif %}
+                · <a href="{{ downloads.npcs }}" download>Download CSV</a> · <a href="{{ json_url }}" download title="Everything on this page">Download JSON</a></p>
+            <table class="table table-sm table-striped zone-table zone-table-numeric" data-filter="NPCs">
+                <thead><tr>
+                    <th scope="col">Name</th><th scope="col" data-sort-type="num">Level</th><th scope="col">Race</th><th scope="col">Class</th>
+                    <th scope="col">Gender</th><th scope="col" class="num" data-sort-type="num">HP</th>
+                    <th scope="col" class="num" data-sort-type="num"><abbr title="Magic resist">MR</abbr></th><th scope="col" class="num" data-sort-type="num"><abbr title="Cold resist">CR</abbr></th>
+                    <th scope="col" class="num" data-sort-type="num"><abbr title="Fire resist">FR</abbr></th><th scope="col" class="num" data-sort-type="num"><abbr title="Disease resist">DR</abbr></th>
+                    <th scope="col" class="num" data-sort-type="num"><abbr title="Poison resist">PR</abbr></th>
+                    <th scope="col" class="num" data-sort-type="num"><abbr title="Spawn points">Spawns</abbr></th>
+                    {% if era_column.npcs %}<th scope="col">Era</th>{% endif %}
+                </tr></thead>
+                <tbody>
+                {% for n in ref.npcs %}
+                    <tr id="npc-{{ n.id }}"{% if n.helper %} class="zone-helper-row"{% endif %}>
+                        <td><a href="{% url 'npcs:view' n.id %}">{{ n.name|clean_name }}</a>{% if n.lastname %} <span class="zone-aside">{{ n.lastname }}</span>{% endif %}{% if n.helper %} <span class="zone-tag" title="An invisible helper NPC, not a monster">helper</span>{% endif %}</td>
+                        <td data-sort="{{ n.level }}">{{ n.level }}{% if n.max_level %}–{{ n.max_level }}{% endif %}</td>
+                        <td>{{ n.race|npc_race }}</td>
+                        <td>{{ n.class|npc_class }}</td>
+                        <td>{{ n.gender|gender }}</td>
+                        <td class="num" data-sort="{{ n.hp }}">{{ n.hp|intcomma }}</td>
+                        <td class="num">{{ n.MR }}</td><td class="num">{{ n.CR }}</td><td class="num">{{ n.FR }}</td>
+                        <td class="num">{{ n.DR }}</td><td class="num">{{ n.PR }}</td>
+                        <td class="num"><a href="?npc={{ n.id }}#map" class="zone-spawns" data-npc="{{ n.id }}" data-name="{{ n.name|clean_name }}">{{ n.spawn_points }}</a></td>
+                        {% if era_column.npcs %}<td>{{ n.era|era_cell:"Spawns" }}</td>{% endif %}
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    {% endif %}
+
+    {% if ref.spawn_points %}
+        <section id="spawn-points" class="zone-panel" aria-labelledby="spawn-points-title">
+            <h3 id="spawn-points-title" class="zone-panel-title">Spawn points</h3>
+            <p class="zone-source">{{ ref.spawn_points|length }} spawn point{{ ref.spawn_points|length|pluralize }} · <a href="{{ downloads.spawn_points }}" download>Download CSV</a></p>
+            <table class="table table-sm table-striped zone-table" id="spawn-table" data-filter="spawn points">
+                <thead><tr>
+                    <th scope="col" data-sort-type="num">Location (y, x, z)</th><th scope="col" title="One NPC is picked in proportion to its weight (a percentage when the weights add up to 100)">NPCs (weight)</th><th scope="col" data-sort-type="num" title="The respawn timer, with its spread">Respawn</th>
+                    {% if spawn_notes_column %}<th scope="col">Notes</th>{% endif %}
+                    {% if era_column.spawn_points %}<th scope="col">Era</th>{% endif %}
+                </tr></thead>
+                <tbody>
+                {% for p in ref.spawn_points %}
+                    <tr id="spawn-{{ p.id }}" data-npcs="{{ p.npc_ids|join:' ' }}">
+                        <td data-sort="{{ p.loc.0 }}">{{ p.loc|loc_link }}</td>
+                        <td>{% for e in p.entries %}<a href="{% url 'npcs:view' e.id %}">{{ e.name|clean_name }}</a> ({{ e.chance }}){% if e.helper %} <span class="zone-tag">helper</span>{% endif %}{% if e.hours %} <span class="zone-aside">game hours {{ e.hours }}</span>{% endif %}{{ e.era|era_note:"Spawns" }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+                        <td data-sort="{{ p.respawntime }}" class="zone-nowrap">{{ p.respawn }}</td>
+                        {% if spawn_notes_column %}<td>{{ p.notes }}</td>{% endif %}
+                        {% if era_column.spawn_points %}<td>{{ p.era|era_cell:"Spawns" }}</td>{% endif %}
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    {% endif %}
+
+    {% if ref.items %}
+        <section id="items" class="zone-panel" aria-labelledby="items-title">
+            <h3 id="items-title" class="zone-panel-title">Items and loot</h3>
+            <p class="zone-source">{{ ref.items|length }} item{{ ref.items|length|pluralize }} · <a href="{{ downloads.items }}" download>Download CSV</a></p>
+            <table class="table table-sm table-striped zone-table" data-filter="items">
+                <thead><tr><th scope="col">Item</th><th scope="col">Slot</th><th scope="col">Flags</th><th scope="col" title="Drop chances are on each NPC's page and in the download">Dropped by</th></tr></thead>
+                <tbody>
+                {% for i in ref.items %}
+                    <tr id="item-{{ i.id }}">
+                        <td class="zone-item"><img src="{{ i.icon|static_format:'images/items/item_%s.png' }}" alt="" width="20" height="20" loading="lazy"> <a href="{% url 'items:view' i.id %}">{{ i.name }}</a></td>
+                        <td>{{ i.slots|item_slots|default:"" }}</td>
+                        <td>{{ i.flags }}</td>
+                        <td>{% for n in i.npcs|slice:":8" %}<a href="{% url 'npcs:view' n.id %}">{{ n.name|clean_name }}</a>{% if n.helper %} <span class="zone-tag">helper</span>{% endif %}{{ n.era|era_note:"Drops" }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if i.npcs|length > 8 %}<details class="zone-more"><summary>and {{ i.npcs|length|add:"-8" }} more</summary>{% for n in i.npcs|slice:"8:" %}<a href="{% url 'npcs:view' n.id %}">{{ n.name|clean_name }}</a>{% if n.helper %} <span class="zone-tag">helper</span>{% endif %}{{ n.era|era_note:"Drops" }}{% if not forloop.last %}, {% endif %}{% endfor %}</details>{% endif %}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    {% endif %}
+
+    {% if ref.ground_spawns %}
+        <section id="ground-spawns" class="zone-panel" aria-labelledby="ground-spawns-title">
+            <h3 id="ground-spawns-title" class="zone-panel-title">Ground spawns</h3>
+            <p class="zone-source">{{ ref.ground_spawns|length }} ground spawn{{ ref.ground_spawns|length|pluralize }} · <a href="{{ downloads.ground_spawns }}" download>Download CSV</a></p>
+            <table class="table table-sm table-striped zone-table" data-filter="ground spawns">
+                <thead><tr><th scope="col">Item</th><th scope="col">Where (y, x, z)</th><th scope="col" class="num" data-sort-type="num" title="Up to this many at once, anywhere in the area given">At once</th><th scope="col" data-sort-type="num">Respawn</th><th scope="col">Comment</th>{% if era_column.ground_spawns %}<th scope="col">Era</th>{% endif %}</tr></thead>
+                <tbody>
+                {% for g in ref.ground_spawns %}
+                    <tr id="ground-{{ g.id }}">
+                        <td class="zone-item"><img src="{{ g.icon|static_format:'images/items/item_%s.png' }}" alt="" width="20" height="20" loading="lazy"> <a href="{% url 'items:view' g.item_id %}">{{ g.name }}</a></td>
+                        <td><a class="zone-loc" href="?loc={{ g.center|loc_value }}#map" data-loc="{{ g.center|loc_value }}" data-box="{{ g.y|first }},{{ g.x|first }},{{ g.y|last }},{{ g.x|last }}">{{ g.y|join:" to " }}, {{ g.x|join:" to " }}, {{ g.z }}</a></td>
+                        <td class="num">{{ g.max_allowed }}</td>
+                        <td data-sort="{{ g.respawn_timer }}">{{ g.respawn }}</td>
+                        <td>{{ g.comment }}</td>
+                        {% if era_column.ground_spawns %}<td>{{ g.era|era_cell:"Appears" }}</td>{% endif %}
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    {% endif %}
+
+    {% if ref.fishing or ref.forage %}
+        <section id="fishing-foraging" class="zone-panel" aria-labelledby="fishing-foraging-title">
+            <h3 id="fishing-foraging-title" class="zone-panel-title">Fishing and foraging</h3>
+            {% if ref.fishing %}
+                <h4 id="fishing">Fishing</h4>
+                <p class="zone-source">{{ ref.fishing|length }} catch{{ ref.fishing|length|pluralize:"es" }}{% if ref.fishing_everywhere %} · also in any water: {% for f in ref.fishing_everywhere %}<a href="{% url 'items:view' f.id %}">{{ f.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %} · <a href="{{ downloads.fishing }}" download>Download CSV</a></p>
+                <table class="table table-sm table-striped zone-table zone-table-narrow">
+                    <thead><tr><th scope="col">Item</th><th scope="col" class="num" data-sort-type="num">Skill needed</th></tr></thead>
+                    <tbody>
+                    {% for f in ref.fishing %}
+                        <tr id="fishing-{{ f.row_id }}">
+                            <td class="zone-item"><img src="{{ f.icon|static_format:'images/items/item_%s.png' }}" alt="" width="20" height="20" loading="lazy"> <a href="{% url 'items:view' f.id %}">{{ f.name }}</a>{{ f.era|era_note:"Can be caught" }}</td>
+                            <td class="num">{{ f.skill_level }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+            {% if ref.forage %}
+                <h4 id="foraging">Foraging</h4>
+                <p class="zone-source">{{ ref.forage|length }} item{{ ref.forage|length|pluralize }} · <a href="{{ downloads.foraging }}" download>Download CSV</a></p>
+                <table class="table table-sm table-striped zone-table zone-table-narrow">
+                    <thead><tr><th scope="col">Item</th><th scope="col" class="num" data-sort-type="num">Skill needed</th><th scope="col" class="num" data-sort-type="num" title="A forager gets one of the items their skill reaches, in proportion to its weight">Weight</th></tr></thead>
+                    <tbody>
+                    {% for f in ref.forage %}
+                        <tr id="forage-{{ f.row_id }}">
+                            <td class="zone-item"><img src="{{ f.icon|static_format:'images/items/item_%s.png' }}" alt="" width="20" height="20" loading="lazy"> <a href="{% url 'items:view' f.id %}">{{ f.name }}</a>{{ f.era|era_note:"Can be foraged" }}</td>
+                            <td class="num">{{ f.level }}</td><td class="num">{{ f.chance }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+        </section>
+    {% endif %}
+
+    {% if ref.merchants %}
+        <section id="merchants" class="zone-panel" aria-labelledby="merchants-title">
+            <h3 id="merchants-title" class="zone-panel-title">Merchants</h3>
+            <p class="zone-source">{{ ref.merchants|length }} merchant{{ ref.merchants|length|pluralize }} · <a href="{{ downloads.merchants }}" download>Download CSV</a></p>
+            <table class="table table-sm table-striped zone-table" data-filter="merchants">
+                <thead><tr><th scope="col">Merchant</th><th scope="col">Race, class</th><th scope="col">Location (y, x, z)</th><th scope="col">Sells</th></tr></thead>
+                <tbody>
+                {% for m in ref.merchants %}
+                    <tr id="merchant-{{ m.id }}">
+                        <td><a href="{% url 'npcs:view' m.id %}">{{ m.name|clean_name }}</a></td>
+                        <td>{{ m.gender|gender }} {{ m.race|npc_race }} {{ m.class|npc_class }}</td>
+                        <td class="zone-loc-cell">{% for l in m.locations %}{{ l.loc|loc_link }}{{ l.era|era_note:"Stands here" }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
+                        <td>{% for i in m.inventory %}<a href="{% url 'items:view' i.id %}">{{ i.name }}</a>{{ i.era|era_note:"Sold" }}{% if not forloop.last %}, {% endif %}{% empty %}<span class="zone-aside">Nothing in its merchant list</span>{% endfor %}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    {% endif %}
+    {% endcache %}
+
+    {# The quests the site documents: its own records, read on every request (staff see drafts), so not cached #}
+    {% if 'quests' in shows %}
+        <section id="quests" class="zone-panel" aria-labelledby="quests-title">
+            <h3 id="quests-title" class="zone-panel-title">Quests</h3>
+            {% if zone_quests %}
+                <p class="zone-source">
+                    {{ zone_quests|length }} quest{{ zone_quests|length|pluralize }} found{% if request.user.is_staff %}
+                    (<span class="text-success">{{ quest_published_count }} published</span>{% if quest_draft_count %}, <span class="text-warning">{{ quest_draft_count }} draft</span>{% endif %}){% endif %}
+                    <span class="zone-aside">· only quests documented so far</span> · <a href="{{ downloads.quests }}" download>Download CSV</a>
+                </p>
+                {% if quests_starting %}
+                    <h4 id="quests-starting">Start here</h4>
+                    <table class="table table-sm table-striped zone-table">
+                        <thead><tr>
+                            <th scope="col">Quest</th><th scope="col" data-sort-type="num">Level</th><th scope="col">Starts with</th><th scope="col">NPCs here</th>
+                            <th scope="col">Items</th><th scope="col">Expansion</th><th scope="col">Repeatable</th>{% if request.user.is_staff %}<th scope="col">Status</th>{% endif %}
+                        </tr></thead>
+                        <tbody>
+                        {% for quest in quests_starting %}{% include 'zones/includes/quest_row.html' with starting=True %}{% endfor %}
+                        </tbody>
+                    </table>
+                {% endif %}
+                {% if quests_involving %}
+                    <h4 id="quests-involving">Involve this zone</h4>
+                    <table class="table table-sm table-striped zone-table">
+                        <thead><tr>
+                            <th scope="col">Quest</th><th scope="col" data-sort-type="num">Level</th><th scope="col">Starts in</th><th scope="col">NPCs here</th>
+                            <th scope="col">Items</th><th scope="col">Expansion</th><th scope="col">Repeatable</th>{% if request.user.is_staff %}<th scope="col">Status</th>{% endif %}
+                        </tr></thead>
+                        <tbody>
+                        {% for quest in quests_involving %}{% include 'zones/includes/quest_row.html' with starting=False %}{% endfor %}
+                        </tbody>
+                    </table>
+                {% endif %}
+            {% else %}
+                <p class="zone-note">No quests that start in or involve {{ zone.long_name }} have been documented yet.</p>
+            {% endif %}
+            {% if request.user.is_staff %}
+                <p class="zone-note"><a href="{% url 'admin:quests_quests_add' %}?starting_zone={{ zone.short_name }}">+ Add a quest starting in {{ zone.long_name }}</a></p>
+            {% endif %}
+        </section>
+    {% endif %}
+        </div>
+    </section>
+    {% endif %}
+
+    {# ---------------------------------------------------------------- History and lore #}
+    {% if placed.lore %}
+        <section id="lore" class="zone-section" aria-labelledby="lore-title">
+            {% include 'zones/includes/section_heading.html' with anchor='lore' title='History and lore' %}
+            {% include 'zones/includes/guide_sections.html' with sections=placed.lore %}
+        </section>
+    {% endif %}
+
+    {# ---------------------------------------------------------------- How this zone changed #}
+    <section id="changes" class="zone-section" aria-labelledby="changes-title">
+        {% include 'zones/includes/section_heading.html' with anchor='changes' title='How this zone changed' %}
+        {% include 'zones/includes/guide_sections.html' with sections=placed.changes %}
+        {% if zone_changes %}
+            <ol class="zone-changes">
+                {% for entry in zone_changes %}
+                    <li id="{{ entry.id }}">
+                        <span class="zone-change-when">{% if entry.date %}{{ entry.date|date:"M j, Y" }}{% if entry.expansion_name %} <span class="zone-aside">({{ entry.expansion_name }})</span>{% endif %}{% else %}{{ entry.expansion_name }}{% endif %}</span>
+                        <span class="zone-change-what">{{ entry.summary }}{% for c in entry.citations %}<sup class="zone-cite"><a href="{% if c.url %}{{ c.url }}{% else %}#changes-source-{{ c.n }}{% endif %}" title="{{ c.text }}">[{{ c.n }}]</a></sup>{% endfor %}{% if entry.note %}<br><span class="zone-aside">{{ entry.note }}</span>{% endif %}</span>
+                    </li>
+                {% endfor %}
+            </ol>
+            <h3 id="changes-sources" class="zone-sources-title">Sources</h3>
+            <ol class="zone-refs">
+                {% for entry in zone_changes %}{% for c in entry.citations %}
+                    <li id="changes-source-{{ c.n }}" value="{{ c.n }}">{% if c.url %}<a href="{{ c.url }}">{{ c.text }}</a>{% else %}{{ c.text }}{% endif %}</li>
+                {% endfor %}{% endfor %}
+            </ol>
+        {% elif not placed.changes %}
+            <p class="zone-note">No changes to this zone are recorded yet.</p>
+        {% endif %}
+        {% if ref.content_flags %}
+            <h3 id="content-flags">Content flags</h3>
+            <p class="zone-source">Notes quoted from TAKP's content flags table.</p>
+            <dl class="zone-flags">
+                {% for flag in ref.content_flags %}
+                    <dt id="flag-{{ flag.name }}">{{ flag.name }}</dt>
+                    <dd>{% if flag.notes %}<blockquote class="zone-quote">{{ flag.notes|linebreaksbr }}</blockquote>{% else %}<span class="zone-aside">No note.</span>{% endif %}</dd>
+                {% endfor %}
+            </dl>
+        {% endif %}
+    </section>
+    {% include 'includes/back_to_top.html' %}
+</article>
 {% endblock %}
 {% block inline_js %}
-    <script>
-        $(document).ready(function () {
-            $("#items-table").DataTable({
-                layout: {
-                    bottom: {
-                        buttons: ['copy', 'csv', 'excel', 'pdf', 'print']
-                    },
-                },
-                order: [[3, 'desc']]
-            });
-            $("#npc-table").DataTable({
-                layout: {
-                    bottom: {
-                        buttons: ['copy', 'csv', 'excel', 'pdf', 'print']
-                    },
-                },
-                order: [[3, 'desc']]
-            });
-            $("#ground-spawns-table").DataTable({
-                layout: {
-                    bottom: {
-                        buttons: ['copy', 'csv', 'excel', 'pdf', 'print']
-                    },
-                },
-                order: [[3, 'desc']]
-            });
-            $("#fishing-table").DataTable({
-                layout: {
-                    bottom: {
-                        buttons: ['copy', 'csv', 'excel', 'pdf', 'print']
-                    },
-                },
-                order: [[3, 'desc']]
-            });
-            $("#foraging-table").DataTable({
-                layout: {
-                    bottom: {
-                        buttons: ['copy', 'csv', 'excel', 'pdf', 'print']
-                    },
-                },
-                order: [[3, 'desc']]
-            });
-            $("#merchants-table").DataTable({
-                layout: {
-                    bottom: {
-                        buttons: ['copy', 'csv', 'excel', 'pdf', 'print']
-                    },
-                },
-                order: [[3, 'desc']]
-            });
-            $("#spawn-table").DataTable({
-                layout: {
-                    bottom: {
-                        buttons: ['copy', 'csv', 'excel', 'pdf', 'print']
-                    },
-                },
-                order: [[3, 'desc']]
-            });
-            $("#quests-table").DataTable({
-                order: [[1, 'asc']]
-            });
-        });
-    </script>
-    {{ zone_data.short_name|zone_map_urls|json_script:"map-file-urls" }}
-    <script type="text/javascript">
-        mapFileUrls = JSON.parse(document.getElementById('map-file-urls').textContent)
-    </script>
-    <script type="text/javascript" src="{% static "leaflet.js" %}"></script>
-    <script type="text/javascript" src="{% static "L.SimpleGraticule.js" %}"></script>
-    <script type="text/javascript" src="{% static "L.Control.MousePosition.js" %}"></script>
-    <link href="{% static "leaflet.css" %}" rel="stylesheet">
-    <link href="{% static "L.Control.MousePosition.css" %}" rel="stylesheet">
-    <link href="{% static "nouislider.css" %}" rel="stylesheet">
-    <script src="{% static "nouislider.js" %}"></script>
+    {% if marks %}{{ marks_data|json_script:"map-marks" }}{% endif %}
+    <script src="{% static 'js/zone-reference.js' %}"></script>
+    {% with map_urls=zone.short_name|zone_map_urls %}
+        {% if map_urls %}
+            {{ map_urls|json_script:"map-file-urls" }}
+            <script>
+                mapFileUrls = JSON.parse(document.getElementById('map-file-urls').textContent)
+            </script>
+            <link href="{% static "leaflet.css" %}" rel="stylesheet">
+            <link href="{% static "L.Control.MousePosition.css" %}" rel="stylesheet">
+            <link href="{% static "nouislider.css" %}" rel="stylesheet">
+            <script src="{% static "leaflet.js" %}"></script>
+            <script src="{% static "L.SimpleGraticule.js" %}"></script>
+            <script src="{% static "L.Control.MousePosition.js" %}"></script>
+            <script src="{% static "nouislider.js" %}"></script>
+            <script src="{% static "leafmap.js" %}"></script>
+        {% endif %}
+    {% endwith %}
 {% endblock %}

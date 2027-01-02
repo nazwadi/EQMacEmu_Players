@@ -3,9 +3,16 @@
     <div class="side-nav-section">
         <div class="side-nav-title">Zones</div>
         <a href="{% url 'zones:index' %}" class="side-nav-item"{% if request.resolver_match.app_name == 'zones' and request.resolver_match.url_name == 'index' %} aria-current="page"{% endif %}>Zone Index</a>
-        <a href="{% url 'npcs:search' %}" class="side-nav-item"{% if request.resolver_match.app_name == 'npcs' and request.resolver_match.url_name == 'search' %} aria-current="page"{% endif %}>NPC Search</a>
-        <a href="{% url 'factions:search' %}" class="side-nav-item"{% if request.resolver_match.app_name == 'factions' and request.resolver_match.url_name == 'search' %} aria-current="page"{% endif %}>Factions</a>
+        <a href="{% url 'zones:maps' %}" class="side-nav-item"{% if request.resolver_match.app_name == 'zones' and request.resolver_match.url_name == 'maps' %} aria-current="page"{% endif %}>Maps</a>
+        <a href="{% url 'zones:zem' %}" class="side-nav-item"{% if request.resolver_match.app_name == 'zones' and request.resolver_match.url_name == 'zem' %} aria-current="page"{% endif %}>ZEM</a>
     </div>
+    {% if contents %}
+        {# A zone page's sections: the sidebar stays pinned, so this is the page's table of contents while reading #}
+        <div class="side-nav-section">
+            <div class="side-nav-title">On this page</div>
+            {% for anchor, title in contents %}<a href="#{{ anchor }}" class="side-nav-item side-nav-item-compact">{{ title }}</a>{% endfor %}
+        </div>
+    {% endif %}
 </div>
 </nav>
 <button class="side-nav-toggle" type="button" aria-label="Collapse navigation" aria-expanded="true" aria-controls="sideNav">&#8249;</button>

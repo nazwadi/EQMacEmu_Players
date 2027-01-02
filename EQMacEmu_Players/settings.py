@@ -83,6 +83,9 @@ CSRF_TRUSTED_ORIGINS = [o for o in os.environ.get('CSRF_TRUSTED_ORIGINS', '').sp
 
 # Where to send old /wiki/... and /w/... links (e.g. after moving a wiki to its own site). Empty disables the redirect.
 WIKI_REDIRECT_URL = os.environ.get('WIKI_REDIRECT_URL', '').strip()
+# Where a zone's page links for its guides on a wiki: an address with {short_name} (e.g.
+# https://wiki.example.com/zones/{short_name}). Empty (the default) shows no wiki link.
+WIKI_ZONE_URL = os.environ.get('WIKI_ZONE_URL', '').strip()
 
 INSTALLED_APPS = [
     'accounts.apps.AccountsConfig',

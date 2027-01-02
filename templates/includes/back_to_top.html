@@ -1,0 +1,49 @@
+{% comment %}
+The floating "Back to top" button (first made for the quest pages): it shows once the page is scrolled down 300px.
+Include it once, at the end of the page's content. Its look is the quest page's as it was, quests.css's rules for
+.back-to-top included, so every page that includes it shows the same button.
+{% endcomment %}
+<a href="#top" class="back-to-top" aria-label="Back to top" title="Back to top">
+    <i class="fas fa-arrow-up" aria-hidden="true"></i>
+</a>
+<style>
+    .back-to-top {
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        z-index: 1000;
+        width: 2.75rem;
+        height: 2.75rem;
+        padding: 10px 15px;
+        border: 1px solid var(--border-color);
+        border-radius: 50%;
+        background-color: var(--accent-color, #c8a84b);
+        color: var(--bg-dark, #111);
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease;
+        text-decoration: none;
+    }
+    .back-to-top.visible {
+        opacity: 1;
+        pointer-events: auto;
+    }
+    .back-to-top:hover {
+        background-color: var(--hover-color);
+        color: var(--bg-dark, #111);
+        filter: brightness(1.15);
+    }
+</style>
+<script>
+    (function () {
+        const backToTop = document.currentScript.previousElementSibling.previousElementSibling
+        window.addEventListener('scroll', () => {
+            backToTop.classList.toggle('visible', window.scrollY > 300)
+        })
+    })()
+</script>

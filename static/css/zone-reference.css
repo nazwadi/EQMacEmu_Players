@@ -1,0 +1,233 @@
+/* A zone's reference document (zones/templates/zones/view_zone.html): a facts box, then sections of text and plain
+   tables, read on screen and on paper. Colours come from main.css's variables; print rules are at the end. */
+
+.zone-reference { max-width: 1400px; padding: 0; position: relative; }  /* the /loc popups are placed in it */
+
+.zone-title h1 { font-size: 1.9rem; margin-bottom: 0.25rem; }
+.zone-identity { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin-bottom: 0.75rem; color: var(--text-secondary); }
+.zone-key { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; margin-right: 0.35rem; opacity: 0.8; }
+.zone-expansion-icon { height: 1.1em; vertical-align: -0.15em; }
+
+/* The top: the facts box floats at the right, as the P99 wiki's infobox does, the overview, the contents and the
+   first sections running beside it; headings, the map and the tabs keep clear of it. On a phone it comes first. */
+.zone-top { margin-bottom: 1.5rem; }
+.zone-lead .zone-guide-section:first-child .zone-prose > :first-child { margin-top: 0; }
+.zone-infobox { float: right; width: 22.5rem; margin: 0.25rem 0 1rem 1.75rem; border: 1px solid var(--border-color); border-radius: 4px; background: var(--bg-secondary); padding: 0.6rem 0.8rem; font-size: 0.9rem; }
+.zone-infobox-facts { margin: 0; }
+.zone-infobox-facts > div { display: grid; grid-template-columns: 8.75rem minmax(0, 1fr); gap: 0 0.6rem; padding: 0.2rem 0; }
+.zone-infobox-facts > div + div { border-top: 1px solid rgba(123, 113, 74, 0.35); }
+.zone-infobox-facts dt { font-weight: 600; color: var(--text-secondary); }
+.zone-infobox-facts dd { margin: 0; overflow-wrap: anywhere; }
+.zone-rules { list-style: none; margin: 0; padding: 0; display: inline; }
+.zone-rules li { display: inline; white-space: nowrap; }
+.zone-rules li + li::before { content: "·"; margin: 0 0.4rem; color: var(--text-secondary); white-space: normal; }
+.zone-section > h2, .zone-contents, .zone-labels { display: flow-root; }
+.zone-map-area, #whats-in-this-zone { clear: both; }  /* the interactive map and the tables take the full width */
+.zone-infobox-facts > div.zone-fact-long { grid-template-columns: minmax(0, 1fr); }  /* a long value under its label */
+
+/* Contents: one wrapped line of links; the sidebar's "On this page" repeats it, pinned */
+.zone-contents { margin: 0.75rem 0 0; padding: 0.5rem 0; border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); }
+.zone-contents-title { display: inline; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0.75rem 0 0; color: var(--text-secondary); }
+.zone-contents ol { display: inline; list-style: none; padding: 0; margin: 0; }
+.zone-contents li { display: inline; }
+.zone-contents li + li::before { content: "·"; margin: 0 0.5rem; color: var(--text-secondary); }
+.side-nav-item-compact { padding-top: 5px; padding-bottom: 5px; font-size: 14px; }
+
+/* Sections: the same heading, spacing and source line each time */
+.zone-section { margin-bottom: 2.5rem; scroll-margin-top: calc(var(--navbar-height, 84px) + 0.5rem); }
+.zone-section h2 { font-size: 1.4rem; padding-bottom: 0.3rem; margin-bottom: 0.75rem; border-bottom: 1px solid var(--border-color); color: var(--accent-color); }
+.zone-section h3 { font-size: 1.1rem; margin: 1.25rem 0 0.5rem; scroll-margin-top: calc(var(--navbar-height, 84px) + 0.5rem); }
+.zone-source, .zone-note { color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 0.5rem; }
+.zone-aside { color: var(--text-secondary); font-size: 0.85em; }
+
+.zone-prose { max-width: none; }  /* text runs the full content width, as zone pages on the P99 wiki (MediaWiki) do */
+.zone-annotated-map img { max-width: 100%; height: auto; }
+.zone-guide-section + .zone-guide-section { margin-top: 1rem; }
+
+/* Tables: full listings, headers that stay in view while scrolling a long one */
+.zone-table { width: 100%; margin-bottom: 0.5rem; font-size: 0.9rem; }
+.zone-table th, .zone-table td { padding: 0.35rem 0.6rem; }
+.zone-table caption { caption-side: top; color: var(--text-secondary); font-size: 0.85rem; padding-top: 0; }
+.zone-table thead th { position: sticky; top: var(--navbar-height, 84px); z-index: 1; background: var(--bg-secondary); white-space: nowrap; }
+.zone-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.zone-loc { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.zone-item { min-width: 12rem; }
+.zone-item img { vertical-align: -0.3em; }
+.zone-table abbr { text-decoration: none; cursor: help; }
+
+/* Map */
+.zone-map-figure { margin: 0 0 1rem; }
+#map, #marked { scroll-margin-top: calc(var(--navbar-height, 84px) + 0.5rem); }
+.zone-map { width: 100%; height: 600px; border: 1px solid var(--border-color); position: relative; z-index: 0; }  /* its controls stay under the navbar */
+.zone-map-figure figcaption { color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.35rem; }
+/* The map's size buttons (static/leafmap.js): Wide view spans the content column and most of the window, pushing
+   the page down; Full screen fills the screen (the Fullscreen API, or a fixed layer where it is missing) */
+.zone-map-sizes { background: #fff; }
+.zone-map-size { display: flex; align-items: center; justify-content: center; gap: 0.35rem; min-width: 34px; height: 34px; padding: 0 6px; border: 0; background: #fff; color: #222; cursor: pointer; font: 600 13px/1 var(--bs-body-font-family, sans-serif); }
+.zone-map-size + .zone-map-size { border-top: 1px solid #ccc; }
+.zone-map-size:first-child { border-radius: 2px 2px 0 0; }
+.zone-map-size:last-child { border-radius: 0 0 2px 2px; }
+.zone-map-size[hidden] + .zone-map-size, .zone-map-size:only-child { border-top: 0; border-radius: 2px; }
+.zone-map-size:hover { background: #f1f1f1; }
+.zone-map-size:focus-visible { outline: 3px solid #d6336c; outline-offset: 0; position: relative; z-index: 1; }
+.zone-map-size svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.zone-map-size-text { white-space: nowrap; }
+.zone-map-wide { clear: both; max-width: none; }
+.zone-map-wide .zone-map { height: calc(100vh - var(--navbar-height, 84px) - 1.5rem); height: calc(100dvh - var(--navbar-height, 84px) - 1.5rem); min-height: 360px; }
+.zone-map:fullscreen { width: 100%; height: 100%; border: 0; }
+.zone-map.zone-map-overlay { position: fixed; inset: 0; z-index: 10050; width: 100vw; height: 100vh; height: 100dvh; min-height: 0; border: 0; }
+html.zone-map-overlay-on, html.zone-map-overlay-on body { overflow: hidden; }
+.zone-labels { columns: 3 18rem; column-gap: 2rem; list-style: none; padding: 0; font-size: 0.9rem; }
+.zone-labels li { break-inside: avoid; padding: 0.05rem 0; }
+.zone-labels .zone-loc { color: var(--text-secondary); margin-left: 0.35rem; }
+
+.zone-history li { margin-bottom: 0.5rem; }
+/* How this zone changed: dated entries with numbered sources ([1] leads to the source; the list below repeats them) */
+.zone-changes { list-style: none; padding: 0; margin: 0 0 0.75rem; }
+.zone-changes li { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 0 1rem; padding: 0.3rem 0; border-top: 1px solid rgba(123, 113, 74, 0.35); }
+.zone-changes li:first-child { border-top: 0; }
+.zone-change-when { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.zone-cite { font-size: 0.75em; margin-left: 0.1em; }
+.zone-cite a { text-decoration: none; }
+.zone-section h3.zone-sources-title { font-size: 0.95rem; color: var(--text-secondary); margin: 0.75rem 0 0.25rem; }
+.zone-refs { font-size: 0.85rem; color: var(--text-secondary); padding-left: 1.75rem; margin-bottom: 0.5rem; }
+.zone-refs li { scroll-margin-top: calc(var(--navbar-height, 84px) + 0.5rem); }
+.zone-refs li:target { background: rgba(214, 51, 108, 0.12); }
+@media screen and (max-width: 576px) { .zone-changes li { grid-template-columns: minmax(0, 1fr); } }
+
+.zone-tag { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; border: 1px solid var(--border-color); border-radius: 3px; padding: 0 0.25rem; color: var(--text-secondary); font-weight: 400; white-space: nowrap; }
+
+/* A row's own eras and content flags; on the ZEM page, a value the same as the zone table's, muted */
+.zone-era { font-style: italic; }
+.zone-era-default { color: var(--text-secondary); }
+.zone-flags dt { font-family: var(--bs-font-monospace, monospace); font-weight: 600; margin-top: 0.5rem; scroll-margin-top: calc(var(--navbar-height, 84px) + 0.5rem); }
+.zone-flags dd { margin: 0 0 0.5rem 1rem; }
+.zone-quote { border-left: 3px solid var(--border-color); padding-left: 0.6rem; margin: 0.25rem 0; }
+.zone-helper-row td { color: var(--text-secondary); }
+
+/* Rows other pages link to (#spawn-123, #npc-45...) stand out when followed */
+.zone-table tr { scroll-margin-top: calc(var(--navbar-height, 84px) + 3rem); }
+.zone-table tr:target > td { background: rgba(214, 51, 108, 0.12); --bs-table-bg-state: rgba(214, 51, 108, 0.22); }  /* over Bootstrap's striping */
+
+/* Long "Dropped by" lists: the first names, the rest folded */
+.zone-more { display: inline; }
+.zone-more summary { display: inline; cursor: pointer; color: var(--text-secondary); margin-left: 0.25rem; }
+.zone-more[open] summary { display: block; margin-left: 0; }
+
+/* Filter box and sortable headers (static/js/zone-reference.js; absent without JavaScript) */
+.zone-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.75rem; margin: 0.25rem 0 0.5rem; }
+.zone-filter-label { font-size: 0.85rem; color: var(--text-secondary); }
+.zone-filter-input { width: 16rem; max-width: 100%; }
+.zone-filter-status { font-size: 0.85rem; }
+.zone-sort { background: none; border: 0; padding: 0; color: inherit; font: inherit; font-weight: inherit; text-align: inherit; cursor: pointer; }
+.zone-sort::after { content: " ↕"; opacity: 0.35; font-size: 0.8em; }
+th[aria-sort="ascending"] .zone-sort::after { content: " ▲"; opacity: 0.8; }
+th[aria-sort="descending"] .zone-sort::after { content: " ▼"; opacity: 0.8; }
+
+/* The map's marks, and the note of what the address marked */
+.zone-marked { font-size: 0.9rem; }
+.zone-example { font-family: var(--bs-font-monospace, monospace); font-size: 0.8rem; word-break: break-all; }
+a.zone-loc, .zone-nowrap { white-space: nowrap; }
+.zone-loc-cell { white-space: nowrap; }
+
+@media screen and (max-width: 768px) {
+    .zone-map { height: 420px; }
+    .zone-table { display: block; overflow-x: auto; }
+    .zone-table thead th { position: static; }  /* sticky headers go wrong inside a scrolling table */
+}
+
+/* Paper: the whole document and nothing of the site's interface (main.css hides the navbar and footer and prints
+   black on white). Tables may run across pages, their rows not; headings stay with what follows. */
+@media print {
+    @page { margin: 12mm; }
+    .side-nav, .side-nav-toggle, .zone-breadcrumb, .leaflet-control-container { display: none !important; }
+    .zone-reference { max-width: none; font-size: 9.5pt; }
+    .zone-title h1 { font-size: 18pt; }
+    .zone-print-source { font-size: 8pt; margin: 0; }
+    .zone-contents { border-color: #999 !important; }
+    .zone-section { margin-bottom: 1.2rem; }
+    .zone-section h2 { font-size: 13pt; border-color: #999 !important; break-after: avoid; }
+    .zone-section h3 { font-size: 11pt; break-after: avoid; }
+    .zone-source, .zone-table caption { break-after: avoid; }
+    .zone-table { font-size: 8pt; }
+    .zone-table thead { display: table-header-group; }
+    .zone-table thead th { position: static; }
+    .zone-table tr { break-inside: avoid; }
+    .zone-table { display: table; }
+    .zone-table > :not(caption) > * > * { padding: 0.1rem 0.25rem; }
+    .zone-item img { display: none; }
+    .zone-map, .zone-map-wide .zone-map { position: relative !important; inset: auto; width: 100% !important; height: 17cm !important; min-height: 0; break-inside: avoid; border: 1px solid #999 !important; }
+    .zone-map-figure { margin-left: 0 !important; width: auto !important; }
+    .zone-map-figure, .zone-annotated-map img { break-inside: avoid; }
+    .zone-labels { columns: 3; font-size: 8pt; }
+    .zone-filter, .zone-sort::after { display: none !important; }
+    .zone-table tr[hidden] { display: table-row !important; }
+    .zone-more summary { display: none; }
+    .zone-more { display: inline; }
+    .zone-more::details-content { content-visibility: visible; display: contents; }
+    .zone-table tr:target > td { background: none; }
+}
+
+/* "What's in this zone?": tabs (static/js/zone-reference.js); without JavaScript and in print, one part after another */
+.zone-panel { margin-bottom: 2rem; scroll-margin-top: calc(var(--navbar-height, 84px) + 0.5rem); }
+.zone-panel-title { font-size: 1.15rem; }
+.zone-panel h4 { font-size: 1rem; margin: 1rem 0 0.4rem; }
+.zone-tablist { display: flex; flex-wrap: wrap; gap: 0 0.25rem; border-bottom: 1px solid var(--border-color); margin-bottom: 0.9rem; }
+.zone-tab { background: none; border: 1px solid transparent; border-bottom: 0; border-radius: 4px 4px 0 0; padding: 0.4rem 0.8rem; margin-bottom: -1px; color: var(--link-color); font: inherit; cursor: pointer; }
+.zone-tab:hover { color: var(--text-primary); }
+.zone-tab[aria-selected="true"] { color: var(--text-primary); border-color: var(--border-color); background: var(--bg-primary); font-weight: 600; }
+.zone-tab:focus-visible { outline: 2px solid var(--accent-color); outline-offset: -2px; }
+.zone-tabs-on .zone-panel { margin-bottom: 0; }
+.zone-tabs-on .zone-panel:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 4px; }
+.zone-tabs-on .zone-panel-title { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.zone-tabs-on .zone-panel > .zone-source:first-of-type { margin-top: 0; }
+
+/* A /loc's small map: the zone's outline and one X, in a popup by the link (zone-reference.js) or, for a ?loc=
+   address, at the top of the Map section (drawn by the server, for pages read without JavaScript) */
+.zone-locmap svg { display: block; width: 100%; height: 100%; }
+.zone-locmap-outline { fill: none; stroke: var(--text-secondary); stroke-width: 0.8px; stroke-opacity: 0.75; }
+.zone-locmap-x, .zone-locmap-x line { fill: none; stroke: #e0457b; stroke-width: 3px; stroke-linecap: round; }
+.zone-locmap-page { width: 18rem; max-width: 100%; margin: 0 0 1rem; }
+.zone-locmap-page svg { height: 18rem; border: 1px solid var(--border-color); background: var(--bg-primary); }
+.zone-locmap-page figcaption { font-size: 0.9rem; margin-top: 0.25rem; font-variant-numeric: tabular-nums; }
+.zone-js .zone-locmap-page { display: none; }  /* the interactive map marks it */
+.zone-locpop { position: absolute; z-index: 20; display: block; width: 16rem; max-width: calc(100vw - 16px); padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 4px; background: var(--bg-secondary); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6); font-size: 0.85rem; white-space: normal; text-align: left; font-style: normal; font-weight: 400; line-height: 1.35; }
+.zone-locpop-map { display: flex; align-items: center; justify-content: center; height: 14rem; background: var(--bg-primary); border: 1px solid rgba(123, 113, 74, 0.5); margin-bottom: 0.4rem; }
+.zone-locpop-wait { color: var(--text-secondary); }
+.zone-locpop-text { display: block; padding-right: 1.5rem; font-variant-numeric: tabular-nums; }
+.zone-locpop-label { display: block; color: var(--text-secondary); }
+.zone-locpop-label:empty { display: none; }
+.zone-locpop-actions { display: block; margin-top: 0.2rem; }
+.zone-locpop-actions:empty { display: none; }
+.zone-locpop-close { position: absolute; right: 0.3rem; bottom: 0.35rem; width: 1.6rem; height: 1.6rem; line-height: 1; border: 0; background: none; color: var(--text-secondary); font-size: 1.2rem; cursor: pointer; }
+.zone-locpop-close:hover, .zone-locpop-close:focus-visible { color: var(--text-primary); }
+a.zone-loc[aria-expanded="true"] { outline: 1px dotted var(--accent-color); outline-offset: 1px; }
+
+/* The interactive map's X for one marked place (static/leafmap.js) */
+.zone-mark-x { background: none; border: 0; }
+.zone-mark-x svg { display: block; overflow: visible; }
+.zone-mark-x-halo { stroke: #fff; stroke-width: 6; stroke-linecap: round; fill: none; }
+.zone-mark-x-line { stroke: #d6336c; stroke-width: 3.5; stroke-linecap: round; fill: none; }
+
+@media screen and (max-width: 900px) {
+    .zone-infobox { float: none; width: auto; margin: 0 0 1rem; }
+}
+
+@media print {
+    .zone-infobox { width: 7.5cm; }
+    .zone-infobox { border-color: #999 !important; background: none !important; }
+    .zone-infobox-facts > div + div { border-color: #ccc !important; }
+    .zone-tablist, .zone-locpop, .zone-reference .back-to-top { display: none !important; }
+    .zone-panel[hidden] { display: block !important; }
+    .zone-tabs-on .zone-panel-title { position: static; width: auto; height: auto; margin: 1rem 0 0.4rem; overflow: visible; clip: auto; white-space: normal; }
+    .zone-panel { margin-bottom: 1rem; }
+    .zone-panel-title { font-size: 11.5pt; break-after: avoid; }
+    .zone-locmap-outline { stroke: #555; }
+    .zone-js .zone-locmap-page { display: none; }
+}
+.zone-rewards { min-width: 10rem; }
+.zone-table-narrow { width: auto; min-width: min(26rem, 100%); }
+
+/* Staff only: the link to edit this zone's guide, under the title */
+.zone-staff-edit { margin: -0.25rem 0 0.75rem; font-size: 0.8rem; }
+@media print { .zone-staff-edit { display: none; } }
